@@ -1,5 +1,5 @@
 /*
- * g7-builder 화면 스크립트(1c) — 아이콘 확장 컴포넌트 `g7-builder.Icon` 하나만 등록한다.
+ * g7-builder 화면 스크립트(1c) — 아이콘 확장 컴포넌트 `g7-builder.Icon` 과 2a 관리자 「코드 복사」 핸들러 `g7-builder.copyCode` 를 등록한다.
  *
  * - 엔진 7.2.0 확장 컴포넌트 자가 등록(`G7Core.getComponentRegistry().registerExtensionComponent`, 코어 번들 hello_module 선례).
  *   등록은 첫 렌더보다 먼저 끝난다(코어가 확장 번들 로드를 초기 라우트 처리 전에 기다린다).
@@ -123,10 +123,55 @@
         return true;
     }
 
-    if (!register()) {
+    /*
+     * 2a: 관리자 묶음 목록의 「코드 복사」 핸들러 `g7-builder.copyCode` — `params.text` 가 묶음 코드 꼴일 때만 클립보드에 넣는다.
+     * 보안 컨텍스트(HTTPS)의 클립보드 API 만 쓴다. 못 쓰거나 실패하면 거부해 화면이 오류 안내(onError)를 띄운다 — 조용히 성공한 척하지 않는다.
+     */
+    var CODE_RULE = /^\[빌더페이지내용:[a-z0-9]+(?:-[a-z0-9]+)*\]$/;
+
+    function copyCode(action) {
+        var text = action && action.params ? action.params.text : null;
+
+        if (typeof text !== 'string' || text.length > 64 || !CODE_RULE.test(text)) {
+            return Promise.reject(new Error('g7-builder: not a bundle code'));
+        }
+
+        if (!window.isSecureContext || !navigator.clipboard || !navigator.clipboard.writeText) {
+            return Promise.reject(new Error('g7-builder: clipboard unavailable'));
+        }
+
+        return navigator.clipboard.writeText(text).then(function () {
+            return true;
+        });
+    }
+
+    function registerHandler() {
+        var core = window.G7Core;
+        var dispatcher = core && core.getActionDispatcher ? core.getActionDispatcher() : null;
+
+        if (!dispatcher || !dispatcher.registerHandler) {
+            return false;
+        }
+
+        dispatcher.registerHandler(ID + '.copyCode', copyCode, { category: 'plugin', source: ID });
+
+        return true;
+    }
+
+    var componentDone = false;
+    var handlerDone = false;
+
+    function registerAll() {
+        componentDone = componentDone || register();
+        handlerDone = handlerDone || registerHandler();
+
+        return componentDone && handlerDone;
+    }
+
+    if (!registerAll()) {
         var tries = 0;
         var timer = window.setInterval(function () {
-            if (register() || ++tries >= 50) {
+            if (registerAll() || ++tries >= 50) {
                 window.clearInterval(timer);
             }
         }, 100);

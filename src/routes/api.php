@@ -54,10 +54,22 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'permission:
         ->where('page', 'home|embed-[a-z0-9-]{1,32}')
         ->name('pages.preset.apply');
 
+    // 2a(5-4): 묶음 목록·만들기
+    Route::get('bundles', [BundleAdminController::class, 'index'])
+        ->name('bundles.index');
+
+    Route::post('bundles', [BundleAdminController::class, 'store'])
+        ->name('bundles.store');
+
     // 2a(5-2): 묶음 표시 이름 바꾸기 — 묶음 키만(홈은 입구 없음). 이름(키)을 바꾸는 입구는 두지 않는다.
     Route::patch('bundles/{page}', [BundleAdminController::class, 'updateLabel'])
         ->where('page', 'embed-[a-z0-9-]{1,32}')
         ->name('bundles.label');
+
+    // 2a(5-4): 묶음 지우기 — 묶음 키만(홈은 입구 없음)
+    Route::delete('bundles/{page}', [BundleAdminController::class, 'destroy'])
+        ->where('page', 'embed-[a-z0-9-]{1,32}')
+        ->name('bundles.destroy');
 
     // 1c: 게시판 선택 칩 목록(활성 게시판 id·slug·이름만)
     Route::get('boards', [PageAdminController::class, 'boards'])

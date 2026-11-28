@@ -70,7 +70,7 @@ T::case('관리자 화면 생성기 — 칸 선언에서 입력 부품을 만든
         }
     }
     T::same($colors, substr_count((string) $json, '"type":"color"'), '색 입력 = 색 칸 수(섹션 배경 + 1d-1 히어로 배경색)');
-    T::same(4, substr_count((string) $json, '"name":"Modal"'), '확인 모달 4개(게시·버리기·되돌리기·1d-2 프리셋 적용)');
+    T::same(5, substr_count((string) $json, '"name":"Modal"'), '확인 모달 5개(게시·버리기·되돌리기·1d-2 프리셋 적용·2a 묶음 지우기)');
     T::same(0, substr_count((string) $json, 'confirm('), '브라우저 confirm 0');
     T::same(2, substr_count((string) $json, '"sortable":'), '끌어서 정렬 2곳(섹션·블록)');
     T::same(2 + $lists, substr_count((string) $json, '"text":"$t:g7-builder.admin.move_up"'), '위 버튼: 섹션·블록 + 반복 항목 칸마다(키보드 접근)');

@@ -74,4 +74,12 @@ final class PageKeys
     {
         return self::isEmbed($key) ? substr($key, strlen(self::EMBED_PREFIX)) : null;
     }
+
+    /** 본문에 넣는 코드(주 문법, 설계 D-05) — 묶음 키가 아니면 null */
+    public static function code(mixed $key): ?string
+    {
+        $name = self::name($key);
+
+        return $name === null ? null : '[빌더페이지내용:'.$name.']';
+    }
 }

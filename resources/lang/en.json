@@ -3,12 +3,29 @@
         "data_source": {
             "pageDraft": "Builder draft",
             "pageHistory": "Builder publish history",
-            "adminBoards": "Builder board list"
+            "adminBoards": "Builder board list",
+            "bundles": "Builder block bundles"
         }
     },
     "admin": {
         "bundles": {
-            "home_label": "Home"
+            "home_label": "Home",
+            "toggle": "Block bundles",
+            "toggle_hide": "Hide block bundles",
+            "title": "Block bundles",
+            "description": "Block bundles you can place in a page body with one line of code, written as [빌더페이지내용:name]. Only the published layout is shown.",
+            "restore_note": "Restoring a page to an older version still shows the current published blocks.",
+            "name_label": "Name",
+            "name_hint": "1-32 lowercase letters, digits and single hyphens (no leading, trailing or double hyphens). It cannot be changed later.",
+            "label_label": "Display name",
+            "label_hint": "1-50 characters. Shown only in the admin screen and can be changed later.",
+            "create": "Create bundle",
+            "editing": "Editing:",
+            "edit": "Edit",
+            "copy": "Copy code",
+            "delete": "Delete",
+            "published": "Published",
+            "unpublished": "Not published"
         },
         "title": "Builder",
         "description": "Compose the home page body from sections, columns and blocks. Save a draft, check it with Preview, then publish.",
@@ -291,13 +308,15 @@
         "restore": "Restore to draft",
         "modal": {
             "publish_title": "Publish",
-            "publish_confirm": "Publish the saved draft to the home page? The current published layout moves to history.",
+            "publish_confirm": "Publish the saved draft? The current published layout moves to history.",
             "discard_title": "Discard draft",
             "discard_confirm": "Delete the saved draft? The published layout and history stay.",
             "restore_title": "Restore history",
             "restore_confirm": "Restore this entry into the draft? The current draft is overwritten; nothing is published.",
             "preset_title": "Apply preset",
             "preset_confirm": "Apply this preset to the draft? The current layout is kept in the history as a \"before preset\" backup; the published layout does not change.",
+            "bundle_delete_title": "Delete bundle",
+            "bundle_delete_confirm": "Delete this bundle's draft, published layout and history? This cannot be undone. Pages that use this bundle will show nothing in its place.",
             "cancel": "Cancel",
             "confirm": "Confirm"
         },
@@ -306,7 +325,11 @@
             "published": "Published.",
             "discarded": "Draft discarded.",
             "restored": "History restored to the draft.",
-            "preset_applied": "Preset applied to the draft. The previous layout was backed up in the history."
+            "preset_applied": "Preset applied to the draft. The previous layout was backed up in the history.",
+            "bundle_created": "Bundle created.",
+            "bundle_deleted": "Bundle deleted.",
+            "code_copied": "Code copied.",
+            "code_copy_failed": "Could not copy. Select the code text in the list and copy it yourself."
         }
     }
 }

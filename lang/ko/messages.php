@@ -18,6 +18,11 @@ return [
     'rename_not_allowed' => '묶음 이름은 만든 뒤 바꿀 수 없습니다. 표시 이름만 바꿀 수 있습니다.',
     'invalid_label' => '표시 이름은 1~50자로 적어 주세요(줄바꿈·제어 문자 없이).',
     'label_saved' => '표시 이름을 저장했습니다.',
+    'invalid_name' => '이름은 영문 소문자·숫자·하이픈 1~32자로 적어 주세요(앞뒤·연속 하이픈 없이).',
+    'bundle_exists' => '같은 이름의 묶음이 있습니다.',
+    'bundle_limit' => '묶음은 50개까지 만들 수 있습니다.',
+    'bundle_created' => '묶음을 만들었습니다.',
+    'bundle_deleted' => '묶음을 지웠습니다.',
     // 1c 블록 — 제목을 비웠을 때의 기본 제목, 목록이 비었을 때 문구(home-widgets 0.5.0 문구와 같다)
     'blocks' => [
         'titles' => [

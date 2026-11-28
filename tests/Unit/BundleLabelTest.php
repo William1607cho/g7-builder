@@ -58,7 +58,8 @@ T::case('2a 5-2 입구 — 이름 변경 입구 없음, 표시 이름 라우트�
     T::true(str_contains($routes, "->where('page', 'embed-[a-z0-9-]{1,32}')"), '표시 이름 라우트는 묶음 키만(홈 입구 없음)');
     $ctl = (string) file_get_contents($root.'/src/Http/Controllers/Admin/BundleAdminController.php');
     T::same(0, preg_match('/function\s+rename/i', $ctl), '이름 변경 메서드 없음');
-    T::true(strpos($ctl, 'RenameGuard::attempted') < strpos($ctl, 'BundleLabel::clean'), '이름 변경 판정이 표시 이름 저장보다 먼저');
+    $fn = substr($ctl, (int) strpos($ctl, 'function updateLabel('));
+    T::true(strpos($fn, 'RenameGuard::attempted') < strpos($fn, 'BundleLabel::clean'), '표시 이름 바꾸기 안에서 이름 변경 판정이 먼저');
     $store = (string) file_get_contents($root.'/src/Store/BundleStore.php');
     T::same(0, preg_match("/update\(\[[^\]]*'page_key'/", $store), '저장소가 page_key 를 바꾸는 update 없음');
     $page = (string) file_get_contents($root.'/src/Http/Controllers/Admin/PageAdminController.php');

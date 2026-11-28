@@ -18,6 +18,11 @@ return [
     'rename_not_allowed' => 'A bundle name cannot be changed after it is created. Only the display name can be changed.',
     'invalid_label' => 'Enter a display name of 1 to 50 characters (no line breaks or control characters).',
     'label_saved' => 'Display name saved.',
+    'invalid_name' => 'Use 1-32 lowercase letters, digits and single hyphens for the name (no leading, trailing or double hyphens).',
+    'bundle_exists' => 'A bundle with this name already exists.',
+    'bundle_limit' => 'You can create up to 50 bundles.',
+    'bundle_created' => 'Bundle created.',
+    'bundle_deleted' => 'Bundle deleted.',
     // 1c blocks — default titles when the title is empty, empty-list text (same wording as g7-home-widgets 0.5.0)
     'blocks' => [
         'titles' => [

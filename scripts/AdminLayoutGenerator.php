@@ -25,6 +25,7 @@ use Plugins\G7\Builder\Support\BuilderPermission;
  */
 final class AdminLayoutGenerator
 {
+    use AdminBundlePanel;
     use AdminFieldKinds;
     use AdminRepeatKinds;
 
@@ -32,7 +33,10 @@ final class AdminLayoutGenerator
 
     public const LANG = '$t:g7-builder.admin.';
 
-    public const API = '/api/plugins/g7-builder/admin/pages/home';
+    /** 2a: 편집 대상 페이지 키 — 서버 묶음 목록에서 고른 값(없으면 홈, {@see AdminBundlePanel}) */
+    public const PAGE = "{{_global.gbuilderPage ?? 'home'}}";
+
+    public const API = '/api/plugins/g7-builder/admin/pages/'.self::PAGE;
 
     /** 게시판 선택 칩 목록(관리자 API — 활성 게시판 id·이름) */
     public const BOARDS_API = '/api/plugins/g7-builder/admin/boards';
@@ -51,7 +55,7 @@ final class AdminLayoutGenerator
     private const C_ICON_PREVIEW = 'gbuilder:size-5 gbuilder:shrink-0 gbuilder:text-gray-700 gbuilder:dark:text-gray-200';
 
     /** 이 화면이 쓰는 엔진 핸들러(코어 기본 핸들러만 — 확장 핸들러는 0) */
-    public const ALLOWED_HANDLERS = ['setState', 'apiCall', 'openModal', 'closeModal', 'refetchDataSource', 'toast', 'sequence', 'showErrorPage'];
+    public const ALLOWED_HANDLERS = ['setState', 'apiCall', 'openModal', 'closeModal', 'refetchDataSource', 'toast', 'sequence', 'showErrorPage', 'g7-builder.copyCode'];
 
     private const S = '(_local.sections ?? pageDraft?.data?.config?.sections ?? [])';
 
@@ -172,6 +176,10 @@ final class AdminLayoutGenerator
                 // 1d-2: 프리셋 칸(펼침·카드 목록 — 이름·설명·썸네일만)
                 'showPresets' => false,
                 'gbPresets' => $this->presets,
+                // 2a: 묶음 칸(펼침·만들기 입력)
+                'showBundles' => false,
+                'newBundleName' => '',
+                'newBundleLabel' => '',
             ],
             'transition_overlay' => ['wait_for' => ['pageDraft']],
             'data_sources' => [
@@ -209,6 +217,7 @@ final class AdminLayoutGenerator
                     'loading_strategy' => 'progressive',
                     'fallback' => ['data' => []],
                 ],
+                $this->bundleDataSource(),
             ],
             'modals' => [
                 $this->confirmModal('gbuilder_publish_modal', 'publish', 'POST', self::API.'/publish', 'published', self::C_BTN_PRIMARY, ['sections' => null]),
@@ -219,6 +228,7 @@ final class AdminLayoutGenerator
                     ['sections' => null, 'dirty' => false, 'saveErrors' => null, 'saveNotes' => [], 'sel' => 0, 'showHistory' => true],
                     ['preset' => '{{_global.gbuilderPreset?.id ?? \'\'}}'],
                     $this->text('P', 'gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100', '{{_global.gbuilderPreset?.name ?? \'\'}}')),
+                $this->bundleDeleteModal(),
             ],
             'slots' => [
                 'content' => [$this->page()],
@@ -235,9 +245,11 @@ final class AdminLayoutGenerator
     {
         return $this->div(self::C_PAGE, [
             $this->toolbar(),
+            $this->bundleEditing(),
             $this->status(),
             $this->errors(),
             $this->saveNotes(),
+            $this->bundlePanel(),
             $this->presetPanel(),
             $this->historyPanel(),
             [
@@ -271,6 +283,8 @@ final class AdminLayoutGenerator
                 [
                     'type' => 'basic',
                     'name' => 'A',
+                    // 2a: 초안 미리보기는 홈만(묶음은 공개 경로에서 게시본만 나온다)
+                    'if' => "{{(_global.gbuilderPage ?? 'home') === 'home'}}",
                     'props' => [
                         'className' => self::C_BTN,
                         'href' => '/?draft=1',
@@ -280,6 +294,7 @@ final class AdminLayoutGenerator
                     ],
                     'text' => self::LANG.'preview',
                 ],
+                $this->bundleToggle(),
                 [
                     'type' => 'basic',
                     'name' => 'Button',
