@@ -5,6 +5,7 @@ namespace Plugins\G7\Builder\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Plugins\G7\Builder\Schema\PageSanitizer;
+use Plugins\G7\Builder\Schema\SanitizeResult;
 use Plugins\G7\Builder\Store\BundleStore;
 use Plugins\G7\Builder\Support\BundleLabel;
 use Plugins\G7\Builder\Support\PageKeys;
@@ -60,6 +61,20 @@ class PageImportCommand extends Command
             $this->line('경고: --label 은 새 묶음을 만들 때만 씁니다(지금 표시 이름은 바꾸지 않음).');
         }
 
+        $result = $this->readConfig($file, $sanitizer);
+
+        if (is_int($result)) {
+            return $result;
+        }
+
+        return $this->write($bundles, $writer, $page, $label, $result);
+    }
+
+    /**
+     * 파일 확인 → JSON 읽기 → 정제. 실패면 종료 코드(안내는 이미 냈다).
+     */
+    private function readConfig(string $file, PageSanitizer $sanitizer): SanitizeResult|int
+    {
         if (! str_starts_with($file, '/') || ! is_file($file) || ! is_readable($file)) {
             $this->error('읽을 수 있는 절대경로 파일이 아닙니다.');
 
@@ -74,10 +89,8 @@ class PageImportCommand extends Command
             return self::FAILURE;
         }
 
-        $raw = (string) file_get_contents($file);
-
         try {
-            $doc = json_decode($raw, true, 64, JSON_THROW_ON_ERROR);
+            $doc = json_decode((string) file_get_contents($file), true, 64, JSON_THROW_ON_ERROR);
         } catch (\JsonException $e) {
             // 1e-3(4-4): 예외 메시지 대신 JSON 오류 코드만
             $this->error('JSON 을 읽지 못했습니다(오류 코드 '.(int) $e->getCode().').');
@@ -102,6 +115,14 @@ class PageImportCommand extends Command
             return self::FAILURE;
         }
 
+        return $result;
+    }
+
+    /**
+     * (필요하면 묶음 만들기 →) 초안 넣기(→ 게시) — 한 트랜잭션. 쓰기 예외는 클래스 이름만 안내한다.
+     */
+    private function write(BundleStore $bundles, PageWriter $writer, string $page, ?string $label, SanitizeResult $result): int
+    {
         $publish = (bool) $this->option('publish');
 
         try {
@@ -122,8 +143,8 @@ class PageImportCommand extends Command
             return self::FAILURE;
         }
 
-        if ($outcome['bundle'] === 'limit') {
-            $this->error('묶음 상한('.BundleStore::MAX_BUNDLES.'개)에 닿아 만들지 않았습니다.');
+        if ($outcome['bundle'] === 'limit' || $outcome['bundle'] === 'invalid') {
+            $this->error($outcome['bundle'] === 'limit' ? '묶음 상한('.BundleStore::MAX_BUNDLES.'개)에 닿아 만들지 않았습니다.' : '허용되지 않은 페이지 키입니다: '.$page);
             $this->line('결과: 쓰지 않음');
 
             return self::FAILURE;
