@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Plugins\G7\Builder\Data\Audience;
 use Plugins\G7\Builder\Data\BoardSource;
 use Plugins\G7\Builder\Support\HistoryPresenter;
+use Plugins\G7\Builder\Support\PageAccess;
 use Plugins\G7\Builder\Support\PageEditor;
 use Plugins\G7\Builder\Support\PresetApplier;
 use Plugins\G7\Builder\Support\PreviewGate;
@@ -24,23 +25,33 @@ use Plugins\G7\Builder\Support\PreviewGate;
  * POST   /api/plugins/g7-builder/admin/pages/{page}/history/{historyId}/restore 이력 → 초안
  * GET    /api/plugins/g7-builder/admin/boards                                   게시판 선택 칩 목록(1c)
  * POST   /api/plugins/g7-builder/admin/pages/{page}/preset                      프리셋을 초안에 적용(본문 `preset`, 1d-2 — 적용 전 자동 백업)
+ *
+ * 2a: `{page}` 는 `home` 또는 `embed-<이름>`. 묶음 키는 그 묶음이 있을 때만 다룬다({@see PageAccess}) — 없으면 404 `bundle_not_found`.
  */
 class PageAdminController extends AdminBaseController
 {
     private const DOMAIN = 'g7-builder';
 
-    public function __construct(private readonly PageEditor $editor)
+    public function __construct(private readonly PageEditor $editor, private readonly PageAccess $access)
     {
         parent::__construct();
     }
 
     public function showDraft(string $page): JsonResponse
     {
+        if (! $this->access->known($page)) {
+            return $this->unknownPage();
+        }
+
         return ResponseHelper::success('common.success', $this->editor->draft($page));
     }
 
     public function saveDraft(Request $request, string $page): JsonResponse
     {
+        if (! $this->access->known($page)) {
+            return $this->unknownPage();
+        }
+
         if (strlen((string) $request->getContent()) > PageEditor::MAX_BYTES) {
             return ResponseHelper::validationError(['config' => ['too_large']], 'messages.too_large', domain: self::DOMAIN);
         }
@@ -59,11 +70,19 @@ class PageAdminController extends AdminBaseController
 
     public function discardDraft(string $page): JsonResponse
     {
+        if (! $this->access->known($page)) {
+            return $this->unknownPage();
+        }
+
         return ResponseHelper::success('messages.draft_discarded', ['deleted' => $this->editor->discardDraft($page)], domain: self::DOMAIN);
     }
 
     public function publish(Request $request, string $page): JsonResponse
     {
+        if (! $this->access->known($page)) {
+            return $this->unknownPage();
+        }
+
         $result = $this->editor->publish($page, $this->userId($request));
 
         if (! $result['ok']) {
@@ -78,11 +97,19 @@ class PageAdminController extends AdminBaseController
      */
     public function history(string $page, HistoryPresenter $presenter): JsonResponse
     {
+        if (! $this->access->known($page)) {
+            return $this->unknownPage();
+        }
+
         return ResponseHelper::success('common.success', $presenter->present($this->editor->history($page)));
     }
 
     public function restore(Request $request, string $page, int $historyId): JsonResponse
     {
+        if (! $this->access->known($page)) {
+            return $this->unknownPage();
+        }
+
         $result = $this->editor->restoreToDraft($page, $historyId, $this->userId($request));
 
         if (! $result['ok']) {
@@ -98,6 +125,10 @@ class PageAdminController extends AdminBaseController
      */
     public function applyPreset(Request $request, string $page, PresetApplier $applier): JsonResponse
     {
+        if (! $this->access->known($page)) {
+            return $this->unknownPage();
+        }
+
         // 다듬기(TrimStrings) 전 원문 JSON 본문 — 공개 미리보기와 같은 허용 목록 검증(앞뒤 공백 거부)
         $result = $applier->apply($page, PreviewGate::rawJson((string) $request->getContent(), 'preset'), $this->userId($request));
 
@@ -117,6 +148,12 @@ class PageAdminController extends AdminBaseController
     public function boards(BoardSource $source): JsonResponse
     {
         return ResponseHelper::success('common.success', $source->readableBoards(Audience::caller()));
+    }
+
+    /** 형식이 틀린 키·없는 묶음 — 같은 404(어느 쪽인지 가르지 않는다) */
+    private function unknownPage(): JsonResponse
+    {
+        return ResponseHelper::error('messages.bundle_not_found', 404, domain: self::DOMAIN);
     }
 
     private function userId(Request $request): ?int

@@ -8,7 +8,8 @@ use Plugins\G7\Builder\Http\Controllers\PageController;
  * g7-builder 플러그인 API 라우트
  *
  * URL prefix: /api/plugins/g7-builder  (PluginRouteServiceProvider 자동 적용)
- * 페이지 키는 허용 목록(home)만 받는다. 그 밖은 라우트가 맞지 않아 404.
+ * 공개 페이지 키는 허용 목록(home)만 받는다. 그 밖은 라우트가 맞지 않아 404.
+ * 2a: 관리자 페이지 키는 `home` 또는 `embed-<이름>` 모양(제약 문자열 = PageKeys::ROUTE_PATTERN). 묶음이 있는지는 컨트롤러가 본다.
  *
  * 1d-1(명령서 4-2): 이 경로의 모든 응답(오류 포함)에 `Cache-Control: private, no-store` + `Vary: Authorization` 을 붙인다 —
  * 라우트 미들웨어가 아니라 요청 처리 끝 이벤트에서({@see \Plugins\G7\Builder\Http\Middleware\NoStoreResponse}).
@@ -23,33 +24,33 @@ Route::get('pages/{page}', [PageController::class, 'show'])
 // 관리자 편집 API — 판정은 코어 미들웨어에 맡긴다(home-widgets·easy-topmenu 관리자 API 와 같은 형태).
 Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'permission:admin,g7-builder.pages.manage'])->group(function () {
     Route::get('pages/{page}/draft', [PageAdminController::class, 'showDraft'])
-        ->where('page', 'home')
+        ->where('page', 'home|embed-[a-z0-9-]{1,32}')
         ->name('pages.draft.show');
 
     Route::put('pages/{page}/draft', [PageAdminController::class, 'saveDraft'])
-        ->where('page', 'home')
+        ->where('page', 'home|embed-[a-z0-9-]{1,32}')
         ->name('pages.draft.save');
 
     Route::delete('pages/{page}/draft', [PageAdminController::class, 'discardDraft'])
-        ->where('page', 'home')
+        ->where('page', 'home|embed-[a-z0-9-]{1,32}')
         ->name('pages.draft.discard');
 
     Route::post('pages/{page}/publish', [PageAdminController::class, 'publish'])
-        ->where('page', 'home')
+        ->where('page', 'home|embed-[a-z0-9-]{1,32}')
         ->name('pages.publish');
 
     Route::get('pages/{page}/history', [PageAdminController::class, 'history'])
-        ->where('page', 'home')
+        ->where('page', 'home|embed-[a-z0-9-]{1,32}')
         ->name('pages.history.index');
 
     Route::post('pages/{page}/history/{historyId}/restore', [PageAdminController::class, 'restore'])
-        ->where('page', 'home')
+        ->where('page', 'home|embed-[a-z0-9-]{1,32}')
         ->whereNumber('historyId')
         ->name('pages.history.restore');
 
     // 1d-2: 프리셋을 초안에 적용(본문 preset — 적용 전 구성은 이력에 자동 백업, 게시본은 그대로)
     Route::post('pages/{page}/preset', [PageAdminController::class, 'applyPreset'])
-        ->where('page', 'home')
+        ->where('page', 'home|embed-[a-z0-9-]{1,32}')
         ->name('pages.preset.apply');
 
     // 1c: 게시판 선택 칩 목록(활성 게시판 id·slug·이름만)

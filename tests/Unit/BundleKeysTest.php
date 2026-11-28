@@ -1,0 +1,136 @@
+<?php
+
+use Plugins\G7\Builder\Schema\BlockRegistry;
+use Plugins\G7\Builder\Schema\PageSanitizer;
+use Plugins\G7\Builder\Store\BundleStore;
+use Plugins\G7\Builder\Store\PageStore;
+use Plugins\G7\Builder\Support\PageAccess;
+use Plugins\G7\Builder\Support\PageEditor;
+use Plugins\G7\Builder\Support\PageInvalidator;
+use Plugins\G7\Builder\Support\PageKeys;
+use Plugins\G7\Builder\View\PageCache;
+
+/*
+ * 2a 명령서 5-1(C1) — 페이지 키 `embed-<이름>`·묶음 기록(`builder_pages` 의 `meta` 줄)·상한·접근 판정·키별 이력.
+ * 메모리 DB 가짜(tests/stubs/DbStubs.php) 위에서 실제 저장소 클래스를 돌린다. 가짜 구성만 쓴다.
+ */
+
+require_once dirname(__DIR__).'/stubs/FrameworkStubs.php';
+require_once dirname(__DIR__).'/stubs/DbStubs.php';
+
+T::case('2a 5-1 키 검사기 — 받는 키(경계값 포함)', function (): void {
+    foreach (['home', 'embed-a', 'embed-0', 'embed-a-b', 'embed-a1-b2-c3', 'embed-'.str_repeat('a', 32), 'embed-'.str_repeat('9', 32)] as $k) {
+        T::same(true, PageKeys::isValid($k), '받음: '.$k);
+    }
+    T::same(38, strlen('embed-'.str_repeat('a', 32)), '가장 긴 키 38자(표 칸 40자 안)');
+});
+
+T::case('2a 5-1 키 검사기 — 거부(대문자·빈 값·embed- 만·33자·한글·% 인코딩·하이픈 규칙·공백·다른 타입)', function (): void {
+    $bad = ['', 'embed-', 'embed-'.str_repeat('a', 33), 'Embed-a', 'embed-A', 'EMBED-a', 'HOME', 'Home', 'home ', ' home',
+        'embed-a_b', 'embed-한글', 'embed-ab한', 'embed-%2D', 'embed-a%2Db', 'embed%2Da', 'embed--a', 'embed-a-', 'embed--', 'embed-a--b', '-embed-a',
+        ' embed-a', 'embed-a ', "embed-a\n", "embed-a\0", 'embed-a/b', 'embed-a.b', 'embed-a:b', 'embedded-a', 'embed', 'em-a', 'page-a'];
+    foreach ($bad as $k) {
+        T::same(false, PageKeys::isValid($k), '거부: '.json_encode($k));
+    }
+    foreach ([null, 1, 0, true, ['embed-a'], 1.5] as $k) {
+        T::same(false, PageKeys::isValid($k), '거부(타입): '.json_encode($k));
+    }
+    T::same(false, PageKeys::isEmbed('home'), '홈은 묶음 키가 아님');
+    T::same(false, PageKeys::isHome('embed-home'), 'embed-home 은 홈이 아님');
+    T::same(true, PageKeys::isValid('embed-home'), 'embed-home 은 묶음 키로서 형식이 맞음(홈과 섞이지 않음)');
+});
+
+T::case('2a 5-1 키 검사기 — 0.6.x 판정(isAllowed = 홈만)·이름 ↔ 키', function (): void {
+    T::same(true, PageKeys::isAllowed('home'), '홈');
+    T::same(false, PageKeys::isAllowed('embed-a'), '묶음 키는 0.6.x 판정 밖');
+    T::same('embed-probe', PageKeys::embedKey('probe'), '이름 → 키');
+    T::same(null, PageKeys::embedKey('Probe'), '틀린 이름 → null');
+    T::same('probe', PageKeys::name('embed-probe'), '키 → 이름');
+    T::same(null, PageKeys::name('home'), '홈 → 이름 없음');
+});
+
+T::case('2a 5-1 라우트 제약 — 관리자 7곳은 PageKeys::ROUTE_PATTERN, 공개는 홈(C3 전), 모양만 거른다', function (): void {
+    $routes = (string) file_get_contents(dirname(__DIR__, 2).'/src/routes/api.php');
+    T::same(7, substr_count($routes, "->where('page', '".PageKeys::ROUTE_PATTERN."')"), '관리자 페이지 라우트 7곳');
+    $re = '#^(?:'.PageKeys::ROUTE_PATTERN.')$#';
+    foreach (['home', 'embed-a', 'embed-'.str_repeat('z', 32), 'embed--a'] as $k) {
+        T::same(1, preg_match($re, $k), '라우트 통과: '.$k);
+    }
+    foreach (['Home', 'embed-A', 'embed-'.str_repeat('z', 33), 'embed-', 'embed-한', 'other', 'embed-a_b'] as $k) {
+        T::same(0, preg_match($re, $k), '라우트 불일치: '.$k);
+    }
+    T::same(false, PageKeys::isValid('embed--a'), '라우트를 지난 연속 하이픈은 검사기가 거부');
+});
+
+/** 메모리 DB 를 비우고 저장소를 준다 */
+function g7b_bundles(): BundleStore
+{
+    G7bDb::reset();
+
+    return new BundleStore;
+}
+
+T::case('2a 5-1 묶음 기록 — 만들기·있음·같은 이름·형식 틀림·홈', function (): void {
+    $b = g7b_bundles();
+    T::same('created', $b->create('embed-a', '가', 1), '만듦');
+    T::same(true, $b->exists('embed-a'), '있음');
+    T::same('exists', $b->create('embed-a', '나', 1), '같은 이름 거부');
+    T::same('가', $b->label('embed-a'), '같은 이름 요청이 표시 이름을 바꾸지 않음');
+    T::same('invalid', $b->create('home', '홈', 1), '홈은 묶음으로 만들 수 없음');
+    T::same('invalid', $b->create('embed-A', 'x', 1), '대문자 거부');
+    T::same('invalid', $b->create('embed--a', 'x', 1), '연속 하이픈 거부');
+    T::same(false, $b->exists('embed-b'), '없는 묶음');
+    T::same(false, $b->exists('home'), '홈에는 기록 줄이 없음');
+    T::same(1, $b->count(), '묶음 1개');
+    $meta = G7bDb::$tables['builder_pages'][0];
+    T::same(['embed-a', 'meta', 0, '{"label":"가"}'], [$meta['page_key'], $meta['status'], $meta['revision'], $meta['config']], '기록 줄 모양');
+    T::same(null, (new PageStore)->find('embed-a', PageStore::STATUS_DRAFT), '기록 줄은 초안으로 읽히지 않음');
+    T::same(null, (new PageStore)->find('embed-a', PageStore::STATUS_PUBLISHED), '기록 줄은 게시본으로 읽히지 않음');
+});
+
+T::case('2a 5-1 묶음 상한 50(서버 검사)', function (): void {
+    $b = g7b_bundles();
+    for ($i = 1; $i <= BundleStore::MAX_BUNDLES; $i++) {
+        $b->create('embed-n'.$i, 'n'.$i, null);
+    }
+    T::same(50, $b->count(), '50개');
+    T::same('limit', $b->create('embed-n51', 'n51', null), '51번째 거부');
+    T::same(false, $b->exists('embed-n51'), '만들어지지 않음');
+    T::same('exists', $b->create('embed-n7', 'x', null), '상한에서도 같은 이름은 「있음」');
+});
+
+T::case('2a 5-1 접근 판정 — 홈은 늘, 묶음은 있을 때만', function (): void {
+    $b = g7b_bundles();
+    $b->create('embed-a', 'a', null);
+    $access = new PageAccess($b);
+    T::same(true, $access->known('home'), '홈');
+    T::same(true, $access->known('embed-a'), '있는 묶음');
+    T::same(false, $access->known('embed-b'), '없는 묶음');
+    T::same(false, $access->known('embed-A'), '형식 틀림');
+    T::same(false, $access->known(null), '빈 값');
+    G7bDb::$tables['builder_pages'] = [];
+    T::same(true, $access->known('home'), '표가 비어도 홈');
+});
+
+T::case('2a 5-1 이력·판 번호는 키마다 따로(상한 10 도 키마다)', function (): void {
+    g7b_bundles();
+    \Illuminate\Support\Facades\Cache::$store = [];
+    $store = new PageStore;
+    $editor = new PageEditor($store, new PageSanitizer(BlockRegistry::defaults()), new PageInvalidator(new PageCache));
+    $doc = static fn (string $t): array => ['_meta' => ['version' => 1], 'sections' => [['id' => 's', 'columns' => [['id' => 'c', 'blocks' => [['id' => 'b', 'type' => 'text', 'props' => ['title' => $t]]]]]]]];
+    for ($i = 1; $i <= 12; $i++) {
+        $editor->saveDraft('embed-a', $doc('a'.$i), 1);
+        $editor->publish('embed-a', 1);
+    }
+    $editor->saveDraft('home', $doc('h'), 1);
+    T::same(1, $editor->publish('home', 1)['revision'], '홈 판 번호는 1부터(묶음과 섞이지 않음)');
+    T::same(10, $store->historyCount('embed-a'), '묶음 이력 10(상한)');
+    T::same(0, $store->historyCount('home'), '홈 이력 0');
+    T::same(12, $store->find('embed-a', PageStore::STATUS_PUBLISHED)['revision'], '묶음 판 12');
+});
+
+T::case('2a 5-1 관리자 컨트롤러 — 모든 페이지 동작이 접근 판정을 먼저(같은 404)', function (): void {
+    $src = (string) file_get_contents(dirname(__DIR__, 2).'/src/Http/Controllers/Admin/PageAdminController.php');
+    T::same(7, substr_count($src, 'if (! $this->access->known($page)) {'), '페이지 동작 7곳');
+    T::same(1, substr_count($src, "'messages.bundle_not_found', 404"), '형식 틀림·없는 묶음 = 같은 404');
+});
