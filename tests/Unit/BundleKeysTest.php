@@ -49,9 +49,10 @@ T::case('2a 5-1 키 검사기 — 0.6.x 판정(isAllowed = 홈만)·이름 ↔ �
     T::same(null, PageKeys::name('home'), '홈 → 이름 없음');
 });
 
-T::case('2a 5-1 라우트 제약 — 관리자 7곳은 PageKeys::ROUTE_PATTERN, 공개는 홈(C3 전), 모양만 거른다', function (): void {
+T::case('2a 5-1 라우트 제약 — 페이지 라우트 8곳(공개 1·관리자 7, C3 부터 공개 포함)은 PageKeys::ROUTE_PATTERN, 모양만 거른다', function (): void {
     $routes = (string) file_get_contents(dirname(__DIR__, 2).'/src/routes/api.php');
-    T::same(7, substr_count($routes, "->where('page', '".PageKeys::ROUTE_PATTERN."')"), '관리자 페이지 라우트 7곳');
+    T::same(8, substr_count($routes, "->where('page', '".PageKeys::ROUTE_PATTERN."')"), '페이지 라우트 8곳');
+    T::same(0, substr_count($routes, "->where('page', 'home')"), '홈만 받는 제약 없음');
     $re = '#^(?:'.PageKeys::ROUTE_PATTERN.')$#';
     foreach (['home', 'embed-a', 'embed-'.str_repeat('z', 32), 'embed--a'] as $k) {
         T::same(1, preg_match($re, $k), '라우트 통과: '.$k);
