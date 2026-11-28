@@ -66,10 +66,15 @@ class BundleAdminController extends AdminBaseController
 
         try {
             $result = $this->bundles->create($key, $label, $this->userId($request));
-            // 같은 이름을 지웠다 다시 만들 때 옛 화면 포인터가 남지 않게(판 번호가 1부터 다시 쓰인다)
-            $cache->forget($key);
         } catch (Throwable $e) {
             return $this->writeFailed('bundle create failed', $e);
+        }
+
+        try {
+            // 같은 이름을 지웠다 다시 만들 때 옛 화면 포인터가 남지 않게(판 번호가 1부터 다시 쓰인다) — 실패해도 만들기는 성공
+            $cache->forget($key);
+        } catch (Throwable $e) {
+            SafeLog::warning('bundle cache cleanup failed', $e);
         }
 
         return match ($result) {
