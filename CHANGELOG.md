@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.7.0] - Unreleased (2a)
+
+Groundwork for placing builder blocks inside regular pages. Bundles are not placed into page bodies yet — that comes in the next step of 0.7.0.
+
+### Added
+- Block bundles: page keys `embed-<name>` next to `home`. A name is 1–32 lowercase letters and digits joined by single hyphens (no leading, trailing or double hyphens); other forms are rejected, not rewritten. Up to 50 bundles. Each bundle has its own draft, published layout and history (latest 10).
+- Admin screen: a "Block bundles" panel with the bundle list (home first, then bundles by name — display name, published state, last publish time), create (name and display name), delete (engine confirmation dialog), "Copy code" for the page code `[빌더페이지내용:<name>]`, and "Edit", which opens the bundle in the same editor. A note explains that restoring a page to an older version still shows the current published blocks.
+- A bundle name cannot be changed after it is created. The display name (1–50 characters, no line breaks or control characters) can be changed and is escaped on output.
+- Public data API `GET /api/plugins/g7-builder/pages/embed-<name>` returns the published layout only; `draft` and `preset` are ignored. An unknown name and a bundle without a published layout return the same empty response.
+- Admin API `admin/bundles`: list, create, change display name, delete. Permission is the existing `g7-builder.pages.manage`.
+- Artisan: `--page=embed-<name>` for `page-import` (creates the bundle when needed, `--label`), `page-export`, `page-publish` and `page-clear`. New `page-delete --page=embed-<name>` reports by default and deletes only with `--apply`. `import-home-widgets` stays home-only.
+
+### Changed
+- The search-bot home cache is cleared only when the home layout is published (publishing a bundle does not touch it).
+- The publish confirmation text no longer mentions the home page.
+- `composer.json` version now matches the plugin version.
+
 ## [0.6.3] - 2026-11-28 — First public release
 
 First public release. Requires Gnuboard7 core 7.2.0 or later and the board module `sirsoft-board` 1.1.2 or later.

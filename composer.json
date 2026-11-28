@@ -2,7 +2,7 @@
     "name": "plugins/g7-builder",
     "description": "Block builder for the Gnuboard7 home page — sections, columns and blocks from a published JSON layout.",
     "type": "library",
-    "version": "0.1.0",
+    "version": "0.7.0",
     "license": "MIT",
     "authors": [
         {
