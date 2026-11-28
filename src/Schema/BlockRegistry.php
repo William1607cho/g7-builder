@@ -1,0 +1,93 @@
+<?php
+
+namespace Plugins\G7\Builder\Schema;
+
+use InvalidArgumentException;
+use Plugins\G7\Builder\Schema\Blocks\BlockType;
+use Plugins\G7\Builder\Schema\Blocks\ButtonBlock;
+use Plugins\G7\Builder\Schema\Blocks\GalleryBlock;
+use Plugins\G7\Builder\Schema\Blocks\GridBlock;
+use Plugins\G7\Builder\Schema\Blocks\HeroBlock;
+use Plugins\G7\Builder\Schema\Blocks\HtmlBlock;
+use Plugins\G7\Builder\Schema\Blocks\ImageBlock;
+use Plugins\G7\Builder\Schema\Blocks\PopularBlock;
+use Plugins\G7\Builder\Schema\Blocks\RecentBlock;
+use Plugins\G7\Builder\Schema\Blocks\SpacerBlock;
+use Plugins\G7\Builder\Schema\Blocks\TextBlock;
+use Plugins\G7\Builder\Schema\Blocks\TickerBlock;
+use Plugins\G7\Builder\Schema\Blocks\WebzineBlock;
+
+/**
+ * 블록 등록부 — 종류 이름 → 블록 선언.
+ *
+ * 새 블록은 `Schema/Blocks/` 에 파일 하나를 만들고 {@see defaults()} 에 한 줄 더한다.
+ */
+final class BlockRegistry
+{
+    /** @var array<string, BlockType> */
+    private array $types = [];
+
+    /**
+     * @param  iterable<BlockType>  $types
+     */
+    public function __construct(iterable $types)
+    {
+        foreach ($types as $type) {
+            $name = $type->type();
+
+            if (preg_match('/^[a-z][a-z0-9_]{0,31}$/', $name) !== 1) {
+                throw new InvalidArgumentException('블록 종류 이름 형식이 틀렸습니다: '.$name);
+            }
+
+            if (isset($this->types[$name])) {
+                throw new InvalidArgumentException('블록 종류가 겹칩니다: '.$name);
+            }
+
+            $this->types[$name] = $type;
+        }
+    }
+
+    /**
+     * 이 판의 기본 등록부.
+     */
+    public static function defaults(): self
+    {
+        return new self([
+            new TextBlock,
+            new RecentBlock,
+            new PopularBlock,
+            new TickerBlock,
+            new HtmlBlock,
+            new GalleryBlock,
+            new WebzineBlock,
+            // 1d-1 랜딩 블록
+            new SpacerBlock,
+            new ButtonBlock,
+            new ImageBlock,
+            new GridBlock,
+            new HeroBlock,
+        ]);
+    }
+
+    public function has(string $type): bool
+    {
+        return isset($this->types[$type]);
+    }
+
+    public function get(string $type): BlockType
+    {
+        if (! isset($this->types[$type])) {
+            throw new InvalidArgumentException('등록되지 않은 블록 종류입니다: '.$type);
+        }
+
+        return $this->types[$type];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function names(): array
+    {
+        return array_keys($this->types);
+    }
+}

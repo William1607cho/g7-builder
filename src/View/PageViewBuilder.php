@@ -1,0 +1,134 @@
+<?php
+
+namespace Plugins\G7\Builder\View;
+
+use Plugins\G7\Builder\Schema\BlockRegistry;
+use Plugins\G7\Builder\Schema\Contrast;
+use Plugins\G7\Builder\Schema\SectionSettings;
+
+/**
+ * 정제된 구성 → 화면 데이터(뼈대) — 순수 함수(HTTP·DB 없음).
+ *
+ * 사람 화면(overlay 데이터 소스)과 봇 화면(`core.seo.filter_context`)이 같은 결과를 받는다.
+ * 순서·클래스 문자열·CSS 변수 값을 여기서 모두 정해 보낸다. 레이아웃 식은 표시에만 쓴다.
+ *
+ * 결과 모양:
+ *   { has_sections, revision,
+ *     sections: [ { id, testid, row_class, row_mobile_class, row_desktop_class, grid_class, grid_mobile_class,
+ *                   vars: { cols, accent },
+ *                   cols: [ { id, blocks: [ { id, type, …블록 화면 데이터 } ] } ] } ] }
+ *
+ * 게시판 글을 쓰는 블록(1c)은 여기서 `_data`(정제된 입력)만 남기고, 글 목록은 요청마다
+ * {@see BlockDataService} 가 채운 뒤 `_data` 를 지운다. 이 결과(뼈대)는 사용자와 무관해 판 단위로 캐시한다.
+ *
+ * 섹션에 배경색이 있으면 그 섹션 블록의 글자 색은 배경 대비로 고른다({@see Contrast}).
+ *
+ * 봇 렌더러는 객체 `style` 을 내보내지 않는다(1a T1). 그래서 열 수·배경은 CSS 변수(사람 화면 React style)로만
+ * 넘기고, 클래스에는 변수의 대체값을 적어 봇 화면은 1열·투명 배경으로 보이게 한다.
+ *
+ * 1c 구조: 옛 「안쪽 감싸개 + 열 격자」 두 단을 격자 한 단으로 합쳤다(블록 노드에 깊이를 남기려고 — 확장 깊이 상한 10).
+ * 배경이 없으면 격자에 안쪽 여백을 두지 않아 블록 바깥 경계가 home-widgets 칸과 같은 자리에 온다.
+ */
+final class PageViewBuilder
+{
+    private const GRID_BASE = 'gbuilder:grid gbuilder:items-start gbuilder:grid-cols-[repeat(var(--gbuilder-cols,1),minmax(0,1fr))]';
+
+    private const GRID_MOBILE_BASE = 'gbuilder:grid gbuilder:items-start gbuilder:grid-cols-1';
+
+    /** 배경 있음: 색 상자(안쪽 여백·둥근 모서리) */
+    private const GRID_ACCENT = 'gbuilder:gap-6 gbuilder:p-4 gbuilder:rounded-lg gbuilder:bg-[color:var(--gbuilder-accent,transparent)]';
+
+    private const GRID_ACCENT_MOBILE = 'gbuilder:gap-4 gbuilder:p-4 gbuilder:rounded-lg gbuilder:bg-[color:var(--gbuilder-accent,transparent)]';
+
+    /** 배경 없음: 칸 사이만(home-widgets 섹션 칸 사이 1.5rem 과 같다) */
+    private const GRID_PLAIN = 'gbuilder:gap-6';
+
+    private const GRID_PLAIN_MOBILE = 'gbuilder:gap-4';
+
+    public function __construct(private readonly BlockRegistry $blocks) {}
+
+    /**
+     * 게시본이 없을 때의 화면 데이터.
+     *
+     * @return array{has_sections: false, revision: int, sections: list<never>}
+     */
+    public static function empty(): array
+    {
+        return ['has_sections' => false, 'revision' => 0, 'sections' => []];
+    }
+
+    /**
+     * @param  array<string, mixed>  $config  {@see \Plugins\G7\Builder\Schema\PageSanitizer} 가 정제한 구성
+     * @param  int  $revision  게시 판 번호
+     * @return array<string, mixed>
+     */
+    public function build(array $config, int $revision): array
+    {
+        $sections = [];
+
+        foreach ($config['sections'] ?? [] as $section) {
+            $sections[] = $this->section($section);
+        }
+
+        return [
+            'has_sections' => $sections !== [],
+            'revision' => $revision,
+            'sections' => $sections,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $section
+     * @return array<string, mixed>
+     */
+    private function section(array $section): array
+    {
+        $settings = $section['settings'] ?? [];
+        $padding = SectionSettings::PADDING[$settings['padding'] ?? ''] ?? SectionSettings::PADDING[SectionSettings::DEFAULT_PADDING];
+        $widthKey = isset(SectionSettings::WIDTH[$settings['width'] ?? '']) ? $settings['width'] : SectionSettings::DEFAULT_WIDTH;
+        $row = SectionSettings::WIDTH[$widthKey].' '.$padding;
+        $rowDesktop = SectionSettings::WIDTH_DESKTOP[$widthKey].' '.$padding;
+        $accent = is_string($settings['background'] ?? null) ? $settings['background'] : '';
+        $tone = Contrast::toneFor($accent);
+        $columns = [];
+
+        foreach ($section['columns'] ?? [] as $column) {
+            $blocks = [];
+
+            foreach ($column['blocks'] ?? [] as $block) {
+                if (! $this->blocks->has((string) ($block['type'] ?? ''))) {
+                    continue;
+                }
+
+                $blocks[] = [
+                    'id' => (string) $block['id'],
+                    'type' => (string) $block['type'],
+                ] + $this->blocks->get((string) $block['type'])->view($block['props'] ?? [], $tone);
+            }
+
+            $columns[] = [
+                'id' => (string) ($column['id'] ?? ''),
+                'blocks' => $blocks,
+            ];
+        }
+
+        $id = (string) ($section['id'] ?? '');
+        $hasAccent = $accent !== '';
+
+        return [
+            'id' => $id,
+            'testid' => 'gbuilder-sec-'.$id,
+            'row_class' => $row,
+            // 모바일 구간 값은 기본 클래스를 통째로 바꾼다(엔진 responsive 규칙) — 숨김이면 숨김 클래스만.
+            'row_mobile_class' => ! empty($settings['hide_mobile']) ? 'gbuilder:hidden' : $row,
+            'row_desktop_class' => $rowDesktop,
+            'grid_class' => self::GRID_BASE.' '.($hasAccent ? self::GRID_ACCENT : self::GRID_PLAIN),
+            'grid_mobile_class' => self::GRID_MOBILE_BASE.' '.($hasAccent ? self::GRID_ACCENT_MOBILE : self::GRID_PLAIN_MOBILE),
+            'vars' => [
+                'cols' => (string) count($columns),
+                'accent' => $accent,
+            ],
+            'cols' => $columns,
+        ];
+    }
+}

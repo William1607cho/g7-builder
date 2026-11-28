@@ -1,0 +1,274 @@
+{
+    "id": "landing",
+    "name": "상업 랜딩형",
+    "description": "이미지 히어로·기능 소개 격자·행동 유도 버튼으로 서비스를 소개하는 구성",
+    "thumbnail": "/api/plugins/assets/g7-builder/resources/presets/img/thumb-landing.svg",
+    "page": {
+        "_meta": {
+            "version": 1
+        },
+        "sections": [
+            {
+                "id": "s1",
+                "settings": {
+                    "background": "",
+                    "padding": "sm",
+                    "width": "full",
+                    "hide_mobile": false
+                },
+                "columns": [
+                    {
+                        "id": "s1c1",
+                        "width": 1,
+                        "blocks": [
+                            {
+                                "id": "s1b1",
+                                "type": "hero",
+                                "props": {
+                                    "eyebrow": "새로운 시작",
+                                    "title": "일을 더 가볍게 만드는 도구",
+                                    "subtitle": "필요한 기능을 한곳에 모아 누구나 쉽게 쓸 수 있도록 준비했습니다.",
+                                    "buttons": [
+                                        {
+                                            "label": "기능 살펴보기",
+                                            "href": "#features",
+                                            "new_tab": false,
+                                            "style": "fill",
+                                            "size": "lg",
+                                            "icon": "bolt",
+                                            "icon_pos": "before"
+                                        },
+                                        {
+                                            "label": "자세히 알아보기",
+                                            "href": "#about",
+                                            "new_tab": false,
+                                            "style": "outline",
+                                            "size": "lg",
+                                            "icon": "",
+                                            "icon_pos": "before"
+                                        }
+                                    ],
+                                    "heading": "h1",
+                                    "align": "center",
+                                    "height": "lg",
+                                    "background": "image",
+                                    "bg_color": "",
+                                    "bg_image": "/api/plugins/assets/g7-builder/resources/presets/img/landing-hero.svg",
+                                    "overlay": "60"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "s2",
+                "settings": {
+                    "background": "",
+                    "padding": "lg",
+                    "width": "content",
+                    "hide_mobile": false
+                },
+                "columns": [
+                    {
+                        "id": "s2c1",
+                        "width": 1,
+                        "blocks": [
+                            {
+                                "id": "s2b1",
+                                "type": "text",
+                                "props": {
+                                    "title": "주요 기능",
+                                    "body": "자주 쓰는 일을 몇 번의 선택으로 끝낼 수 있습니다.",
+                                    "size": "lg",
+                                    "align": "center"
+                                }
+                            },
+                            {
+                                "id": "s2b2",
+                                "type": "grid",
+                                "props": {
+                                    "items": [
+                                        {
+                                            "icon": "bolt",
+                                            "title": "빠른 설정",
+                                            "body": "처음 쓰는 사람도 몇 분 안에 준비를 마칠 수 있습니다.",
+                                            "href": ""
+                                        },
+                                        {
+                                            "icon": "lock",
+                                            "title": "안전한 연결",
+                                            "body": "허용된 주소만 연결해 예상하지 못한 이동을 막습니다.",
+                                            "href": ""
+                                        },
+                                        {
+                                            "icon": "images",
+                                            "title": "이미지 정리",
+                                            "body": "사진과 그림을 보기 좋은 격자로 보여 줍니다.",
+                                            "href": ""
+                                        },
+                                        {
+                                            "icon": "chart-line",
+                                            "title": "흐름 한눈에",
+                                            "body": "새 글과 인기 글의 흐름을 한 화면에서 확인합니다.",
+                                            "href": ""
+                                        },
+                                        {
+                                            "icon": "users",
+                                            "title": "함께 쓰는 공간",
+                                            "body": "여러 사람이 같은 화면을 보며 의견을 나눕니다.",
+                                            "href": ""
+                                        },
+                                        {
+                                            "icon": "gear",
+                                            "title": "쉬운 관리",
+                                            "body": "관리 화면에서 순서와 모양을 바로 바꿀 수 있습니다.",
+                                            "href": ""
+                                        }
+                                    ],
+                                    "cols": "3",
+                                    "cols_mobile": "1",
+                                    "style": "card"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "s3",
+                "settings": {
+                    "background": "",
+                    "padding": "md",
+                    "width": "content",
+                    "hide_mobile": false
+                },
+                "columns": [
+                    {
+                        "id": "s3c1",
+                        "width": 1,
+                        "blocks": [
+                            {
+                                "id": "s3b1",
+                                "type": "image",
+                                "props": {
+                                    "src": "/api/plugins/assets/g7-builder/resources/presets/img/landing-feature.svg",
+                                    "alt": "운영 화면을 그린 예시 이미지",
+                                    "decorative": false,
+                                    "caption": "",
+                                    "href": "",
+                                    "fit": "contain",
+                                    "radius": "lg",
+                                    "align": "center",
+                                    "max_width": "full"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "s3c2",
+                        "width": 1,
+                        "blocks": [
+                            {
+                                "id": "s3b2",
+                                "type": "text",
+                                "props": {
+                                    "title": "한눈에 보는 운영 화면",
+                                    "body": "필요한 정보만 골라 담은 화면으로 오늘 할 일을 빠르게 정리하세요.\n복잡한 설정 없이 바로 시작할 수 있습니다.",
+                                    "size": "md",
+                                    "align": "left"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "s4",
+                "settings": {
+                    "background": "#312e81",
+                    "padding": "lg",
+                    "width": "content",
+                    "hide_mobile": false
+                },
+                "columns": [
+                    {
+                        "id": "s4c1",
+                        "width": 1,
+                        "blocks": [
+                            {
+                                "id": "s4b1",
+                                "type": "text",
+                                "props": {
+                                    "title": "지금 바로 시작해 보세요",
+                                    "body": "궁금한 점은 공지 게시판에서 먼저 확인할 수 있습니다.",
+                                    "size": "lg",
+                                    "align": "center"
+                                }
+                            },
+                            {
+                                "id": "s4b2",
+                                "type": "button",
+                                "props": {
+                                    "buttons": [
+                                        {
+                                            "label": "공지 보기",
+                                            "href": "/boards/notice",
+                                            "new_tab": false,
+                                            "style": "fill",
+                                            "size": "lg",
+                                            "icon": "",
+                                            "icon_pos": "before"
+                                        },
+                                        {
+                                            "label": "처음으로",
+                                            "href": "/",
+                                            "new_tab": false,
+                                            "style": "outline",
+                                            "size": "lg",
+                                            "icon": "",
+                                            "icon_pos": "before"
+                                        }
+                                    ],
+                                    "align": "center",
+                                    "stack_mobile": true
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "s5",
+                "settings": {
+                    "background": "",
+                    "padding": "md",
+                    "width": "content",
+                    "hide_mobile": false
+                },
+                "columns": [
+                    {
+                        "id": "s5c1",
+                        "width": 1,
+                        "blocks": [
+                            {
+                                "id": "s5b1",
+                                "type": "recent",
+                                "props": {
+                                    "title": "새 소식",
+                                    "icon": "bell",
+                                    "boards": {
+                                        "mode": "only",
+                                        "ids": [],
+                                        "slug": "notice"
+                                    },
+                                    "limit": 5
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

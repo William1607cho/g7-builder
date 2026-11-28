@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450" role="img" aria-label="예시 이미지 2">
+  <defs>
+    <linearGradient id="p2" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#134e4a"/>
+      <stop offset="1" stop-color="#5eead4"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#p2)"/>
+  <g fill="#ffffff">
+    <rect x="70" y="90" width="140" height="140" rx="20" fill-opacity="0.25"/>
+    <rect x="230" y="90" width="140" height="140" rx="70" fill-opacity="0.35"/>
+    <rect x="390" y="90" width="140" height="140" rx="20" fill-opacity="0.2"/>
+    <rect x="70" y="250" width="300" height="120" rx="20" fill-opacity="0.15"/>
+    <rect x="390" y="250" width="140" height="120" rx="20" fill-opacity="0.3"/>
+  </g>
+  <text x="300" y="420" text-anchor="middle" font-family="sans-serif" font-size="26" fill="#f0fdfa">예시 이미지 2</text>
+</svg>

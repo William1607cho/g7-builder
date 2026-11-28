@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450" role="img" aria-label="예시 이미지 1">
+  <defs>
+    <linearGradient id="p1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fde68a"/>
+      <stop offset="1" stop-color="#f97316"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#p1)"/>
+  <circle cx="420" cy="150" r="90" fill="#ffffff" fill-opacity="0.35"/>
+  <path d="M0 360 L160 220 L280 320 L380 250 L600 400 L600 450 L0 450 Z" fill="#7c2d12" fill-opacity="0.55"/>
+  <path d="M0 400 L200 300 L340 380 L600 330 L600 450 L0 450 Z" fill="#431407" fill-opacity="0.5"/>
+  <text x="300" y="60" text-anchor="middle" font-family="sans-serif" font-size="26" fill="#431407">예시 이미지 1</text>
+</svg>

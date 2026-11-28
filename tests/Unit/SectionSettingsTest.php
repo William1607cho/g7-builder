@@ -1,0 +1,77 @@
+<?php
+
+use Plugins\G7\Builder\Schema\BlockRegistry;
+use Plugins\G7\Builder\Schema\FieldSanitizer;
+use Plugins\G7\Builder\Schema\PageSanitizer;
+use Plugins\G7\Builder\Schema\SectionSettings;
+
+/** 1b-2 섹션 설정 정제(4-5)와 1b-1 데이터 호환 */
+function g7b_settings(mixed $in): array
+{
+    return FieldSanitizer::sanitizeAll(SectionSettings::fields(), $in);
+}
+
+T::case('섹션 설정 — 칸 넷과 기본값', function (): void {
+    T::same(['background', 'padding', 'width', 'hide_mobile'], array_keys(SectionSettings::fields()), '칸 이름·순서');
+    T::same(['background' => '', 'padding' => 'md', 'width' => 'content', 'hide_mobile' => false], g7b_settings([]), '빈 입력은 기본값');
+    T::same(['background' => '', 'padding' => 'md', 'width' => 'content', 'hide_mobile' => false], g7b_settings('x'), '객체가 아니면 기본값');
+});
+
+T::case('섹션 설정 — 배경색은 #rrggbb 또는 없음', function (): void {
+    T::same('#0a1b2c', g7b_settings(['background' => '#0A1B2C'])['background'], '대문자 → 소문자');
+    T::same('', g7b_settings(['background' => ''])['background'], '빈 값 = 없음');
+
+    foreach (['red', '#fff', '#12345', '#1234567', 'rgb(1,2,3)', '#gg0000', ' #123456', 12, null, true] as $bad) {
+        T::same('', g7b_settings(['background' => $bad])['background'], '형식 밖 → 없음: '.var_export($bad, true));
+    }
+});
+
+T::case('섹션 설정 — 여백 none·sm·md·lg, 폭 content·full, 모바일 숨김 bool', function (): void {
+    foreach (['none', 'sm', 'md', 'lg'] as $p) {
+        T::same($p, g7b_settings(['padding' => $p])['padding'], "여백 {$p}");
+    }
+
+    T::same('md', g7b_settings(['padding' => 'xl'])['padding'], '여백 밖 값 → md');
+    T::same('content', g7b_settings(['width' => 'content'])['width'], '폭 content');
+    T::same('full', g7b_settings(['width' => 'full'])['width'], '폭 full');
+    T::same('content', g7b_settings(['width' => 'huge'])['width'], '폭 밖 값 → content');
+    T::same(true, g7b_settings(['hide_mobile' => true])['hide_mobile'], '숨김 true');
+    T::same(false, g7b_settings(['hide_mobile' => 'true'])['hide_mobile'], '문자열 true 는 bool 아님 → false');
+    T::same(false, g7b_settings(['hide_mobile' => 1])['hide_mobile'], '정수 1 은 bool 아님 → false');
+});
+
+T::case('1b-1 데이터 호환 — 판 1 유지, 옛 폭 값은 content, 없는 키는 기본값', function (): void {
+    // 1b-1 시험 구성(단계 E 게시본)과 같은 모양
+    $old = [
+        '_meta' => ['version' => 1],
+        'sections' => [
+            ['id' => 't1hero', 'settings' => ['padding' => 'md', 'width' => 'normal'], 'columns' => [
+                ['id' => 't1c1', 'blocks' => [['id' => 't1b1', 'type' => 'text', 'props' => ['title' => 'GBT1HEROTITLE', 'body' => "첫 줄\n둘째 줄", 'size' => 'lg', 'align' => 'center']]]],
+            ]],
+            ['id' => 't2three', 'settings' => ['background' => '#cf5730', 'padding' => 'sm', 'width' => 'wide'], 'columns' => [
+                ['id' => 't2c1', 'blocks' => [['id' => 't2b1', 'type' => 'text', 'props' => ['title' => 'A']]]],
+                ['id' => 't2c2', 'blocks' => []],
+                ['id' => 't2c3', 'width' => 2, 'blocks' => []],
+            ]],
+            ['id' => 'nosettings', 'columns' => [['blocks' => []]]],
+            ['id' => 'narrowfull', 'settings' => ['width' => 'narrow'], 'columns' => [['blocks' => []]]],
+            ['id' => 'keepfull', 'settings' => ['width' => 'full', 'hide_mobile' => true], 'columns' => [['blocks' => []]]],
+        ],
+    ];
+    $r = (new PageSanitizer(BlockRegistry::defaults()))->sanitize($old);
+
+    T::true($r->ok, '정제 성공(거부 아님)');
+    T::same(['version' => 1], $r->config['_meta'], '판 번호 1 유지');
+    T::same([], $r->notes, '경고 없음(옛 폭 값도 허용 목록 밖 값으로 조용히 기본값)');
+    $s = $r->config['sections'];
+    T::same(['background' => '', 'padding' => 'md', 'width' => 'content', 'hide_mobile' => false], $s[0]['settings'], 'normal → content, 없는 키 기본값');
+    T::same(['background' => '#cf5730', 'padding' => 'sm', 'width' => 'content', 'hide_mobile' => false], $s[1]['settings'], 'wide → content, 배경 유지');
+    T::same(['background' => '', 'padding' => 'md', 'width' => 'content', 'hide_mobile' => false], $s[2]['settings'], 'settings 없음 → 기본값');
+    T::same('content', $s[3]['settings']['width'], 'narrow → content');
+    T::same(['background' => '', 'padding' => 'md', 'width' => 'full', 'hide_mobile' => true], $s[4]['settings'], 'full·숨김 유지');
+    T::same(2, $s[1]['columns'][2]['width'], '열 폭 값 유지');
+    T::same('GBT1HEROTITLE', $s[0]['columns'][0]['blocks'][0]['props']['title'], '블록 내용 유지');
+
+    $again = (new PageSanitizer(BlockRegistry::defaults()))->sanitize($r->config);
+    T::same($r->config, $again->config, '정제 결과를 다시 정제해도 같다(멱등)');
+});

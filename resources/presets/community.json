@@ -1,0 +1,171 @@
+{
+    "id": "community",
+    "name": "커뮤니티형",
+    "description": "공지 티커와 최근·인기 게시물, 갤러리·웹진 최근글을 한 화면에 모은 구성",
+    "thumbnail": "/api/plugins/assets/g7-builder/resources/presets/img/thumb-community.svg",
+    "page": {
+        "_meta": {
+            "version": 1
+        },
+        "sections": [
+            {
+                "id": "s1",
+                "settings": {
+                    "background": "",
+                    "padding": "sm",
+                    "width": "content",
+                    "hide_mobile": false
+                },
+                "columns": [
+                    {
+                        "id": "s1c1",
+                        "width": 1,
+                        "blocks": [
+                            {
+                                "id": "s1b1",
+                                "type": "hero",
+                                "props": {
+                                    "eyebrow": "",
+                                    "title": "함께 이야기하는 공간",
+                                    "subtitle": "새 소식과 많이 읽은 글을 한곳에서 확인하세요.",
+                                    "buttons": [],
+                                    "heading": "h1",
+                                    "align": "left",
+                                    "height": "auto",
+                                    "background": "none",
+                                    "bg_color": "",
+                                    "bg_image": "",
+                                    "overlay": "60"
+                                }
+                            },
+                            {
+                                "id": "s1b2",
+                                "type": "ticker",
+                                "props": {
+                                    "title": "공지",
+                                    "icon": "bullhorn",
+                                    "boards": {
+                                        "mode": "only",
+                                        "ids": [],
+                                        "slug": "notice"
+                                    },
+                                    "limit": 5
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "s2",
+                "settings": {
+                    "background": "",
+                    "padding": "md",
+                    "width": "content",
+                    "hide_mobile": false
+                },
+                "columns": [
+                    {
+                        "id": "s2c1",
+                        "width": 1,
+                        "blocks": [
+                            {
+                                "id": "s2b1",
+                                "type": "recent",
+                                "props": {
+                                    "title": "최근 게시물",
+                                    "icon": "clock",
+                                    "boards": {
+                                        "mode": "all",
+                                        "ids": []
+                                    },
+                                    "limit": 8
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "s2c2",
+                        "width": 1,
+                        "blocks": [
+                            {
+                                "id": "s2b2",
+                                "type": "popular",
+                                "props": {
+                                    "title": "인기글",
+                                    "icon": "fire",
+                                    "boards": {
+                                        "mode": "all",
+                                        "ids": []
+                                    },
+                                    "limit": 8,
+                                    "period": "week"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "s3",
+                "settings": {
+                    "background": "",
+                    "padding": "md",
+                    "width": "content",
+                    "hide_mobile": false
+                },
+                "columns": [
+                    {
+                        "id": "s3c1",
+                        "width": 1,
+                        "blocks": [
+                            {
+                                "id": "s3b1",
+                                "type": "gallery",
+                                "props": {
+                                    "title": "갤러리 최근글",
+                                    "icon": "images",
+                                    "boards": {
+                                        "mode": "all",
+                                        "ids": []
+                                    },
+                                    "limit": 8
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "s4",
+                "settings": {
+                    "background": "",
+                    "padding": "md",
+                    "width": "content",
+                    "hide_mobile": false
+                },
+                "columns": [
+                    {
+                        "id": "s4c1",
+                        "width": 1,
+                        "blocks": [
+                            {
+                                "id": "s4b1",
+                                "type": "webzine",
+                                "props": {
+                                    "title": "웹진 최근글",
+                                    "icon": "newspaper",
+                                    "boards": {
+                                        "mode": "all",
+                                        "ids": []
+                                    },
+                                    "limit": 4
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

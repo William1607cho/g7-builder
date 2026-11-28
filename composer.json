@@ -1,0 +1,23 @@
+{
+    "name": "plugins/g7-builder",
+    "description": "Block builder for the Gnuboard7 home page — sections, columns and blocks from a published JSON layout.",
+    "type": "library",
+    "version": "0.1.0",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "William Cho"
+        }
+    ],
+    "require": {
+        "php": "^8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Plugins\\G7\\Builder\\": [
+                "src/",
+                "./"
+            ]
+        }
+    }
+}

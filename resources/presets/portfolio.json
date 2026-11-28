@@ -1,0 +1,206 @@
+{
+    "id": "portfolio",
+    "name": "포트폴리오형",
+    "description": "작업 소개 머리말과 갤러리·이미지 3열로 결과물을 보여 주는 구성",
+    "thumbnail": "/api/plugins/assets/g7-builder/resources/presets/img/thumb-portfolio.svg",
+    "page": {
+        "_meta": {
+            "version": 1
+        },
+        "sections": [
+            {
+                "id": "s1",
+                "settings": {
+                    "background": "",
+                    "padding": "sm",
+                    "width": "content",
+                    "hide_mobile": false
+                },
+                "columns": [
+                    {
+                        "id": "s1c1",
+                        "width": 1,
+                        "blocks": [
+                            {
+                                "id": "s1b1",
+                                "type": "hero",
+                                "props": {
+                                    "eyebrow": "작업 모음",
+                                    "title": "만들어 온 것들",
+                                    "subtitle": "그동안의 작업을 사진과 짧은 설명으로 정리했습니다.",
+                                    "buttons": [],
+                                    "heading": "h1",
+                                    "align": "left",
+                                    "height": "md",
+                                    "background": "color",
+                                    "bg_color": "#3b0764",
+                                    "bg_image": "",
+                                    "overlay": "60"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "s2",
+                "settings": {
+                    "background": "",
+                    "padding": "md",
+                    "width": "content",
+                    "hide_mobile": false
+                },
+                "columns": [
+                    {
+                        "id": "s2c1",
+                        "width": 1,
+                        "blocks": [
+                            {
+                                "id": "s2b1",
+                                "type": "gallery",
+                                "props": {
+                                    "title": "최근 작업",
+                                    "icon": "images",
+                                    "boards": {
+                                        "mode": "all",
+                                        "ids": []
+                                    },
+                                    "limit": 8
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "s3",
+                "settings": {
+                    "background": "",
+                    "padding": "md",
+                    "width": "content",
+                    "hide_mobile": false
+                },
+                "columns": [
+                    {
+                        "id": "s3c1",
+                        "width": 1,
+                        "blocks": [
+                            {
+                                "id": "s3b1",
+                                "type": "image",
+                                "props": {
+                                    "src": "/api/plugins/assets/g7-builder/resources/presets/img/portfolio-1.svg",
+                                    "alt": "따뜻한 색 풍경을 그린 예시 이미지",
+                                    "decorative": false,
+                                    "caption": "예시 작업 1",
+                                    "href": "",
+                                    "fit": "cover",
+                                    "radius": "md",
+                                    "align": "center",
+                                    "max_width": "full"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "s3c2",
+                        "width": 1,
+                        "blocks": [
+                            {
+                                "id": "s3b2",
+                                "type": "image",
+                                "props": {
+                                    "src": "/api/plugins/assets/g7-builder/resources/presets/img/portfolio-2.svg",
+                                    "alt": "도형을 배치한 예시 이미지",
+                                    "decorative": false,
+                                    "caption": "예시 작업 2",
+                                    "href": "",
+                                    "fit": "cover",
+                                    "radius": "md",
+                                    "align": "center",
+                                    "max_width": "full"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "s3c3",
+                        "width": 1,
+                        "blocks": [
+                            {
+                                "id": "s3b3",
+                                "type": "image",
+                                "props": {
+                                    "src": "/api/plugins/assets/g7-builder/resources/presets/img/portfolio-3.svg",
+                                    "alt": "원을 겹친 예시 이미지",
+                                    "decorative": false,
+                                    "caption": "예시 작업 3",
+                                    "href": "",
+                                    "fit": "cover",
+                                    "radius": "md",
+                                    "align": "center",
+                                    "max_width": "full"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "s4",
+                "settings": {
+                    "background": "",
+                    "padding": "md",
+                    "width": "content",
+                    "hide_mobile": false
+                },
+                "columns": [
+                    {
+                        "id": "s4c1",
+                        "width": 1,
+                        "blocks": [
+                            {
+                                "id": "s4b1",
+                                "type": "text",
+                                "props": {
+                                    "title": "작업 방식",
+                                    "body": "작은 스케치에서 시작해 여러 번 다듬은 뒤 결과물을 완성합니다.\n과정에서 나온 기록도 함께 남겨 둡니다.",
+                                    "size": "md",
+                                    "align": "left"
+                                }
+                            },
+                            {
+                                "id": "s4b2",
+                                "type": "button",
+                                "props": {
+                                    "buttons": [
+                                        {
+                                            "label": "작업 더 보기",
+                                            "href": "#works",
+                                            "new_tab": false,
+                                            "style": "fill",
+                                            "size": "md",
+                                            "icon": "images",
+                                            "icon_pos": "before"
+                                        },
+                                        {
+                                            "label": "처음으로",
+                                            "href": "/",
+                                            "new_tab": false,
+                                            "style": "text",
+                                            "size": "md",
+                                            "icon": "",
+                                            "icon_pos": "before"
+                                        }
+                                    ],
+                                    "align": "left",
+                                    "stack_mobile": true
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

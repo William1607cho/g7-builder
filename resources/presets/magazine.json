@@ -1,0 +1,157 @@
+{
+    "id": "magazine",
+    "name": "매거진형",
+    "description": "짧은 머리말 뒤에 웹진 최근글을 크게 두고 인기글·최근 게시물·갤러리를 잇는 구성",
+    "thumbnail": "/api/plugins/assets/g7-builder/resources/presets/img/thumb-magazine.svg",
+    "page": {
+        "_meta": {
+            "version": 1
+        },
+        "sections": [
+            {
+                "id": "s1",
+                "settings": {
+                    "background": "",
+                    "padding": "sm",
+                    "width": "content",
+                    "hide_mobile": false
+                },
+                "columns": [
+                    {
+                        "id": "s1c1",
+                        "width": 1,
+                        "blocks": [
+                            {
+                                "id": "s1b1",
+                                "type": "hero",
+                                "props": {
+                                    "eyebrow": "오늘의 읽을거리",
+                                    "title": "천천히 읽는 이야기",
+                                    "subtitle": "새로 올라온 글을 차분하게 골라 읽어 보세요.",
+                                    "buttons": [],
+                                    "heading": "h1",
+                                    "align": "left",
+                                    "height": "auto",
+                                    "background": "color",
+                                    "bg_color": "#134e4a",
+                                    "bg_image": "",
+                                    "overlay": "60"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "s2",
+                "settings": {
+                    "background": "",
+                    "padding": "md",
+                    "width": "content",
+                    "hide_mobile": false
+                },
+                "columns": [
+                    {
+                        "id": "s2c1",
+                        "width": 1,
+                        "blocks": [
+                            {
+                                "id": "s2b1",
+                                "type": "webzine",
+                                "props": {
+                                    "title": "새로 실린 글",
+                                    "icon": "newspaper",
+                                    "boards": {
+                                        "mode": "all",
+                                        "ids": []
+                                    },
+                                    "limit": 6
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "s3",
+                "settings": {
+                    "background": "",
+                    "padding": "md",
+                    "width": "content",
+                    "hide_mobile": false
+                },
+                "columns": [
+                    {
+                        "id": "s3c1",
+                        "width": 1,
+                        "blocks": [
+                            {
+                                "id": "s3b1",
+                                "type": "popular",
+                                "props": {
+                                    "title": "많이 읽은 글",
+                                    "icon": "fire",
+                                    "boards": {
+                                        "mode": "all",
+                                        "ids": []
+                                    },
+                                    "limit": 6,
+                                    "period": "week"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "s3c2",
+                        "width": 1,
+                        "blocks": [
+                            {
+                                "id": "s3b2",
+                                "type": "recent",
+                                "props": {
+                                    "title": "최근 게시물",
+                                    "icon": "clock",
+                                    "boards": {
+                                        "mode": "all",
+                                        "ids": []
+                                    },
+                                    "limit": 6
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "s4",
+                "settings": {
+                    "background": "",
+                    "padding": "md",
+                    "width": "content",
+                    "hide_mobile": false
+                },
+                "columns": [
+                    {
+                        "id": "s4c1",
+                        "width": 1,
+                        "blocks": [
+                            {
+                                "id": "s4b1",
+                                "type": "gallery",
+                                "props": {
+                                    "title": "사진으로 보기",
+                                    "icon": "camera",
+                                    "boards": {
+                                        "mode": "all",
+                                        "ids": []
+                                    },
+                                    "limit": 4
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

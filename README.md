@@ -1,0 +1,260 @@
+# 빌더 (g7-builder)
+
+그누보드7 홈 화면 본문을 **섹션 → 열 → 블록** 구성(JSON)으로 그리는 플러그인입니다.
+게시한 구성만 방문자 화면과 검색 봇 화면에 나옵니다.
+
+> 지금 판은 **0.6.3(첫 공개 판)** 입니다. 블록은 12종입니다 — 텍스트(`text`), home-widgets 0.5.0 위젯을 옮긴
+> 최근 게시물(`recent`)·인기글(`popular`)·뉴스 티커(`ticker`)·HTML 직접 입력(`html`)·갤러리 최근글(`gallery`)·웹진 최근글(`webzine`),
+> 랜딩 블록 간격·구분선(`spacer`)·버튼(`button`)·이미지(`image`)·기능 소개 격자(`grid`)·히어로(`hero`).
+
+## 요구 사항
+- 그누보드7 코어 7.2.0 이상, 게시판 모듈 sirsoft-board 1.1.2 이상(게시판 블록)
+- 선택: g7-image-delivery(썸네일 변환본, 공개 계약 `ThumbnailVariants::lookup`), g7-webzine-addon(웹진 카드, 공개 계약 `WebzineCards` — 없으면 웹진 블록은 최근 게시물로 그린다), g7-light-wiki(위키 게시판 글은 분류를 뺀다)
+
+## 설치
+1. [Releases](https://github.com/William1607cho/g7-builder/releases)에서 `v0.6.3` 소스 zip(`https://github.com/William1607cho/g7-builder/archive/refs/tags/v0.6.3.zip`)을 받습니다.
+2. 압축을 풀면 최상위 폴더가 `g7-builder-0.6.3/` 입니다. 그 안의 내용을 그누보드7 앱 루트의 `plugins/_pending/g7-builder/` 에 둡니다.
+3. 앱 루트에서 설치하고 켭니다.
+   ```bash
+   php artisan plugin:install g7-builder
+   php artisan plugin:activate g7-builder
+   ```
+4. 설치만으로는 홈 화면이 바뀌지 않습니다(게시본이 없으면 빌더는 아무것도 그리지 않습니다). 관리자 메뉴 「빌더」에서 초안을 만들고 게시합니다.
+- 설치 방법은 그누보드7 판·운영 환경에 따라 다를 수 있습니다. 대부분은 위 순서로 되지만, 먼저 시험 사이트에서 확인하세요.
+
+## home-widgets 에서 옮기기
+g7-home-widgets 0.5.0 홈 섹션을 쓰던 사이트는 아래 순서로 옮깁니다. home-widgets 를 켜 둔 채로 시작합니다.
+1. 빌더를 설치·활성화합니다(위 「설치」). 이때는 게시본이 없어 홈 화면이 그대로입니다.
+2. 기본 실행(쓰기 없음)으로 보고서를 봅니다. 보고서 `state` 가 `stored` 인지, 없는(비활성) 게시판 id·버린 칸이 있는지 확인합니다.
+   ```bash
+   php artisan g7-builder:import-home-widgets --report=/path/to/hw-report.json
+   ```
+3. 초안에 넣습니다(게시하지 않습니다. 지금 구성은 이력 「가져오기 전 백업」으로 남습니다).
+   ```bash
+   php artisan g7-builder:import-home-widgets --apply
+   ```
+4. 빌더 권한이 있는 계정으로 `/?draft=1` 과 관리자 「빌더」 화면에서 초안을 확인합니다.
+5. home-widgets 를 끄고 바로 게시합니다(두 플러그인이 함께 켜진 채 게시하면 홈에 두 번 나옵니다. 두 명령 사이 잠깐 홈 본문이 비어 보일 수 있습니다).
+   ```bash
+   php artisan plugin:deactivate g7-home-widgets
+   php artisan g7-builder:page-publish --page=home
+   ```
+- 되돌리려면 `php artisan plugin:activate g7-home-widgets` 뒤 `php artisan g7-builder:page-clear --page=home --published-only`(게시본만 지움, 초안·이력은 그대로) 합니다.
+- home-widgets 는 끄기만 하고 지우지 않아도 됩니다(설정은 그대로 남습니다).
+
+## 블록
+| 종류 | 칸(공통: 제목 60자·아이콘) | 동작 |
+|---|---|---|
+| `text` | 제목·본문·크기·정렬 | 일반 텍스트 |
+| `recent` | 게시판(전체·포함·제외 + id 최대 500)·개수 1~20(기본 10) | 최신순 합치기, 비밀글은 자물쇠 + 제목, 위키는 분류 뺌 |
+| `popular` | 게시판·개수(기본 10)·처음 기간(이번주·이번달·1년) | 코어 인기글 캐시, 기간 탭(브라우저 상태만) |
+| `ticker` | 게시판(기본 slug `notice` 게시판 1개)·개수(기본 5) | 비밀글 뺌, 한 줄 4초 CSS 움직임(올리면 멈춤, 움직임 줄이기 존중) |
+| `html` | HTML(20000자) | 코어 `App\Seo\HtmlSanitizer` 로 저장·읽기·출력 때 정제, 화면은 `HtmlContent` |
+| `gallery` | 게시판·개수(기본 8) | 썸네일 카드, 비밀글 자물쇠, 변환본(240·960) |
+| `webzine` | 게시판·개수(기본 5) | 썸네일·요약(애드온 계약), 애드온이 없으면 최근 게시물(같은 칸 값) |
+
+## 랜딩 블록
+| 종류 | 칸 | 동작 |
+|---|---|---|
+| `spacer` | 높이 5단계(데스크톱·모바일 따로)·구분선(없음·실선·점선)·굵기 1~2px·톤(회색·강조)·폭(전체·가운데 절반) | 꾸밈 요소(화면 읽기 프로그램에 숨김) |
+| `button` | 버튼 1~3개(글자 40자·링크·새 창·모양 채움/외곽선/글자만·크기·아이콘 앞/뒤)·정렬·모바일 세로 쌓기 | 링크나 글자가 비면 그 버튼을 그리지 않음, 새 창은 `rel="noopener noreferrer"` |
+| `image` | 이미지 주소(사이트 경로·`https://` 만)·대체 글 120자(장식 이미지면 빈 값)·캡션 120자·링크·맞춤(원본 비율·채우기)·둥근 모서리·정렬·최대 폭 | `loading="lazy"`·`decoding="async"`, 주소가 비면 그리지 않음(관리자 폼에 자리표시) |
+| `grid` | 항목 1~12개(아이콘·제목 40자·설명 200자·링크)·열 수(데스크톱 2~4·모바일 1~2)·모양(카드·평면) | 제목·설명이 모두 빈 항목은 그리지 않음, 링크는 제목에 |
+| `hero` | 작은 머리글 40자·제목 80자·부제 240자·버튼 0~2개(버튼 블록과 같은 칸)·제목 단계 h1/h2(기본 h1)·정렬·높이(내용만큼·중간·크게)·배경(없음·빌더 색·이미지)·덮개 55~85% | 이미지 배경은 `<img>` 노드(object-cover, 빈 대체 글) + 검정 덮개, 글자 흰색 고정(55% 가 흰 사진 위 대비 4.5 하한) |
+
+- **링크 주소 검사기**(`Schema/LinkUrl`, 하나뿐인 구현): 사이트 경로(`/…`, `//` 거부)·`#` 앵커·`https://`·`http://`·`mailto:`·`tel:` 만.
+  그 밖의 체계·제어 문자·역슬래시·HTML 엔티티·2048자 초과·빈 값은 거부해 빈 값으로 저장하고, 출력 때 한 번 더 검사한다.
+  관리자 화면은 입력 즉시 「허용되지 않는 주소」 안내를 내고, 저장 결과의 「저장하면서 바꾼 것」에 위치를 보인다.
+- **이미지는 주소 입력**이다(업로드 없음). 코어 첨부 업로드는 권한(`core.attachments.create`)이 빌더 권한보다 넓어 쓰지 않는다.
+- 글자 칸은 모두 일반 텍스트(태그 지움). 색은 템플릿 강조색 변수나 서버가 고르는 배경 대비 톤만 쓴다(수동 글자색 칸 없음).
+- 반복 칸(버튼·격자 항목)은 관리자 화면에서 추가·삭제·순서 바꾸기가 되고, 개수 상한·하한은 서버 칸 선언과 같다.
+
+- 데이터 조립·권한·비밀글·썸네일 처리는 home-widgets 코드를 `src/Data/` 로 **복사**했다(파일마다 원본 위치 주석). home-widgets 클래스를 런타임에 부르지 않는다. 권한·비밀글 판정은 코어 게시판 서비스 결과만 쓴다.
+- **home-widgets 0.5.0 원본과의 차이(티커)**: 원본 티커는 게시판을 1개만 고르는 전용 칸이지만, 빌더 티커는 다른 목록 블록과 같은
+  공통 게시판 선택 칸(전체·포함·제외 + 여러 개)을 쓴다. 기본값은 원본과 같다 — 새 티커 블록은 slug `notice` 게시판 **1개 포함**으로
+  채워지고(관리자 화면이 게시판 목록에서 그 id 를 넣는다), 칸이 없는 구성(가져오기 등)은 서버 기본값 「포함 + slug `notice` 표식」을
+  화면에 낼 때 열람 가능 게시판에서 id 로 푼다(원본 `BoardScope::idBySlug()` 복원). `notice` 게시판이 없거나 볼 수 없으면 원본처럼
+  고른 게시판이 없어 티커를 그리지 않는다. 이미 저장된 구성의 선택은 바꾸지 않는다. 그 밖의 원본과의 차이: 움직임은 CSS 만(0.5초
+  미끄러짐 없음), 게시판 이름 칸 없음은 원본과 같다.
+- 구성 뼈대는 판 단위로 캐시하고(사용자 무관), 글 목록은 요청마다 문맥 기준으로 채운다 — 사람 화면은 호출자 기준, **봇 화면은 언제나
+  비회원 기준**(요청에 로그인 세션이 실려 있어도 비회원이 볼 수 있는 게시판·글만. 요청의 인증 상태는 바꾸지 않는다). 게시판별 안전집합 캐시 키 = `gbuilder:data:<세대>:<페이지>:<판>:<preset>:<draft>:<만든 쪽>:<접미사>`(세대는 글·게시판 훅, 웹진 애드온 활성·비활성에 올린다).
+  만든 쪽은 비회원 요청 `g`(봇 경로는 이것만 읽는다), 로그인 사람 화면 `s:<권한 범위 지문>`(권한 범위가 같은 사용자끼리만 공유.
+  지문은 코어에서 얻은 목록·읽기 게시판·읽기 범위·역할 id·비밀글 열람 범위·관리자 게시판의 sha256 앞 32자, 사용자 id 없음).
+  사용자 맥락 훅 `sirsoft-board.post.list_query_extensions` 에 리스너가 있거나, 읽기 범위가 「본인」인 게시판이거나, 지문을 못 만들면
+  로그인 사용자 캐시를 쓰지 않는다(매번 코어).
+- 아이콘: Font Awesome Free 6.4.0 Solid 61종을 `resources/icons/fa-solid/` 에 동봉(CC BY 4.0, `resources/icons/NOTICE.md`). 목록 원본 `resources/icons/icons.json`. 화면은 확장 컴포넌트 `g7-builder.Icon`(인라인 SVG, 실행 중 외부 요청 없음). 봇 화면은 아이콘을 그리지 않는다.
+
+## 관리자 화면
+- 메뉴 「빌더」 → `/admin/plugins/g7-builder/pages`
+- 권한 `g7-builder.pages.manage` 하나(편집·게시·초안 미리보기 공통). 기본 부여 역할은 **admin 하나**입니다. 다른 역할에 주려면 역할 관리 화면에서 직접 줍니다.
+- 할 수 있는 일
+  - 섹션 추가·삭제·순서 바꾸기(끌어서, 또는 위·아래 버튼 — 키보드로도 됩니다)
+  - 섹션 설정: 배경색(색 고르기·「색 없음」), 여백, 폭, 모바일 숨김, 열 수(1~4)
+  - 열마다 블록 추가·삭제·순서 바꾸기, 블록 입력 폼
+  - 상단 버튼: 초안 저장 · 게시 · 초안 버리기 · 미리보기(새 창 `/?draft=1`) · 프리셋 · 이력
+  - 게시·초안 버리기·이력 되돌리기·프리셋 적용은 확인 창(엔진 모달)을 거칩니다. 되돌리기는 이력을 **초안**으로만 가져오고 게시하지 않습니다.
+- 저장하지 않은 변경이 있으면 게시 버튼이 막힙니다(게시는 저장된 초안을 올립니다).
+- 입력 폼은 블록 등록부의 칸 선언(`fields()`)과 섹션 설정 칸 선언에서 생성기가 만듭니다(`scripts/build-admin.php`).
+
+## 프리셋
+| id | 이름 | 구성 |
+|---|---|---|
+| `community` | 커뮤니티형 | 짧은 히어로(h1) + 공지 티커(slug `notice`) → 최근 게시물·인기글 2열 → 갤러리 → 웹진 |
+| `magazine` | 매거진형 | 색 히어로(h1) → 웹진 최근글 큰 칸 → 인기글(기간 탭)·최근 게시물 → 갤러리 |
+| `landing` | 상업 랜딩형 | 이미지 히어로(h1, SVG + 덮개 60%, 버튼 2) → 기능 소개 격자 6 → 이미지·제목·텍스트 → 버튼 묶음(색 섹션) → 최근 게시물(slug `notice`) |
+| `portfolio` | 포트폴리오형 | 색 히어로(h1, 왼쪽) → 갤러리 → 이미지 3열(SVG) → 제목·텍스트 → 버튼 |
+
+- 프리셋 하나 = 파일 하나 `resources/presets/<id>.json`(`id`·`name`·`description`·`thumbnail`·`page`). 허용 목록은 코드 상수 하나(`Presets/PresetRegistry::IDS`), 파일은 그 상수의 고정 경로로만 읽습니다(폴더 열거·요청값 경로 없음).
+- 게시판은 숫자 id 없이 「전체」 또는 slug 표식(`{"mode":"only","ids":[],"slug":"notice"}`)으로 가리킵니다. 표시 때는 열람 가능 게시판 안에서 풀고, 없으면 그 블록은 빈 목록입니다. 「초안에 적용」 때는 관리자 기준 게시판 id 로 풉니다.
+- 예시 문구는 일반 문구뿐입니다(실존 회사·인물·상표·연락처·후기·수치 없음). 링크는 `#…` 앵커·`/`·`/boards/notice` 만 씁니다.
+- 프리셋 이미지(SVG 9개)는 `resources/presets/img/` 에 있고, 코어의 플러그인 자산 경로 `/api/plugins/assets/g7-builder/resources/presets/img/<이름>.svg` 로 나갑니다(빌더 라우트 없음, `image/svg+xml`).
+- 검사: `php scripts/check-presets.php <저장소 루트> --check` — 등록부=파일, 정제 통과·전후 같음, 링크·이미지 주소, 배경 글자 대비 4.5 이상, h1 하나, SVG 금지 요소(스크립트·이벤트 속성·외부 참조 등)·크기.
+
+## 공개 미리보기 `?preset=<id>`
+- `/?preset=landing` 처럼 열면 설정 없이 누구에게나(비회원·회원·봇) 그 프리셋을 그립니다. 게시본이 없어도 같은 자리에 그립니다. DB 에는 아무것도 쓰지 않습니다.
+- 값은 등록부 4개와 **정확히** 같아야 합니다(대소문자 구분, 앞뒤 공백·32자 초과·배열 `?preset[]=` 거부). 맞지 않으면 `?preset` 이 없는 것과 같습니다.
+- `?preset` 과 `?draft` 가 함께 오면 프리셋만 그리고 초안은 무시합니다(초안은 어떤 조합으로도 공개 경로에 나오지 않습니다).
+- 봇 응답에는 `robots: noindex, nofollow` 를 붙입니다(`draft` 와 같은 방식). 사람 화면(SPA)은 코어 훅이 없어 붙이지 않습니다.
+- 블록 데이터 캐시 키의 preset 칸은 `<id>@<내용 해시>` 라 프리셋 파일이 바뀌면 옛 캐시를 쓰지 않습니다.
+
+## 프리셋 적용과 적용 전 백업
+- 관리자 화면 「프리셋」 → 카드(이름·설명·썸네일)의 「미리보기」(새 창 `/?preset=<id>`) 또는 「초안에 적용」(확인 창).
+- 「초안에 적용」은 한 트랜잭션입니다: ① 지금 구성(초안, 없으면 게시본, 둘 다 없으면 백업 없음)을 이력에 **「프리셋 적용 전 백업」**으로 남기고 ② 프리셋을 **초안**에 씁니다. 게시본은 바뀌지 않습니다. ① 이 실패하면 ② 도 하지 않습니다.
+- 저장하지 않은 변경이 있으면 「초안에 적용」이 막힙니다(먼저 저장).
+- **되돌리기**: 「이력」에서 「프리셋 적용 전 백업」 배지가 붙은 줄의 「초안으로 가져오기」를 누르면 적용 전 구성이 초안으로 돌아옵니다(게시하지 않음). 명령으로 보려면 `php artisan g7-builder:page-export --history=last-backup`.
+- 이력 상한은 종류별입니다: 게시 이력 최근 10개, 프리셋 적용 전 백업 최근 5개(백업이 게시 이력을 밀어내지 않습니다).
+
+## 동작
+- **사람 화면**: 홈 레이아웃(`home`)의 `main_content` 앞쪽에 overlay 로 들어갑니다(priority 90 — 홈 화면 위젯 모음보다 먼저 적용되어 그 아래에 놓입니다).
+  데이터 소스가 `GET /api/plugins/g7-builder/pages/home` 를 한 번 부릅니다. 게시본이 없으면 아무 노드도 그리지 않습니다.
+- **초안 미리보기**: `/?draft=1` — 빌더 권한이 있는 로그인 사용자에게만 초안을 보여 줍니다. 그 밖(비회원·권한 없는 회원·봇)은 게시본입니다(403 없음). 초안 응답은 데이터 캐시에 넣지 않습니다.
+- **봇 화면**: `core.seo.filter_context` 필터가 같은 게시본 데이터를 같은 키(`gbuilder_page`)로 넣습니다. `draft` 쿼리가 있는 봇 요청에는 `robots: noindex, nofollow` 를 붙입니다. 봇 화면에는 내용(제목·본문)만 나오고, 열 수·배경색 같은 모양 값은 나오지 않습니다.
+  - 빈 칸으로 그린 렌더(블록 채우기 예외, 로그인 봇의 비회원 칸 없음)는 코어 요청 속성 `seo_render_degraded` 에 표시해 공용 SEO 캐시에 넣지 않습니다(그 응답만, 다음 미스가 다시 그림).
+    이 표시는 게시본 읽기·프리셋 판정이 예외로 끝나 빌더 칸 없이 그린 경우에도 붙습니다 — 일부러 그렇게 둡니다. 어느 쪽이든 「빌더 칸 없이 그린 렌더」라 캐시에 남기지 않는 쪽이 안전하고, 잃는 것은 그 응답 하나의 캐시 저장뿐입니다.
+- **반응형**: 엔진 `responsive` 만 씁니다. 모바일 구간은 1열입니다. Tailwind 폭 접두는 쓰지 않습니다.
+- **CSS**: Tailwind v4 접두 빌드(`gbuilder:*`), 변수는 `--gbuilder-*`. 다크는 `<html data-g7-color-scheme>` 중립 표식만 봅니다. 관리자 화면도 같은 CSS 를 씁니다.
+
+## 캐시 헤더
+- 빌더 API 응답(공개 데이터 API·`?draft`·관리자 API, 401·403·429 오류 응답 포함)은 `Cache-Control: private, no-store` 와
+  `Vary: Authorization` 을 보낸다(요청 처리 끝 이벤트 `RequestHandled` 에서 판정 — 라우트
+  미들웨어는 프레임워크 정렬로 인증 미들웨어 뒤로 밀려 401 에 붙지 않았다). 봇 HTML(코어 SEO 렌더)은 손대지 않는다.
+- 판정은 **디코딩된 경로**(연속 슬래시 하나로·앞뒤 슬래시 제거 뒤 `api/plugins/g7-builder` 와 같거나 그 아래) **또는 매칭된 라우트**
+  (이름 접두 `api.plugins.g7-builder.`)입니다. `g7%2Dbuilder` 같은 인코딩 변형 주소에도 붙습니다.
+
+## 관리자 API(권한 `auth:sanctum` + `permission:admin,g7-builder.pages.manage`)
+| 메서드 | 경로(`/api/plugins/g7-builder/admin/pages/home/…`) | 동작 |
+|---|---|---|
+| GET | `draft` | 초안. 없으면 게시본 사본을 초안 모양으로(저장하지 않음) |
+| PUT | `draft` | 초안 저장(본문 `{"config": …}`). 정제에 실패하면 쓰지 않고 422 + 오류 위치 |
+| DELETE | `draft` | 초안 버리기(초안 행만) |
+| POST | `publish` | 저장된 초안 게시. 이전 게시본은 이력으로(최근 10개), 데이터·봇 캐시 무효화 |
+| GET | `history` | 이력 목록(판 번호·사이트 시간대 시각·수정자 id·표시 이름, 종류 `kind`·`is_backup`·프리셋 id) |
+| POST | `history/{id}/restore` | 이력 → 초안(게시하지 않음). 프리셋 적용 전 백업도 같은 방법으로 되살린다 |
+| POST | `preset` | 프리셋을 초안에 적용(본문 `{"preset": "<id>"}`). 적용 전 구성은 이력에 백업. 허용 목록 밖이면 422 |
+| GET | `/api/plugins/g7-builder/admin/boards` | 게시판 선택 칩 목록(활성 게시판 id·slug·이름) |
+
+- 초안 응답의 `same_as_published` 가 참이면 화면 상태 문구가 「게시본과 같습니다」다(게시 직후).
+- 블록 추가는 종류 선택 상자, 아이콘은 선택 상자 + 미리보기, 게시판은 칩(전체 선택·선택 해제). 텍스트 칸에는 「글자만 저장됩니다(HTML 태그는 지워짐)」 안내가 붙는다.
+
+## 저장 구조
+| 테이블 | 내용 |
+|---|---|
+| `builder_pages` | 페이지 키 + 상태(`draft`·`published`) 한 줄씩. 스키마 판, 게시 판 번호, 정제된 구성 JSON, 수정자, 시각 |
+| `builder_page_history` | 게시할 때 그 전 게시본(`kind = publish`, 최근 10개)과 프리셋 적용 전 백업(`kind = preset_backup`·`preset`, 최근 5개), 가져오기 전 백업(`kind = import_backup`·`preset = home-widgets`, 최근 5개) |
+
+- 제거(`plugin:uninstall`)는 데이터를 지우지 않습니다. 「데이터도 함께 삭제」(`--delete-data`)를 고르면 코어가 마이그레이션을 되돌려 두 표를 지웁니다.
+
+## 구성 스키마(판 1)
+```json
+{
+  "_meta": { "version": 1 },
+  "sections": [
+    {
+      "id": "hero",
+      "settings": { "background": "#cf5730", "padding": "md", "width": "content", "hide_mobile": false },
+      "columns": [
+        { "id": "c1", "width": 1, "blocks": [
+          { "id": "b1", "type": "text", "props": { "title": "제목", "body": "본문", "size": "lg", "align": "center" } }
+        ] }
+      ]
+    }
+  ]
+}
+```
+- 상한: 섹션 50개, 블록 합계 200개, 섹션마다 열 1~4개. 넘으면 아무것도 쓰지 않습니다.
+- 모르는 키는 버리고, 허용 목록 밖 값은 기본값으로 바꿉니다. 문자열은 일반 텍스트로만 다룹니다(태그 모양은 지움).
+- 섹션 설정: `background`(`#rrggbb` 또는 빈 값 — 형식 밖이면 빈 값), `padding`(`none`·`sm`·`md`·`lg`), `width`(`content`·`full`), `hide_mobile`(참·거짓)
+  - 옛 폭 값(`narrow`·`normal`·`wide`)은 `content` 가 됩니다. 판 번호는 1 그대로입니다.
+- 배경이 있는 섹션의 글자색은 배경 대비로 자동으로 고릅니다(수동 지정 칸 없음).
+- 열 `width`(1~4)는 저장만 하고 아직 화면에 쓰지 않습니다(열은 같은 너비).
+- `text` 블록: `title`(한 줄 200자), `body`(여러 줄 5000자), `size`(`sm`·`md`·`lg`), `align`(`left`·`center`·`right`)
+
+## 명령(개발·이전용)
+```bash
+php artisan g7-builder:page-import /path/to/home.json --page=home --publish
+php artisan g7-builder:page-export --page=home --status=published
+php artisan g7-builder:page-export --page=home --history=list
+php artisan g7-builder:page-clear --page=home --status=draft
+php artisan g7-builder:import-home-widgets --report=/path/to/hw-report.json
+php artisan g7-builder:import-home-widgets --report=/path/to/hw-report.json --result=/path/to/hw-result.json
+php artisan g7-builder:import-home-widgets --apply
+php artisan g7-builder:page-publish --page=home
+php artisan g7-builder:page-clear --page=home --published-only
+```
+- `page-import`: 검증·정제해 초안으로 넣습니다. `--publish` 면 게시까지 합니다. 실패하면 아무것도 쓰지 않습니다.
+- `page-export`: 저장된(정제된) 구성을 표준출력으로 냅니다. `--history=list|last-backup|<이력 id>` — 이력 목록(본문 없음) 또는 이력 한 줄의 구성. `last-import-backup` — 가장 최근 「가져오기 전 백업」.
+- `page-clear`: 그 상태의 한 줄만 지웁니다. 이력은 남깁니다. `--published-only` — 게시본만(초안·이력 그대로, `--status=draft` 와 함께 쓰면 거부).
+- `page-publish`: 저장된 초안을 게시합니다 — 관리자 「게시」와 같은 서비스(다시 정제, 실패하면 게시하지 않음, 그 전 게시본은 이력으로, 캐시 무효화).
+- `import-home-widgets`: home-widgets 0.5.0 홈 섹션 설정(`home_layout`)을 빌더 구성으로 옮깁니다.
+  - 입력: 기본은 설치된 home-widgets 의 저장 구성(코어 헬퍼 `plugin_settings()` — home-widgets 코드는 부르지 않습니다), `--from-file=<절대경로>` 면 그 JSON(설정 파일 전체를 줘도 `home_layout` 칸만, 1MB·깊이 32 상한).
+  - 대응: 켜진 섹션 하나 = 빌더 섹션 하나(단 수 = 열 수, 열마다 블록 하나, 섹션 여백 `sm`·폭 `content`). 위젯 6종(최근글·인기글·티커·HTML·갤러리·웹진)은 같은 이름의 블록으로(제목·아이콘·개수·게시판 선택·인기글 기간·HTML). 꺼진 섹션·알 수 없는 종류·칸은 버리고 보고서에 적습니다(다른 블록으로 바꾸지 않습니다). 빌더 목록 밖 아이콘은 같은 그림의 다른 이름이면 바꾸고, 아니면 블록 기본 아이콘.
+  - 결과는 관리자 저장과 같은 정제기를 지납니다(HTML 정제·링크 검사·섹션 50·블록 200). 기본은 쓰기 없이 **보고서만** `--report`(새 파일) 또는 표준출력에 냅니다. `--apply` 는 `home` **초안에만** 씁니다 — 먼저 지금 구성을 이력 「가져오기 전 백업」(`kind = import_backup`, 표식 `home-widgets`, 최근 5개)으로 남기고, 백업이 실패하면 쓰지 않습니다. 게시하지 않습니다.
+  - 입력 상태(보고서 `state`·요약 줄 「입력」): `stored`(저장 구성 읽음)·`defaults`(저장 구성이 없거나 형식이 틀려 원본 기본 구성 — `--from-file` 내용이 그래도 이것)·`file`. **`defaults` 이면 `--apply` 를 거부합니다**(실패로 끝남, 초안·이력 변화 없음). 일부러 기본 구성을 넣을 때만 `--allow-defaults` 를 함께 줍니다.
+  - `--apply` 로 넣을 구성이 지금 초안과 같으면(칸 순서만 무시한 비교) 백업·쓰기를 건너뛰고 보고서 `apply` 에 「변화 없음」을 적습니다(반복 적용으로 원래 「가져오기 전 백업」이 밀리지 않게). 쓴 경우 「초안에 씀」, 거부는 「거부(기본 구성)」.
+    이 비교는 초안 쓰기와 같은 트랜잭션에서 초안 행을 잠근 뒤 하고, 초안의 `schema_version` 도 비교합니다(없거나 다르면 적용).
+  - 초안에 쓰기 전에 실패할 수 있는 일(파일 만들기·설정 읽기·보고서와 결과 인코딩)을 먼저 끝냅니다 — 실패하면 초안·이력을 바꾸지 않습니다. 초안을 쓴 뒤 `--report`·`--result` 쓰기가 실패하면(디스크 가득 등) 초안은 그대로 두고 「초안은 적용됨, 보고서 쓰기 실패」와 적용 전 백업의 이력 id 를 내며 실패로 끝납니다(보고서 `result_file` 값 `write_failed`). 되돌리려면 그 백업을 초안으로 가져옵니다.
+  - `--apply` 때 게시판 slug 표식(원본 기본 구성의 공지 티커 `notice`)은 프리셋 「초안에 적용」과 같은 함수로 활성 게시판 id 로 풉니다. 풀 수 없으면 표식을 그대로 두고 보고서 `slugs.unresolved` 에 적습니다(표시 때도 그 게시판이 없으면 빈 목록).
+  - 보고서 `limits` 는 정제기 상한(섹션 50·블록 200)과 변환 결과의 실제 섹션·블록 수, 넘었는지(`exceeded`)를 실패 경로에도 싣습니다.
+  - 변환 결과(정제된 구성 — 위젯 제목·HTML 본문이 들어 있음)가 필요하면 `--result=<절대경로>` 를 줍니다. 그 파일에만 씁니다(주지 않으면 어디에도 내지 않음).
+  - `--report`·`--result` 는 있는 폴더 안의 **새 파일** 절대경로만 받고(있으면 거부 — 덮어쓰지 않음, 둘은 다른 파일), 처음부터 0600 으로 만듭니다(만드는 순간만 umask 077). 파일은 가져오기 전에 만들어 두며, 못 만들면 아무것도 하지 않습니다. 가져오기에 실패하면 이번에 만든 `--result` 파일은 지웁니다. 공용 임시 폴더(`/tmp`) 대신 작업용 홈 폴더 아래를 쓰세요.
+  - 보고서: 위젯별 대응, 버린 칸·바뀐 값(이름·건수), 정제가 바꾼 칸, 정제로 빠진 HTML 요소 수, 없는(비활성) 게시판 id, 상한, 블록 수, `result_file`(`written`·`not_written`·`not_requested`). 제목·HTML 원문·게시글 내용은 싣지 않습니다. 가져오기 중 예외는 종류 이름만 알립니다.
+
+## 블록 더하기
+`src/Schema/Blocks/` 에 `BlockType` 을 구현한 파일 하나를 만들고 `BlockRegistry::defaults()` 에 한 줄 등록합니다.
+칸 선언(`fields()`)은 정제 규칙이자 관리자 폼 생성 재료입니다. 등록한 뒤 `scripts/build-admin.php` 로 관리자 화면을 다시 만들고,
+`resources/lang/{ko,en}.json` 에 칸 이름·선택지 번역을 넣습니다(생성기 검사가 빠진 키를 알려 줍니다).
+
+## 개발
+- 단위 테스트(DB 불필요, 망 없는 일회용 컨테이너): `php tests/run.php` — HTML 정제 시험은 코어 `app/Seo/HtmlSanitizer.php` 를 `/core/HtmlSanitizer.php` 로 읽기 전용 마운트했을 때만 돈다(없으면 건너뜀을 출력)
+- 관리자 화면 생성·대조: `php scripts/build-admin.php <저장소 루트> [--check]`
+- 아이콘 묶음 생성·대조: `php scripts/build-icons.php <저장소 루트> [--check]`
+- CSS 빌드: `scripts/build-css.mjs`(tailwindcss 4.1.18, 망 없는 일회용 컨테이너)
+- 규약 검사: `python3 -I scripts/check.py <저장소 루트>`
+
+## 라이선스
+MIT. 동봉 아이콘은 Font Awesome Free 6.4.0(CC BY 4.0) — `resources/icons/NOTICE.md`.
+프리셋 SVG(`resources/presets/img/`): 직접 제작, 플러그인 라이선스와 같음(MIT). 도형·그라데이션·자리표시 문구만 쓰고 외부 이미지·사진·로고·폰트·아이콘을 옮겨 오지 않았습니다.
+
+---
+
+## English summary
+G7 Builder draws the Gnuboard7 home page body from a published section/column/block layout (JSON).
+Only the published layout reaches visitors and search bots. Version 0.6.3 is the first public release.
+
+- 12 block types: text, recent, popular (period tabs), news ticker, gallery, webzine, HTML (core sanitiser), hero,
+  buttons, image (by address), feature grid and spacer/divider.
+- Admin editor (menu "Builder", permission `g7-builder.pages.manage`, admin role by default): sections, columns and
+  blocks with drag or up/down reordering, section settings, draft save, publish, discard and history restore (into the
+  draft only). Draft preview at `/?draft=1` for permitted users; everyone else gets the published layout.
+- Four presets (community, magazine, landing, portfolio) with a public preview at `/?preset=<id>` and "Apply to draft",
+  which first backs up the current layout into the history.
+- Search-bot pages are filled for a guest audience. Builder API responses send `Cache-Control: private, no-store` and
+  `Vary: Authorization`.
+- Moving from g7-home-widgets 0.5.0: install and activate the builder, run `php artisan g7-builder:import-home-widgets`
+  (report only), then `--apply` (draft only), check the draft at `/?draft=1`, then deactivate g7-home-widgets and run
+  `php artisan g7-builder:page-publish --page=home` right away. See 「home-widgets 에서 옮기기」 above.
+- Known limitations: images by address only (no upload), header and footer are not edited, search-bot HTML carries the
+  content only, secret posts show a lock and the title only.
+
+Requires core 7.2.0+ and sirsoft-board 1.1.2+. MIT licensed (preset SVGs are original work under the same licence);
+bundled icons are Font Awesome Free 6.4.0 (CC BY 4.0, `resources/icons/NOTICE.md`).

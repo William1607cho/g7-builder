@@ -1,0 +1,14 @@
+{
+    "version": "1.0.0",
+    "routes": [
+        {
+            "path": "*/admin/plugins/g7-builder/pages",
+            "layout": "builder_page",
+            "auth_required": true,
+            "meta": {
+                "title": "$t:g7-builder.admin.title",
+                "permission": "g7-builder.pages.manage"
+            }
+        }
+    ]
+}

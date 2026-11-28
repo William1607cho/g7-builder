@@ -1,0 +1,1241 @@
+{
+    "target_layout": "home",
+    "priority": 90,
+    "data_sources": [
+        {
+            "id": "gbuilder_page",
+            "type": "api",
+            "endpoint": "/api/plugins/g7-builder/pages/home",
+            "method": "GET",
+            "params": {
+                "draft": "{{query.draft ?? ''}}",
+                "preset": "{{query.preset ?? ''}}"
+            },
+            "auto_fetch": true,
+            "auth_mode": "optional",
+            "loading_strategy": "progressive",
+            "fallback": {
+                "data": {
+                    "has_sections": false,
+                    "revision": 0,
+                    "sections": []
+                }
+            }
+        }
+    ],
+    "injections": [
+        {
+            "target_id": "main_content",
+            "position": "prepend_child",
+            "components": [
+                {
+                    "id": "gbuilder_root",
+                    "type": "basic",
+                    "name": "Div",
+                    "if": "{{gbuilder_page?.data?.has_sections}}",
+                    "props": {
+                        "className": "gbuilder:flex gbuilder:flex-col gbuilder:mb-6",
+                        "data-testid": "gbuilder-root"
+                    },
+                    "children": [
+                        {
+                            "type": "basic",
+                            "name": "Div",
+                            "iteration": {
+                                "source": "{{gbuilder_page?.data?.sections ?? []}}",
+                                "item_var": "sec"
+                            },
+                            "props": {
+                                "className": "{{sec.row_class}}",
+                                "data-testid": "{{sec.testid}}"
+                            },
+                            "responsive": {
+                                "mobile": {
+                                    "props": {
+                                        "className": "{{sec.row_mobile_class}}"
+                                    }
+                                },
+                                "desktop": {
+                                    "props": {
+                                        "className": "{{sec.row_desktop_class}}"
+                                    }
+                                }
+                            },
+                            "children": [
+                                {
+                                    "type": "basic",
+                                    "name": "Div",
+                                    "props": {
+                                        "className": "{{sec.grid_class}}",
+                                        "data-testid": "{{sec.testid}}-cols",
+                                        "style": {
+                                            "--gbuilder-cols": "{{sec.vars.cols}}",
+                                            "--gbuilder-accent": "{{sec.vars.accent}}"
+                                        }
+                                    },
+                                    "responsive": {
+                                        "mobile": {
+                                            "props": {
+                                                "className": "{{sec.grid_mobile_class}}"
+                                            }
+                                        }
+                                    },
+                                    "children": [
+                                        {
+                                            "type": "basic",
+                                            "name": "Div",
+                                            "iteration": {
+                                                "source": "{{sec.cols ?? []}}",
+                                                "item_var": "col"
+                                            },
+                                            "props": {
+                                                "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-4 gbuilder:min-w-0"
+                                            },
+                                            "children": [
+                                                {
+                                                    "type": "basic",
+                                                    "name": "Div",
+                                                    "iteration": {
+                                                        "source": "{{col.blocks ?? []}}",
+                                                        "item_var": "blk"
+                                                    },
+                                                    "props": {
+                                                        "className": "{{blk.wrap_class}}",
+                                                        "data-testid": "gbuilder-blk-{{blk.type}}"
+                                                    },
+                                                    "children": [
+                                                        {
+                                                            "type": "basic",
+                                                            "name": "H2",
+                                                            "if": "{{blk.type === 'text' && blk.has_title}}",
+                                                            "props": {
+                                                                "className": "{{blk.title_class}}"
+                                                            },
+                                                            "text": "{{blk.title}}"
+                                                        },
+                                                        {
+                                                            "type": "basic",
+                                                            "name": "P",
+                                                            "if": "{{blk.type === 'text' && blk.has_body}}",
+                                                            "props": {
+                                                                "className": "{{blk.body_class}}"
+                                                            },
+                                                            "text": "{{blk.body}}"
+                                                        },
+                                                        {
+                                                            "type": "basic",
+                                                            "name": "Div",
+                                                            "if": "{{blk.card === true}}",
+                                                            "props": {
+                                                                "className": "gbuilder:mb-4 gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:justify-between gbuilder:gap-2"
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "H3",
+                                                                    "props": {
+                                                                        "className": "gbuilder:m-0 gbuilder:flex gbuilder:items-center gbuilder:gap-2 gbuilder:text-lg gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-white"
+                                                                    },
+                                                                    "children": [
+                                                                        {
+                                                                            "type": "composite",
+                                                                            "name": "g7-builder.Icon",
+                                                                            "props": {
+                                                                                "name": "{{blk.icon}}",
+                                                                                "className": "{{blk.type === 'popular' ? 'gbuilder:size-5 gbuilder:shrink-0 gbuilder:text-orange-500' : 'gbuilder:size-5 gbuilder:shrink-0 gbuilder:text-gray-500 gbuilder:dark:text-gray-400'}}"
+                                                                            }
+                                                                        },
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "Span",
+                                                                            "text": "{{blk.title}}"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "Div",
+                                                                    "if": "{{blk.type === 'popular'}}",
+                                                                    "props": {
+                                                                        "className": "gbuilder:flex gbuilder:items-center gbuilder:gap-1",
+                                                                        "role": "tablist"
+                                                                    },
+                                                                    "children": [
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "Button",
+                                                                            "iteration": {
+                                                                                "source": "{{blk.periods ?? []}}",
+                                                                                "item_var": "p"
+                                                                            },
+                                                                            "props": {
+                                                                                "type": "button",
+                                                                                "role": "tab",
+                                                                                "aria-selected": "{{((_local.gbuilderTab?.[blk.id] ?? blk.period) === p.key) ? 'true' : 'false'}}",
+                                                                                "className": "{{((_local.gbuilderTab?.[blk.id] ?? blk.period) === p.key) ? 'gbuilder:cursor-pointer gbuilder:rounded-md gbuilder:border-0 gbuilder:bg-gray-900 gbuilder:px-2.5 gbuilder:py-1 gbuilder:text-xs gbuilder:font-medium gbuilder:text-white gbuilder:dark:bg-white gbuilder:dark:text-gray-900' : 'gbuilder:cursor-pointer gbuilder:rounded-md gbuilder:border-0 gbuilder:bg-transparent gbuilder:px-2.5 gbuilder:py-1 gbuilder:text-xs gbuilder:text-gray-600 gbuilder:hover:bg-gray-100 gbuilder:dark:text-gray-300 gbuilder:dark:hover:bg-gray-700'}}"
+                                                                            },
+                                                                            "actions": [
+                                                                                {
+                                                                                    "type": "click",
+                                                                                    "handler": "setState",
+                                                                                    "params": {
+                                                                                        "target": "local",
+                                                                                        "gbuilderTab": "{{({[blk.id]: p.key})}}"
+                                                                                    }
+                                                                                }
+                                                                            ],
+                                                                            "text": "{{p.label}}"
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "basic",
+                                                            "name": "Ul",
+                                                            "iteration": {
+                                                                "source": "{{blk.type === 'popular' ? (blk.periods ?? []) : []}}",
+                                                                "item_var": "p"
+                                                            },
+                                                            "if": "{{(_local.gbuilderTab?.[blk.id] ?? blk.period) === p.key && (p.items?.length ?? 0) > 0}}",
+                                                            "props": {
+                                                                "className": "gbuilder:m-0 gbuilder:list-none gbuilder:p-0 gbuilder:divide-y gbuilder:divide-gray-100 gbuilder:dark:divide-gray-700",
+                                                                "data-period": "{{p.key}}"
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "Li",
+                                                                    "iteration": {
+                                                                        "source": "{{p.items ?? []}}",
+                                                                        "item_var": "item"
+                                                                    },
+                                                                    "props": {
+                                                                        "className": "gbuilder:min-w-0"
+                                                                    },
+                                                                    "children": [
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "A",
+                                                                            "props": {
+                                                                                "className": "gbuilder:block gbuilder:rounded-lg gbuilder:px-1 gbuilder:py-3 gbuilder:text-inherit gbuilder:no-underline gbuilder:hover:bg-gray-50 gbuilder:dark:hover:bg-gray-700/50",
+                                                                                "href": "/board/{{item.board_slug}}/{{item.id}}"
+                                                                            },
+                                                                            "actions": [
+                                                                                {
+                                                                                    "type": "click",
+                                                                                    "handler": "navigate",
+                                                                                    "params": {
+                                                                                        "path": "/board/{{item.board_slug}}/{{item.id}}"
+                                                                                    }
+                                                                                }
+                                                                            ],
+                                                                            "children": [
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "Span",
+                                                                                    "props": {
+                                                                                        "className": "gbuilder:mb-0.5 gbuilder:flex gbuilder:items-center gbuilder:gap-1.5"
+                                                                                    },
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Span",
+                                                                                            "props": {
+                                                                                                "className": "gbuilder:line-clamp-1 gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-900 gbuilder:dark:text-white"
+                                                                                            },
+                                                                                            "text": "{{item.title}}"
+                                                                                        }
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "Span",
+                                                                                    "props": {
+                                                                                        "className": "gbuilder:flex gbuilder:items-center gbuilder:gap-1.5 gbuilder:text-xs gbuilder:text-gray-500 gbuilder:dark:text-gray-400"
+                                                                                    },
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Span",
+                                                                                            "props": {
+                                                                                                "className": "gbuilder:shrink-0 gbuilder:text-[color:var(--color-primary-700,#ab4b2b)] gbuilder:dark:text-[color:var(--color-primary-400,#e1937a)]"
+                                                                                            },
+                                                                                            "text": "{{item.board_name}}"
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Span",
+                                                                                            "if": "{{item.category}}",
+                                                                                            "text": "·"
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Span",
+                                                                                            "if": "{{item.category}}",
+                                                                                            "props": {
+                                                                                                "className": "gbuilder:min-w-0 gbuilder:truncate"
+                                                                                            },
+                                                                                            "text": "{{item.category}}"
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "composite",
+                                                                                            "name": "g7-builder.Icon",
+                                                                                            "props": {
+                                                                                                "name": "eye",
+                                                                                                "className": "gbuilder:ml-auto gbuilder:size-3 gbuilder:shrink-0"
+                                                                                            }
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Span",
+                                                                                            "props": {
+                                                                                                "className": "gbuilder:shrink-0"
+                                                                                            },
+                                                                                            "text": "{{item.view_count ?? 0}}"
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Span",
+                                                                                            "props": {
+                                                                                                "className": "gbuilder:ml-3 gbuilder:shrink-0",
+                                                                                                "title": "{{item.created_at ?? ''}}"
+                                                                                            },
+                                                                                            "text": "{{item.created_at_formatted ?? ''}}"
+                                                                                        }
+                                                                                    ]
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "basic",
+                                                            "name": "P",
+                                                            "iteration": {
+                                                                "source": "{{blk.type === 'popular' ? (blk.periods ?? []) : []}}",
+                                                                "item_var": "p"
+                                                            },
+                                                            "if": "{{(_local.gbuilderTab?.[blk.id] ?? blk.period) === p.key && (p.items?.length ?? 0) === 0}}",
+                                                            "props": {
+                                                                "className": "gbuilder:m-0 gbuilder:py-8 gbuilder:text-center gbuilder:text-sm gbuilder:text-gray-500 gbuilder:dark:text-gray-400",
+                                                                "data-period": "{{p.key}}"
+                                                            },
+                                                            "text": "{{blk.empty_text}}"
+                                                        },
+                                                        {
+                                                            "type": "basic",
+                                                            "name": "Ul",
+                                                            "if": "{{blk.type === 'recent' && (blk.items?.length ?? 0) > 0}}",
+                                                            "props": {
+                                                                "className": "gbuilder:m-0 gbuilder:list-none gbuilder:p-0 gbuilder:divide-y gbuilder:divide-gray-100 gbuilder:dark:divide-gray-700"
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "Li",
+                                                                    "iteration": {
+                                                                        "source": "{{blk.items ?? []}}",
+                                                                        "item_var": "item"
+                                                                    },
+                                                                    "props": {
+                                                                        "className": "gbuilder:min-w-0"
+                                                                    },
+                                                                    "children": [
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "A",
+                                                                            "props": {
+                                                                                "className": "gbuilder:block gbuilder:rounded-lg gbuilder:px-1 gbuilder:py-3 gbuilder:text-inherit gbuilder:no-underline gbuilder:hover:bg-gray-50 gbuilder:dark:hover:bg-gray-700/50",
+                                                                                "href": "/board/{{item.board_slug}}/{{item.id}}"
+                                                                            },
+                                                                            "actions": [
+                                                                                {
+                                                                                    "type": "click",
+                                                                                    "handler": "navigate",
+                                                                                    "params": {
+                                                                                        "path": "/board/{{item.board_slug}}/{{item.id}}"
+                                                                                    }
+                                                                                }
+                                                                            ],
+                                                                            "children": [
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "Span",
+                                                                                    "props": {
+                                                                                        "className": "gbuilder:mb-0.5 gbuilder:flex gbuilder:items-center gbuilder:gap-1.5"
+                                                                                    },
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "type": "composite",
+                                                                                            "name": "g7-builder.Icon",
+                                                                                            "if": "{{item.is_secret}}",
+                                                                                            "props": {
+                                                                                                "name": "lock",
+                                                                                                "className": "gbuilder:size-3.5 gbuilder:shrink-0 gbuilder:text-gray-500 gbuilder:dark:text-gray-400"
+                                                                                            }
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Span",
+                                                                                            "props": {
+                                                                                                "className": "gbuilder:line-clamp-1 gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-900 gbuilder:dark:text-white"
+                                                                                            },
+                                                                                            "text": "{{item.title}}"
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Span",
+                                                                                            "if": "{{item.is_new}}",
+                                                                                            "props": {
+                                                                                                "className": "gbuilder:shrink-0 gbuilder:rounded gbuilder:bg-red-600 gbuilder:px-1.5 gbuilder:py-0.5 gbuilder:text-xs gbuilder:text-white"
+                                                                                            },
+                                                                                            "text": "N"
+                                                                                        }
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "Span",
+                                                                                    "props": {
+                                                                                        "className": "gbuilder:flex gbuilder:items-center gbuilder:gap-1.5 gbuilder:text-xs gbuilder:text-gray-500 gbuilder:dark:text-gray-400"
+                                                                                    },
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Span",
+                                                                                            "props": {
+                                                                                                "className": "gbuilder:shrink-0 gbuilder:text-[color:var(--color-primary-700,#ab4b2b)] gbuilder:dark:text-[color:var(--color-primary-400,#e1937a)]"
+                                                                                            },
+                                                                                            "text": "{{item.board_name}}"
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Span",
+                                                                                            "if": "{{item.category}}",
+                                                                                            "text": "·"
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Span",
+                                                                                            "if": "{{item.category}}",
+                                                                                            "props": {
+                                                                                                "className": "gbuilder:min-w-0 gbuilder:truncate"
+                                                                                            },
+                                                                                            "text": "{{item.category}}"
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "composite",
+                                                                                            "name": "g7-builder.Icon",
+                                                                                            "props": {
+                                                                                                "name": "eye",
+                                                                                                "className": "gbuilder:ml-auto gbuilder:size-3 gbuilder:shrink-0"
+                                                                                            }
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Span",
+                                                                                            "props": {
+                                                                                                "className": "gbuilder:shrink-0"
+                                                                                            },
+                                                                                            "text": "{{item.view_count ?? 0}}"
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Span",
+                                                                                            "props": {
+                                                                                                "className": "gbuilder:ml-3 gbuilder:shrink-0",
+                                                                                                "title": "{{item.created_at ?? ''}}"
+                                                                                            },
+                                                                                            "text": "{{item.created_at_formatted ?? ''}}"
+                                                                                        }
+                                                                                    ]
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "basic",
+                                                            "name": "Div",
+                                                            "if": "{{blk.type === 'ticker' && (blk.items?.length ?? 0) > 0}}",
+                                                            "props": {
+                                                                "className": "gbuilder-ticker gbuilder:flex gbuilder:items-center gbuilder:gap-3 gbuilder:rounded-xl gbuilder:border gbuilder:border-amber-200 gbuilder:bg-amber-50 gbuilder:px-4 gbuilder:py-3 gbuilder:shadow-sm gbuilder:dark:border-amber-800/60 gbuilder:dark:bg-amber-900/20",
+                                                                "role": "region",
+                                                                "aria-label": "{{blk.title}}"
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "Span",
+                                                                    "props": {
+                                                                        "className": "gbuilder:flex gbuilder:shrink-0 gbuilder:items-center gbuilder:gap-1.5 gbuilder:text-sm gbuilder:font-semibold gbuilder:text-amber-700 gbuilder:dark:text-amber-300"
+                                                                    },
+                                                                    "children": [
+                                                                        {
+                                                                            "type": "composite",
+                                                                            "name": "g7-builder.Icon",
+                                                                            "props": {
+                                                                                "name": "{{blk.icon}}",
+                                                                                "className": "gbuilder:size-4 gbuilder:shrink-0"
+                                                                            }
+                                                                        },
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "Span",
+                                                                            "text": "{{blk.title}}"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "Div",
+                                                                    "props": {
+                                                                        "className": "gbuilder:relative gbuilder:h-6 gbuilder:min-w-0 gbuilder:flex-auto gbuilder:overflow-hidden"
+                                                                    },
+                                                                    "children": [
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "Ul",
+                                                                            "props": {
+                                                                                "className": "gbuilder-ticker-track gbuilder:m-0 gbuilder:list-none gbuilder:p-0",
+                                                                                "data-rows": "{{blk.rows}}",
+                                                                                "style": {
+                                                                                    "--gbuilder-rows": "{{blk.rows}}"
+                                                                                }
+                                                                            },
+                                                                            "children": [
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "Li",
+                                                                                    "iteration": {
+                                                                                        "source": "{{blk.items ?? []}}",
+                                                                                        "item_var": "item"
+                                                                                    },
+                                                                                    "props": {
+                                                                                        "className": "gbuilder:flex gbuilder:h-6 gbuilder:items-center gbuilder:justify-between gbuilder:gap-3"
+                                                                                    },
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "A",
+                                                                                            "props": {
+                                                                                                "className": "gbuilder:min-w-0 gbuilder:truncate gbuilder:text-sm gbuilder:text-gray-900 gbuilder:no-underline gbuilder:hover:underline gbuilder:dark:text-white",
+                                                                                                "href": "/board/{{item.board_slug}}/{{item.id}}"
+                                                                                            },
+                                                                                            "actions": [
+                                                                                                {
+                                                                                                    "type": "click",
+                                                                                                    "handler": "navigate",
+                                                                                                    "params": {
+                                                                                                        "path": "/board/{{item.board_slug}}/{{item.id}}"
+                                                                                                    }
+                                                                                                }
+                                                                                            ],
+                                                                                            "text": "{{item.title}}"
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Span",
+                                                                                            "if": "{{item.created_at_formatted}}",
+                                                                                            "props": {
+                                                                                                "className": "gbuilder:shrink-0 gbuilder:text-xs gbuilder:text-amber-700 gbuilder:dark:text-amber-300",
+                                                                                                "title": "{{item.created_at ?? ''}}"
+                                                                                            },
+                                                                                            "text": "{{item.created_at_formatted}}"
+                                                                                        }
+                                                                                    ]
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "basic",
+                                                            "name": "Ul",
+                                                            "if": "{{blk.type === 'gallery' && (blk.items?.length ?? 0) > 0}}",
+                                                            "props": {
+                                                                "className": "gbuilder:m-0 gbuilder:grid gbuilder:list-none gbuilder:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gbuilder:gap-3 gbuilder:p-0",
+                                                                "data-testid": "gbuilder-gallery"
+                                                            },
+                                                            "responsive": {
+                                                                "mobile": {
+                                                                    "props": {
+                                                                        "className": "gbuilder:m-0 gbuilder:grid gbuilder:list-none gbuilder:grid-cols-2 gbuilder:gap-3 gbuilder:p-0"
+                                                                    }
+                                                                }
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "Li",
+                                                                    "iteration": {
+                                                                        "source": "{{blk.items ?? []}}",
+                                                                        "item_var": "item"
+                                                                    },
+                                                                    "props": {
+                                                                        "className": "gbuilder:min-w-0"
+                                                                    },
+                                                                    "children": [
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "A",
+                                                                            "props": {
+                                                                                "className": "gbuilder:group gbuilder:flex gbuilder:flex-col gbuilder:gap-1.5 gbuilder:text-inherit gbuilder:no-underline",
+                                                                                "href": "/board/{{item.board_slug}}/{{item.id}}"
+                                                                            },
+                                                                            "actions": [
+                                                                                {
+                                                                                    "type": "click",
+                                                                                    "handler": "navigate",
+                                                                                    "params": {
+                                                                                        "path": "/board/{{item.board_slug}}/{{item.id}}"
+                                                                                    }
+                                                                                }
+                                                                            ],
+                                                                            "children": [
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "Div",
+                                                                                    "if": "{{item.has_thumbnail}}",
+                                                                                    "props": {
+                                                                                        "className": "gbuilder:relative gbuilder:aspect-[4/3] gbuilder:overflow-hidden gbuilder:rounded-lg gbuilder:bg-gray-50 gbuilder:dark:bg-gray-700/50"
+                                                                                    },
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Img",
+                                                                                            "props": {
+                                                                                                "src": "{{item.thumbnail}}",
+                                                                                                "srcSet": "{{item.thumbnail_srcset}}",
+                                                                                                "sizes": "(min-width: 640px) 200px, 50vw",
+                                                                                                "alt": "",
+                                                                                                "loading": "lazy",
+                                                                                                "className": "gbuilder:block gbuilder:size-full gbuilder:object-cover gbuilder:transition-transform gbuilder:duration-200 gbuilder:group-hover:scale-[1.03]"
+                                                                                            }
+                                                                                        }
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "Div",
+                                                                                    "if": "{{!item.has_thumbnail}}",
+                                                                                    "props": {
+                                                                                        "className": "gbuilder:relative gbuilder:flex gbuilder:aspect-[4/3] gbuilder:items-center gbuilder:justify-center gbuilder:overflow-hidden gbuilder:rounded-lg gbuilder:bg-gray-50 gbuilder:text-gray-500 gbuilder:dark:bg-gray-700/50 gbuilder:dark:text-gray-400",
+                                                                                        "data-testid": "{{item.is_secret ? 'gbuilder-thumb-lock' : 'gbuilder-thumb-empty'}}"
+                                                                                    },
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "type": "composite",
+                                                                                            "name": "g7-builder.Icon",
+                                                                                            "props": {
+                                                                                                "name": "{{item.is_secret ? 'lock' : 'image'}}",
+                                                                                                "className": "gbuilder:size-6 gbuilder:opacity-60"
+                                                                                            }
+                                                                                        }
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "Span",
+                                                                                    "props": {
+                                                                                        "className": "gbuilder:line-clamp-2 gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-900 gbuilder:dark:text-white"
+                                                                                    },
+                                                                                    "text": "{{item.title}}"
+                                                                                },
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "Span",
+                                                                                    "props": {
+                                                                                        "className": "gbuilder:text-xs gbuilder:text-gray-500 gbuilder:dark:text-gray-400"
+                                                                                    },
+                                                                                    "text": "{{item.board_name}} · {{item.created_at_formatted ?? ''}}"
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "basic",
+                                                            "name": "Ul",
+                                                            "if": "{{blk.type === 'webzine' && (blk.items?.length ?? 0) > 0}}",
+                                                            "props": {
+                                                                "className": "gbuilder:m-0 gbuilder:list-none gbuilder:p-0 gbuilder:divide-y gbuilder:divide-gray-100 gbuilder:dark:divide-gray-700",
+                                                                "data-testid": "gbuilder-webzine"
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "Li",
+                                                                    "iteration": {
+                                                                        "source": "{{blk.items ?? []}}",
+                                                                        "item_var": "item"
+                                                                    },
+                                                                    "props": {
+                                                                        "className": "gbuilder:min-w-0"
+                                                                    },
+                                                                    "children": [
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "A",
+                                                                            "props": {
+                                                                                "className": "gbuilder:group gbuilder:grid gbuilder:grid-cols-[5rem_minmax(0,1fr)] gbuilder:items-start gbuilder:gap-x-3.5 gbuilder:gap-y-1 gbuilder:py-3 gbuilder:text-inherit gbuilder:no-underline",
+                                                                                "href": "/board/{{item.board_slug}}/{{item.id}}"
+                                                                            },
+                                                                            "responsive": {
+                                                                                "mobile": {
+                                                                                    "props": {
+                                                                                        "className": "gbuilder:group gbuilder:grid gbuilder:grid-cols-[4rem_minmax(0,1fr)] gbuilder:items-start gbuilder:gap-x-3 gbuilder:gap-y-1 gbuilder:py-3 gbuilder:text-inherit gbuilder:no-underline"
+                                                                                    }
+                                                                                }
+                                                                            },
+                                                                            "actions": [
+                                                                                {
+                                                                                    "type": "click",
+                                                                                    "handler": "navigate",
+                                                                                    "params": {
+                                                                                        "path": "/board/{{item.board_slug}}/{{item.id}}"
+                                                                                    }
+                                                                                }
+                                                                            ],
+                                                                            "children": [
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "Div",
+                                                                                    "if": "{{item.has_thumbnail}}",
+                                                                                    "props": {
+                                                                                        "className": "gbuilder:row-span-3 gbuilder:aspect-square gbuilder:w-full gbuilder:overflow-hidden gbuilder:rounded-lg gbuilder:bg-gray-50 gbuilder:dark:bg-gray-700/50"
+                                                                                    },
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Img",
+                                                                                            "props": {
+                                                                                                "src": "{{item.thumbnail}}",
+                                                                                                "srcSet": "{{item.thumbnail_srcset}}",
+                                                                                                "sizes": "(max-width: 639px) 64px, 80px",
+                                                                                                "alt": "",
+                                                                                                "loading": "lazy",
+                                                                                                "className": "gbuilder:block gbuilder:size-full gbuilder:object-cover gbuilder:transition-transform gbuilder:duration-200 gbuilder:group-hover:scale-[1.03]"
+                                                                                            }
+                                                                                        }
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "Div",
+                                                                                    "if": "{{!item.has_thumbnail && !item.is_secret && !!item.fallback_image}}",
+                                                                                    "props": {
+                                                                                        "className": "gbuilder:row-span-3 gbuilder:aspect-square gbuilder:w-full gbuilder:overflow-hidden gbuilder:rounded-lg gbuilder:bg-gray-50 gbuilder:dark:bg-gray-700/50"
+                                                                                    },
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Img",
+                                                                                            "props": {
+                                                                                                "src": "{{item.fallback_image}}",
+                                                                                                "alt": "",
+                                                                                                "loading": "lazy",
+                                                                                                "className": "gbuilder:block gbuilder:size-full gbuilder:object-cover"
+                                                                                            }
+                                                                                        }
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "Div",
+                                                                                    "if": "{{!item.has_thumbnail && (item.is_secret || !item.fallback_image)}}",
+                                                                                    "props": {
+                                                                                        "className": "gbuilder:row-span-3 gbuilder:flex gbuilder:aspect-square gbuilder:w-full gbuilder:items-center gbuilder:justify-center gbuilder:overflow-hidden gbuilder:rounded-lg gbuilder:bg-gray-50 gbuilder:text-gray-500 gbuilder:dark:bg-gray-700/50 gbuilder:dark:text-gray-400",
+                                                                                        "data-testid": "{{item.is_secret ? 'gbuilder-thumb-lock' : 'gbuilder-thumb-empty'}}"
+                                                                                    },
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "type": "composite",
+                                                                                            "name": "g7-builder.Icon",
+                                                                                            "props": {
+                                                                                                "name": "{{item.is_secret ? 'lock' : 'image'}}",
+                                                                                                "className": "gbuilder:size-6 gbuilder:opacity-60"
+                                                                                            }
+                                                                                        }
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "Span",
+                                                                                    "props": {
+                                                                                        "className": "gbuilder:col-start-2 gbuilder:truncate gbuilder:text-[0.9375rem] gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:group-hover:text-[color:var(--color-primary-700,#ab4b2b)] gbuilder:group-focus-visible:text-[color:var(--color-primary-700,#ab4b2b)] gbuilder:dark:text-white gbuilder:dark:group-hover:text-[color:var(--color-primary-400,#e1937a)]"
+                                                                                    },
+                                                                                    "text": "{{item.title}}"
+                                                                                },
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "Span",
+                                                                                    "if": "{{item.summary && !item.is_secret}}",
+                                                                                    "props": {
+                                                                                        "className": "gbuilder:col-start-2 gbuilder:line-clamp-2 gbuilder:text-[0.8125rem] gbuilder:leading-normal gbuilder:text-gray-600 gbuilder:[overflow-wrap:anywhere] gbuilder:dark:text-gray-400"
+                                                                                    },
+                                                                                    "text": "{{item.summary}}"
+                                                                                },
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "Span",
+                                                                                    "props": {
+                                                                                        "className": "gbuilder:col-start-2 gbuilder:flex gbuilder:items-center gbuilder:gap-1.5 gbuilder:text-xs gbuilder:text-gray-500 gbuilder:dark:text-gray-400"
+                                                                                    },
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Span",
+                                                                                            "props": {
+                                                                                                "className": "gbuilder:shrink-0 gbuilder:text-[color:var(--color-primary-700,#ab4b2b)] gbuilder:dark:text-[color:var(--color-primary-400,#e1937a)]"
+                                                                                            },
+                                                                                            "text": "{{item.board_name}}"
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Span",
+                                                                                            "if": "{{item.category}}",
+                                                                                            "text": "·"
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Span",
+                                                                                            "if": "{{item.category}}",
+                                                                                            "props": {
+                                                                                                "className": "gbuilder:min-w-0 gbuilder:truncate"
+                                                                                            },
+                                                                                            "text": "{{item.category}}"
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Span",
+                                                                                            "props": {
+                                                                                                "className": "gbuilder:ml-auto gbuilder:shrink-0"
+                                                                                            },
+                                                                                            "text": "{{item.created_at_formatted ?? ''}}"
+                                                                                        }
+                                                                                    ]
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "composite",
+                                                            "name": "HtmlContent",
+                                                            "if": "{{blk.type === 'html' && (blk.html ?? '') !== ''}}",
+                                                            "props": {
+                                                                "content": "{{blk.html}}",
+                                                                "isHtml": true,
+                                                                "className": "gbuilder:text-[0.9375rem] gbuilder:leading-[1.7] gbuilder:text-gray-900 gbuilder:[overflow-wrap:anywhere] gbuilder:dark:text-white gbuilder:[&_p]:mb-3 gbuilder:[&_ul]:mb-3 gbuilder:[&_ul]:list-disc gbuilder:[&_ul]:pl-5 gbuilder:[&_ol]:mb-3 gbuilder:[&_ol]:list-decimal gbuilder:[&_ol]:pl-5 gbuilder:[&_a]:text-blue-700 gbuilder:[&_a]:underline gbuilder:dark:[&_a]:text-blue-300 gbuilder:[&_img]:h-auto gbuilder:[&_img]:max-w-full"
+                                                            }
+                                                        },
+                                                        {
+                                                            "type": "basic",
+                                                            "name": "Div",
+                                                            "if": "{{blk.type === 'spacer'}}",
+                                                            "props": {
+                                                                "className": "{{blk.space_class}}",
+                                                                "aria-hidden": "true",
+                                                                "data-testid": "gbuilder-spacer"
+                                                            },
+                                                            "responsive": {
+                                                                "mobile": {
+                                                                    "props": {
+                                                                        "className": "{{blk.space_mobile_class}}"
+                                                                    }
+                                                                }
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "Hr",
+                                                                    "if": "{{blk.has_line === true}}",
+                                                                    "props": {
+                                                                        "className": "{{blk.line_class}}"
+                                                                    }
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "basic",
+                                                            "name": "Div",
+                                                            "if": "{{blk.type === 'button' && blk.has_buttons === true}}",
+                                                            "props": {
+                                                                "className": "{{blk.group_class}}",
+                                                                "data-testid": "gbuilder-buttons"
+                                                            },
+                                                            "responsive": {
+                                                                "mobile": {
+                                                                    "props": {
+                                                                        "className": "{{blk.group_mobile_class}}"
+                                                                    }
+                                                                }
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "A",
+                                                                    "iteration": {
+                                                                        "source": "{{blk.buttons ?? []}}",
+                                                                        "item_var": "btn"
+                                                                    },
+                                                                    "props": {
+                                                                        "href": "{{btn.href}}",
+                                                                        "target": "{{btn.target}}",
+                                                                        "rel": "{{btn.rel}}",
+                                                                        "className": "{{btn.cls}}",
+                                                                        "data-testid": "gbuilder-btn"
+                                                                    },
+                                                                    "children": [
+                                                                        {
+                                                                            "type": "composite",
+                                                                            "name": "g7-builder.Icon",
+                                                                            "if": "{{btn.icon_before === true}}",
+                                                                            "props": {
+                                                                                "name": "{{btn.icon}}",
+                                                                                "className": "{{btn.icon_cls}}"
+                                                                            }
+                                                                        },
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "Span",
+                                                                            "text": "{{btn.label}}"
+                                                                        },
+                                                                        {
+                                                                            "type": "composite",
+                                                                            "name": "g7-builder.Icon",
+                                                                            "if": "{{btn.icon_after === true}}",
+                                                                            "props": {
+                                                                                "name": "{{btn.icon}}",
+                                                                                "className": "{{btn.icon_cls}}"
+                                                                            }
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "basic",
+                                                            "name": "Div",
+                                                            "if": "{{blk.type === 'image' && blk.has_image === true}}",
+                                                            "props": {
+                                                                "className": "{{blk.figure_class}}",
+                                                                "data-testid": "gbuilder-image"
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "A",
+                                                                    "if": "{{blk.has_link === true}}",
+                                                                    "props": {
+                                                                        "href": "{{blk.href}}",
+                                                                        "className": "gbuilder:block gbuilder:w-full"
+                                                                    },
+                                                                    "children": [
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "Img",
+                                                                            "props": {
+                                                                                "src": "{{blk.src}}",
+                                                                                "alt": "{{blk.alt}}",
+                                                                                "loading": "lazy",
+                                                                                "decoding": "async",
+                                                                                "className": "{{blk.img_class}}"
+                                                                            }
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "Img",
+                                                                    "if": "{{blk.has_link !== true}}",
+                                                                    "props": {
+                                                                        "src": "{{blk.src}}",
+                                                                        "alt": "{{blk.alt}}",
+                                                                        "loading": "lazy",
+                                                                        "decoding": "async",
+                                                                        "className": "{{blk.img_class}}"
+                                                                    }
+                                                                },
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "P",
+                                                                    "if": "{{blk.has_caption === true}}",
+                                                                    "props": {
+                                                                        "className": "{{blk.caption_class}}"
+                                                                    },
+                                                                    "text": "{{blk.caption}}"
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "basic",
+                                                            "name": "Div",
+                                                            "if": "{{blk.type === 'grid' && blk.has_items === true}}",
+                                                            "props": {
+                                                                "className": "{{blk.grid_class}}",
+                                                                "data-testid": "gbuilder-grid"
+                                                            },
+                                                            "responsive": {
+                                                                "mobile": {
+                                                                    "props": {
+                                                                        "className": "{{blk.grid_mobile_class}}"
+                                                                    }
+                                                                }
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "Div",
+                                                                    "iteration": {
+                                                                        "source": "{{blk.items ?? []}}",
+                                                                        "item_var": "gi"
+                                                                    },
+                                                                    "props": {
+                                                                        "className": "{{blk.card_class}}",
+                                                                        "data-testid": "gbuilder-grid-item"
+                                                                    },
+                                                                    "children": [
+                                                                        {
+                                                                            "type": "composite",
+                                                                            "name": "g7-builder.Icon",
+                                                                            "if": "{{gi.has_icon === true}}",
+                                                                            "props": {
+                                                                                "name": "{{gi.icon}}",
+                                                                                "className": "{{blk.icon_class}}"
+                                                                            }
+                                                                        },
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "H3",
+                                                                            "if": "{{gi.has_title === true}}",
+                                                                            "props": {
+                                                                                "className": "{{blk.title_class}}"
+                                                                            },
+                                                                            "children": [
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "A",
+                                                                                    "if": "{{gi.has_link === true}}",
+                                                                                    "props": {
+                                                                                        "href": "{{gi.href}}",
+                                                                                        "className": "{{blk.link_class}}"
+                                                                                    },
+                                                                                    "text": "{{gi.title}}"
+                                                                                },
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "Span",
+                                                                                    "if": "{{gi.has_link !== true}}",
+                                                                                    "text": "{{gi.title}}"
+                                                                                }
+                                                                            ]
+                                                                        },
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "P",
+                                                                            "if": "{{gi.has_body === true}}",
+                                                                            "props": {
+                                                                                "className": "{{blk.body_class}}"
+                                                                            },
+                                                                            "text": "{{gi.body}}"
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "basic",
+                                                            "name": "Img",
+                                                            "if": "{{blk.type === 'hero' && blk.has_bg_image === true}}",
+                                                            "props": {
+                                                                "src": "{{blk.bg_src}}",
+                                                                "alt": "",
+                                                                "decoding": "async",
+                                                                "className": "{{blk.bg_img_class}}",
+                                                                "data-testid": "gbuilder-hero-bg"
+                                                            }
+                                                        },
+                                                        {
+                                                            "type": "basic",
+                                                            "name": "Div",
+                                                            "if": "{{blk.type === 'hero' && blk.has_bg_image === true}}",
+                                                            "props": {
+                                                                "className": "{{blk.overlay_class}}",
+                                                                "aria-hidden": "true",
+                                                                "data-testid": "gbuilder-hero-overlay"
+                                                            }
+                                                        },
+                                                        {
+                                                            "type": "basic",
+                                                            "name": "Div",
+                                                            "if": "{{blk.type === 'hero' && blk.has_color === true}}",
+                                                            "props": {
+                                                                "className": "{{blk.color_class}}",
+                                                                "aria-hidden": "true",
+                                                                "style": {
+                                                                    "--gbuilder-accent": "{{blk.accent}}"
+                                                                }
+                                                            }
+                                                        },
+                                                        {
+                                                            "type": "basic",
+                                                            "name": "Div",
+                                                            "if": "{{blk.type === 'hero' && blk.has_content === true}}",
+                                                            "props": {
+                                                                "className": "{{blk.content_class}}",
+                                                                "data-testid": "gbuilder-hero"
+                                                            },
+                                                            "responsive": {
+                                                                "mobile": {
+                                                                    "props": {
+                                                                        "className": "{{blk.content_mobile_class}}"
+                                                                    }
+                                                                }
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "P",
+                                                                    "if": "{{blk.has_eyebrow === true}}",
+                                                                    "props": {
+                                                                        "className": "{{blk.eyebrow_class}}"
+                                                                    },
+                                                                    "text": "{{blk.eyebrow}}"
+                                                                },
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "H1",
+                                                                    "if": "{{blk.is_h1 === true && blk.has_title === true}}",
+                                                                    "props": {
+                                                                        "className": "{{blk.title_class}}"
+                                                                    },
+                                                                    "responsive": {
+                                                                        "mobile": {
+                                                                            "props": {
+                                                                                "className": "{{blk.title_mobile_class}}"
+                                                                            }
+                                                                        }
+                                                                    },
+                                                                    "text": "{{blk.title}}"
+                                                                },
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "H2",
+                                                                    "if": "{{blk.is_h2 === true && blk.has_title === true}}",
+                                                                    "props": {
+                                                                        "className": "{{blk.title_class}}"
+                                                                    },
+                                                                    "responsive": {
+                                                                        "mobile": {
+                                                                            "props": {
+                                                                                "className": "{{blk.title_mobile_class}}"
+                                                                            }
+                                                                        }
+                                                                    },
+                                                                    "text": "{{blk.title}}"
+                                                                },
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "P",
+                                                                    "if": "{{blk.has_subtitle === true}}",
+                                                                    "props": {
+                                                                        "className": "{{blk.subtitle_class}}"
+                                                                    },
+                                                                    "text": "{{blk.subtitle}}"
+                                                                },
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "Div",
+                                                                    "if": "{{blk.has_buttons === true}}",
+                                                                    "props": {
+                                                                        "className": "{{blk.group_class}}",
+                                                                        "data-testid": "gbuilder-hero-buttons"
+                                                                    },
+                                                                    "responsive": {
+                                                                        "mobile": {
+                                                                            "props": {
+                                                                                "className": "{{blk.group_mobile_class}}"
+                                                                            }
+                                                                        }
+                                                                    },
+                                                                    "children": [
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "A",
+                                                                            "iteration": {
+                                                                                "source": "{{blk.buttons ?? []}}",
+                                                                                "item_var": "btn"
+                                                                            },
+                                                                            "props": {
+                                                                                "href": "{{btn.href}}",
+                                                                                "target": "{{btn.target}}",
+                                                                                "rel": "{{btn.rel}}",
+                                                                                "className": "{{btn.cls}}",
+                                                                                "data-testid": "gbuilder-btn"
+                                                                            },
+                                                                            "children": [
+                                                                                {
+                                                                                    "type": "composite",
+                                                                                    "name": "g7-builder.Icon",
+                                                                                    "if": "{{btn.icon_before === true}}",
+                                                                                    "props": {
+                                                                                        "name": "{{btn.icon}}",
+                                                                                        "className": "{{btn.icon_cls}}"
+                                                                                    }
+                                                                                },
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "Span",
+                                                                                    "text": "{{btn.label}}"
+                                                                                },
+                                                                                {
+                                                                                    "type": "composite",
+                                                                                    "name": "g7-builder.Icon",
+                                                                                    "if": "{{btn.icon_after === true}}",
+                                                                                    "props": {
+                                                                                        "name": "{{btn.icon}}",
+                                                                                        "className": "{{btn.icon_cls}}"
+                                                                                    }
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "basic",
+                                                            "name": "P",
+                                                            "if": "{{blk.list === true && (blk.items?.length ?? 0) === 0 && (blk.empty_text ?? '') !== ''}}",
+                                                            "props": {
+                                                                "className": "gbuilder:m-0 gbuilder:py-8 gbuilder:text-center gbuilder:text-sm gbuilder:text-gray-500 gbuilder:dark:text-gray-400"
+                                                            },
+                                                            "text": "{{blk.empty_text}}"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

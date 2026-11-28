@@ -1,0 +1,309 @@
+{
+    "editor": {
+        "data_source": {
+            "pageDraft": "Builder draft",
+            "pageHistory": "Builder publish history",
+            "adminBoards": "Builder board list"
+        }
+    },
+    "admin": {
+        "title": "Builder",
+        "description": "Compose the home page body from sections, columns and blocks. Save a draft, check it with Preview, then publish.",
+        "save": "Save draft",
+        "publish": "Publish",
+        "discard": "Discard draft",
+        "preview": "Preview",
+        "history": "History",
+        "history_hide": "Hide history",
+        "presets": "Presets",
+        "presets_hide": "Hide presets",
+        "presets_title": "Presets",
+        "presets_backup_note": "\"Apply to draft\" keeps the current layout (the draft, or the published layout if there is no draft) in the history as a \"before preset\" backup. The published layout does not change.",
+        "presets_dirty": "You have unsaved changes. Save them before applying a preset.",
+        "preset_preview": "Preview",
+        "preset_apply": "Apply to draft",
+        "history_backup": "Backup before preset",
+        "history_import_backup": "Backup before import",
+        "source": {
+            "draft": "Editing the saved draft.",
+            "same": "Same as the published layout.",
+            "published": "No draft yet — loaded a copy of the published layout (not saved).",
+            "empty": "No layout yet. Add a section."
+        },
+        "dirty": "You have unsaved changes. Save the draft before publishing.",
+        "errors_title": "Not saved — fix the positions below.",
+        "sections": "Sections",
+        "section": "Section",
+        "cols_unit": "col",
+        "hidden_mobile": "Hidden on mobile",
+        "add_section": "Add section",
+        "no_sections": "No sections.",
+        "select_section": "Pick a section on the left.",
+        "section_settings": "Section settings",
+        "columns": "Columns",
+        "columns_hint": "Reducing the column count removes the trailing columns and their blocks.",
+        "column": "Column",
+        "no_blocks": "No blocks.",
+        "add_block": "Add block",
+        "add_block_label": "Add block — choose a type",
+        "add_block_placeholder": "Block type to add…",
+        "drag": "Drag to reorder",
+        "move_up": "Up",
+        "move_down": "Down",
+        "remove": "Remove",
+        "color_none": "No color",
+        "none": "None",
+        "text_hint": "Plain text only (HTML tags are removed).",
+        "html_hint": "Scripts, event attributes (onerror etc.), javascript: links, iframes and style are removed when saving.",
+        "link_hint": "Only site paths (starting with /), #anchors, https://, http://, mailto: and tel: are allowed. Empty means not drawn.",
+        "image_hint": "Only site image paths (starting with /) or https:// addresses. Uploading is not available yet.",
+        "link_rejected": "This address is not allowed — it will be saved empty.",
+        "image_placeholder": "Image placeholder — the address is empty, so nothing is drawn on the page.",
+        "list_add": "Add item",
+        "notes_title": "Changed while saving",
+        "block_type": {
+            "text": "Text",
+            "recent": "Recent posts",
+            "popular": "Popular posts",
+            "ticker": "News ticker",
+            "html": "HTML",
+            "gallery": "Gallery",
+            "webzine": "Webzine",
+            "spacer": "Spacer / divider",
+            "button": "Buttons",
+            "image": "Image",
+            "grid": "Feature grid",
+            "hero": "Hero"
+        },
+        "boards": {
+            "mode": {
+                "all": "All boards",
+                "only": "Only picked boards",
+                "exclude": "All but picked boards"
+            },
+            "hint": {
+                "only": "Click chips to pick the boards to show (blue = included). Boards a visitor cannot read stay hidden.",
+                "exclude": "Click chips to pick boards to leave out (blue = excluded). New boards are included automatically."
+            },
+            "select_all": "Select all",
+            "clear": "Clear",
+            "picked": "Picked boards",
+            "none_loaded": "Could not load the board list."
+        },
+        "field": {
+            "section": {
+                "background": "Background",
+                "padding": "Padding",
+                "width": "Width",
+                "hide_mobile": "Hide on mobile"
+            },
+            "text": {
+                "title": "Title",
+                "body": "Body",
+                "size": "Size",
+                "align": "Alignment"
+            },
+            "recent": {
+                "title": "Title (empty = \"Recent Posts\")",
+                "icon": "Icon",
+                "boards": "Boards",
+                "limit": "Count (1–20)"
+            },
+            "popular": {
+                "title": "Title (empty = \"Popular Posts\")",
+                "icon": "Icon",
+                "boards": "Boards",
+                "limit": "Count (1–20)",
+                "period": "Initial period"
+            },
+            "ticker": {
+                "title": "Title (empty = \"Notice\")",
+                "icon": "Icon",
+                "boards": "Boards",
+                "limit": "Count (1–20)"
+            },
+            "gallery": {
+                "title": "Title (empty = \"Gallery\")",
+                "icon": "Icon",
+                "boards": "Boards",
+                "limit": "Count (1–20)"
+            },
+            "webzine": {
+                "title": "Title (empty = \"Webzine\")",
+                "icon": "Icon",
+                "boards": "Boards",
+                "limit": "Count (1–20)"
+            },
+            "html": {
+                "title": "Title (empty = \"Board\")",
+                "icon": "Icon",
+                "html": "HTML"
+            },
+            "spacer": {
+                "height": "Height (desktop)",
+                "height_mobile": "Height (mobile)",
+                "line": "Divider",
+                "thickness": "Line thickness",
+                "tone": "Line color",
+                "line_width": "Line width"
+            },
+            "button": {
+                "buttons": "Buttons (1–3)",
+                "align": "Alignment",
+                "stack_mobile": "Stack vertically on mobile"
+            },
+            "image": {
+                "src": "Image address",
+                "alt": "Alt text (120 chars)",
+                "decorative": "Decorative (empty alt — kept when linked)",
+                "caption": "Caption (optional, 120 chars)",
+                "href": "Link (optional)",
+                "fit": "Fit",
+                "radius": "Rounded corners",
+                "align": "Alignment",
+                "max_width": "Max width"
+            },
+            "grid": {
+                "items": "Items (1–12)",
+                "cols": "Columns (desktop)",
+                "cols_mobile": "Columns (mobile)",
+                "style": "Style"
+            },
+            "hero": {
+                "eyebrow": "Eyebrow (optional, 40 chars)",
+                "title": "Title (80 chars)",
+                "subtitle": "Subtitle (240 chars)",
+                "buttons": "Buttons (0–2)",
+                "heading": "Heading level",
+                "align": "Alignment",
+                "height": "Height",
+                "background": "Background",
+                "bg_color": "Background color (when background = builder color)",
+                "bg_image": "Background image address (when background = image)",
+                "overlay": "Black overlay on the image (white text)"
+            }
+        },
+        "item": {
+            "hero": {
+                "label": "Label (40 chars)",
+                "href": "Link",
+                "new_tab": "New window",
+                "style": "Style",
+                "size": "Size",
+                "icon": "Icon",
+                "icon_pos": "Icon position"
+            },
+            "grid": {
+                "icon": "Icon",
+                "title": "Title (40 chars)",
+                "body": "Description (200 chars)",
+                "href": "Link (optional)"
+            },
+            "button": {
+                "label": "Label (40 chars)",
+                "href": "Link",
+                "new_tab": "New window",
+                "style": "Style",
+                "size": "Size",
+                "icon": "Icon",
+                "icon_pos": "Icon position"
+            }
+        },
+        "list_range_button_buttons": "1 to 3 buttons. A button with an empty link or label is not drawn.",
+        "list_range_grid_items": "1 to 12 items. An item with an empty title and description is not drawn. The link goes on the title.",
+        "list_range_hero_buttons": "0 to 2 buttons. A button with an empty link or label is not drawn.",
+        "option": {
+            "section": {
+                "padding": {
+                    "none": "None",
+                    "sm": "Small",
+                    "md": "Medium",
+                    "lg": "Large"
+                },
+                "width": {
+                    "content": "Content width",
+                    "full": "Full width"
+                }
+            },
+            "text": {
+                "size": {
+                    "sm": "Small",
+                    "md": "Medium",
+                    "lg": "Large"
+                },
+                "align": {
+                    "left": "Left",
+                    "center": "Center",
+                    "right": "Right"
+                }
+            },
+            "popular": {
+                "period": {
+                    "week": "This Week",
+                    "month": "This Month",
+                    "year": "1 Year"
+                }
+            },
+            "spacer": {
+                "height": {"xs": "Extra small", "sm": "Small", "md": "Medium", "lg": "Large", "xl": "Extra large"},
+                "height_mobile": {"xs": "Extra small", "sm": "Small", "md": "Medium", "lg": "Large", "xl": "Extra large"},
+                "line": {"none": "None", "solid": "Solid", "dashed": "Dashed"},
+                "thickness": {"1": "1px", "2": "2px"},
+                "tone": {"gray": "Gray", "accent": "Accent"},
+                "line_width": {"full": "Full", "half": "Center half"}
+            },
+            "button": {
+                "align": {"left": "Left", "center": "Center", "right": "Right"},
+                "style": {"fill": "Filled", "outline": "Outline", "text": "Text only"},
+                "size": {"sm": "Small", "md": "Medium", "lg": "Large"},
+                "icon_pos": {"before": "Before label", "after": "After label"}
+            },
+            "image": {
+                "fit": {"contain": "Original ratio", "cover": "Fill (16:9)"},
+                "radius": {"none": "None", "sm": "Small", "md": "Medium", "lg": "Large", "full": "Round"},
+                "align": {"left": "Left", "center": "Center", "right": "Right"},
+                "max_width": {"sm": "Narrow", "md": "Medium", "lg": "Wide", "full": "Full"}
+            },
+            "grid": {
+                "cols": {"2": "2 columns", "3": "3 columns", "4": "4 columns"},
+                "cols_mobile": {"1": "1 column", "2": "2 columns"},
+                "style": {"card": "Card (background and border)", "flat": "Flat"}
+            },
+            "hero": {
+                "heading": {"h1": "h1 (page title)", "h2": "h2"},
+                "align": {"left": "Left", "center": "Center"},
+                "height": {"auto": "Fit content", "md": "Medium", "lg": "Large"},
+                "background": {"none": "None", "color": "Builder color", "image": "Image"},
+                "overlay": {"55": "55%", "60": "60% (default)", "65": "65%", "70": "70%", "75": "75%", "80": "80%", "85": "85%"},
+                "style": {"fill": "Filled", "outline": "Outline", "text": "Text only"},
+                "size": {"sm": "Small", "md": "Medium", "lg": "Large"},
+                "icon_pos": {"before": "Before label", "after": "After label"}
+            }
+        },
+        "history_title": "Publish history (latest 10)",
+        "history_empty": "No history.",
+        "revision": "Rev.",
+        "editor_id": "Editor",
+        "editor_unknown": "Unknown",
+        "restore": "Restore to draft",
+        "modal": {
+            "publish_title": "Publish",
+            "publish_confirm": "Publish the saved draft to the home page? The current published layout moves to history.",
+            "discard_title": "Discard draft",
+            "discard_confirm": "Delete the saved draft? The published layout and history stay.",
+            "restore_title": "Restore history",
+            "restore_confirm": "Restore this entry into the draft? The current draft is overwritten; nothing is published.",
+            "preset_title": "Apply preset",
+            "preset_confirm": "Apply this preset to the draft? The current layout is kept in the history as a \"before preset\" backup; the published layout does not change.",
+            "cancel": "Cancel",
+            "confirm": "Confirm"
+        },
+        "messages": {
+            "saved": "Draft saved.",
+            "published": "Published.",
+            "discarded": "Draft discarded.",
+            "restored": "History restored to the draft.",
+            "preset_applied": "Preset applied to the draft. The previous layout was backed up in the history."
+        }
+    }
+}

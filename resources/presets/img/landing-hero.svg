@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="예시 이미지">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e3a8a"/>
+      <stop offset="0.55" stop-color="#4338ca"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+    <radialGradient id="g2" cx="0.78" cy="0.28" r="0.5">
+      <stop offset="0" stop-color="#93c5fd" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#93c5fd" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#g1)"/>
+  <rect width="1600" height="900" fill="url(#g2)"/>
+  <circle cx="1240" cy="250" r="170" fill="#ffffff" fill-opacity="0.08"/>
+  <circle cx="300" cy="720" r="260" fill="#ffffff" fill-opacity="0.06"/>
+  <path d="M0 640 C 320 560, 620 760, 960 660 S 1420 560, 1600 620 L1600 900 L0 900 Z" fill="#0b1120" fill-opacity="0.35"/>
+  <g fill="#ffffff" fill-opacity="0.12">
+    <rect x="980" y="430" width="380" height="220" rx="18"/>
+    <rect x="1010" y="460" width="200" height="18" rx="9"/>
+    <rect x="1010" y="500" width="300" height="12" rx="6"/>
+    <rect x="1010" y="526" width="260" height="12" rx="6"/>
+  </g>
+  <text x="1560" y="870" text-anchor="end" font-family="sans-serif" font-size="28" fill="#ffffff" fill-opacity="0.55">예시 이미지</text>
+</svg>

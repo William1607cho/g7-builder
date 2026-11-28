@@ -1,0 +1,41 @@
+<?php
+
+return [
+    'draft_saved' => 'Draft saved.',
+    'draft_discarded' => 'Draft discarded.',
+    'published' => 'Published.',
+    'restored' => 'History restored to the draft. Review it, then publish.',
+    'invalid' => 'The layout has errors and was not saved.',
+    'too_large' => 'The layout is too large (limit 1 MiB).',
+    'no_draft' => 'There is no saved draft. Save a draft first.',
+    'invalid_draft' => 'The saved draft is invalid and was not published.',
+    'history_not_found' => 'History entry not found.',
+    'invalid_history' => 'The history entry is invalid and was not restored.',
+    // 1d-2 presets
+    'preset_applied' => 'The preset was applied to the draft. The previous layout was backed up in the history.',
+    'invalid_preset' => 'Unknown preset.',
+    // 1c blocks — default titles when the title is empty, empty-list text (same wording as g7-home-widgets 0.5.0)
+    'blocks' => [
+        'titles' => [
+            'recent' => 'Recent Posts',
+            'popular' => 'Popular Posts',
+            'ticker' => 'Notice',
+            'gallery' => 'Gallery',
+            'webzine' => 'Webzine',
+            'html' => 'Board',
+        ],
+        'empty' => [
+            'recent' => 'No posts yet.',
+            'popular' => 'No popular posts',
+            'ticker' => '',
+            'gallery' => 'No posts yet.',
+            'webzine' => 'No posts yet.',
+            'html' => '',
+        ],
+        'periods' => [
+            'week' => 'This Week',
+            'month' => 'This Month',
+            'year' => '1 Year',
+        ],
+    ],
+];

@@ -1,0 +1,75 @@
+<?php
+
+namespace Plugins\G7\Builder\Providers;
+
+use App\Extension\BasePluginServiceProvider;
+use Illuminate\Foundation\Http\Events\RequestHandled;
+use Plugins\G7\Builder\Http\Middleware\NoStoreResponse;
+use Plugins\G7\Builder\Console\Commands\PageClearCommand;
+use Plugins\G7\Builder\Console\Commands\PageExportCommand;
+use Plugins\G7\Builder\Console\Commands\ImportHomeWidgetsCommand;
+use Plugins\G7\Builder\Console\Commands\PageImportCommand;
+use Plugins\G7\Builder\Console\Commands\PagePublishCommand;
+use Plugins\G7\Builder\Data\BlockDataCache;
+use Plugins\G7\Builder\Data\BoardGallerySource;
+use Plugins\G7\Builder\Data\BoardPostsSource;
+use Plugins\G7\Builder\Data\BoardSource;
+use Plugins\G7\Builder\Data\ExtensionContract;
+use Plugins\G7\Builder\Data\GallerySource;
+use Plugins\G7\Builder\Schema\BlockRegistry;
+use Plugins\G7\Builder\Store\PageRepository;
+use Plugins\G7\Builder\Store\PageStore;
+use Plugins\G7\Builder\Support\Invalidator;
+use Plugins\G7\Builder\Support\PageInvalidator;
+
+/**
+ * g7-builder 서비스 프로바이더.
+ *
+ * 코어 `PluginServiceProvider` 가 `src/Providers/*ServiceProvider.php` 를 자동 발견해 등록한다.
+ * 라우트(`src/routes/api.php`)와 마이그레이션도 규약대로 자동이다. 여기서는 블록 등록부, 저장소·무효화 계약,
+ * artisan 명령만 더 등록한다.
+ */
+class BuilderServiceProvider extends BasePluginServiceProvider
+{
+    protected string $pluginIdentifier = 'g7-builder';
+
+    public function register(): void
+    {
+        parent::register();
+
+        $this->app->singleton(BlockRegistry::class, static fn (): BlockRegistry => BlockRegistry::defaults());
+        // 블록 데이터 캐시는 요청마다 범위(페이지·판·초안)를 정하므로 요청 단위로 묶는다(1c).
+        $this->app->scoped(BlockDataCache::class);
+        $this->app->scoped(ExtensionContract::class);
+        // 1d-1: 게시판·갤러리 원천은 인터페이스로 받는다(봇 경로 비회원 강제 시험에서 가짜를 넣으려고).
+        $this->app->bind(BoardSource::class, BoardPostsSource::class);
+        $this->app->bind(GallerySource::class, BoardGallerySource::class);
+        $this->app->bind(PageRepository::class, PageStore::class);
+        $this->app->bind(Invalidator::class, PageInvalidator::class);
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([
+                PageImportCommand::class,
+                PageExportCommand::class,
+                PageClearCommand::class,
+                // 1e: home-widgets 구성 가져오기·리허설용 게시
+                ImportHomeWidgetsCommand::class,
+                PagePublishCommand::class,
+            ]);
+        }
+    }
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        // 1d-1(4-2): 빌더 API 경로의 모든 응답(인증·권한·한도 오류와 라우트 불일치 404 포함)에 캐시 금지 헤더.
+        // 요청 처리 끝 이벤트라 라우트 미들웨어 정렬과 무관하다({@see NoStoreResponse} 머리말).
+        // 1d-2(4-2): 판정은 디코딩된 경로 OR 매칭된 라우트(인코딩 변형 주소에도 붙는다).
+        $this->app['events']->listen(RequestHandled::class, static function (RequestHandled $event): void {
+            if (NoStoreResponse::forRequest($event->request)) {
+                NoStoreResponse::apply($event->response);
+            }
+        });
+    }
+}

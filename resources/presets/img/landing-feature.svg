@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="예시 이미지">
+  <defs>
+    <linearGradient id="f1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e0e7ff"/>
+      <stop offset="1" stop-color="#c7d2fe"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#f1)"/>
+  <rect x="90" y="80" width="620" height="420" rx="24" fill="#ffffff"/>
+  <rect x="90" y="80" width="620" height="56" rx="24" fill="#4338ca"/>
+  <rect x="90" y="112" width="620" height="24" fill="#4338ca"/>
+  <circle cx="126" cy="108" r="9" fill="#ffffff" fill-opacity="0.8"/>
+  <circle cx="156" cy="108" r="9" fill="#ffffff" fill-opacity="0.6"/>
+  <circle cx="186" cy="108" r="9" fill="#ffffff" fill-opacity="0.4"/>
+  <rect x="130" y="176" width="240" height="150" rx="14" fill="#a5b4fc"/>
+  <rect x="400" y="176" width="270" height="22" rx="11" fill="#6366f1"/>
+  <rect x="400" y="216" width="230" height="14" rx="7" fill="#c7d2fe"/>
+  <rect x="400" y="242" width="250" height="14" rx="7" fill="#c7d2fe"/>
+  <rect x="400" y="268" width="190" height="14" rx="7" fill="#c7d2fe"/>
+  <rect x="130" y="356" width="540" height="14" rx="7" fill="#e0e7ff"/>
+  <rect x="130" y="382" width="480" height="14" rx="7" fill="#e0e7ff"/>
+  <rect x="130" y="430" width="150" height="40" rx="20" fill="#4338ca"/>
+  <text x="400" y="560" text-anchor="middle" font-family="sans-serif" font-size="24" fill="#3730a3">예시 이미지</text>
+</svg>

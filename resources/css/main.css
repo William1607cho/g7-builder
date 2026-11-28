@@ -1,0 +1,31 @@
+/* g7-builder CSS — 접두 gbuilder(namespace gbuilder). 번들 확장(sirsoft-daum_postcode)과 같은 진입 형태다.
+   다크는 중립 표식 data-g7-color-scheme 만 본다(.dark 선택자를 쓰지 않는다). 폭 분기는 엔진 responsive 가 맡는다.
+   빌드: scripts/build-css.mjs(tailwindcss 4.1.18, 후보 클래스는 src·resources/extensions·resources/layouts 에서 모은다). */
+@import "tailwindcss/theme.css" layer(theme) prefix(gbuilder);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(gbuilder) source(none);
+@custom-variant dark (&:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])));
+
+/* 뉴스 티커(1c) — home-widgets 티커와 같은 주기(한 줄 4초, 줄 높이 1.5rem)로 한 줄씩 넘긴다. JS 핸들러 없이 CSS 만 쓴다.
+   줄 수는 track 노드의 CSS 변수 --gbuilder-rows(서버가 정한 값, 객체 style)로 받는다. steps(줄 수)라 줄마다 멈춰 있다가
+   다음 줄로 바뀌고, 마지막 줄 다음에는 첫 줄로 돌아간다. 마우스를 올리거나 포커스가 들어오면 멈춘다.
+   움직임 줄이기 설정(prefers-reduced-motion: reduce)이거나 1줄이면 움직이지 않는다(1줄은 steps(1) 로 제자리). */
+@keyframes gbuilder-ticker-roll {
+  to {
+    transform: translateY(calc(var(--gbuilder-rows, 1) * -1.5rem));
+  }
+}
+
+.gbuilder-ticker-track {
+  animation: gbuilder-ticker-roll calc(var(--gbuilder-rows, 1) * 4s) steps(var(--gbuilder-rows, 1)) infinite;
+}
+
+.gbuilder-ticker:hover .gbuilder-ticker-track,
+.gbuilder-ticker:focus-within .gbuilder-ticker-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gbuilder-ticker-track {
+    animation: none;
+  }
+}
