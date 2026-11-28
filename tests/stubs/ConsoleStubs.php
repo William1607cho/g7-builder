@@ -92,6 +92,14 @@ namespace Illuminate\Console {
                 return $this->g7bOptions[$key] ?? null;
             }
 
+            /** @var array<string, mixed> 2a: 시험이 두는 인자 */
+            public array $g7bArguments = [];
+
+            public function argument(string $key): mixed
+            {
+                return $this->g7bArguments[$key] ?? null;
+            }
+
             public function error(string $message): void
             {
                 $this->g7bMessages[] = 'error: '.$message;

@@ -4,7 +4,7 @@ namespace Plugins\G7\Builder\Console\Commands;
 
 use Illuminate\Console\Command;
 use Plugins\G7\Builder\Store\PageStore;
-use Plugins\G7\Builder\Support\PageKeys;
+use Plugins\G7\Builder\Support\PageAccess;
 
 /**
  * 저장된 구성을 JSON 으로 표준출력에 낸다(개발·이전용).
@@ -19,20 +19,21 @@ use Plugins\G7\Builder\Support\PageKeys;
 class PageExportCommand extends Command
 {
     protected $signature = 'g7-builder:page-export
-        {--page=home : 페이지 키}
+        {--page=home : 페이지 키(home 또는 embed-<이름>)}
         {--status=published : published 또는 draft}
         {--history= : list, last-backup, last-import-backup 또는 이력 id(주면 --status 는 쓰지 않는다)}';
 
     protected $description = '빌더 구성을 JSON 으로 표준출력에 냅니다.';
 
-    public function handle(PageStore $store): int
+    public function handle(PageStore $store, PageAccess $access): int
     {
         $page = (string) $this->option('page');
         $status = (string) $this->option('status');
         $history = $this->option('history');
 
-        if (! PageKeys::isAllowed($page)) {
-            $this->error('허용되지 않은 페이지 키입니다: '.$page);
+        // 2a: 홈 또는 있는 묶음(embed-<이름>)
+        if (! $access->known($page)) {
+            $this->error('허용되지 않은 페이지 키이거나 없는 묶음입니다: '.$page);
 
             return self::INVALID;
         }

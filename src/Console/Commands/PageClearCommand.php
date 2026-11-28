@@ -5,7 +5,7 @@ namespace Plugins\G7\Builder\Console\Commands;
 use Illuminate\Console\Command;
 use Plugins\G7\Builder\Store\PageStore;
 use Plugins\G7\Builder\Support\ClearTarget;
-use Plugins\G7\Builder\Support\PageKeys;
+use Plugins\G7\Builder\Support\PageAccess;
 use Plugins\G7\Builder\Support\PageWriter;
 
 /**
@@ -17,19 +17,20 @@ use Plugins\G7\Builder\Support\PageWriter;
 class PageClearCommand extends Command
 {
     protected $signature = 'g7-builder:page-clear
-        {--page=home : 페이지 키}
+        {--page=home : 페이지 키(home 또는 embed-<이름>)}
         {--status= : published 또는 draft (--published-only 가 없으면 반드시 지정)}
         {--published-only : 게시본만 지운다(초안·이력은 그대로, --status=published 와 같음)}';
 
     protected $description = '빌더 구성의 그 상태 한 줄을 지웁니다(이력은 남김).';
 
-    public function handle(PageWriter $writer, PageStore $store): int
+    public function handle(PageWriter $writer, PageStore $store, PageAccess $access): int
     {
         $page = (string) $this->option('page');
         $status = ClearTarget::status($this->option('status'), (bool) $this->option('published-only'));
 
-        if (! PageKeys::isAllowed($page)) {
-            $this->error('허용되지 않은 페이지 키입니다: '.$page);
+        // 2a: 홈 또는 있는 묶음(embed-<이름>) — 묶음 자체를 지우는 것은 page-delete
+        if (! $access->known($page)) {
+            $this->error('허용되지 않은 페이지 키이거나 없는 묶음입니다: '.$page);
 
             return self::INVALID;
         }

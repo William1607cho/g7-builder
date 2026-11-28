@@ -6,6 +6,7 @@ use App\Extension\BasePluginServiceProvider;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Plugins\G7\Builder\Http\Middleware\NoStoreResponse;
 use Plugins\G7\Builder\Console\Commands\PageClearCommand;
+use Plugins\G7\Builder\Console\Commands\PageDeleteCommand;
 use Plugins\G7\Builder\Console\Commands\PageExportCommand;
 use Plugins\G7\Builder\Console\Commands\ImportHomeWidgetsCommand;
 use Plugins\G7\Builder\Console\Commands\PageImportCommand;
@@ -55,6 +56,8 @@ class BuilderServiceProvider extends BasePluginServiceProvider
                 // 1e: home-widgets 구성 가져오기·리허설용 게시
                 ImportHomeWidgetsCommand::class,
                 PagePublishCommand::class,
+                // 2a: 블록 묶음 지우기(기본 보고만)
+                PageDeleteCommand::class,
             ]);
         }
     }

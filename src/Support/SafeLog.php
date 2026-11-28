@@ -50,6 +50,15 @@ final class SafeLog
         return $out;
     }
 
+    /** 2a: 화면·콘솔 안내용 예외 이름(이름공간 뺀 클래스 이름 — 메시지는 싣지 않는다) */
+    public static function shortName(Throwable $e): string
+    {
+        $name = self::className($e);
+        $at = strrpos($name, '\\');
+
+        return $at === false ? $name : substr($name, $at + 1);
+    }
+
     /** 짧은 사유 키 — 영문 소문자·숫자·밑줄·하이픈·빈칸 1~60자, 아니면 `?` */
     private static function key(string $value): string
     {

@@ -3,16 +3,24 @@
 namespace Plugins\G7\Builder\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Plugins\G7\Builder\Schema\PageSanitizer;
+use Plugins\G7\Builder\Store\BundleStore;
+use Plugins\G7\Builder\Support\BundleLabel;
 use Plugins\G7\Builder\Support\PageKeys;
 use Plugins\G7\Builder\Support\PageWriter;
+use Plugins\G7\Builder\Support\SafeLog;
+use Throwable;
 
 /**
  * 구성 JSON 파일을 검증·정제해 초안으로 넣는다. `--publish` 면 게시까지 한다(개발·이전용).
  *
  *   php artisan g7-builder:page-import <파일 절대경로> --page=home [--publish]
+ *   php artisan g7-builder:page-import <파일 절대경로> --page=embed-<이름> [--label=<표시 이름>] [--publish]   (2a)
  *
  * 검증에 실패하면 아무것도 쓰지 않는다. 출력에는 건수·경고·오류만 적고 구성 내용은 적지 않는다.
+ * 2a: 묶음 키는 묶음이 없으면 정제가 끝난 뒤 같은 트랜잭션에서 만든다(상한 50 — 관리자 「만들기」와 같은 검사, 표시 이름은 `--label` 또는 이름).
+ * 있는 묶음의 이름·표시 이름은 바꾸지 않는다(키는 `--page` 에서만 정해진다 — 파일 안의 키·이름 칸은 정제기가 버린다).
  */
 class PageImportCommand extends Command
 {
@@ -21,20 +29,35 @@ class PageImportCommand extends Command
 
     protected $signature = 'g7-builder:page-import
         {file : 구성 JSON 파일 절대경로}
-        {--page=home : 페이지 키}
+        {--page=home : 페이지 키(home 또는 embed-<이름>)}
+        {--label= : 묶음을 새로 만들 때의 표시 이름(없으면 이름)}
         {--publish : 초안을 넣은 뒤 게시까지 한다}';
 
     protected $description = '빌더 구성 JSON 을 검증·정제해 초안으로 넣습니다(--publish 면 게시까지).';
 
-    public function handle(PageSanitizer $sanitizer, PageWriter $writer): int
+    public function handle(PageSanitizer $sanitizer, PageWriter $writer, BundleStore $bundles): int
     {
         $page = (string) $this->option('page');
         $file = (string) $this->argument('file');
 
-        if (! PageKeys::isAllowed($page)) {
+        if (! PageKeys::isValid($page)) {
             $this->error('허용되지 않은 페이지 키입니다: '.$page);
 
             return self::INVALID;
+        }
+
+        $label = null;
+
+        if (PageKeys::isEmbed($page) && ! $bundles->exists($page)) {
+            $label = BundleLabel::clean($this->option('label') ?? PageKeys::name($page));
+
+            if ($label === null) {
+                $this->error('표시 이름은 1~50자로 적어 주세요(줄바꿈·제어 문자 없이).');
+
+                return self::INVALID;
+            }
+        } elseif ($this->option('label') !== null) {
+            $this->line('경고: --label 은 새 묶음을 만들 때만 씁니다(지금 표시 이름은 바꾸지 않음).');
         }
 
         if (! str_starts_with($file, '/') || ! is_file($file) || ! is_readable($file)) {
@@ -80,10 +103,38 @@ class PageImportCommand extends Command
         }
 
         $publish = (bool) $this->option('publish');
-        $revision = $writer->import($page, $result->config, $publish, null);
+
+        try {
+            $outcome = DB::transaction(function () use ($bundles, $writer, $page, $label, $result, $publish): array {
+                $created = $label !== null ? $bundles->create($page, $label, null) : null;
+
+                if ($created === 'limit' || $created === 'invalid') {
+                    return ['bundle' => $created, 'revision' => 0];
+                }
+
+                return ['bundle' => $created, 'revision' => $writer->import($page, $result->config, $publish, null)];
+            });
+        } catch (Throwable $e) {
+            SafeLog::error('page import failed', $e);
+            $this->error('쓰지 못했습니다(예외 '.SafeLog::shortName($e).').');
+            $this->line('결과: 쓰지 않음');
+
+            return self::FAILURE;
+        }
+
+        if ($outcome['bundle'] === 'limit') {
+            $this->error('묶음 상한('.BundleStore::MAX_BUNDLES.'개)에 닿아 만들지 않았습니다.');
+            $this->line('결과: 쓰지 않음');
+
+            return self::FAILURE;
+        }
+
+        if ($outcome['bundle'] === 'created') {
+            $this->line('새 묶음: '.$page);
+        }
 
         $this->line('섹션: '.count($result->config['sections']).' / 블록: '.$result->blockCount().' / 경고: '.count($result->notes));
-        $this->line($publish ? '결과: 초안 저장 + 게시(판 '.$revision.')' : '결과: 초안 저장');
+        $this->line($publish ? '결과: 초안 저장 + 게시(판 '.$outcome['revision'].')' : '결과: 초안 저장');
 
         return self::SUCCESS;
     }

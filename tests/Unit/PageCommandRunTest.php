@@ -23,6 +23,12 @@ function g7b_cmd_exec(Illuminate\Console\Command $cmd, array $opts, object ...$d
     return [$cmd->handle(...$deps), $cmd];
 }
 
+/** 2a: 명령의 페이지 키 판정기(메모리 DB 의 묶음 기록을 본다) */
+function g7b_cmd_access(): Plugins\G7\Builder\Support\PageAccess
+{
+    return new Plugins\G7\Builder\Support\PageAccess(new Plugins\G7\Builder\Store\BundleStore);
+}
+
 /** 파일 권한 4자리 */
 function g7b_perm(string $path): string
 {
@@ -101,16 +107,16 @@ T::case('4-6 page-publish — 초안 게시(판 1, 이력 0), 허용 밖 키 INV
     G7bDb::reset();
     [, $store, $inv] = g7b_importer();
     $editor = new PageEditor($store, new PageSanitizer(BlockRegistry::defaults()), $inv);
-    [$rc, $cmd] = g7b_cmd_exec(new PagePublishCommand, ['page' => 'home'], $editor);
+    [$rc, $cmd] = g7b_cmd_exec(new PagePublishCommand, ['page' => 'home'], $editor, g7b_cmd_access());
     T::same(PagePublishCommand::FAILURE, $rc, '초안 없음 → 실패');
     T::same(null, $store->find('home', PageStore::STATUS_PUBLISHED), '초안 없음 → 게시본 없음');
     $store->saveDraft('home', ['_meta' => ['version' => 1], 'sections' => []], 1, 3);
-    [$rc, $cmd] = g7b_cmd_exec(new PagePublishCommand, ['page' => 'home'], $editor);
+    [$rc, $cmd] = g7b_cmd_exec(new PagePublishCommand, ['page' => 'home'], $editor, g7b_cmd_access());
     T::same(0, $rc, '게시 → 종료 코드 0');
     T::same(1, $store->find('home', PageStore::STATUS_PUBLISHED)['revision'] ?? null, '게시본 판 1');
     T::true(in_array('line: 게시함: 판 1', $cmd->g7bMessages, true), '안내 「게시함: 판 1」');
     T::true(in_array('published', $inv->calls, true), '게시 무효화');
-    [$rc] = g7b_cmd_exec(new PagePublishCommand, ['page' => 'nope'], $editor);
+    [$rc] = g7b_cmd_exec(new PagePublishCommand, ['page' => 'nope'], $editor, g7b_cmd_access());
     T::same(PagePublishCommand::INVALID, $rc, '허용 밖 페이지 키 → INVALID');
 });
 
@@ -119,18 +125,18 @@ T::case('4-6 page-clear --published-only — 게시본만 지움(초안·이력 
     [, $store, $inv] = g7b_importer();
     $editor = new PageEditor($store, new PageSanitizer(BlockRegistry::defaults()), $inv);
     $store->saveDraft('home', ['_meta' => ['version' => 1], 'sections' => []], 1, 3);
-    g7b_cmd_exec(new PagePublishCommand, ['page' => 'home'], $editor);
+    g7b_cmd_exec(new PagePublishCommand, ['page' => 'home'], $editor, g7b_cmd_access());
     $store->publish('home', ['_meta' => ['version' => 1], 'sections' => []], 1, 3);
     $writer = new PageWriter($store, $inv);
     $tables = G7bDb::$tables;
     foreach (['draft 와 함께' => ['page' => 'home', 'published-only' => true, 'status' => 'draft'], '지정 없음' => ['page' => 'home']] as $why => $opts) {
-        [$rc] = g7b_cmd_exec(new PageClearCommand, $opts, $writer, $store);
+        [$rc] = g7b_cmd_exec(new PageClearCommand, $opts, $writer, $store, g7b_cmd_access());
         T::same(PageClearCommand::INVALID, $rc, "{$why} → INVALID");
         T::same($tables, G7bDb::$tables, "{$why} → 지움 0");
     }
     $draft = $store->find('home', PageStore::STATUS_DRAFT);
     $history = $store->historyCount('home');
-    [$rc, $cmd] = g7b_cmd_exec(new PageClearCommand, ['page' => 'home', 'published-only' => true], $writer, $store);
+    [$rc, $cmd] = g7b_cmd_exec(new PageClearCommand, ['page' => 'home', 'published-only' => true], $writer, $store, g7b_cmd_access());
     T::same(0, $rc, '--published-only → 종료 코드 0');
     T::same(null, $store->find('home', PageStore::STATUS_PUBLISHED), '게시본 지움');
     T::same($draft, $store->find('home', PageStore::STATUS_DRAFT), '초안 그대로');
