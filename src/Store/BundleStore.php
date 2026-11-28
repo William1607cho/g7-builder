@@ -73,6 +73,11 @@ final class BundleStore
                 return 'limit';
             }
 
+            // 같은 키로 남은 줄(지우기와 겹친 쓰기가 남긴 초안·게시본·이력)은 새 묶음에 이어지지 않게 먼저 지운다 —
+            // 새 묶음은 늘 빈 상태에서 시작한다(옛 게시본이 다시 나오지 않게).
+            DB::table(PageHistory::TABLE)->where('page_key', $pageKey)->delete();
+            DB::table(self::PAGES)->where('page_key', $pageKey)->delete();
+
             $now = now();
             DB::table(self::PAGES)->insert([
                 'page_key' => $pageKey,

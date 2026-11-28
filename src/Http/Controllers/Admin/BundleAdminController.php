@@ -11,7 +11,11 @@ use Plugins\G7\Builder\Support\BundleDeleter;
 use Plugins\G7\Builder\Support\BundleLabel;
 use Plugins\G7\Builder\Support\HistoryPresenter;
 use Plugins\G7\Builder\Support\PageKeys;
+use Plugins\G7\Builder\Support\PreviewGate;
 use Plugins\G7\Builder\Support\RenameGuard;
+use Plugins\G7\Builder\Support\SafeLog;
+use Plugins\G7\Builder\View\PageCache;
+use Throwable;
 
 /**
  * 블록 묶음 관리자 API(2a) — 권한은 라우트 미들웨어(`auth:sanctum` + `permission:admin,g7-builder.pages.manage`)가 판정한다.
@@ -43,9 +47,10 @@ class BundleAdminController extends AdminBaseController
         return ResponseHelper::success('common.success', $out);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, PageCache $cache): JsonResponse
     {
-        $name = $request->input('name');
+        // 다듬기(TrimStrings) 전 원문 JSON 본문 — 앞뒤 공백도 바꿔 주지 않고 거부한다
+        $name = PreviewGate::rawJson((string) $request->getContent(), 'name');
 
         if (! PageKeys::isValidName($name)) {
             return ResponseHelper::validationError(['name' => ['invalid']], 'messages.invalid_name', domain: self::DOMAIN);
@@ -58,7 +63,14 @@ class BundleAdminController extends AdminBaseController
         }
 
         $key = (string) PageKeys::embedKey($name);
-        $result = $this->bundles->create($key, $label, $this->userId($request));
+
+        try {
+            $result = $this->bundles->create($key, $label, $this->userId($request));
+            // 같은 이름을 지웠다 다시 만들 때 옛 화면 포인터가 남지 않게(판 번호가 1부터 다시 쓰인다)
+            $cache->forget($key);
+        } catch (Throwable $e) {
+            return $this->writeFailed('bundle create failed', $e);
+        }
 
         return match ($result) {
             'created' => ResponseHelper::success('messages.bundle_created', ['key' => $key, 'name' => $name, 'label' => $label, 'code' => PageKeys::code($key)], domain: self::DOMAIN),
@@ -84,20 +96,36 @@ class BundleAdminController extends AdminBaseController
             return ResponseHelper::validationError(['label' => ['invalid']], 'messages.invalid_label', domain: self::DOMAIN);
         }
 
-        $this->bundles->setLabel($page, $label, $this->userId($request));
+        try {
+            $this->bundles->setLabel($page, $label, $this->userId($request));
+        } catch (Throwable $e) {
+            return $this->writeFailed('bundle label failed', $e);
+        }
 
         return ResponseHelper::success('messages.label_saved', ['key' => $page, 'label' => $label], domain: self::DOMAIN);
     }
 
     public function destroy(string $page, BundleDeleter $deleter): JsonResponse
     {
-        $deleted = PageKeys::isEmbed($page) ? $deleter->delete($page) : null;
+        try {
+            $deleted = PageKeys::isEmbed($page) ? $deleter->delete($page) : null;
+        } catch (Throwable $e) {
+            return $this->writeFailed('bundle delete failed', $e);
+        }
 
         if ($deleted === null) {
             return ResponseHelper::error('messages.bundle_not_found', 404, domain: self::DOMAIN);
         }
 
         return ResponseHelper::success('messages.bundle_deleted', ['key' => $page, 'deleted' => $deleted], domain: self::DOMAIN);
+    }
+
+    /** DB 예외 — 로그는 클래스 이름·코드·사유 키만(SQL·바인딩 값 없음), 응답은 사유 키 문구만 */
+    private function writeFailed(string $reason, Throwable $e): JsonResponse
+    {
+        SafeLog::error($reason, $e);
+
+        return ResponseHelper::error('messages.bundle_write_failed', 500, domain: self::DOMAIN);
     }
 
     private function userId(Request $request): ?int

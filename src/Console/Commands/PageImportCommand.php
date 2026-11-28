@@ -3,7 +3,6 @@
 namespace Plugins\G7\Builder\Console\Commands;
 
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Plugins\G7\Builder\Schema\PageSanitizer;
 use Plugins\G7\Builder\Schema\SanitizeResult;
 use Plugins\G7\Builder\Store\BundleStore;
@@ -119,22 +118,22 @@ class PageImportCommand extends Command
     }
 
     /**
-     * (필요하면 묶음 만들기 →) 초안 넣기(→ 게시) — 한 트랜잭션. 쓰기 예외는 클래스 이름만 안내한다.
+     * (필요하면 묶음 만들기 →) 초안 넣기(→ 게시) — PageWriter 의 한 트랜잭션, 캐시 무효화는 커밋 뒤(0.6.3 과 같은 순서).
+     * 쓰기 예외는 클래스 이름만 안내한다.
      */
     private function write(BundleStore $bundles, PageWriter $writer, string $page, ?string $label, SanitizeResult $result): int
     {
         $publish = (bool) $this->option('publish');
+        $created = null;
+        // 새 묶음만 — 만들기가 막히면(상한·형식) 같은 트랜잭션에서 아무것도 쓰지 않는다
+        $before = $label === null ? null : static function () use ($bundles, $page, $label, &$created): bool {
+            $created = $bundles->create($page, $label, null);
+
+            return $created === 'created' || $created === 'exists';
+        };
 
         try {
-            $outcome = DB::transaction(function () use ($bundles, $writer, $page, $label, $result, $publish): array {
-                $created = $label !== null ? $bundles->create($page, $label, null) : null;
-
-                if ($created === 'limit' || $created === 'invalid') {
-                    return ['bundle' => $created, 'revision' => 0];
-                }
-
-                return ['bundle' => $created, 'revision' => $writer->import($page, $result->config, $publish, null)];
-            });
+            $revision = $writer->import($page, $result->config, $publish, null, $before);
         } catch (Throwable $e) {
             SafeLog::error('page import failed', $e);
             $this->error('쓰지 못했습니다(예외 '.SafeLog::shortName($e).').');
@@ -143,19 +142,19 @@ class PageImportCommand extends Command
             return self::FAILURE;
         }
 
-        if ($outcome['bundle'] === 'limit' || $outcome['bundle'] === 'invalid') {
-            $this->error($outcome['bundle'] === 'limit' ? '묶음 상한('.BundleStore::MAX_BUNDLES.'개)에 닿아 만들지 않았습니다.' : '허용되지 않은 페이지 키입니다: '.$page);
+        if ($revision === false) {
+            $this->error($created === 'limit' ? '묶음 상한('.BundleStore::MAX_BUNDLES.'개)에 닿아 만들지 않았습니다.' : '허용되지 않은 페이지 키입니다: '.$page);
             $this->line('결과: 쓰지 않음');
 
             return self::FAILURE;
         }
 
-        if ($outcome['bundle'] === 'created') {
+        if ($created === 'created') {
             $this->line('새 묶음: '.$page);
         }
 
         $this->line('섹션: '.count($result->config['sections']).' / 블록: '.$result->blockCount().' / 경고: '.count($result->notes));
-        $this->line($publish ? '결과: 초안 저장 + 게시(판 '.$outcome['revision'].')' : '결과: 초안 저장');
+        $this->line($publish ? '결과: 초안 저장 + 게시(판 '.$revision.')' : '결과: 초안 저장');
 
         return self::SUCCESS;
     }

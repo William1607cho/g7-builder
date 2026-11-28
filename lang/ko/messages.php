@@ -23,6 +23,7 @@ return [
     'bundle_limit' => '묶음은 50개까지 만들 수 있습니다.',
     'bundle_created' => '묶음을 만들었습니다.',
     'bundle_deleted' => '묶음을 지웠습니다.',
+    'bundle_write_failed' => '저장하지 못했습니다. 잠시 뒤 다시 시도하세요.',
     // 1c 블록 — 제목을 비웠을 때의 기본 제목, 목록이 비었을 때 문구(home-widgets 0.5.0 문구와 같다)
     'blocks' => [
         'titles' => [

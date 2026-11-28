@@ -23,6 +23,7 @@ return [
     'bundle_limit' => 'You can create up to 50 bundles.',
     'bundle_created' => 'Bundle created.',
     'bundle_deleted' => 'Bundle deleted.',
+    'bundle_write_failed' => 'Could not save. Try again in a moment.',
     // 1c blocks — default titles when the title is empty, empty-list text (same wording as g7-home-widgets 0.5.0)
     'blocks' => [
         'titles' => [

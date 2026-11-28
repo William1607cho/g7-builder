@@ -221,16 +221,22 @@ namespace Illuminate\Support\Facades {
                 return new \G7bDbQuery($name);
             }
 
+            /** 2a: 지금 열린 트랜잭션 깊이(커밋 전에 캐시를 비우는지 보는 시험용) */
+            public static int $depth = 0;
+
             public static function transaction(\Closure $fn): mixed
             {
                 $tables = \G7bDb::$tables;
                 $auto = \G7bDb::$autoId;
+                self::$depth++;
                 try {
                     return $fn();
                 } catch (\Throwable $e) {
                     \G7bDb::$tables = $tables;
                     \G7bDb::$autoId = $auto;
                     throw $e;
+                } finally {
+                    self::$depth--;
                 }
             }
 
