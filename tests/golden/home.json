@@ -1,0 +1,946 @@
+{
+    "public_empty": {
+        "has_sections": false,
+        "revision": 0,
+        "sections": []
+    },
+    "public_draft_empty": {
+        "has_sections": false,
+        "revision": 0,
+        "sections": [],
+        "is_draft": false
+    },
+    "admin_draft_empty": {
+        "source": "empty",
+        "config": {
+            "_meta": {
+                "version": 1
+            },
+            "sections": []
+        },
+        "revision": 0,
+        "updated_at": null,
+        "same_as_published": false
+    },
+    "admin_save": {
+        "ok": true,
+        "errors": [],
+        "notes": [],
+        "config": {
+            "_meta": {
+                "version": 1
+            },
+            "sections": [
+                {
+                    "id": "s1",
+                    "settings": {
+                        "background": "",
+                        "padding": "md",
+                        "width": "content",
+                        "hide_mobile": false
+                    },
+                    "columns": [
+                        {
+                            "id": "c1",
+                            "width": 1,
+                            "blocks": [
+                                {
+                                    "id": "b1",
+                                    "type": "text",
+                                    "props": {
+                                        "title": "가짜 제목",
+                                        "body": "첫 본문",
+                                        "size": "md",
+                                        "align": "left"
+                                    }
+                                },
+                                {
+                                    "id": "b2",
+                                    "type": "recent",
+                                    "props": {
+                                        "title": "",
+                                        "icon": "clock",
+                                        "boards": {
+                                            "mode": "all",
+                                            "ids": []
+                                        },
+                                        "limit": 10
+                                    }
+                                },
+                                {
+                                    "id": "b3",
+                                    "type": "spacer",
+                                    "props": {
+                                        "height": "md",
+                                        "height_mobile": "sm",
+                                        "line": "none",
+                                        "thickness": "1",
+                                        "tone": "gray",
+                                        "line_width": "full"
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "admin_draft_saved": {
+        "source": "draft",
+        "config": {
+            "_meta": {
+                "version": 1
+            },
+            "sections": [
+                {
+                    "id": "s1",
+                    "settings": {
+                        "background": "",
+                        "padding": "md",
+                        "width": "content",
+                        "hide_mobile": false
+                    },
+                    "columns": [
+                        {
+                            "id": "c1",
+                            "width": 1,
+                            "blocks": [
+                                {
+                                    "id": "b1",
+                                    "type": "text",
+                                    "props": {
+                                        "title": "가짜 제목",
+                                        "body": "첫 본문",
+                                        "size": "md",
+                                        "align": "left"
+                                    }
+                                },
+                                {
+                                    "id": "b2",
+                                    "type": "recent",
+                                    "props": {
+                                        "title": "",
+                                        "icon": "clock",
+                                        "boards": {
+                                            "mode": "all",
+                                            "ids": []
+                                        },
+                                        "limit": 10
+                                    }
+                                },
+                                {
+                                    "id": "b3",
+                                    "type": "spacer",
+                                    "props": {
+                                        "height": "md",
+                                        "height_mobile": "sm",
+                                        "line": "none",
+                                        "thickness": "1",
+                                        "tone": "gray",
+                                        "line_width": "full"
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        "revision": 0,
+        "updated_at": "2026-11-27 12:00:00",
+        "same_as_published": false
+    },
+    "public_draft": {
+        "has_sections": true,
+        "revision": 0,
+        "sections": [
+            {
+                "id": "s1",
+                "testid": "gbuilder-sec-s1",
+                "row_class": "gbuilder:w-full gbuilder:py-8",
+                "row_mobile_class": "gbuilder:w-full gbuilder:py-8",
+                "row_desktop_class": "gbuilder:w-full gbuilder:py-8",
+                "grid_class": "gbuilder:grid gbuilder:items-start gbuilder:grid-cols-[repeat(var(--gbuilder-cols,1),minmax(0,1fr))] gbuilder:gap-6",
+                "grid_mobile_class": "gbuilder:grid gbuilder:items-start gbuilder:grid-cols-1 gbuilder:gap-4",
+                "vars": {
+                    "cols": "1",
+                    "accent": ""
+                },
+                "cols": [
+                    {
+                        "id": "c1",
+                        "blocks": [
+                            {
+                                "id": "b1",
+                                "type": "text",
+                                "title": "가짜 제목",
+                                "body": "첫 본문",
+                                "has_title": true,
+                                "has_body": true,
+                                "wrap_class": "gbuilder:flex gbuilder:flex-col gbuilder:gap-2 gbuilder:text-left",
+                                "title_class": "gbuilder:font-bold gbuilder:leading-tight gbuilder:text-[color:var(--color-primary-700,#1d4ed8)] gbuilder:dark:text-[color:var(--color-primary-400,#60a5fa)] gbuilder:text-2xl",
+                                "body_class": "gbuilder:whitespace-pre-line gbuilder:leading-relaxed gbuilder:text-gray-700 gbuilder:dark:text-gray-300 gbuilder:text-base"
+                            },
+                            {
+                                "id": "b2",
+                                "type": "recent",
+                                "title": "",
+                                "icon": "clock",
+                                "wrap_class": "gbuilder:min-w-0 gbuilder:rounded-xl gbuilder:border gbuilder:border-gray-100 gbuilder:bg-white gbuilder:p-5 gbuilder:shadow-sm gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800",
+                                "card": true,
+                                "list": true,
+                                "_data": {
+                                    "boards": {
+                                        "mode": "all",
+                                        "ids": []
+                                    },
+                                    "limit": 10
+                                }
+                            },
+                            {
+                                "id": "b3",
+                                "type": "spacer",
+                                "wrap_class": "gbuilder:w-full",
+                                "space_class": "gbuilder:flex gbuilder:w-full gbuilder:items-center gbuilder:justify-center gbuilder:h-12",
+                                "space_mobile_class": "gbuilder:flex gbuilder:w-full gbuilder:items-center gbuilder:justify-center gbuilder:h-6",
+                                "has_line": false,
+                                "line_class": "gbuilder:m-0 gbuilder:h-0 gbuilder:border-0 gbuilder:border-t gbuilder:border-solid gbuilder:border-gray-200 gbuilder:dark:border-gray-700 gbuilder:w-full"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "is_draft": true
+    },
+    "public_before_publish": {
+        "has_sections": false,
+        "revision": 0,
+        "sections": []
+    },
+    "admin_publish": {
+        "ok": true,
+        "error": null,
+        "revision": 1
+    },
+    "public_published": {
+        "has_sections": true,
+        "revision": 1,
+        "sections": [
+            {
+                "id": "s1",
+                "testid": "gbuilder-sec-s1",
+                "row_class": "gbuilder:w-full gbuilder:py-8",
+                "row_mobile_class": "gbuilder:w-full gbuilder:py-8",
+                "row_desktop_class": "gbuilder:w-full gbuilder:py-8",
+                "grid_class": "gbuilder:grid gbuilder:items-start gbuilder:grid-cols-[repeat(var(--gbuilder-cols,1),minmax(0,1fr))] gbuilder:gap-6",
+                "grid_mobile_class": "gbuilder:grid gbuilder:items-start gbuilder:grid-cols-1 gbuilder:gap-4",
+                "vars": {
+                    "cols": "1",
+                    "accent": ""
+                },
+                "cols": [
+                    {
+                        "id": "c1",
+                        "blocks": [
+                            {
+                                "id": "b1",
+                                "type": "text",
+                                "title": "가짜 제목",
+                                "body": "첫 본문",
+                                "has_title": true,
+                                "has_body": true,
+                                "wrap_class": "gbuilder:flex gbuilder:flex-col gbuilder:gap-2 gbuilder:text-left",
+                                "title_class": "gbuilder:font-bold gbuilder:leading-tight gbuilder:text-[color:var(--color-primary-700,#1d4ed8)] gbuilder:dark:text-[color:var(--color-primary-400,#60a5fa)] gbuilder:text-2xl",
+                                "body_class": "gbuilder:whitespace-pre-line gbuilder:leading-relaxed gbuilder:text-gray-700 gbuilder:dark:text-gray-300 gbuilder:text-base"
+                            },
+                            {
+                                "id": "b2",
+                                "type": "recent",
+                                "title": "",
+                                "icon": "clock",
+                                "wrap_class": "gbuilder:min-w-0 gbuilder:rounded-xl gbuilder:border gbuilder:border-gray-100 gbuilder:bg-white gbuilder:p-5 gbuilder:shadow-sm gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800",
+                                "card": true,
+                                "list": true,
+                                "_data": {
+                                    "boards": {
+                                        "mode": "all",
+                                        "ids": []
+                                    },
+                                    "limit": 10
+                                }
+                            },
+                            {
+                                "id": "b3",
+                                "type": "spacer",
+                                "wrap_class": "gbuilder:w-full",
+                                "space_class": "gbuilder:flex gbuilder:w-full gbuilder:items-center gbuilder:justify-center gbuilder:h-12",
+                                "space_mobile_class": "gbuilder:flex gbuilder:w-full gbuilder:items-center gbuilder:justify-center gbuilder:h-6",
+                                "has_line": false,
+                                "line_class": "gbuilder:m-0 gbuilder:h-0 gbuilder:border-0 gbuilder:border-t gbuilder:border-solid gbuilder:border-gray-200 gbuilder:dark:border-gray-700 gbuilder:w-full"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    "public_published_stripped": {
+        "has_sections": true,
+        "revision": 1,
+        "sections": [
+            {
+                "id": "s1",
+                "testid": "gbuilder-sec-s1",
+                "row_class": "gbuilder:w-full gbuilder:py-8",
+                "row_mobile_class": "gbuilder:w-full gbuilder:py-8",
+                "row_desktop_class": "gbuilder:w-full gbuilder:py-8",
+                "grid_class": "gbuilder:grid gbuilder:items-start gbuilder:grid-cols-[repeat(var(--gbuilder-cols,1),minmax(0,1fr))] gbuilder:gap-6",
+                "grid_mobile_class": "gbuilder:grid gbuilder:items-start gbuilder:grid-cols-1 gbuilder:gap-4",
+                "vars": {
+                    "cols": "1",
+                    "accent": ""
+                },
+                "cols": [
+                    {
+                        "id": "c1",
+                        "blocks": [
+                            {
+                                "id": "b1",
+                                "type": "text",
+                                "title": "가짜 제목",
+                                "body": "첫 본문",
+                                "has_title": true,
+                                "has_body": true,
+                                "wrap_class": "gbuilder:flex gbuilder:flex-col gbuilder:gap-2 gbuilder:text-left",
+                                "title_class": "gbuilder:font-bold gbuilder:leading-tight gbuilder:text-[color:var(--color-primary-700,#1d4ed8)] gbuilder:dark:text-[color:var(--color-primary-400,#60a5fa)] gbuilder:text-2xl",
+                                "body_class": "gbuilder:whitespace-pre-line gbuilder:leading-relaxed gbuilder:text-gray-700 gbuilder:dark:text-gray-300 gbuilder:text-base"
+                            },
+                            {
+                                "id": "b2",
+                                "type": "recent",
+                                "title": "",
+                                "icon": "clock",
+                                "wrap_class": "gbuilder:min-w-0 gbuilder:rounded-xl gbuilder:border gbuilder:border-gray-100 gbuilder:bg-white gbuilder:p-5 gbuilder:shadow-sm gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800",
+                                "card": true,
+                                "list": true
+                            },
+                            {
+                                "id": "b3",
+                                "type": "spacer",
+                                "wrap_class": "gbuilder:w-full",
+                                "space_class": "gbuilder:flex gbuilder:w-full gbuilder:items-center gbuilder:justify-center gbuilder:h-12",
+                                "space_mobile_class": "gbuilder:flex gbuilder:w-full gbuilder:items-center gbuilder:justify-center gbuilder:h-6",
+                                "has_line": false,
+                                "line_class": "gbuilder:m-0 gbuilder:h-0 gbuilder:border-0 gbuilder:border-t gbuilder:border-solid gbuilder:border-gray-200 gbuilder:dark:border-gray-700 gbuilder:w-full"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    "admin_draft_after_publish": {
+        "source": "draft",
+        "config": {
+            "_meta": {
+                "version": 1
+            },
+            "sections": [
+                {
+                    "id": "s1",
+                    "settings": {
+                        "background": "",
+                        "padding": "md",
+                        "width": "content",
+                        "hide_mobile": false
+                    },
+                    "columns": [
+                        {
+                            "id": "c1",
+                            "width": 1,
+                            "blocks": [
+                                {
+                                    "id": "b1",
+                                    "type": "text",
+                                    "props": {
+                                        "title": "가짜 제목",
+                                        "body": "첫 본문",
+                                        "size": "md",
+                                        "align": "left"
+                                    }
+                                },
+                                {
+                                    "id": "b2",
+                                    "type": "recent",
+                                    "props": {
+                                        "title": "",
+                                        "icon": "clock",
+                                        "boards": {
+                                            "mode": "all",
+                                            "ids": []
+                                        },
+                                        "limit": 10
+                                    }
+                                },
+                                {
+                                    "id": "b3",
+                                    "type": "spacer",
+                                    "props": {
+                                        "height": "md",
+                                        "height_mobile": "sm",
+                                        "line": "none",
+                                        "thickness": "1",
+                                        "tone": "gray",
+                                        "line_width": "full"
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        "revision": 0,
+        "updated_at": "2026-11-27 12:00:00",
+        "same_as_published": true
+    },
+    "admin_publish_2": {
+        "ok": true,
+        "error": null,
+        "revision": 2
+    },
+    "public_published_2": {
+        "has_sections": true,
+        "revision": 2,
+        "sections": [
+            {
+                "id": "s1",
+                "testid": "gbuilder-sec-s1",
+                "row_class": "gbuilder:w-full gbuilder:py-8",
+                "row_mobile_class": "gbuilder:w-full gbuilder:py-8",
+                "row_desktop_class": "gbuilder:w-full gbuilder:py-8",
+                "grid_class": "gbuilder:grid gbuilder:items-start gbuilder:grid-cols-[repeat(var(--gbuilder-cols,1),minmax(0,1fr))] gbuilder:gap-6",
+                "grid_mobile_class": "gbuilder:grid gbuilder:items-start gbuilder:grid-cols-1 gbuilder:gap-4",
+                "vars": {
+                    "cols": "1",
+                    "accent": ""
+                },
+                "cols": [
+                    {
+                        "id": "c1",
+                        "blocks": [
+                            {
+                                "id": "b1",
+                                "type": "text",
+                                "title": "가짜 제목",
+                                "body": "둘째 본문",
+                                "has_title": true,
+                                "has_body": true,
+                                "wrap_class": "gbuilder:flex gbuilder:flex-col gbuilder:gap-2 gbuilder:text-left",
+                                "title_class": "gbuilder:font-bold gbuilder:leading-tight gbuilder:text-[color:var(--color-primary-700,#1d4ed8)] gbuilder:dark:text-[color:var(--color-primary-400,#60a5fa)] gbuilder:text-2xl",
+                                "body_class": "gbuilder:whitespace-pre-line gbuilder:leading-relaxed gbuilder:text-gray-700 gbuilder:dark:text-gray-300 gbuilder:text-base"
+                            },
+                            {
+                                "id": "b2",
+                                "type": "recent",
+                                "title": "",
+                                "icon": "clock",
+                                "wrap_class": "gbuilder:min-w-0 gbuilder:rounded-xl gbuilder:border gbuilder:border-gray-100 gbuilder:bg-white gbuilder:p-5 gbuilder:shadow-sm gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800",
+                                "card": true,
+                                "list": true,
+                                "_data": {
+                                    "boards": {
+                                        "mode": "all",
+                                        "ids": []
+                                    },
+                                    "limit": 10
+                                }
+                            },
+                            {
+                                "id": "b3",
+                                "type": "spacer",
+                                "wrap_class": "gbuilder:w-full",
+                                "space_class": "gbuilder:flex gbuilder:w-full gbuilder:items-center gbuilder:justify-center gbuilder:h-12",
+                                "space_mobile_class": "gbuilder:flex gbuilder:w-full gbuilder:items-center gbuilder:justify-center gbuilder:h-6",
+                                "has_line": false,
+                                "line_class": "gbuilder:m-0 gbuilder:h-0 gbuilder:border-0 gbuilder:border-t gbuilder:border-solid gbuilder:border-gray-200 gbuilder:dark:border-gray-700 gbuilder:w-full"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    "admin_history": [
+        {
+            "id": 1,
+            "revision": 1,
+            "updated_by": 7,
+            "published_at": "2026-11-27 12:00:00",
+            "archived_at": "2026-11-27 12:00:00",
+            "kind": "publish",
+            "preset": null
+        }
+    ],
+    "admin_restore": {
+        "ok": true,
+        "error": null,
+        "revision": 1
+    },
+    "admin_restore_missing": {
+        "ok": false,
+        "error": "history_not_found",
+        "revision": 0
+    },
+    "admin_draft_restored": {
+        "source": "draft",
+        "config": {
+            "_meta": {
+                "version": 1
+            },
+            "sections": [
+                {
+                    "id": "s1",
+                    "settings": {
+                        "background": "",
+                        "padding": "md",
+                        "width": "content",
+                        "hide_mobile": false
+                    },
+                    "columns": [
+                        {
+                            "id": "c1",
+                            "width": 1,
+                            "blocks": [
+                                {
+                                    "id": "b1",
+                                    "type": "text",
+                                    "props": {
+                                        "title": "가짜 제목",
+                                        "body": "첫 본문",
+                                        "size": "md",
+                                        "align": "left"
+                                    }
+                                },
+                                {
+                                    "id": "b2",
+                                    "type": "recent",
+                                    "props": {
+                                        "title": "",
+                                        "icon": "clock",
+                                        "boards": {
+                                            "mode": "all",
+                                            "ids": []
+                                        },
+                                        "limit": 10
+                                    }
+                                },
+                                {
+                                    "id": "b3",
+                                    "type": "spacer",
+                                    "props": {
+                                        "height": "md",
+                                        "height_mobile": "sm",
+                                        "line": "none",
+                                        "thickness": "1",
+                                        "tone": "gray",
+                                        "line_width": "full"
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        "revision": 0,
+        "updated_at": "2026-11-27 12:00:00",
+        "same_as_published": false
+    },
+    "admin_discard": 1,
+    "admin_publish_no_draft": {
+        "ok": false,
+        "error": "no_draft",
+        "revision": 0
+    },
+    "public_preset": {
+        "has_sections": true,
+        "revision": 0,
+        "sections": [
+            {
+                "id": "s1",
+                "testid": "gbuilder-sec-s1",
+                "row_class": "gbuilder:-mx-4 gbuilder:py-4",
+                "row_mobile_class": "gbuilder:-mx-4 gbuilder:py-4",
+                "row_desktop_class": "gbuilder:-mx-8 gbuilder:py-4",
+                "grid_class": "gbuilder:grid gbuilder:items-start gbuilder:grid-cols-[repeat(var(--gbuilder-cols,1),minmax(0,1fr))] gbuilder:gap-6",
+                "grid_mobile_class": "gbuilder:grid gbuilder:items-start gbuilder:grid-cols-1 gbuilder:gap-4",
+                "vars": {
+                    "cols": "1",
+                    "accent": ""
+                },
+                "cols": [
+                    {
+                        "id": "s1c1",
+                        "blocks": [
+                            {
+                                "id": "s1b1",
+                                "type": "hero",
+                                "wrap_class": "gbuilder:relative gbuilder:isolate gbuilder:w-full gbuilder:overflow-hidden gbuilder:rounded-xl",
+                                "has_content": true,
+                                "content_class": "gbuilder:relative gbuilder:z-10 gbuilder:flex gbuilder:flex-col gbuilder:justify-center gbuilder:gap-4 gbuilder:items-center gbuilder:text-center gbuilder:min-h-[28rem] gbuilder:px-8 gbuilder:py-12",
+                                "content_mobile_class": "gbuilder:relative gbuilder:z-10 gbuilder:flex gbuilder:flex-col gbuilder:justify-center gbuilder:gap-4 gbuilder:items-center gbuilder:text-center gbuilder:min-h-[22rem] gbuilder:px-4 gbuilder:py-8",
+                                "eyebrow": "새로운 시작",
+                                "has_eyebrow": true,
+                                "eyebrow_class": "gbuilder:m-0 gbuilder:text-sm gbuilder:font-semibold gbuilder:tracking-wide gbuilder:text-white",
+                                "title": "일을 더 가볍게 만드는 도구",
+                                "has_title": true,
+                                "is_h1": true,
+                                "is_h2": false,
+                                "title_class": "gbuilder:m-0 gbuilder:text-5xl gbuilder:font-bold gbuilder:leading-tight gbuilder:text-white",
+                                "title_mobile_class": "gbuilder:m-0 gbuilder:text-3xl gbuilder:font-bold gbuilder:leading-tight gbuilder:text-white",
+                                "subtitle": "필요한 기능을 한곳에 모아 누구나 쉽게 쓸 수 있도록 준비했습니다.",
+                                "has_subtitle": true,
+                                "subtitle_class": "gbuilder:m-0 gbuilder:max-w-2xl gbuilder:whitespace-pre-line gbuilder:text-lg gbuilder:leading-relaxed gbuilder:text-white",
+                                "buttons": [
+                                    {
+                                        "label": "기능 살펴보기",
+                                        "href": "#features",
+                                        "target": "_self",
+                                        "rel": "",
+                                        "cls": "gbuilder:inline-flex gbuilder:items-center gbuilder:justify-center gbuilder:gap-2 gbuilder:rounded-lg gbuilder:border gbuilder:font-semibold gbuilder:no-underline gbuilder:transition-colors gbuilder:px-6 gbuilder:py-3 gbuilder:text-lg gbuilder:border-transparent gbuilder:bg-white gbuilder:text-gray-900 gbuilder:hover:bg-gray-100",
+                                        "icon": "bolt",
+                                        "icon_before": true,
+                                        "icon_after": false,
+                                        "icon_cls": "gbuilder:size-5 gbuilder:shrink-0"
+                                    },
+                                    {
+                                        "label": "자세히 알아보기",
+                                        "href": "#about",
+                                        "target": "_self",
+                                        "rel": "",
+                                        "cls": "gbuilder:inline-flex gbuilder:items-center gbuilder:justify-center gbuilder:gap-2 gbuilder:rounded-lg gbuilder:border gbuilder:font-semibold gbuilder:no-underline gbuilder:transition-colors gbuilder:px-6 gbuilder:py-3 gbuilder:text-lg gbuilder:border-white gbuilder:bg-transparent gbuilder:text-white gbuilder:hover:bg-black/20",
+                                        "icon": "",
+                                        "icon_before": false,
+                                        "icon_after": false,
+                                        "icon_cls": "gbuilder:size-5 gbuilder:shrink-0"
+                                    }
+                                ],
+                                "has_buttons": true,
+                                "group_class": "gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-3 gbuilder:justify-center",
+                                "group_mobile_class": "gbuilder:flex gbuilder:flex-col gbuilder:items-stretch gbuilder:gap-3",
+                                "has_bg_image": true,
+                                "bg_src": "/api/plugins/assets/g7-builder/resources/presets/img/landing-hero.svg",
+                                "bg_img_class": "gbuilder:absolute gbuilder:inset-0 gbuilder:size-full gbuilder:object-cover",
+                                "overlay_class": "gbuilder:absolute gbuilder:inset-0 gbuilder:bg-[rgba(0,0,0,0.6)]",
+                                "has_color": false,
+                                "accent": "",
+                                "color_class": "gbuilder:absolute gbuilder:inset-0 gbuilder:bg-[color:var(--gbuilder-accent,transparent)]"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "s2",
+                "testid": "gbuilder-sec-s2",
+                "row_class": "gbuilder:w-full gbuilder:py-12",
+                "row_mobile_class": "gbuilder:w-full gbuilder:py-12",
+                "row_desktop_class": "gbuilder:w-full gbuilder:py-12",
+                "grid_class": "gbuilder:grid gbuilder:items-start gbuilder:grid-cols-[repeat(var(--gbuilder-cols,1),minmax(0,1fr))] gbuilder:gap-6",
+                "grid_mobile_class": "gbuilder:grid gbuilder:items-start gbuilder:grid-cols-1 gbuilder:gap-4",
+                "vars": {
+                    "cols": "1",
+                    "accent": ""
+                },
+                "cols": [
+                    {
+                        "id": "s2c1",
+                        "blocks": [
+                            {
+                                "id": "s2b1",
+                                "type": "text",
+                                "title": "주요 기능",
+                                "body": "자주 쓰는 일을 몇 번의 선택으로 끝낼 수 있습니다.",
+                                "has_title": true,
+                                "has_body": true,
+                                "wrap_class": "gbuilder:flex gbuilder:flex-col gbuilder:gap-2 gbuilder:text-center",
+                                "title_class": "gbuilder:font-bold gbuilder:leading-tight gbuilder:text-[color:var(--color-primary-700,#1d4ed8)] gbuilder:dark:text-[color:var(--color-primary-400,#60a5fa)] gbuilder:text-4xl",
+                                "body_class": "gbuilder:whitespace-pre-line gbuilder:leading-relaxed gbuilder:text-gray-700 gbuilder:dark:text-gray-300 gbuilder:text-lg"
+                            },
+                            {
+                                "id": "s2b2",
+                                "type": "grid",
+                                "wrap_class": "gbuilder:w-full",
+                                "has_items": true,
+                                "items": [
+                                    {
+                                        "icon": "bolt",
+                                        "has_icon": true,
+                                        "title": "빠른 설정",
+                                        "has_title": true,
+                                        "body": "처음 쓰는 사람도 몇 분 안에 준비를 마칠 수 있습니다.",
+                                        "has_body": true,
+                                        "href": "",
+                                        "has_link": false
+                                    },
+                                    {
+                                        "icon": "lock",
+                                        "has_icon": true,
+                                        "title": "안전한 연결",
+                                        "has_title": true,
+                                        "body": "허용된 주소만 연결해 예상하지 못한 이동을 막습니다.",
+                                        "has_body": true,
+                                        "href": "",
+                                        "has_link": false
+                                    },
+                                    {
+                                        "icon": "images",
+                                        "has_icon": true,
+                                        "title": "이미지 정리",
+                                        "has_title": true,
+                                        "body": "사진과 그림을 보기 좋은 격자로 보여 줍니다.",
+                                        "has_body": true,
+                                        "href": "",
+                                        "has_link": false
+                                    },
+                                    {
+                                        "icon": "chart-line",
+                                        "has_icon": true,
+                                        "title": "흐름 한눈에",
+                                        "has_title": true,
+                                        "body": "새 글과 인기 글의 흐름을 한 화면에서 확인합니다.",
+                                        "has_body": true,
+                                        "href": "",
+                                        "has_link": false
+                                    },
+                                    {
+                                        "icon": "users",
+                                        "has_icon": true,
+                                        "title": "함께 쓰는 공간",
+                                        "has_title": true,
+                                        "body": "여러 사람이 같은 화면을 보며 의견을 나눕니다.",
+                                        "has_body": true,
+                                        "href": "",
+                                        "has_link": false
+                                    },
+                                    {
+                                        "icon": "gear",
+                                        "has_icon": true,
+                                        "title": "쉬운 관리",
+                                        "has_title": true,
+                                        "body": "관리 화면에서 순서와 모양을 바로 바꿀 수 있습니다.",
+                                        "has_body": true,
+                                        "href": "",
+                                        "has_link": false
+                                    }
+                                ],
+                                "grid_class": "gbuilder:grid gbuilder:gap-6 gbuilder:grid-cols-3",
+                                "grid_mobile_class": "gbuilder:grid gbuilder:gap-4 gbuilder:grid-cols-1",
+                                "card_class": "gbuilder:flex gbuilder:min-w-0 gbuilder:flex-col gbuilder:gap-2 gbuilder:rounded-xl gbuilder:border gbuilder:border-gray-100 gbuilder:bg-white gbuilder:p-5 gbuilder:shadow-sm gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800",
+                                "icon_class": "gbuilder:size-8 gbuilder:shrink-0 gbuilder:text-[color:var(--color-primary-600,#2563eb)] gbuilder:dark:text-[color:var(--color-primary-400,#60a5fa)]",
+                                "title_class": "gbuilder:m-0 gbuilder:text-lg gbuilder:font-semibold gbuilder:leading-snug gbuilder:text-gray-900 gbuilder:dark:text-white",
+                                "link_class": "gbuilder:text-inherit gbuilder:underline-offset-4 gbuilder:hover:underline",
+                                "body_class": "gbuilder:m-0 gbuilder:whitespace-pre-line gbuilder:text-sm gbuilder:leading-relaxed gbuilder:text-gray-600 gbuilder:dark:text-gray-300"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "s3",
+                "testid": "gbuilder-sec-s3",
+                "row_class": "gbuilder:w-full gbuilder:py-8",
+                "row_mobile_class": "gbuilder:w-full gbuilder:py-8",
+                "row_desktop_class": "gbuilder:w-full gbuilder:py-8",
+                "grid_class": "gbuilder:grid gbuilder:items-start gbuilder:grid-cols-[repeat(var(--gbuilder-cols,1),minmax(0,1fr))] gbuilder:gap-6",
+                "grid_mobile_class": "gbuilder:grid gbuilder:items-start gbuilder:grid-cols-1 gbuilder:gap-4",
+                "vars": {
+                    "cols": "2",
+                    "accent": ""
+                },
+                "cols": [
+                    {
+                        "id": "s3c1",
+                        "blocks": [
+                            {
+                                "id": "s3b1",
+                                "type": "image",
+                                "wrap_class": "gbuilder:w-full",
+                                "has_image": true,
+                                "src": "/api/plugins/assets/g7-builder/resources/presets/img/landing-feature.svg",
+                                "alt": "운영 화면을 그린 예시 이미지",
+                                "has_link": false,
+                                "href": "",
+                                "figure_class": "gbuilder:flex gbuilder:w-full gbuilder:flex-col gbuilder:gap-2 gbuilder:max-w-full gbuilder:mx-auto gbuilder:items-center gbuilder:text-center",
+                                "img_class": "gbuilder:block gbuilder:h-auto gbuilder:w-full gbuilder:object-contain gbuilder:rounded-2xl",
+                                "has_caption": false,
+                                "caption": "",
+                                "caption_class": "gbuilder:m-0 gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-300"
+                            }
+                        ]
+                    },
+                    {
+                        "id": "s3c2",
+                        "blocks": [
+                            {
+                                "id": "s3b2",
+                                "type": "text",
+                                "title": "한눈에 보는 운영 화면",
+                                "body": "필요한 정보만 골라 담은 화면으로 오늘 할 일을 빠르게 정리하세요.\n복잡한 설정 없이 바로 시작할 수 있습니다.",
+                                "has_title": true,
+                                "has_body": true,
+                                "wrap_class": "gbuilder:flex gbuilder:flex-col gbuilder:gap-2 gbuilder:text-left",
+                                "title_class": "gbuilder:font-bold gbuilder:leading-tight gbuilder:text-[color:var(--color-primary-700,#1d4ed8)] gbuilder:dark:text-[color:var(--color-primary-400,#60a5fa)] gbuilder:text-2xl",
+                                "body_class": "gbuilder:whitespace-pre-line gbuilder:leading-relaxed gbuilder:text-gray-700 gbuilder:dark:text-gray-300 gbuilder:text-base"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "s4",
+                "testid": "gbuilder-sec-s4",
+                "row_class": "gbuilder:w-full gbuilder:py-12",
+                "row_mobile_class": "gbuilder:w-full gbuilder:py-12",
+                "row_desktop_class": "gbuilder:w-full gbuilder:py-12",
+                "grid_class": "gbuilder:grid gbuilder:items-start gbuilder:grid-cols-[repeat(var(--gbuilder-cols,1),minmax(0,1fr))] gbuilder:gap-6 gbuilder:p-4 gbuilder:rounded-lg gbuilder:bg-[color:var(--gbuilder-accent,transparent)]",
+                "grid_mobile_class": "gbuilder:grid gbuilder:items-start gbuilder:grid-cols-1 gbuilder:gap-4 gbuilder:p-4 gbuilder:rounded-lg gbuilder:bg-[color:var(--gbuilder-accent,transparent)]",
+                "vars": {
+                    "cols": "1",
+                    "accent": "#312e81"
+                },
+                "cols": [
+                    {
+                        "id": "s4c1",
+                        "blocks": [
+                            {
+                                "id": "s4b1",
+                                "type": "text",
+                                "title": "지금 바로 시작해 보세요",
+                                "body": "궁금한 점은 공지 게시판에서 먼저 확인할 수 있습니다.",
+                                "has_title": true,
+                                "has_body": true,
+                                "wrap_class": "gbuilder:flex gbuilder:flex-col gbuilder:gap-2 gbuilder:text-center",
+                                "title_class": "gbuilder:font-bold gbuilder:leading-tight gbuilder:text-white gbuilder:text-4xl",
+                                "body_class": "gbuilder:whitespace-pre-line gbuilder:leading-relaxed gbuilder:text-white gbuilder:text-lg"
+                            },
+                            {
+                                "id": "s4b2",
+                                "type": "button",
+                                "wrap_class": "gbuilder:w-full",
+                                "group_class": "gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-3 gbuilder:justify-center",
+                                "group_mobile_class": "gbuilder:flex gbuilder:flex-col gbuilder:items-stretch gbuilder:gap-3",
+                                "buttons": [
+                                    {
+                                        "label": "공지 보기",
+                                        "href": "/boards/notice",
+                                        "target": "_self",
+                                        "rel": "",
+                                        "cls": "gbuilder:inline-flex gbuilder:items-center gbuilder:justify-center gbuilder:gap-2 gbuilder:rounded-lg gbuilder:border gbuilder:font-semibold gbuilder:no-underline gbuilder:transition-colors gbuilder:px-6 gbuilder:py-3 gbuilder:text-lg gbuilder:border-transparent gbuilder:bg-white gbuilder:text-gray-900 gbuilder:hover:bg-gray-100",
+                                        "icon": "",
+                                        "icon_before": false,
+                                        "icon_after": false,
+                                        "icon_cls": "gbuilder:size-5 gbuilder:shrink-0"
+                                    },
+                                    {
+                                        "label": "처음으로",
+                                        "href": "/",
+                                        "target": "_self",
+                                        "rel": "",
+                                        "cls": "gbuilder:inline-flex gbuilder:items-center gbuilder:justify-center gbuilder:gap-2 gbuilder:rounded-lg gbuilder:border gbuilder:font-semibold gbuilder:no-underline gbuilder:transition-colors gbuilder:px-6 gbuilder:py-3 gbuilder:text-lg gbuilder:border-white gbuilder:bg-transparent gbuilder:text-white gbuilder:hover:bg-black/20",
+                                        "icon": "",
+                                        "icon_before": false,
+                                        "icon_after": false,
+                                        "icon_cls": "gbuilder:size-5 gbuilder:shrink-0"
+                                    }
+                                ],
+                                "has_buttons": true
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "s5",
+                "testid": "gbuilder-sec-s5",
+                "row_class": "gbuilder:w-full gbuilder:py-8",
+                "row_mobile_class": "gbuilder:w-full gbuilder:py-8",
+                "row_desktop_class": "gbuilder:w-full gbuilder:py-8",
+                "grid_class": "gbuilder:grid gbuilder:items-start gbuilder:grid-cols-[repeat(var(--gbuilder-cols,1),minmax(0,1fr))] gbuilder:gap-6",
+                "grid_mobile_class": "gbuilder:grid gbuilder:items-start gbuilder:grid-cols-1 gbuilder:gap-4",
+                "vars": {
+                    "cols": "1",
+                    "accent": ""
+                },
+                "cols": [
+                    {
+                        "id": "s5c1",
+                        "blocks": [
+                            {
+                                "id": "s5b1",
+                                "type": "recent",
+                                "title": "새 소식",
+                                "icon": "bell",
+                                "wrap_class": "gbuilder:min-w-0 gbuilder:rounded-xl gbuilder:border gbuilder:border-gray-100 gbuilder:bg-white gbuilder:p-5 gbuilder:shadow-sm gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800",
+                                "card": true,
+                                "list": true,
+                                "_data": {
+                                    "boards": {
+                                        "mode": "only",
+                                        "ids": [],
+                                        "slug": "notice"
+                                    },
+                                    "limit": 5
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "is_preset": true,
+        "preset": "landing"
+    },
+    "cache_keys": [
+        "gbuilder:page:home:current",
+        "gbuilder:page:home:rev:3",
+        "home:3:-:p",
+        "home:0:landing@x:d"
+    ],
+    "cache_store_keys": [
+        "gbuilder:page:home:rev:1",
+        "gbuilder:page:home:rev:2"
+    ],
+    "db": {
+        "builder_pages": [
+            {
+                "schema_version": 1,
+                "revision": 2,
+                "config": "{\"_meta\":{\"version\":1},\"sections\":[{\"id\":\"s1\",\"settings\":{\"background\":\"\",\"padding\":\"md\",\"width\":\"content\",\"hide_mobile\":false},\"columns\":[{\"id\":\"c1\",\"width\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"text\",\"props\":{\"title\":\"가짜 제목\",\"body\":\"둘째 본문\",\"size\":\"md\",\"align\":\"left\"}},{\"id\":\"b2\",\"type\":\"recent\",\"props\":{\"title\":\"\",\"icon\":\"clock\",\"boards\":{\"mode\":\"all\",\"ids\":[]},\"limit\":10}},{\"id\":\"b3\",\"type\":\"spacer\",\"props\":{\"height\":\"md\",\"height_mobile\":\"sm\",\"line\":\"none\",\"thickness\":\"1\",\"tone\":\"gray\",\"line_width\":\"full\"}}]}]}]}",
+                "updated_by": 8,
+                "updated_at": "2026-11-27 12:00:00",
+                "id": 2,
+                "page_key": "home",
+                "status": "published",
+                "created_at": "2026-11-27 12:00:00"
+            }
+        ],
+        "builder_page_history": [
+            {
+                "id": 1,
+                "page_key": "home",
+                "revision": 1,
+                "schema_version": 1,
+                "config": "{\"_meta\":{\"version\":1},\"sections\":[{\"id\":\"s1\",\"settings\":{\"background\":\"\",\"padding\":\"md\",\"width\":\"content\",\"hide_mobile\":false},\"columns\":[{\"id\":\"c1\",\"width\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"text\",\"props\":{\"title\":\"가짜 제목\",\"body\":\"첫 본문\",\"size\":\"md\",\"align\":\"left\"}},{\"id\":\"b2\",\"type\":\"recent\",\"props\":{\"title\":\"\",\"icon\":\"clock\",\"boards\":{\"mode\":\"all\",\"ids\":[]},\"limit\":10}},{\"id\":\"b3\",\"type\":\"spacer\",\"props\":{\"height\":\"md\",\"height_mobile\":\"sm\",\"line\":\"none\",\"thickness\":\"1\",\"tone\":\"gray\",\"line_width\":\"full\"}}]}]}]}",
+                "updated_by": 7,
+                "published_at": "2026-11-27 12:00:00",
+                "archived_at": "2026-11-27 12:00:00",
+                "kind": "publish",
+                "preset": null
+            }
+        ]
+    }
+}

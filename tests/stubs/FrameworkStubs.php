@@ -36,6 +36,15 @@ namespace Illuminate\Support\Facades {
                 self::$store[$key] = $value;
             }
 
+            /** 2a: 지우기(홈 골든·묶음 지우기 시험) */
+            public static function forget(string $key): bool
+            {
+                $had = array_key_exists($key, self::$store);
+                unset(self::$store[$key]);
+
+                return $had;
+            }
+
             /** 1d-3: 로그인 사용자 칸 쓰기(시험이 예외를 낼 수 있다) */
             public static ?\Closure $fail = null;
 
