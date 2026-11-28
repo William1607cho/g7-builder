@@ -15,6 +15,9 @@ return [
     'preset_applied' => 'The preset was applied to the draft. The previous layout was backed up in the history.',
     'invalid_preset' => 'Unknown preset.',
     'bundle_not_found' => 'Block bundle not found.',
+    'rename_not_allowed' => 'A bundle name cannot be changed after it is created. Only the display name can be changed.',
+    'invalid_label' => 'Enter a display name of 1 to 50 characters (no line breaks or control characters).',
+    'label_saved' => 'Display name saved.',
     // 1c blocks — default titles when the title is empty, empty-list text (same wording as g7-home-widgets 0.5.0)
     'blocks' => [
         'titles' => [

@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Plugins\G7\Builder\Http\Controllers\Admin\BundleAdminController;
 use Plugins\G7\Builder\Http\Controllers\Admin\PageAdminController;
 use Plugins\G7\Builder\Http\Controllers\PageController;
 
@@ -52,6 +53,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'permission:
     Route::post('pages/{page}/preset', [PageAdminController::class, 'applyPreset'])
         ->where('page', 'home|embed-[a-z0-9-]{1,32}')
         ->name('pages.preset.apply');
+
+    // 2a(5-2): 묶음 표시 이름 바꾸기 — 묶음 키만(홈은 입구 없음). 이름(키)을 바꾸는 입구는 두지 않는다.
+    Route::patch('bundles/{page}', [BundleAdminController::class, 'updateLabel'])
+        ->where('page', 'embed-[a-z0-9-]{1,32}')
+        ->name('bundles.label');
 
     // 1c: 게시판 선택 칩 목록(활성 게시판 id·slug·이름만)
     Route::get('boards', [PageAdminController::class, 'boards'])

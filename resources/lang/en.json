@@ -7,6 +7,9 @@
         }
     },
     "admin": {
+        "bundles": {
+            "home_label": "Home"
+        },
         "title": "Builder",
         "description": "Compose the home page body from sections, columns and blocks. Save a draft, check it with Preview, then publish.",
         "save": "Save draft",

@@ -15,6 +15,9 @@ return [
     'preset_applied' => '프리셋을 초안에 적용했습니다. 적용 전 구성은 이력에 백업했습니다.',
     'invalid_preset' => '알 수 없는 프리셋입니다.',
     'bundle_not_found' => '블록 묶음을 찾을 수 없습니다.',
+    'rename_not_allowed' => '묶음 이름은 만든 뒤 바꿀 수 없습니다. 표시 이름만 바꿀 수 있습니다.',
+    'invalid_label' => '표시 이름은 1~50자로 적어 주세요(줄바꿈·제어 문자 없이).',
+    'label_saved' => '표시 이름을 저장했습니다.',
     // 1c 블록 — 제목을 비웠을 때의 기본 제목, 목록이 비었을 때 문구(home-widgets 0.5.0 문구와 같다)
     'blocks' => [
         'titles' => [

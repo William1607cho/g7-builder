@@ -11,6 +11,8 @@ use Plugins\G7\Builder\Data\BoardSource;
 use Plugins\G7\Builder\Support\HistoryPresenter;
 use Plugins\G7\Builder\Support\PageAccess;
 use Plugins\G7\Builder\Support\PageEditor;
+use Plugins\G7\Builder\Support\PageKeys;
+use Plugins\G7\Builder\Support\RenameGuard;
 use Plugins\G7\Builder\Support\PresetApplier;
 use Plugins\G7\Builder\Support\PreviewGate;
 
@@ -54,6 +56,11 @@ class PageAdminController extends AdminBaseController
 
         if (strlen((string) $request->getContent()) > PageEditor::MAX_BYTES) {
             return ResponseHelper::validationError(['config' => ['too_large']], 'messages.too_large', domain: self::DOMAIN);
+        }
+
+        // 2a(5-2): 묶음은 다른 이름으로 저장할 수 없다(이름 변경 입구 없음) — 본문에 주소와 다른 키·이름이 있으면 거부
+        if (PageKeys::isEmbed($page) && RenameGuard::attempted($request->all(), $page)) {
+            return ResponseHelper::validationError(['page' => ['rename_not_allowed']], 'messages.rename_not_allowed', domain: self::DOMAIN);
         }
 
         $result = $this->editor->saveDraft($page, $request->input('config'), $this->userId($request));
