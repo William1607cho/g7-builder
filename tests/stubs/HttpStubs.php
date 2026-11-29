@@ -64,6 +64,14 @@ namespace Illuminate\Http {
             {
                 return $this->content;
             }
+
+            /** 2c: 본문 바이트를 그대로 둔다(덧붙이기 실패 때 원래 본문으로 되돌리는 시험) */
+            public function setContent(?string $content): static
+            {
+                $this->content = (string) $content;
+
+                return $this;
+            }
         }
 
         class Request

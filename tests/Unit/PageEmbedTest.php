@@ -163,3 +163,105 @@ T::case('2b 5-2 블록 일부 실패 — 그 묶음은 그리고 실패만 표�
     T::same(true, $embed['degraded'], '실패 표시');
     T::same(1, count($embed['segments'][0]['sections']), '섹션은 그대로');
 });
+
+/**
+ * 본문을 바꾸는 순간의 Cache-Control 을 남기는 응답(머리글 순서 시험). `$throw` 면 본문을 반쯤 바꾼 뒤 예외를 낸다(인코딩 실패 흉내).
+ */
+class G7bOrderResponse extends JsonResponse
+{
+    public ?string $cacheControlAtSet = null;
+
+    public bool $throw = false;
+
+    public function setData(mixed $data): static
+    {
+        $this->cacheControlAtSet = $this->headers->get('Cache-Control');
+        if ($this->throw) {
+            parent::setData(['broken' => true]);
+
+            throw new InvalidArgumentException('가짜 인코딩 실패 /secret/path');
+        }
+
+        return parent::setData($data);
+    }
+}
+
+function g7b_order_response(string $content, bool $throw = false): G7bOrderResponse
+{
+    $plain = g7b_page_response($content);
+    $res = new G7bOrderResponse($plain->getData(true), 200, ['Cache-Control' => 'no-cache, private', 'Vary' => 'Accept-Encoding'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    $res->throw = $throw;
+
+    return $res;
+}
+
+/**
+ * 미들웨어 전체 경로(handle)의 머리글 순서·실패 경로 판정 — 어긋난 곳 목록(변이 시험도 같은 판정을 쓴다).
+ *
+ * @return list<string>
+ */
+function g7b_header_mismatches(string $class): array
+{
+    $bad = [];
+    $calls = [];
+    $GLOBALS['g7b_app'][PageEmbedder::class] = g7b_embedder($calls);
+    $run = static fn (mixed $res): mixed => (new $class)->handle(new Request, static fn () => $res);
+
+    // 1) 덧붙이는 응답 — 본문을 바꾸는 순간 이미 캐시 금지 머리글
+    $ok = g7b_order_response(G7B_EMBED_BODY);
+    $out = $run($ok);
+    if ($ok->cacheControlAtSet !== 'private, no-store') {
+        $bad[] = '본문을 바꿀 때 Cache-Control = '.var_export($ok->cacheControlAtSet, true);
+    }
+    if (($out->getData(true)['data']['gbuilder_embed'] ?? null) === null || $out->headers->get('Cache-Control') !== 'private, no-store') {
+        $bad[] = '성공 — 덧붙임 또는 머리글 없음';
+    }
+
+    // 2) 본문 바꾸기 실패 — 같은 객체, 원래 본문 바이트, 캐시 금지 머리글은 남김(안전 쪽), 경고 로그(메시지 없음)
+    $broken = g7b_order_response(G7B_EMBED_BODY, true);
+    $orig = $broken->getContent();
+    $before = count(Illuminate\Support\Facades\Log::$records);
+    $out2 = $run($broken);
+    $logs = array_slice(Illuminate\Support\Facades\Log::$records, $before);
+    if ($out2 !== $broken || $out2->getContent() !== $orig || $out2->getStatusCode() !== 200) {
+        $bad[] = '실패 — 원래 본문 그대로가 아님';
+    }
+    if ($out2->headers->get('Cache-Control') !== 'private, no-store' || $out2->headers->get('Vary') !== 'Accept-Encoding, Authorization') {
+        $bad[] = '실패 — 캐시 금지 머리글 없음: '.var_export($out2->headers->all(), true);
+    }
+    if ($logs === [] || str_contains((string) json_encode($logs, JSON_UNESCAPED_UNICODE), '가짜 인코딩 실패')) {
+        $bad[] = '실패 — 경고 로그 없음 또는 메시지 노출';
+    }
+
+    // 3) 손대지 않는 응답(코드 없음·비 200) — 머리글·본문 그대로
+    foreach ([g7b_page_response('<p>그냥 글</p>'), g7b_page_response(G7B_EMBED_BODY, 'html', 404)] as $res) {
+        $snap = [$res->getContent(), $res->headers->all()];
+        $o = $run($res);
+        if ([$o->getContent(), $o->headers->all()] !== $snap) {
+            $bad[] = '손대지 않는 응답의 머리글·본문이 바뀜';
+        }
+    }
+    unset($GLOBALS['g7b_app'][PageEmbedder::class]);
+
+    return $bad;
+}
+
+T::case('페이지 API 덧붙이기 — 캐시 금지 머리글을 본문보다 먼저, 본문 바꾸기 실패면 원래 본문 + 머리글 남김', function (): void {
+    T::same([], g7b_header_mismatches(PageEmbedExtension::class), '머리글 순서·실패 경로·손대지 않는 응답');
+});
+
+T::case('페이지 API 덧붙이기 — 변이 시험: 머리글을 뒤로·본문 되돌리기 빠짐·늘 머리글이면 잡힌다', function (): void {
+    $src = (string) file_get_contents(dirname(__DIR__, 2).'/src/Http/Middleware/PageEmbedExtension.php');
+    $mutants = [
+        'G7bMwMutLate' => [["        NoStoreResponse::apply(\$response);\n\n        try {", '$response->setData($payload);'], ['        try {', '$response->setData($payload); NoStoreResponse::apply($response);']],
+        'G7bMwMutNoRestore' => [['$response->setContent($original);'], ['']],
+        'G7bMwMutAlways' => [["        if (\$embed === null) {"], ["        NoStoreResponse::apply(\$response);\n        if (\$embed === null) {"]],
+    ];
+    foreach ($mutants as $ns => [$from, $to]) {
+        $code = str_replace('namespace Plugins\\G7\\Builder\\Http\\Middleware;', "namespace {$ns};\nuse Plugins\\G7\\Builder\\Http\\Middleware\\NoStoreResponse;", $src, $nsCount);
+        $code = str_replace($from, $to, $code, $count);
+        T::same([1, true], [$nsCount, $count >= count($from)], "{$ns}: 이름공간·변이 자리 있음");
+        eval('?>'.$code);
+        T::true(g7b_header_mismatches($ns.'\\PageEmbedExtension') !== [], "변이 {$ns} 잡힘");
+    }
+});
