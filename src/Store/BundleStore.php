@@ -13,7 +13,7 @@ use Plugins\G7\Builder\Support\PageKeys;
  * - 홈에는 `meta` 줄이 없다(홈은 늘 있다 — 표시 이름은 관리자 언어 파일).
  * - 다른 조회({@see PageStore})는 늘 `draft`·`published` 조건을 걸어 이 줄을 읽지 않는다.
  * - 묶음 이름(키)은 바꾸지 않는다 — 바꾸는 메서드를 두지 않는다(페이지 버전 이력 속 옛 본문의 코드를 지키려고).
- * - 날것 SQL·표 별칭 없음(정본 3장 U).
+ * - 날것 SQL·표 별칭 없음.
  */
 final class BundleStore
 {

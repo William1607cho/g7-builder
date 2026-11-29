@@ -4,10 +4,12 @@
 
 Builder blocks inside regular pages: block bundles and placing a published bundle into a page body with one line of code.
 
+Upgrade from 0.6.3: requires core 7.2.0 or later. Run `plugin:update g7-builder --zip=<zip> --force` twice with the same zip (new listeners and a route middleware are registered in the hook cache on the second run).
+
 ### Added
 - Page body code: a paragraph that holds only `[빌더페이지내용:<name>]` (alias `[g7-builder:<name>]`) in a regular page body is replaced by the published bundle `embed-<name>` at that place. Only a top-level `<p>` without attributes that contains nothing but the code (surrounding spaces and `&nbsp;` allowed) is recognised; anything else stays as text. Up to 20 codes per page.
-- Page API: a route middleware adds one field, `data.gbuilder_embed` (`v`, `degraded`, `segments` of `html` pieces cut at the original byte positions and `bundle` pieces with the bundle sections), to the public page response. `data.content` is unchanged. Pages without a code and non-200 responses are left byte for byte. Responses with the field are sent with `Cache-Control: private, no-store` and `Authorization` added to `Vary`.
-- Page screen: a `page/show` overlay replaces the body node `page_html_content` with the same node (which draws the original body when there are no pieces) followed by the pieces — HTML pieces through the same `HtmlContent` component and sanitiser as the original body, bundle pieces through the same section tree as the home page.
+- Page API: a route middleware adds one field, `data.gbuilder_embed` (`v`, `degraded`, `segments` of `html` pieces cut at the original byte positions and `bundle` pieces with the bundle sections), to the public page response. `data.content` is unchanged. Pages without a code and non-200 responses are left byte for byte. Responses with the field are sent with `Cache-Control: private, no-store` and `Authorization` added to `Vary`; these headers are set before the body is changed, and if changing the body fails, the original body bytes are restored and the no-store headers stay.
+- Page screen: a `page/show` overlay replaces the body node `page_html_content` with the same node (which draws the original body when there are no pieces) followed by the pieces — HTML pieces through the same `HtmlContent` component and sanitiser as the original body, bundle pieces through the same section tree as the home page. The overlay decides whether CKEditor 5 is on from the active plugin list (`_global.activePlugins`, the same list the core uses to attach extension point pieces), not from the plugin settings; when the active list is unknown, it is read as on, like the core layout guards.
 - Search bots: the bot render's own data request is filled as a guest. When filling fails there, the page API answers 503 so the core does not keep that render in the shared bot cache. Filling has a 1.2 second budget.
 - Notice: users with the builder permission or permission to edit that page see "bundle does not exist or is not published" at an empty place. Guests, other members and bots do not.
 - Admin screen: a "Rename" entry for the bundle display name, and a note that the page manager's content preview shows the code as text.
@@ -20,15 +22,12 @@ Builder blocks inside regular pages: block bundles and placing a published bundl
 
 ### Changed
 - The search-bot home cache is cleared only when the home layout is published (publishing a bundle does not touch it).
-- The search-bot cache of regular pages (`page/show`) is cleared after commit when a bundle is published, cleared or deleted, when a regular page is created, updated, deleted, published or restored to a version, when posts change while bundles exist, when the webzine add-on is toggled, and when the builder is activated or deactivated.
+- The search-bot cache of regular pages (`page/show`) is cleared after commit when a bundle is published, cleared or deleted, when a regular page is created, updated, deleted, published or restored to a version, when posts change while bundles exist, when the webzine add-on is toggled, and when the builder is activated or deactivated (once more at the end of the request or command, after the core has finished recording the state and registering or removing the layout extensions; a failed clear is logged as a warning with the reason key, exception class and code only).
 - The publish confirmation text no longer mentions the home page.
 - `composer.json` version now matches the plugin version.
 
 ### Fixed
-- Page screen: the overlay decides whether CKEditor 5 is on from the active plugin list (`_global.activePlugins`, the same list the core uses to attach extension point pieces) instead of the plugin settings. When the plugin settings cannot be read, pages without a code keep the original body markup. When the active list is unknown, it is read as on, like the core layout guards.
-- Builder activation and deactivation: the regular page bot cache (`page/show`) is cleared once more at the end of the request or command, after the core has finished recording the state and registering or removing the layout extensions. A failed clear is logged as a warning (reason key, exception class and code only).
 - Publish revisions: after the published layout is cleared (for example `page-clear --published-only`), the next publish continues from the cleared revision instead of reusing an old number, for the home page and bundles alike. The cleared revision is kept as one marker row in `builder_pages`; there is no new table or column.
-- Page API: when a response is extended, `Cache-Control: private, no-store` and `Vary` are set before the body is changed. If changing the body fails, the original body bytes are restored and the no-store headers stay.
 
 ## [0.6.3] - 2026-11-28 — First public release
 

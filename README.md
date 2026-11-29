@@ -3,23 +3,25 @@
 그누보드7 홈 화면 본문을 **섹션 → 열 → 블록** 구성(JSON)으로 그리는 플러그인입니다.
 게시한 구성만 방문자 화면과 검색 봇 화면에 나옵니다.
 
-> 지금 판은 **0.6.3(첫 공개 판)** 입니다. 블록은 12종입니다 — 텍스트(`text`), home-widgets 0.5.0 위젯을 옮긴
+> 지금 판은 **0.7.0** 입니다. 같은 블록 구성을 **블록 묶음**으로 만들어 일반 페이지 본문에 코드 한 줄로 넣을 수 있습니다(아래 「일반 페이지 본문에 넣기」). 블록은 12종입니다 — 텍스트(`text`), home-widgets 0.5.0 위젯을 옮긴
 > 최근 게시물(`recent`)·인기글(`popular`)·뉴스 티커(`ticker`)·HTML 직접 입력(`html`)·갤러리 최근글(`gallery`)·웹진 최근글(`webzine`),
 > 랜딩 블록 간격·구분선(`spacer`)·버튼(`button`)·이미지(`image`)·기능 소개 격자(`grid`)·히어로(`hero`).
 
 ## 요구 사항
 - 그누보드7 코어 7.2.0 이상, 게시판 모듈 sirsoft-board 1.1.2 이상(게시판 블록)
+- 일반 페이지 본문에 넣기: 페이지 모듈 sirsoft-page(일반 페이지), 선택 sirsoft-ckeditor5(켜져 있으면 본문을 같은 서식으로 그린다)
 - 선택: g7-image-delivery(썸네일 변환본, 공개 계약 `ThumbnailVariants::lookup`), g7-webzine-addon(웹진 카드, 공개 계약 `WebzineCards` — 없으면 웹진 블록은 최근 게시물로 그린다), g7-light-wiki(위키 게시판 글은 분류를 뺀다)
 
 ## 설치
-1. [Releases](https://github.com/William1607cho/g7-builder/releases)에서 `v0.6.3` 소스 zip(`https://github.com/William1607cho/g7-builder/archive/refs/tags/v0.6.3.zip`)을 받습니다.
-2. 압축을 풀면 최상위 폴더가 `g7-builder-0.6.3/` 입니다. 그 안의 내용을 그누보드7 앱 루트의 `plugins/_pending/g7-builder/` 에 둡니다.
+1. [Releases](https://github.com/William1607cho/g7-builder/releases)에서 `v0.7.0` 소스 zip(`https://github.com/William1607cho/g7-builder/archive/refs/tags/v0.7.0.zip`)을 받습니다.
+2. 압축을 풀면 최상위 폴더가 `g7-builder-0.7.0/` 입니다. 그 안의 내용을 그누보드7 앱 루트의 `plugins/_pending/g7-builder/` 에 둡니다.
 3. 앱 루트에서 설치하고 켭니다.
    ```bash
    php artisan plugin:install g7-builder
    php artisan plugin:activate g7-builder
    ```
 4. 설치만으로는 홈 화면이 바뀌지 않습니다(게시본이 없으면 빌더는 아무것도 그리지 않습니다). 관리자 메뉴 「빌더」에서 초안을 만들고 게시합니다.
+- **0.6.3 에서 올리기:** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.7.0.zip --force` 를 **같은 zip 으로 두 번** 실행합니다(0.7.0 에서 늘어난 리스너·라우트 미들웨어는 두 번째 실행에서 훅 캐시에 들어갑니다).
 - 설치 방법은 그누보드7 판·운영 환경에 따라 다를 수 있습니다. 대부분은 위 순서로 되지만, 먼저 시험 사이트에서 확인하세요.
 
 ## home-widgets 에서 옮기기
@@ -260,7 +262,9 @@ MIT. 동봉 아이콘은 Font Awesome Free 6.4.0(CC BY 4.0) — `resources/icons
 
 ## English summary
 G7 Builder draws the Gnuboard7 home page body from a published section/column/block layout (JSON).
-Only the published layout reaches visitors and search bots. Version 0.6.3 is the first public release.
+Only the published layout reaches visitors and search bots. This is version 0.7.0: the same blocks can also be built as
+**block bundles** and placed into a regular page body with one line of code (`[빌더페이지내용:<name>]`).
+Upgrading from 0.6.3 needs core 7.2.0 or later and `plugin:update g7-builder --zip=<zip> --force` run twice with the same zip.
 
 - 12 block types: text, recent, popular (period tabs), news ticker, gallery, webzine, HTML (core sanitiser), hero,
   buttons, image (by address), feature grid and spacer/divider.
