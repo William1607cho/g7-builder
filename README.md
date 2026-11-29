@@ -22,7 +22,7 @@
    ```
 4. 설치만으로는 홈 화면이 바뀌지 않습니다(게시본이 없으면 빌더는 아무것도 그리지 않습니다). 관리자 메뉴 「빌더」에서 초안을 만들고 게시합니다.
 - **0.6.3·0.7.0 에서 올리기:** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.7.1.zip --force --allow-unsigned` 를 **같은 zip 으로 두 번** 실행합니다(0.7.0 에서 늘어난 리스너·라우트 미들웨어는 두 번째 실행에서 훅 캐시에 들어갑니다. 0.7.0 에서 올릴 때도 `plugin.php` 가 바뀌어 두 번입니다).
-- **0.7.0 에서 올릴 때 주의:** 코드 앞뒤에 빈 줄바꿈(`<br>`)이나 공백류만 있는 문단은 이제 코드로 인식됩니다. 0.7.0 에서 글자로 보이던 그런 문단이 올린 뒤에는 묶음 내용(묶음이 없거나 게시본이 없으면 빈 자리)으로 바뀝니다.
+- **0.7.0 에서 올릴 때 주의:** 코드 앞뒤에 속성 없는 빈 줄바꿈(`<br>`)이나 `&#160;`·`&#xA0;`(16진 숫자 대소문자 무관)만 있는 문단은 이제 코드로 인식됩니다. 0.7.0 에서 글자로 보이던 그런 문단이 올린 뒤에는 묶음 내용으로 바뀝니다(묶음이 없거나 게시본이 없으면 손님·다른 회원·봇에게는 빈 자리, 빌더 권한이나 그 페이지 수정 권한이 있는 사람에게는 안내). 공백·탭·줄바꿈·U+00A0·`&nbsp;` 은 0.7.0 에서도 받았습니다.
 - 설치 방법은 그누보드7 판·운영 환경에 따라 다를 수 있습니다. 대부분은 위 순서로 되지만, 먼저 시험 사이트에서 확인하세요.
 
 ## home-widgets 에서 옮기기
@@ -224,7 +224,7 @@ php artisan g7-builder:page-clear --page=home --published-only
 
 ## 일반 페이지 본문에 넣기
 - 일반 페이지(페이지 모듈) 본문에 `[빌더페이지내용:이름]`(별칭 `[g7-builder:이름]`)만 든 문단을 두면, 그 자리에 블록 묶음 `embed-<이름>` 의 **게시본**을 그립니다.
-- 인식: 본문 최상위의 속성 없는 `<p>` 하나에 코드 하나만 들었을 때만입니다. 코드 앞뒤에는 공백류(공백·탭·줄바꿈·U+00A0 글자·`&nbsp;`·`&#160;`·`&#xA0;` — 16진 숫자는 대소문자 무관이라 `&#xa0;` 도 받고, `x`·`nbsp` 는 소문자만 받습니다)와 속성 없는 빈 줄바꿈(`<br>`·`<br/>`·`<br />`, 개수 제한 없음)만 올 수 있습니다. 문장 속·표·목록·인용 안, 다른 글자가 섞인 문단, 정렬 등 속성이 붙은 문단, 굵게 등 서식 안, 속성 있는 `<br>`, 코드 글자 사이의 줄바꿈·보이지 않는 글자(U+200B·U+FEFF, 앞뒤 포함), 전각 괄호, 한 문단에 코드 두 개, 대문자·형식이 틀린 이름은 글자 그대로 남습니다. 한 페이지에 코드 20개까지.
+- 인식: 본문 최상위의 속성 없는 `<p>` 하나에 코드 하나만 들었을 때만입니다. 코드 앞뒤에는 공백류(공백·탭·줄바꿈·U+00A0 글자·`&nbsp;`·`&#160;`·`&#xA0;` — 16진 숫자는 대소문자 무관이라 `&#xa0;` 도 받고, `x`·`nbsp` 는 소문자만 받습니다)와 속성 없는 빈 줄바꿈(`<br>`·`<br/>`·`<br />`, 대소문자 무관, 개수 제한 없음)만 올 수 있습니다. 문장 속·표·목록·인용 안, 다른 글자가 섞인 문단, 정렬 등 속성이 붙은 문단, 굵게 등 서식 안, 속성 있는 `<br>`, 코드 글자 사이의 줄바꿈·보이지 않는 글자(U+200B·U+FEFF, 앞뒤 포함), 전각 괄호·쌍점, 한 문단에 코드 두 개, 대문자·형식이 틀린 이름은 글자 그대로 남습니다. 한 페이지에 코드 20개까지.
 - 데이터: 플러그인 라우트 미들웨어가 페이지 공개 조회 응답(`api.modules.sirsoft-page.pages.show`)에 `data.gbuilder_embed` 한 칸만 덧붙입니다(`data.content` 는 그대로). 코드가 없는 페이지·200 이 아닌 응답은 바이트 그대로입니다.
   ```json
   { "v": 1, "degraded": false,
@@ -235,7 +235,7 @@ php artisan g7-builder:page-clear --page=home --published-only
   - `bundle` 조각: 없는 이름·게시본 없음은 같은 빈 `sections` 입니다. `draft`·`preset` 쿼리는 보지 않습니다. 블록 데이터는 `pages/embed-<이름>` 공개 API 와 같은 채우기·캐시 키입니다.
   - `degraded`: 채우기 시간 예산(1.2초)을 넘겼거나 예외가 나 빈 자리로 둔 것이 있으면 참입니다. 무엇이 왜 실패했는지는 싣지 않습니다.
   - 덧붙인 응답만 `Cache-Control: private, no-store` 와 `Vary` 에 `Authorization` 을 더합니다(보는 사람 기준 블록).
-- 봇 화면: 봇 렌더의 데이터 소스 자기 호출(코어 서명 머리글)은 비회원 기준으로 채웁니다. 그 호출에서 `degraded` 면 503 을 돌려 코어가 그 화면을 공용 SEO 캐시에 넣지 않게 합니다.
+- 봇 화면: 봇 렌더의 데이터 소스 자기 호출(코어 서명 머리글)은 비회원 기준으로 채웁니다. 그 호출에서 `degraded` 이거나 덧붙이기로 정한 응답의 본문 바꾸기가 실패하면 503 을 돌려 코어가 그 화면을 공용 SEO 캐시에 넣지 않게 합니다.
 - 봇 캐시 비우기(`invalidateByLayout('page/show')`, 늘 커밋 뒤·실패는 경고 로그만): 묶음 게시·게시본 지우기·묶음 지우기(관리자·artisan 공통), 일반 페이지 만들기·수정·지우기·공개 전환·버전 복원, 묶음이 있을 때의 글 변경·웹진 애드온 켜기/끄기, 빌더 켜기/끄기.
 - 그리기: overlay `resources/extensions/page-show.json`(생성기 `scripts/build-page-show.php` — 홈 overlay 의 섹션 트리를 그대로 가져옴)이 `page/show` 의 본문 확장점 노드 `page_html_content` 를 `replace` 로 두 노드로 바꿉니다.
   1. 원래와 같은 확장점 노드 — 조각이 **없을 때만** 원래 본문을 그립니다(ckeditor5 가 켜져 있으면 그 조각과 같은 `ck-content` 모양, 꺼져 있으면 레이아웃 기본 `HtmlContent`). 켜짐 판정은 코어가 확장점 조각을 붙일 때 보는 것과 같은 활성 플러그인 목록(`_global.activePlugins`)이고, 목록을 모르면 켜짐으로 읽습니다.
@@ -266,8 +266,8 @@ G7 Builder draws the Gnuboard7 home page body from a published section/column/bl
 Only the published layout reaches visitors and search bots. This is version 0.7.1: the same blocks can also be built as
 **block bundles** and placed into a regular page body with one line of code (`[빌더페이지내용:<name>]`).
 Upgrading from 0.6.3 or 0.7.0 needs core 7.2.0 or later and `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` run twice with the same zip.
-From 0.7.1 a code paragraph with only empty line breaks or whitespace around the code is recognised, so such a paragraph
-that showed as text in 0.7.0 shows the bundle after the upgrade.
+From 0.7.1 a code paragraph with bare empty line breaks (`<br>`) or `&#160;` / `&#xA0;` around the code is recognised,
+so such a paragraph that showed as text in 0.7.0 shows the bundle after the upgrade.
 
 - 12 block types: text, recent, popular (period tabs), news ticker, gallery, webzine, HTML (core sanitiser), hero,
   buttons, image (by address), feature grid and spacer/divider.

@@ -4,10 +4,10 @@
 
 Upgrade from 0.7.0: run `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` twice with the same zip (`plugin.php` changed).
 
-Upgrade note: a paragraph that holds a code with only empty line breaks (`<br>`) or whitespace around it is now recognised as a code. Such a paragraph showed as plain text in 0.7.0; after the upgrade it is replaced by the bundle content (an empty place if the bundle does not exist or is not published).
+Upgrade note: a paragraph that holds a code with bare empty line breaks (`<br>` without attributes) or `&#160;` / `&#xA0;` (hex digits in either case) around it is now recognised as a code. Such a paragraph showed as plain text in 0.7.0; after the upgrade it is replaced by the bundle content (an empty place for guests, other members and bots if the bundle does not exist or is not published; users with the builder permission or permission to edit that page see a notice there). Spaces, tabs, line feeds, U+00A0 and `&nbsp;` around the code were already accepted in 0.7.0.
 
 ### Changed
-- Page body code: the code paragraph may also hold bare line breaks (`<br>`, `<br/>`, `<br />`, any case and number) and the whitespace references `&#160;` / `&#xA0;` (hex digits in either case, so `&#xa0;` too) around the code, so a code typed after an empty line (`<p><br>[빌더페이지내용:name]</p>`) is recognised. Breaks with attributes, breaks or invisible characters (U+200B, U+FEFF) inside or around the code, formatting tags, paragraphs with attributes, tables and lists, and two codes in one paragraph still stay as text. The whole paragraph is replaced; `data.content` is unchanged.
+- Page body code: the code paragraph may also hold bare line breaks (`<br>`, `<br/>`, `<br />`, any case and number) and the whitespace references `&#160;` / `&#xA0;` (hex digits in either case, so `&#xa0;` too) around the code, so a code typed after an empty line (`<p><br>[빌더페이지내용:name]</p>`) is recognised. Breaks with attributes, breaks inside the code text, invisible characters (U+200B, U+FEFF) inside or around the code, formatting tags, paragraphs with attributes, tables and lists, and two codes in one paragraph still stay as text. The whole paragraph is replaced; `data.content` is unchanged.
 
 ### Fixed
 - Page API: if changing the response body fails, the response is restored as a whole (body bytes, the data read by `getData()` and the original value), not only the body bytes. The no-store headers stay.
