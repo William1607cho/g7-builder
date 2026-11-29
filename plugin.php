@@ -170,6 +170,7 @@ class Plugin extends AbstractPlugin
      *  2. 요청(명령) 끝 — 앱의 terminating 콜백: 웹은 응답을 보낸 뒤, artisan 은 명령이 끝난 뒤. 코어 처리가 모두 끝난 다음이다.
      * 실패는 켜기·끄기를 막지 않고 경고 로그(사유 키·예외 클래스·코드)만 남긴다.
      * 코어 클래스만 부른다 — 끈 뒤에 도는 콜백이고, 업데이트 1회차에는 이 파일이 옛 클래스로 돌 수 있다(위 주의).
+     * Note: the core also clears the whole SEO cache in its plugin `after_*` hooks; this is an extra, narrower clear.
      */
     private static function forgetPageShowCache(): void
     {

@@ -21,7 +21,7 @@
    php artisan plugin:activate g7-builder
    ```
 4. 설치만으로는 홈 화면이 바뀌지 않습니다(게시본이 없으면 빌더는 아무것도 그리지 않습니다). 관리자 메뉴 「빌더」에서 초안을 만들고 게시합니다.
-- **0.6.3 에서 올리기:** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.7.0.zip --force` 를 **같은 zip 으로 두 번** 실행합니다(0.7.0 에서 늘어난 리스너·라우트 미들웨어는 두 번째 실행에서 훅 캐시에 들어갑니다).
+- **0.6.3 에서 올리기:** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.7.0.zip --force --allow-unsigned` 를 **같은 zip 으로 두 번** 실행합니다(0.7.0 에서 늘어난 리스너·라우트 미들웨어는 두 번째 실행에서 훅 캐시에 들어갑니다).
 - 설치 방법은 그누보드7 판·운영 환경에 따라 다를 수 있습니다. 대부분은 위 순서로 되지만, 먼저 시험 사이트에서 확인하세요.
 
 ## home-widgets 에서 옮기기
@@ -264,7 +264,7 @@ MIT. 동봉 아이콘은 Font Awesome Free 6.4.0(CC BY 4.0) — `resources/icons
 G7 Builder draws the Gnuboard7 home page body from a published section/column/block layout (JSON).
 Only the published layout reaches visitors and search bots. This is version 0.7.0: the same blocks can also be built as
 **block bundles** and placed into a regular page body with one line of code (`[빌더페이지내용:<name>]`).
-Upgrading from 0.6.3 needs core 7.2.0 or later and `plugin:update g7-builder --zip=<zip> --force` run twice with the same zip.
+Upgrading from 0.6.3 needs core 7.2.0 or later and `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` run twice with the same zip.
 
 - 12 block types: text, recent, popular (period tabs), news ticker, gallery, webzine, HTML (core sanitiser), hero,
   buttons, image (by address), feature grid and spacer/divider.
