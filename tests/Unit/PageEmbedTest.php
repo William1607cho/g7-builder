@@ -261,6 +261,73 @@ T::case('페이지 API 덧붙이기 — 캐시 금지 머리글을 본문보다 
     T::same([], g7b_header_mismatches(PageEmbedExtension::class), '머리글 순서·실패 경로·손대지 않는 응답');
 });
 
+/**
+ * 봇 렌더 자기 호출에서 본문 바꾸기가 실패할 때 — 어긋난 곳 목록(변이 시험도 같은 판정을 쓴다).
+ *
+ * @return list<string>
+ */
+function g7b_loopback_update_mismatches(string $class): array
+{
+    $bad = [];
+    $calls = [];
+    $loop = new Request([SeoRenderRequest::HEADER => SeoRenderRequest::TEST_SIGNATURE]);
+    $broken = g7b_order_response(G7B_EMBED_BODY, true);
+    $orig = $broken->getContent();
+    $out = $class::apply($loop, $broken, g7b_embedder($calls));
+    if ($out->getStatusCode() !== PageEmbedExtension::DEGRADED_STATUS) {
+        $bad[] = '루프백 실패 — 상태 '.$out->getStatusCode();
+    }
+    if ($out->getContent() === $orig || str_contains($out->getContent(), '빌더페이지내용')) {
+        $bad[] = '루프백 실패 — 원래 본문(코드 글자)이 나감';
+    }
+    if ($out->headers->get('Cache-Control') !== 'private, no-store') {
+        $bad[] = '루프백 실패 — 캐시 금지 머리글 없음';
+    }
+    if (str_contains($out->getContent(), '가짜 인코딩 실패')) {
+        $bad[] = '루프백 실패 — 예외 메시지 노출';
+    }
+
+    // 서명이 틀린 요청(사람 요청과 같음)은 원래 본문 200 그대로
+    $forged = new Request([SeoRenderRequest::HEADER => 'forged']);
+    $human = g7b_order_response(G7B_EMBED_BODY, true);
+    $horig = $human->getContent();
+    $hout = $class::apply($forged, $human, g7b_embedder($calls));
+    if ($hout !== $human || $hout->getStatusCode() !== 200 || $hout->getContent() !== $horig) {
+        $bad[] = '사람 요청 실패 — 원래 본문 200 이 아님';
+    }
+
+    // 루프백이라도 코드 없는 페이지는 손대지 않음(원래 경로 그대로)
+    $plain = g7b_order_response('<p>그냥 글</p>', true);
+    $psnap = [$plain->getContent(), $plain->headers->all(), $plain->getStatusCode()];
+    $pout = $class::apply($loop, $plain, g7b_embedder($calls));
+    if ($pout !== $plain || [$pout->getContent(), $pout->headers->all(), $pout->getStatusCode()] !== $psnap) {
+        $bad[] = '코드 없는 페이지가 바뀜';
+    }
+
+    return $bad;
+}
+
+T::case('봇 렌더 자기 호출 — 본문 바꾸기가 실패해도 503(채우기 실패와 같음), 사람 요청·코드 없는 페이지는 그대로', function (): void {
+    T::same([], g7b_loopback_update_mismatches(PageEmbedExtension::class), '루프백 본문 바꾸기 실패');
+});
+
+T::case('봇 렌더 자기 호출 본문 바꾸기 실패 — 변이 시험: 503 분기 빠짐·늘 503·조건 뒤집힘이면 잡힌다', function (): void {
+    $src = (string) file_get_contents(dirname(__DIR__, 2).'/src/Http/Middleware/PageEmbedExtension.php');
+    $branch = "            if (\$loopback) {\n                return self::degraded();\n            }\n";
+    $mutants = [
+        'G7bLbMutNone' => [$branch, ''],
+        'G7bLbMutAlways' => [$branch, "            return self::degraded();\n"],
+        'G7bLbMutInverted' => [$branch, "            if (! \$loopback) {\n                return self::degraded();\n            }\n"],
+    ];
+    foreach ($mutants as $ns => [$from, $to]) {
+        $code = str_replace('namespace Plugins\\G7\\Builder\\Http\\Middleware;', "namespace {$ns};\nuse Plugins\\G7\\Builder\\Http\\Middleware\\NoStoreResponse;", $src, $nsCount);
+        $code = str_replace($from, $to, $code, $count);
+        T::same([1, 1], [$nsCount, $count], "{$ns}: 이름공간·변이 자리 있음");
+        eval('?>'.$code);
+        T::true(g7b_loopback_update_mismatches($ns.'\\PageEmbedExtension') !== [], "변이 {$ns} 잡힘");
+    }
+});
+
 T::case('페이지 API 덧붙이기 — 변이 시험: 머리글을 뒤로·본문 되돌리기 빠짐·늘 머리글이면 잡힌다', function (): void {
     $src = (string) file_get_contents(dirname(__DIR__, 2).'/src/Http/Middleware/PageEmbedExtension.php');
     $mutants = [
