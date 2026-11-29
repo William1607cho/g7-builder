@@ -85,8 +85,14 @@ namespace Illuminate\Support\Facades {
             /** @var list<array{0: string, 1: mixed, 2: mixed}> */
             public static array $records = [];
 
+            /** 참이면 기록 대신 예외(로그 기록 실패 흉내) */
+            public static bool $fail = false;
+
             public static function warning(mixed $message = null, mixed $context = []): void
             {
+                if (self::$fail) {
+                    throw new \RuntimeException('가짜 로그 실패');
+                }
                 self::$records[] = ['warning', $message, $context];
             }
 

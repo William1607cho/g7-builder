@@ -26,7 +26,7 @@ use Throwable;
  * - 봇 렌더 자기 호출({@see SeoRenderRequest} 서명 머리글)은 언제나 비회원 기준이고 안내를 싣지 않는다. 그 호출에서 채우기가 실패하거나
  *   덧붙이기로 정한 응답의 본문 바꾸기가 실패하면 503 을 돌려준다 — 코어 봇 렌더가 이 데이터 소스를 「일시 장애」로 치고 그 화면을
  *   공용 SEO 캐시에 넣지 않는다.
- * - 빌더 쪽 예외는 원본 응답으로 끝낸다(로그는 사유 키·예외 클래스만).
+ * - 그 밖의 빌더 쪽 예외는 원본 응답으로 끝낸다(503 은 위 두 경우만, 로그는 사유 키·예외 클래스만).
  */
 final class PageEmbedExtension
 {
@@ -75,24 +75,36 @@ final class PageEmbedExtension
 
         // 본문을 바꾸기 전에 캐시 금지 머리글부터 — 본문을 바꾸다 예외가 나도 캐시 금지 없이 나가지 않는다(안전 쪽).
         $original = (string) $response->getContent();
-        $originalValue = $response->getOriginalContent();
+        $originalValue = $response->original;
         NoStoreResponse::apply($response);
 
         try {
             $payload['data']['gbuilder_embed'] = $embed;
             $response->setData($payload);
         } catch (Throwable $e) {
-            SafeLog::warning('page embed response update failed', $e);
-            // 봇 렌더 자기 호출은 채우기 실패와 같게 끝낸다.
+            // 결과를 먼저 정하고 로그는 그 뒤에 남긴다(로그 기록이 실패해도 결과는 같다).
             if ($loopback) {
-                return self::degraded();
+                // 봇 렌더 자기 호출은 채우기 실패와 같게 끝낸다.
+                $response = self::degraded();
+            } else {
+                // 사람 요청은 원래 응답으로 되돌리고 캐시 금지 머리글은 남긴다(덧붙이기를 시작한 응답 — 판정할 수 없으면 안전 쪽).
+                // setData() 는 예외 전에 자료·원래 값 칸을 이미 바꿔 두므로 본문 바이트만이 아니라 둘 다 되돌린다.
+                self::restore($response, $original, $originalValue);
             }
-            // 사람 요청은 원래 응답으로 되돌리고 캐시 금지 머리글은 남긴다(덧붙이기를 시작한 응답 — 판정할 수 없으면 안전 쪽).
-            // setData() 는 예외 전에 자료·원래 값 칸을 이미 바꿔 두므로 본문 바이트만이 아니라 둘 다 되돌린다.
-            self::restore($response, $original, $originalValue);
+            self::warn('page embed response update failed', $e);
         }
 
         return $response;
+    }
+
+    /** 경고 로그 — 로그 기록 실패는 삼킨다(응답 결과를 바꾸지 않게) */
+    private static function warn(string $reason, Throwable $e): void
+    {
+        try {
+            SafeLog::warning($reason, $e);
+        } catch (Throwable) {
+            // 기록하지 못함 — 결과는 이미 정해졌다
+        }
     }
 
     /** 봇 렌더 자기 호출의 실패 응답 — 코어 봇 렌더가 「일시 장애」로 치고 공용 SEO 캐시에 넣지 않는다 */

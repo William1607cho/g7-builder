@@ -304,6 +304,28 @@ function g7b_loopback_update_mismatches(string $class): array
         $bad[] = '코드 없는 페이지가 바뀜';
     }
 
+    // 로그 기록까지 실패해도 결과는 같음(미들웨어 전체 경로)
+    $GLOBALS['g7b_app'][PageEmbedder::class] = g7b_embedder($calls);
+    $hb = g7b_order_response(G7B_EMBED_BODY, true);
+    $hData = $hb->getData(true);
+    $hValue = $hb->getOriginalContent();
+    Illuminate\Support\Facades\Log::$fail = true;
+    try {
+        $lb = (new $class)->handle($loop, static fn () => g7b_order_response(G7B_EMBED_BODY, true));
+        $ho = (new $class)->handle(new Request, static fn () => $hb);
+        if ($lb->getStatusCode() !== PageEmbedExtension::DEGRADED_STATUS) {
+            $bad[] = '로그 실패 — 루프백 상태 '.$lb->getStatusCode();
+        }
+        if ($ho->getStatusCode() !== 200 || $ho->getData(true) !== $hData || $ho->getOriginalContent() !== $hValue) {
+            $bad[] = '로그 실패 — 사람 요청 되돌리기 안 됨';
+        }
+    } catch (Throwable) {
+        $bad[] = '로그 실패 — 예외가 미들웨어 밖으로 나감';
+    } finally {
+        Illuminate\Support\Facades\Log::$fail = false;
+        unset($GLOBALS['g7b_app'][PageEmbedder::class]);
+    }
+
     return $bad;
 }
 
@@ -311,13 +333,17 @@ T::case('봇 렌더 자기 호출 — 본문 바꾸기가 실패해도 503(채�
     T::same([], g7b_loopback_update_mismatches(PageEmbedExtension::class), '루프백 본문 바꾸기 실패');
 });
 
-T::case('봇 렌더 자기 호출 본문 바꾸기 실패 — 변이 시험: 503 분기 빠짐·늘 503·조건 뒤집힘이면 잡힌다', function (): void {
+T::case('봇 렌더 자기 호출 본문 바꾸기 실패 — 변이 시험: 503 분기 빠짐·늘 503·조건 뒤집힘·로그 먼저·로그 감싸기 빠짐이면 잡힌다', function (): void {
     $src = (string) file_get_contents(dirname(__DIR__, 2).'/src/Http/Middleware/PageEmbedExtension.php');
-    $branch = "            if (\$loopback) {\n                return self::degraded();\n            }\n";
+    $branch = "            if (\$loopback) {\n                // 봇";
+    $first = '            // 결과를 먼저 정하고';
+    $warn = "self::warn('page embed response update failed', \$e);";
     $mutants = [
-        'G7bLbMutNone' => [$branch, ''],
-        'G7bLbMutAlways' => [$branch, "            return self::degraded();\n"],
-        'G7bLbMutInverted' => [$branch, "            if (! \$loopback) {\n                return self::degraded();\n            }\n"],
+        'G7bLbMutNone' => [$branch, "            if (false) {\n                // 봇"],
+        'G7bLbMutAlways' => [$branch, "            if (true) {\n                // 봇"],
+        'G7bLbMutInverted' => [$branch, "            if (! \$loopback) {\n                // 봇"],
+        'G7bLbMutLogFirst' => [$first, "            SafeLog::warning('page embed response update failed', \$e);\n".$first],
+        'G7bLbMutBareLog' => [$warn, "SafeLog::warning('page embed response update failed', \$e);"],
     ];
     foreach ($mutants as $ns => [$from, $to]) {
         $code = str_replace('namespace Plugins\\G7\\Builder\\Http\\Middleware;', "namespace {$ns};\nuse Plugins\\G7\\Builder\\Http\\Middleware\\NoStoreResponse;", $src, $nsCount);
