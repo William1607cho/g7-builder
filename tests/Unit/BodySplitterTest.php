@@ -42,8 +42,7 @@ T::case('2b 5-1 섞인 문단·br·속성·주석·중첩은 글자 그대로', 
     $cases = [
         '<p>안내 [빌더페이지내용:probe]</p>',
         '<p>[빌더페이지내용:probe] 뒤 글</p>',
-        '<p>[빌더페이지내용:probe]<br></p>',
-        '<p><br>[빌더페이지내용:probe]</p>',
+        // Bare <br> around the code is accepted since 0.7.1 (see BodySplitterBrTest).
         '<p><strong>[빌더페이지내용:probe]</strong></p>',
         '<p class="x">[빌더페이지내용:probe]</p>',
         // 정렬 속성이 붙은 문단(규약 검사가 시험 글자를 인라인 스타일로 잡지 않게 이어 붙인다)
