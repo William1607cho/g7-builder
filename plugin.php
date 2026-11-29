@@ -109,13 +109,13 @@ class Plugin extends AbstractPlugin
             'Plugins\\G7\\Builder\\Listeners\\SeoHomeContextListener',
             'Plugins\\G7\\Builder\\Listeners\\SeoDraftNoindexListener',
             'Plugins\\G7\\Builder\\Listeners\\BlockDataGenerationListener',
-            // 2b: 일반 페이지 변경(복원 포함) → 일반 페이지 봇 캐시 비우기
+            // 일반 페이지 변경(복원 포함) → 일반 페이지 봇 캐시 비우기
             'Plugins\\G7\\Builder\\Listeners\\PageShowCacheListener',
         ];
     }
 
     /**
-     * 플러그인 라우트 미들웨어(2b) — 일반 페이지 공개 조회 응답에 빌더 묶음 조각을 덧붙인다.
+     * 플러그인 라우트 미들웨어 — 일반 페이지 공개 조회 응답에 빌더 묶음 조각을 덧붙인다.
      *
      * 코어 게이트가 라우트 이름을 `targets` 와 대조하므로 다른 응답에는 실행되지 않는다. 클래스 이름은 문자열로 적는다(위 주의).
      * 본문에 코드가 없는 페이지의 응답은 건드리지 않는다(`Http\Middleware\PageEmbedExtension` 머리말).

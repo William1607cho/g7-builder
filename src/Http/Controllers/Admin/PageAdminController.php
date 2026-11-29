@@ -28,7 +28,7 @@ use Plugins\G7\Builder\Support\PreviewGate;
  * GET    /api/plugins/g7-builder/admin/boards                                   게시판 선택 칩 목록(1c)
  * POST   /api/plugins/g7-builder/admin/pages/{page}/preset                      프리셋을 초안에 적용(본문 `preset`, 1d-2 — 적용 전 자동 백업)
  *
- * 2a: `{page}` 는 `home` 또는 `embed-<이름>`. 묶음 키는 그 묶음이 있을 때만 다룬다({@see PageAccess}) — 없으면 404 `bundle_not_found`.
+ * `{page}` 는 `home` 또는 `embed-<이름>`. 묶음 키는 그 묶음이 있을 때만 다룬다({@see PageAccess}) — 없으면 404 `bundle_not_found`.
  */
 class PageAdminController extends AdminBaseController
 {
@@ -58,7 +58,7 @@ class PageAdminController extends AdminBaseController
             return ResponseHelper::validationError(['config' => ['too_large']], 'messages.too_large', domain: self::DOMAIN);
         }
 
-        // 2a(5-2): 묶음은 다른 이름으로 저장할 수 없다(이름 변경 입구 없음) — 본문에 주소와 다른 키·이름이 있으면 거부
+        // 묶음은 다른 이름으로 저장할 수 없다(이름 변경 입구 없음) — 본문에 주소와 다른 키·이름이 있으면 거부
         if (PageKeys::isEmbed($page) && RenameGuard::attempted($request->all(), $page)) {
             return ResponseHelper::validationError(['page' => ['rename_not_allowed']], 'messages.rename_not_allowed', domain: self::DOMAIN);
         }

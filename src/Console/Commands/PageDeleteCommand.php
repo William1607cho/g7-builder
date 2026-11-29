@@ -11,7 +11,7 @@ use Plugins\G7\Builder\Support\SafeLog;
 use Throwable;
 
 /**
- * 블록 묶음을 지운다(2a, 명령서 5-5) — 그 묶음의 기록·초안·게시본·이력. 관리자 「지우기」와 같은 서비스({@see BundleDeleter}).
+ * 블록 묶음을 지운다 — 그 묶음의 기록·초안·게시본·이력. 관리자 「지우기」와 같은 서비스({@see BundleDeleter}).
  *
  *   php artisan g7-builder:page-delete --page=embed-<이름>            (보고만 — 쓰기 0)
  *   php artisan g7-builder:page-delete --page=embed-<이름> --apply    (지움)

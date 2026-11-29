@@ -11,7 +11,7 @@ use Plugins\G7\Builder\Support\PageEditor;
  * 초안을 다시 정제하고(실패하면 게시하지 않음), 그 전 게시본은 이력으로, 캐시는 무효화한다. 웹 라우트 없음.
  *
  *   php artisan g7-builder:page-publish --page=home
- *   php artisan g7-builder:page-publish --page=embed-<이름>     (2a: 있는 묶음만)
+ *   php artisan g7-builder:page-publish --page=embed-<이름>     (있는 묶음만)
  */
 class PagePublishCommand extends Command
 {

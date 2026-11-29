@@ -6,7 +6,7 @@ use App\Seo\Contracts\SeoCacheManagerInterface;
 use Illuminate\Support\Facades\DB;
 
 /**
- * 일반 페이지(`page/show`) 봇 SEO 캐시 비우기 — 한 곳(2b).
+ * 일반 페이지(`page/show`) 봇 SEO 캐시 비우기 — 한 곳.
  *
  * 묶음이 들어간 일반 페이지의 봇 화면은 묶음 게시본·블록 데이터가 바뀌면 낡는다. 어느 페이지에 어느 묶음이 들었는지 색인이 없으므로
  * 레이아웃 단위로 비운다(`invalidateByLayout('page/show')`, 페이지 모듈 SEO 캐시 리스너와 같은 공개 수단).

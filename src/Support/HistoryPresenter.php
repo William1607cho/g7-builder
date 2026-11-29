@@ -81,7 +81,7 @@ final class HistoryPresenter
         }
     }
 
-    /** 2a: 저장 시각 → 사이트 시간대 문자열(묶음 목록의 마지막 게시 시각) */
+    /** 저장 시각 → 사이트 시간대 문자열(묶음 목록의 마지막 게시 시각) */
     public function siteTime(?string $at): ?string
     {
         return $this->toSite($at);

@@ -19,7 +19,7 @@ final class PageWriter
     ) {}
 
     /**
-     * 2a: `$before` 를 주면 같은 트랜잭션의 맨 앞에서 부른다(새 묶음 만들기) — false 면 아무것도 쓰지 않고 false.
+     * `$before` 를 주면 같은 트랜잭션의 맨 앞에서 부른다(새 묶음 만들기) — false 면 아무것도 쓰지 않고 false.
      * 캐시 무효화는 늘 트랜잭션이 끝난 **뒤**에 한다(커밋 전 무효화는 옛 게시본으로 캐시가 다시 채워질 틈을 만든다).
      *
      * @param  array<string, mixed>  $config  정제된 구성

@@ -56,7 +56,7 @@ class BuilderServiceProvider extends BasePluginServiceProvider
                 // 1e: home-widgets 구성 가져오기·리허설용 게시
                 ImportHomeWidgetsCommand::class,
                 PagePublishCommand::class,
-                // 2a: 블록 묶음 지우기(기본 보고만)
+                // 블록 묶음 지우기(기본 보고만)
                 PageDeleteCommand::class,
             ]);
         }

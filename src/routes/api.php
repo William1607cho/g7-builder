@@ -9,7 +9,7 @@ use Plugins\G7\Builder\Http\Controllers\PageController;
  * g7-builder 플러그인 API 라우트
  *
  * URL prefix: /api/plugins/g7-builder  (PluginRouteServiceProvider 자동 적용)
- * 2a: 페이지 키는 `home` 또는 `embed-<이름>` 모양(제약 문자열 = PageKeys::ROUTE_PATTERN). 그 밖은 라우트가 맞지 않아 404.
+ * 페이지 키는 `home` 또는 `embed-<이름>` 모양(제약 문자열 = PageKeys::ROUTE_PATTERN). 그 밖은 라우트가 맞지 않아 404.
  * 묶음이 있는지는 컨트롤러가 본다(공개: 없는 이름·게시본 없음 = 같은 빈 응답, 관리자: 404).
  *
  * 1d-1(명령서 4-2): 이 경로의 모든 응답(오류 포함)에 `Cache-Control: private, no-store` + `Vary: Authorization` 을 붙인다 —
@@ -54,19 +54,19 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'permission:
         ->where('page', 'home|embed-[a-z0-9-]{1,32}')
         ->name('pages.preset.apply');
 
-    // 2a(5-4): 묶음 목록·만들기
+    // 묶음 목록·만들기
     Route::get('bundles', [BundleAdminController::class, 'index'])
         ->name('bundles.index');
 
     Route::post('bundles', [BundleAdminController::class, 'store'])
         ->name('bundles.store');
 
-    // 2a(5-2): 묶음 표시 이름 바꾸기 — 묶음 키만(홈은 입구 없음). 이름(키)을 바꾸는 입구는 두지 않는다.
+    // 묶음 표시 이름 바꾸기 — 묶음 키만(홈은 입구 없음). 이름(키)을 바꾸는 입구는 두지 않는다.
     Route::patch('bundles/{page}', [BundleAdminController::class, 'updateLabel'])
         ->where('page', 'embed-[a-z0-9-]{1,32}')
         ->name('bundles.label');
 
-    // 2a(5-4): 묶음 지우기 — 묶음 키만(홈은 입구 없음)
+    // 묶음 지우기 — 묶음 키만(홈은 입구 없음)
     Route::delete('bundles/{page}', [BundleAdminController::class, 'destroy'])
         ->where('page', 'embed-[a-z0-9-]{1,32}')
         ->name('bundles.destroy');

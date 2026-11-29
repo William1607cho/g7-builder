@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Plugins\G7\Builder\Support\PageKeys;
 
 /**
- * 블록 묶음(`embed-<이름>`) 기록 — 새 표 없이 `builder_pages` 에 `status = meta` 한 줄로 둔다(2a, 설계 D-06).
+ * 블록 묶음(`embed-<이름>`) 기록 — 새 표 없이 `builder_pages` 에 `status = meta` 한 줄로 둔다.
  *
  * - 묶음이 「있다」 = 그 키의 `meta` 줄이 있다. 초안·게시본·이력은 지금까지처럼 같은 키의 `draft`·`published` 줄과 이력 표.
  * - `meta` 줄의 `config` 는 `{"label": 표시 이름}` 뿐이다. 판 번호는 0, 스키마 판은 1.

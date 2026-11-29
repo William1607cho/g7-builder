@@ -30,7 +30,7 @@ use Plugins\G7\Builder\View\PublishedPageService;
  *   게시본이 없어도 그린다(같은 overlay 자리 — `has_sections: true`).
  * - 페이지 키는 라우트 제약으로 허용 목록만 받는다. 봇 화면은 같은 서비스를 컨텍스트 필터로 받는다.
  * - 1c: 뼈대에 게시판 블록 데이터를 요청마다 채운다({@see BlockDataService}, 호출자 기준 열람 권한).
- * - 2a: 묶음 키 `embed-<이름>` 은 게시본만({@see EmbedPageService}). 없는 이름·게시본 없음·형식 틀린 키는 같은 빈 응답(200).
+ * - 묶음 키 `embed-<이름>` 은 게시본만({@see EmbedPageService}). 없는 이름·게시본 없음·형식 틀린 키는 같은 빈 응답(200).
  *   라우트 모양에 맞지 않는 키(대문자·다른 접두·33자 이상)는 라우트가 맞지 않아 404 — 이름이 있는지와 무관하다.
  */
 class PageController extends PublicBaseController
@@ -47,7 +47,7 @@ class PageController extends PublicBaseController
 
     public function show(Request $request, string $page): JsonResponse
     {
-        // 2a(5-3): 홈이 아닌 키(묶음 `embed-<이름>`)는 게시본만 — `draft`·`preset` 은 보지 않는다. 홈 갈래는 아래 그대로.
+        // 홈이 아닌 키(묶음 `embed-<이름>`)는 게시본만 — `draft`·`preset` 은 보지 않는다. 홈 갈래는 아래 그대로.
         if ($page !== PageKeys::HOME) {
             $view = $this->embeds->view($page);
 

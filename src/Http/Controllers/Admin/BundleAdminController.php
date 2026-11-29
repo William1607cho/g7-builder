@@ -18,7 +18,7 @@ use Plugins\G7\Builder\View\PageCache;
 use Throwable;
 
 /**
- * 블록 묶음 관리자 API(2a) — 권한은 라우트 미들웨어(`auth:sanctum` + `permission:admin,g7-builder.pages.manage`)가 판정한다.
+ * 블록 묶음 관리자 API — 권한은 라우트 미들웨어(`auth:sanctum` + `permission:admin,g7-builder.pages.manage`)가 판정한다.
  *
  * GET    /api/plugins/g7-builder/admin/bundles          목록(홈 맨 위 + 묶음 — 이름·표시 이름·게시 여부·마지막 게시 시각·코드)
  * POST   /api/plugins/g7-builder/admin/bundles          만들기(본문 `name`·`label`) — 형식·중복·상한 서버 검사

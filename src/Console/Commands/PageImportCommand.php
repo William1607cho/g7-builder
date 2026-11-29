@@ -16,10 +16,10 @@ use Throwable;
  * 구성 JSON 파일을 검증·정제해 초안으로 넣는다. `--publish` 면 게시까지 한다(개발·이전용).
  *
  *   php artisan g7-builder:page-import <파일 절대경로> --page=home [--publish]
- *   php artisan g7-builder:page-import <파일 절대경로> --page=embed-<이름> [--label=<표시 이름>] [--publish]   (2a)
+ *   php artisan g7-builder:page-import <파일 절대경로> --page=embed-<이름> [--label=<표시 이름>] [--publish]
  *
  * 검증에 실패하면 아무것도 쓰지 않는다. 출력에는 건수·경고·오류만 적고 구성 내용은 적지 않는다.
- * 2a: 묶음 키는 묶음이 없으면 정제가 끝난 뒤 같은 트랜잭션에서 만든다(상한 50 — 관리자 「만들기」와 같은 검사, 표시 이름은 `--label` 또는 이름).
+ * 묶음 키는 묶음이 없으면 정제가 끝난 뒤 같은 트랜잭션에서 만든다(상한 50 — 관리자 「만들기」와 같은 검사, 표시 이름은 `--label` 또는 이름).
  * 있는 묶음의 이름·표시 이름은 바꾸지 않는다(키는 `--page` 에서만 정해진다 — 파일 안의 키·이름 칸은 정제기가 버린다).
  */
 class PageImportCommand extends Command
