@@ -388,6 +388,51 @@
      "children": [
       {
        "type": "basic",
+       "name": "Div",
+       "props": {
+        "className": "gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2",
+        "data-testid": "gbuilder_publish_modal-target"
+       },
+       "children": [
+        {
+         "type": "basic",
+         "name": "Span",
+         "props": {
+          "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400"
+         },
+         "text": "$t:g7-builder.admin.bundles.editing"
+        },
+        {
+         "type": "basic",
+         "name": "Span",
+         "if": "{{(_global.gbuilderPage ?? 'home') === 'home'}}",
+         "props": {
+          "className": "gbuilder:text-base gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
+         },
+         "text": "$t:g7-builder.admin.bundles.home_label"
+        },
+        {
+         "type": "basic",
+         "name": "Span",
+         "if": "{{!((_global.gbuilderPage ?? 'home') === 'home')}}",
+         "props": {
+          "className": "gbuilder:text-base gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
+         },
+         "text": "{{(bundles?.data ?? []).filter((x) => x.key === _global.gbuilderPage)[0]?.label ?? ''}}"
+        },
+        {
+         "type": "basic",
+         "name": "Span",
+         "if": "{{!((_global.gbuilderPage ?? 'home') === 'home')}}",
+         "props": {
+          "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400"
+         },
+         "text": "{{_global.gbuilderPage}}"
+        }
+       ]
+      },
+      {
+       "type": "basic",
        "name": "P",
        "props": {
         "className": "gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:text-gray-100"
@@ -466,6 +511,12 @@
                "handler": "refetchDataSource",
                "params": {
                 "dataSourceId": "pageHistory"
+               }
+              },
+              {
+               "handler": "refetchDataSource",
+               "params": {
+                "dataSourceId": "bundles"
                }
               }
              ]

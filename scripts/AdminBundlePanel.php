@@ -58,10 +58,11 @@ trait AdminBundlePanel
 
     /**
      * 지금 편집 중인 페이지(홈 또는 묶음 표시 이름·키) — 표시 이름은 글자 바인딩으로만 그린다(이스케이프).
+     * The publish dialog reuses this line with its own test id.
      *
      * @return array<string, mixed>
      */
-    private function bundleEditing(): array
+    private function bundleEditing(string $testId = 'gbuilder-admin-editing'): array
     {
         $home = "(_global.gbuilderPage ?? 'home') === 'home'";
         $label = "(bundles?.data ?? []).filter((x) => x.key === _global.gbuilderPage)[0]?.label ?? ''";
@@ -71,7 +72,7 @@ trait AdminBundlePanel
             $this->text('Span', self::C_H3, self::LANG.'bundles.home_label', "{{{$home}}}"),
             $this->text('Span', self::C_H3, "{{{$label}}}", "{{!({$home})}}"),
             $this->text('Span', self::C_MUTED, '{{_global.gbuilderPage}}', "{{!({$home})}}"),
-        ], ['data-testid' => 'gbuilder-admin-editing']);
+        ], ['data-testid' => $testId]);
     }
 
     /**

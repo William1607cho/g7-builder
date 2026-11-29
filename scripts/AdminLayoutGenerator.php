@@ -221,7 +221,9 @@ final class AdminLayoutGenerator
                 $this->bundleDataSource(),
             ],
             'modals' => [
-                $this->confirmModal('gbuilder_publish_modal', 'publish', 'POST', self::API.'/publish', 'published', self::C_BTN_PRIMARY, ['sections' => null]),
+                // Publish dialog names the page being published (home or bundle) and refetches the bundle list on success
+                $this->confirmModal('gbuilder_publish_modal', 'publish', 'POST', self::API.'/publish', 'published', self::C_BTN_PRIMARY, ['sections' => null],
+                    null, $this->bundleEditing('gbuilder_publish_modal-target'), ['bundles']),
                 $this->confirmModal('gbuilder_discard_modal', 'discard', 'DELETE', self::API.'/draft', 'discarded', self::C_BTN_DANGER, ['sections' => null, 'dirty' => false, 'saveErrors' => null, 'sel' => 0]),
                 $this->confirmModal('gbuilder_restore_modal', 'restore', 'POST', self::API.'/history/{{_global.gbuilderRestore?.id}}/restore', 'restored', self::C_BTN_PRIMARY, ['sections' => null, 'dirty' => false, 'saveErrors' => null, 'sel' => 0]),
                 // 1d-2: 프리셋 「초안에 적용」 — 엔진 모달로 한 번 확인(브라우저 confirm 아님)
@@ -919,9 +921,10 @@ final class AdminLayoutGenerator
      * @param  array<string, mixed>  $parentState  성공 때 부모 `_local` 에 쓸 값
      * @param  array<string, mixed>|null  $body  요청 본문(1d-2 프리셋 적용 — `preset`)
      * @param  array<string, mixed>|null  $extra  확인 문구 위에 둘 노드(1d-2 — 고른 프리셋 이름)
+     * @param  list<string>  $refetch  Extra data sources to refetch on success, after draft and history (publish: bundle list)
      * @return array<string, mixed>
      */
-    private function confirmModal(string $id, string $key, string $method, string $target, string $message, string $confirmClass, array $parentState, ?array $body = null, ?array $extra = null): array
+    private function confirmModal(string $id, string $key, string $method, string $target, string $message, string $confirmClass, array $parentState, ?array $body = null, ?array $extra = null, array $refetch = []): array
     {
         $onSuccess = [
             ['handler' => 'setState', 'params' => ['target' => '$parent._local'] + $parentState],
@@ -930,6 +933,10 @@ final class AdminLayoutGenerator
             ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'pageDraft']],
             ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'pageHistory']],
         ];
+
+        foreach ($refetch as $source) {
+            $onSuccess[] = ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => $source]];
+        }
 
         return [
             'id' => $id,
