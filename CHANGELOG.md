@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.7.0] - Unreleased (2a, 2b)
+## [0.7.0] - Unreleased (2a, 2b, 2c)
 
 Builder blocks inside regular pages: block bundles (2a) and placing a published bundle into a page body with one line of code (2b).
 
@@ -23,6 +23,12 @@ Builder blocks inside regular pages: block bundles (2a) and placing a published 
 - The search-bot cache of regular pages (`page/show`) is cleared after commit when a bundle is published, cleared or deleted, when a regular page is created, updated, deleted, published or restored to a version, when posts change while bundles exist, when the webzine add-on is toggled, and when the builder is activated or deactivated (2b).
 - The publish confirmation text no longer mentions the home page.
 - `composer.json` version now matches the plugin version.
+
+### Fixed
+- Page screen (2c): the overlay decides whether CKEditor 5 is on from the active plugin list (`_global.activePlugins`, the same list the core uses to attach extension point pieces) instead of the plugin settings. When the plugin settings cannot be read, pages without a code keep the original body markup. When the active list is unknown, it is read as on, like the core layout guards.
+- Builder activation and deactivation (2c): the regular page bot cache (`page/show`) is cleared once more at the end of the request or command, after the core has finished recording the state and registering or removing the layout extensions. A failed clear is logged as a warning (reason key, exception class and code only).
+- Publish revisions (2c): after the published layout is cleared (for example `page-clear --published-only`), the next publish continues from the cleared revision instead of reusing an old number, for the home page and bundles alike. The cleared revision is kept as one marker row in `builder_pages`; there is no new table or column.
+- Page API (2c): when a response is extended, `Cache-Control: private, no-store` and `Vary` are set before the body is changed. If changing the body fails, the original body bytes are restored and the no-store headers stay.
 
 ## [0.6.3] - 2026-11-28 — First public release
 
