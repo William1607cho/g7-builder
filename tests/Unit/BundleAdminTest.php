@@ -106,7 +106,8 @@ T::case('2a 5-4 관리자 화면 — 편집 대상은 서버 목록 키(_global)
     T::same(['pageDraft', 'pageHistory', 'adminBoards', 'bundles'], array_column($layout['data_sources'], 'id'), '데이터 소스(묶음 목록 더함)');
     T::same(1, substr_count($json, "\"gbuilderPage\":\"{{b.key}}\""), '편집 대상은 목록 줄의 key 로만 바꿈');
     T::same(1, substr_count($json, '"handler":"g7-builder.copyCode","params":{"text":"{{b.code}}"}'), '코드 복사 — 서버가 준 코드');
-    T::same(2, substr_count($json, '"if":"{{b.home !== true}}","props":{"type":"button"'), '코드 복사·지우기 단추는 홈 줄에 없음');
+    // 2b(5-5): 표시 이름 바꾸기 단추가 더해져 3개
+    T::same(3, substr_count($json, '"if":"{{b.home !== true}}","props":{"type":"button"'), '코드 복사·표시 이름 바꾸기·지우기 단추는 홈 줄에 없음');
     T::same(0, preg_match('/"html":"[^"]*label/', $json), '표시 이름을 HTML 칸으로 그리지 않음(글자 바인딩)');
     T::true(str_contains($json, '"text":"{{b.label}}"'), '표시 이름은 text 바인딩');
     T::true(str_contains($json, '"target":"/api/plugins/g7-builder/admin/bundles/{{_global.gbuilderDelete?.key ?? \'\'}}","params":{"method":"DELETE"}'), '지우기는 엔진 모달 확인 뒤 목록 키로');

@@ -121,6 +121,14 @@ $segments = [
             'if' => "{{seg.type === 'html' && !".substr(CK_ON, 2).'}}',
             'props' => ['content' => "{{seg.html ?? ''}}", 'isHtml' => true, 'className' => BODY_CLASS],
         ],
+        // 권한자 안내 — 서버가 권한자 응답에만 `notice` 를 싣는다(글자 바인딩 — 이스케이프)
+        [
+            'type' => 'basic',
+            'name' => 'P',
+            'if' => "{{seg.type === 'bundle' && (seg.notice ?? '') !== ''}}",
+            'props' => ['className' => 'gbuilder:text-sm gbuilder:text-amber-700 gbuilder:dark:text-amber-300', 'data-testid' => 'gbuilder-embed-notice'],
+            'text' => "{{seg.notice ?? ''}}",
+        ],
         $sectionNode,
     ],
 ];

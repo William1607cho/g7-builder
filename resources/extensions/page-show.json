@@ -111,6 +111,16 @@
                         },
                         {
                             "type": "basic",
+                            "name": "P",
+                            "if": "{{seg.type === 'bundle' && (seg.notice ?? '') !== ''}}",
+                            "props": {
+                                "className": "gbuilder:text-sm gbuilder:text-amber-700 gbuilder:dark:text-amber-300",
+                                "data-testid": "gbuilder-embed-notice"
+                            },
+                            "text": "{{seg.notice ?? ''}}"
+                        },
+                        {
+                            "type": "basic",
                             "name": "Div",
                             "iteration": {
                                 "source": "{{seg.sections ?? []}}",

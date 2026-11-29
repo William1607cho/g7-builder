@@ -24,6 +24,7 @@ return [
     'bundle_created' => 'Bundle created.',
     'bundle_deleted' => 'Bundle deleted.',
     'bundle_write_failed' => 'Could not save. Try again in a moment.',
+    'embed_missing' => 'The builder bundle ":name" does not exist or is not published.',
     // 1c blocks — default titles when the title is empty, empty-list text (same wording as g7-home-widgets 0.5.0)
     'blocks' => [
         'titles' => [

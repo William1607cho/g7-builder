@@ -26,6 +26,7 @@ use Plugins\G7\Builder\Support\BuilderPermission;
 final class AdminLayoutGenerator
 {
     use AdminBundlePanel;
+    use AdminBundleRename;
     use AdminFieldKinds;
     use AdminRepeatKinds;
 

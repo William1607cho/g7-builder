@@ -84,6 +84,16 @@ namespace Illuminate\Http {
     }
 }
 
+namespace App\Enums {
+    if (! enum_exists(PermissionType::class, false)) {
+        enum PermissionType: string
+        {
+            case Admin = 'admin';
+            case User = 'user';
+        }
+    }
+}
+
 namespace App\Seo {
     if (! class_exists(SeoRenderRequest::class, false)) {
         final class SeoRenderRequest

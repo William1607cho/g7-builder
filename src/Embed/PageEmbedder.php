@@ -21,7 +21,8 @@ use Throwable;
  * ```
  * - 코드가 없거나 `content_mode` 가 html 이 아니면 null(호출자는 응답을 바이트 그대로 둔다).
  * - 묶음은 **게시본만**({@see EmbedPageService} — 초안·프리셋 갈래 없음). 없는 이름·게시본 없음은 같은 빈 `sections`.
- *   둘을 가르는 칸은 없다.
+ *   둘을 가르는 칸은 없다. `notice`(안내 글, 두 경우 같은 문구)는 `$notice` 가 참일 때(빌더 권한자·그 페이지 수정 권한자 — 판정은
+ *   호출한 서버 쪽)만 빈 자리에 붙는다.
  * - 블록 데이터는 묶음 공개 API(`pages/embed-<이름>`)와 같은 채우기({@see BlockDataService::fill()} — 같은 캐시 키)로 채운다.
  * - 채우기 전체에 시간 예산({@see BUDGET_SECONDS})을 둔다. 예산을 넘긴 뒤의 묶음·예외가 난 묶음은 빈 `sections` 로 두고,
  *   블록 채우기가 예외로 빈 블록을 낸 묶음은 그 블록만 빈 채로 둔다. 어느 쪽이든 `degraded: true` 로 표시한다(무엇이 왜 실패했는지는
@@ -63,7 +64,7 @@ final class PageEmbedder
      * @param  array<string, mixed>  $data  페이지 공개 응답의 `data`
      * @return array{v: int, degraded: bool, segments: list<array<string, mixed>>}|null
      */
-    public function embed(array $data, Audience $audience): ?array
+    public function embed(array $data, Audience $audience, bool $notice = false): ?array
     {
         if (($data['content_mode'] ?? 'html') !== 'html' || ! is_string($data['content'] ?? null)) {
             return null;
@@ -94,10 +95,25 @@ final class PageEmbedder
             [$sections, $failed] = $done[$name];
             $degraded = $degraded || $failed;
 
-            $segments[] = ['type' => 'bundle', 'name' => $name, 'sections' => $sections];
+            $segment = ['type' => 'bundle', 'name' => $name, 'sections' => $sections];
+            // 실패로 빈 자리가 된 것은 안내하지 않는다(없는 이름·게시본 없음만 — 안내 문구가 실패를 알리지 않게)
+            if ($notice && $sections === [] && ! $failed) {
+                $segment['notice'] = (string) __('g7-builder::messages.embed_missing', ['name' => $name]);
+            }
+            $segments[] = $segment;
         }
 
         return ['v' => self::VERSION, 'degraded' => $degraded, 'segments' => $segments];
+    }
+
+    /**
+     * 안내를 붙일 사람인가 — 빌더 권한자, 또는 페이지 응답이 「이 페이지를 고칠 수 있음」이라고 한 사람. 순수 함수.
+     *
+     * @param  array<string, mixed>  $data  페이지 공개 응답의 `data`(`abilities.can_update` 는 페이지 모듈이 요청 사용자로 정한다)
+     */
+    public static function noticeAllowed(bool $builderManager, array $data): bool
+    {
+        return $builderManager || (($data['abilities']['can_update'] ?? false) === true);
     }
 
     /**

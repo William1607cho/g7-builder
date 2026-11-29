@@ -2,12 +2,14 @@
 
 namespace Plugins\G7\Builder\Http\Middleware;
 
+use App\Enums\PermissionType;
 use App\Seo\SeoRenderRequest;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Plugins\G7\Builder\Data\Audience;
 use Plugins\G7\Builder\Embed\PageEmbedder;
+use Plugins\G7\Builder\Support\BuilderPermission;
 use Plugins\G7\Builder\Support\SafeLog;
 use Throwable;
 
@@ -57,7 +59,9 @@ final class PageEmbedExtension
         }
 
         $loopback = SeoRenderRequest::matches($request);
-        $embed = $embedder->embed($data, $loopback ? Audience::guest() : Audience::caller());
+        // 안내는 사람 화면의 권한자에게만(봇 자기 호출은 비회원 — 붙이지 않음). 판정은 서버에서.
+        $notice = ! $loopback && PageEmbedder::noticeAllowed(self::builderManager($request), $data);
+        $embed = $embedder->embed($data, $loopback ? Audience::guest() : Audience::caller(), $notice);
 
         if ($embed === null) {
             return $response;
@@ -75,5 +79,18 @@ final class PageEmbedExtension
         NoStoreResponse::apply($response);
 
         return $response;
+    }
+
+    /** 요청 사용자가 빌더 권한(관리자 권한 종류)을 가졌는가 — 판정 실패는 거짓(안내 없음 쪽) */
+    private static function builderManager(Request $request): bool
+    {
+        try {
+            $user = $request->user();
+
+            return is_object($user) && method_exists($user, 'hasPermission')
+                && $user->hasPermission(BuilderPermission::MANAGE, PermissionType::Admin) === true;
+        } catch (Throwable) {
+            return false;
+        }
     }
 }

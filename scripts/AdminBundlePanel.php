@@ -85,8 +85,11 @@ trait AdminBundlePanel
             $this->text('H3', self::C_H3, self::LANG.'bundles.title'),
             $this->text('P', self::C_MUTED, self::LANG.'bundles.description'),
             $this->text('P', self::C_WARN, self::LANG.'bundles.restore_note'),
+            // 2b: 페이지 모듈 관리 화면의 미리보기는 저장 원문을 그린다(펼치지 않음)
+            $this->text('P', self::C_WARN, self::LANG.'bundles.preview_note'),
             $this->bundleCreate(),
             $this->div('gbuilder:flex gbuilder:flex-col gbuilder:gap-2', [$this->bundleRow()]),
+            $this->bundleRenameForm(),
         ], ['data-testid' => 'gbuilder-admin-bundles'], '{{_local.showBundles === true}}');
     }
 
@@ -182,6 +185,7 @@ trait AdminBundlePanel
                 ]],
                 'text' => self::LANG.'bundles.copy',
             ],
+            $this->bundleRenameButton(),
             [
                 'type' => 'basic',
                 'name' => 'Button',

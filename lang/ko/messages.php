@@ -24,6 +24,8 @@ return [
     'bundle_created' => '묶음을 만들었습니다.',
     'bundle_deleted' => '묶음을 지웠습니다.',
     'bundle_write_failed' => '저장하지 못했습니다. 잠시 뒤 다시 시도하세요.',
+    // 2b: 일반 페이지 본문 자리 안내(빌더 권한자·그 페이지 수정 권한자에게만)
+    'embed_missing' => '빌더 묶음 「:name」이 없거나 게시되지 않았습니다.',
     // 1c 블록 — 제목을 비웠을 때의 기본 제목, 목록이 비었을 때 문구(home-widgets 0.5.0 문구와 같다)
     'blocks' => [
         'titles' => [
