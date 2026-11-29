@@ -4,14 +4,21 @@
 
 Upgrade from 0.7.0: run `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` twice with the same zip (`plugin.php` changed).
 
+### Changed
+- Page body code: the code paragraph may also hold bare line breaks (`<br>`, `<br/>`, `<br />`, any case and number) and the whitespace references `&#160;` / `&#xA0;` around the code, so a code typed after an empty line (`<p><br>[빌더페이지내용:name]</p>`) is recognised. Breaks with attributes, breaks or invisible characters (U+200B, U+FEFF) inside or around the code, formatting tags, paragraphs with attributes, tables and lists, and two codes in one paragraph still stay as text. The whole paragraph is replaced; `data.content` is unchanged.
+
 ### Fixed
 - Page API: if changing the response body fails, the response is restored as a whole (body bytes, the data read by `getData()` and the original value), not only the body bytes. The no-store headers stay.
+- Admin screen: after "Publish", the bundle list is fetched again, so a published bundle no longer shows "not published" until the page is reloaded.
+- Admin screen: the publish dialog shows which page will be published (home, or the bundle's display name and key). After a reload the editor returns to home, and the dialog now makes that visible before publishing.
+- Admin screen: "No configuration yet" is shown only when the sections being edited are empty (missing, null and empty lists count as empty), not whenever no saved draft or published layout exists — it no longer stays after adding sections to a new bundle.
 
 ### Security
 - Hardening of an error path in the page API.
 
 ### Documentation
 - README upgrade lines include `--allow-unsigned`.
+- README page body code rule lists the accepted whitespace and line breaks and what stays as text.
 
 ## [0.7.0] - 2026-11-29
 
