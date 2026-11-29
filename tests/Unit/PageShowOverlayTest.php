@@ -4,7 +4,7 @@ use Plugins\G7\Builder\Embed\BodySplitter;
 use Plugins\G7\Builder\Schema\HtmlCleaner;
 
 /*
- * 2b 5-3(C3) — `page/show` overlay 구조와 정제 우회 시험. 식 평가(사람·봇 평가기)는 작업 폴더 검사 묶음이 따로 돈다.
+ * `page/show` overlay 구조와 정제 우회 시험. ckeditor 판정 식의 봇 평가기 평가는 PageShowCkGuardTest, 사람 화면 평가기는 저장소 밖 검사 묶음.
  */
 
 /** @return array<string, mixed> */

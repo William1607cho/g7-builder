@@ -30,7 +30,7 @@
                         {
                             "type": "composite",
                             "name": "HtmlContent",
-                            "if": "{{(page?.data?.gbuilder_embed?.segments?.length ?? 0) === 0 && !!_global.plugins?.['sirsoft-ckeditor5']}}",
+                            "if": "{{(page?.data?.gbuilder_embed?.segments?.length ?? 0) === 0 && (_global.activePlugins?.includes('sirsoft-ckeditor5') ?? true)}}",
                             "props": {
                                 "content": "{{extensionPointProps.content ?? ''}}",
                                 "isHtml": "{{extensionPointProps.isHtml ?? true}}",
@@ -47,7 +47,7 @@
                         {
                             "type": "composite",
                             "name": "HtmlContent",
-                            "if": "{{(page?.data?.gbuilder_embed?.segments?.length ?? 0) === 0 && !_global.plugins?.['sirsoft-ckeditor5']}}",
+                            "if": "{{(page?.data?.gbuilder_embed?.segments?.length ?? 0) === 0 && !(_global.activePlugins?.includes('sirsoft-ckeditor5') ?? true)}}",
                             "props": {
                                 "content": "{{page?.data?.content ?? ''}}",
                                 "isHtml": "{{(page?.data?.content_mode ?? 'html') === 'html'}}",
@@ -58,7 +58,7 @@
                             "id": "ckeditor5_content_css_injector",
                             "type": "basic",
                             "name": "Div",
-                            "if": "{{!!_global.plugins?.['sirsoft-ckeditor5']}}",
+                            "if": "{{(_global.activePlugins?.includes('sirsoft-ckeditor5') ?? true)}}",
                             "lifecycle": {
                                 "onMount": [
                                     {
@@ -92,7 +92,7 @@
                         {
                             "type": "composite",
                             "name": "HtmlContent",
-                            "if": "{{seg.type === 'html' && !!_global.plugins?.['sirsoft-ckeditor5']}}",
+                            "if": "{{seg.type === 'html' && (_global.activePlugins?.includes('sirsoft-ckeditor5') ?? true)}}",
                             "props": {
                                 "content": "{{seg.html ?? ''}}",
                                 "isHtml": true,
@@ -102,7 +102,7 @@
                         {
                             "type": "composite",
                             "name": "HtmlContent",
-                            "if": "{{seg.type === 'html' && !_global.plugins?.['sirsoft-ckeditor5']}}",
+                            "if": "{{seg.type === 'html' && !(_global.activePlugins?.includes('sirsoft-ckeditor5') ?? true)}}",
                             "props": {
                                 "content": "{{seg.html ?? ''}}",
                                 "isHtml": true,

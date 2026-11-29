@@ -14,6 +14,18 @@ if (is_file(G7B_CORE_SANITIZER)) {
     require_once G7B_CORE_SANITIZER;
 }
 
+/*
+ * 코어 봇 화면 식 평가기(App\Seo\ExpressionEvaluator) — /core/ExpressionEvaluator.php 와 같은 폴더의 PipeRegistry.php 를
+ * 읽기 전용으로 마운트했을 때만 읽는다. 없으면 overlay 식 시험은 건너뛴다(건너뜀을 출력한다 — 통과로 세지 않는다).
+ */
+const G7B_CORE_EVALUATOR = '/core/ExpressionEvaluator.php';
+
+if (is_file(G7B_CORE_EVALUATOR) && is_file(dirname(G7B_CORE_EVALUATOR).'/PipeRegistry.php')) {
+    require_once __DIR__.'/stubs/SeoEvaluatorStubs.php';
+    require_once dirname(G7B_CORE_EVALUATOR).'/PipeRegistry.php';
+    require_once G7B_CORE_EVALUATOR;
+}
+
 /**
  * 블록 하나만 든 구성을 정제해 그 블록을 돌려준다(1c 블록 시험 공용).
  *

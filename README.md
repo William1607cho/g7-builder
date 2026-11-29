@@ -235,7 +235,7 @@ php artisan g7-builder:page-clear --page=home --published-only
 - 봇 화면: 봇 렌더의 데이터 소스 자기 호출(코어 서명 머리글)은 비회원 기준으로 채웁니다. 그 호출에서 `degraded` 면 503 을 돌려 코어가 그 화면을 공용 SEO 캐시에 넣지 않게 합니다.
 - 봇 캐시 비우기(`invalidateByLayout('page/show')`, 늘 커밋 뒤·실패는 경고 로그만): 묶음 게시·게시본 지우기·묶음 지우기(관리자·artisan 공통), 일반 페이지 만들기·수정·지우기·공개 전환·버전 복원, 묶음이 있을 때의 글 변경·웹진 애드온 켜기/끄기, 빌더 켜기/끄기.
 - 그리기: overlay `resources/extensions/page-show.json`(생성기 `scripts/build-page-show.php` — 홈 overlay 의 섹션 트리를 그대로 가져옴)이 `page/show` 의 본문 확장점 노드 `page_html_content` 를 `replace` 로 두 노드로 바꿉니다.
-  1. 원래와 같은 확장점 노드 — 조각이 **없을 때만** 원래 본문을 그립니다(ckeditor5 가 켜져 있으면 그 조각과 같은 `ck-content` 모양, 꺼져 있으면 레이아웃 기본 `HtmlContent`).
+  1. 원래와 같은 확장점 노드 — 조각이 **없을 때만** 원래 본문을 그립니다(ckeditor5 가 켜져 있으면 그 조각과 같은 `ck-content` 모양, 꺼져 있으면 레이아웃 기본 `HtmlContent`). 켜짐 판정은 코어가 확장점 조각을 붙일 때 보는 것과 같은 활성 플러그인 목록(`_global.activePlugins`)이고, 목록을 모르면 켜짐으로 읽습니다.
   2. 조각 반복 노드 — `html` 조각은 원래 본문과 같은 `HtmlContent`(사람 화면 DOMPurify·봇 화면 코어 정제기 그대로), `bundle` 조각은 홈과 같은 섹션 트리.
   - 이 노드가 대신하므로 다른 확장이 `page/show` 본문 확장점(`html_content`)에 붙인 조각은 이 화면에서 빠집니다.
 - **판올림 확인 항목**: 템플릿의 노드 id `page_html_content`(와 그 props)·ckeditor5 의 본문 조각 모양이 바뀌면 overlay 를 다시 맞춰야 합니다. 노드를 못 찾으면 overlay 가 빠지고 원래 본문(코드 글자째)이 그대로 나옵니다.
