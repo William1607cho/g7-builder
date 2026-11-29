@@ -329,7 +329,7 @@ final class AdminLayoutGenerator
     {
         $lines = [];
 
-        foreach (['draft', 'published', 'empty'] as $source) {
+        foreach (['draft', 'published'] as $source) {
             $cond = "(pageDraft?.data?.source ?? 'empty') === '{$source}'";
 
             if ($source === 'draft') {
@@ -340,6 +340,10 @@ final class AdminLayoutGenerator
 
             $lines[] = $this->text('P', self::C_MUTED, self::LANG.'source.'.$source, "{{{$cond}}}");
         }
+
+        // "No configuration yet" follows the sections being edited (local edits, else loaded draft or published);
+        // missing, null and empty lists all count as zero sections.
+        $lines[] = $this->text('P', self::C_MUTED, self::LANG.'source.empty', '{{('.self::S.'?.length ?? 0) === 0}}');
 
         $lines[] = $this->text('P', self::C_WARN, self::LANG.'dirty', '{{_local.dirty === true}}');
 

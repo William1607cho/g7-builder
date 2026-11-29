@@ -1476,7 +1476,7 @@
        {
         "type": "basic",
         "name": "P",
-        "if": "{{(pageDraft?.data?.source ?? 'empty') === 'empty'}}",
+        "if": "{{((_local.sections ?? pageDraft?.data?.config?.sections ?? [])?.length ?? 0) === 0}}",
         "props": {
          "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400"
         },
