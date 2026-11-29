@@ -1,10 +1,16 @@
 # Changelog
 
-## [0.7.0] - Unreleased (2a)
+## [0.7.0] - Unreleased (2a, 2b)
 
-Groundwork for placing builder blocks inside regular pages. Bundles are not placed into page bodies yet — that comes in the next step of 0.7.0.
+Builder blocks inside regular pages: block bundles (2a) and placing a published bundle into a page body with one line of code (2b).
 
 ### Added
+- Page body code (2b): a paragraph that holds only `[빌더페이지내용:<name>]` (alias `[g7-builder:<name>]`) in a regular page body is replaced by the published bundle `embed-<name>` at that place. Only a top-level `<p>` without attributes that contains nothing but the code (surrounding spaces and `&nbsp;` allowed) is recognised; anything else stays as text. Up to 20 codes per page.
+- Page API (2b): a route middleware adds one field, `data.gbuilder_embed` (`v`, `degraded`, `segments` of `html` pieces cut at the original byte positions and `bundle` pieces with the bundle sections), to the public page response. `data.content` is unchanged. Pages without a code and non-200 responses are left byte for byte. Responses with the field are sent with `Cache-Control: private, no-store` and `Authorization` added to `Vary`.
+- Page screen (2b): a `page/show` overlay replaces the body node `page_html_content` with the same node (which draws the original body when there are no pieces) followed by the pieces — HTML pieces through the same `HtmlContent` component and sanitiser as the original body, bundle pieces through the same section tree as the home page.
+- Search bots (2b): the bot render's own data request is filled as a guest. When filling fails there, the page API answers 503 so the core does not keep that render in the shared bot cache. Filling has a 1.2 second budget.
+- Notice (2b): users with the builder permission or permission to edit that page see "bundle does not exist or is not published" at an empty place. Guests, other members and bots do not.
+- Admin screen (2b): a "Rename" entry for the bundle display name, and a note that the page manager's content preview shows the code as text.
 - Block bundles: page keys `embed-<name>` next to `home`. A name is 1–32 lowercase letters and digits joined by single hyphens (no leading, trailing or double hyphens); other forms are rejected, not rewritten. Up to 50 bundles. Each bundle has its own draft, published layout and history (latest 10).
 - Admin screen: a "Block bundles" panel with the bundle list (home first, then bundles by name — display name, published state, last publish time), create (name and display name), delete (engine confirmation dialog), "Copy code" for the page code `[빌더페이지내용:<name>]`, and "Edit", which opens the bundle in the same editor. A note explains that restoring a page to an older version still shows the current published blocks.
 - A bundle name cannot be changed after it is created. The display name (1–50 characters, no line breaks or control characters) can be changed and is escaped on output.
@@ -14,6 +20,7 @@ Groundwork for placing builder blocks inside regular pages. Bundles are not plac
 
 ### Changed
 - The search-bot home cache is cleared only when the home layout is published (publishing a bundle does not touch it).
+- The search-bot cache of regular pages (`page/show`) is cleared after commit when a bundle is published, cleared or deleted, when a regular page is created, updated, deleted, published or restored to a version, when posts change while bundles exist, when the webzine add-on is toggled, and when the builder is activated or deactivated (2b).
 - The publish confirmation text no longer mentions the home page.
 - `composer.json` version now matches the plugin version.
 
