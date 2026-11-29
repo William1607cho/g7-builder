@@ -3,7 +3,7 @@
 그누보드7 홈 화면 본문을 **섹션 → 열 → 블록** 구성(JSON)으로 그리는 플러그인입니다.
 게시한 구성만 방문자 화면과 검색 봇 화면에 나옵니다.
 
-> 지금 판은 **0.7.0** 입니다. 같은 블록 구성을 **블록 묶음**으로 만들어 일반 페이지 본문에 코드 한 줄로 넣을 수 있습니다(아래 「일반 페이지 본문에 넣기」). 블록은 12종입니다 — 텍스트(`text`), home-widgets 0.5.0 위젯을 옮긴
+> 지금 판은 **0.7.1** 입니다. 같은 블록 구성을 **블록 묶음**으로 만들어 일반 페이지 본문에 코드 한 줄로 넣을 수 있습니다(아래 「일반 페이지 본문에 넣기」). 블록은 12종입니다 — 텍스트(`text`), home-widgets 0.5.0 위젯을 옮긴
 > 최근 게시물(`recent`)·인기글(`popular`)·뉴스 티커(`ticker`)·HTML 직접 입력(`html`)·갤러리 최근글(`gallery`)·웹진 최근글(`webzine`),
 > 랜딩 블록 간격·구분선(`spacer`)·버튼(`button`)·이미지(`image`)·기능 소개 격자(`grid`)·히어로(`hero`).
 
@@ -13,15 +13,16 @@
 - 선택: g7-image-delivery(썸네일 변환본, 공개 계약 `ThumbnailVariants::lookup`), g7-webzine-addon(웹진 카드, 공개 계약 `WebzineCards` — 없으면 웹진 블록은 최근 게시물로 그린다), g7-light-wiki(위키 게시판 글은 분류를 뺀다)
 
 ## 설치
-1. [Releases](https://github.com/William1607cho/g7-builder/releases)에서 `v0.7.0` 소스 zip(`https://github.com/William1607cho/g7-builder/archive/refs/tags/v0.7.0.zip`)을 받습니다.
-2. 압축을 풀면 최상위 폴더가 `g7-builder-0.7.0/` 입니다. 그 안의 내용을 그누보드7 앱 루트의 `plugins/_pending/g7-builder/` 에 둡니다.
+1. [Releases](https://github.com/William1607cho/g7-builder/releases)에서 `v0.7.1` 소스 zip(`https://github.com/William1607cho/g7-builder/archive/refs/tags/v0.7.1.zip`)을 받습니다.
+2. 압축을 풀면 최상위 폴더가 `g7-builder-0.7.1/` 입니다. 그 안의 내용을 그누보드7 앱 루트의 `plugins/_pending/g7-builder/` 에 둡니다.
 3. 앱 루트에서 설치하고 켭니다.
    ```bash
    php artisan plugin:install g7-builder
    php artisan plugin:activate g7-builder
    ```
 4. 설치만으로는 홈 화면이 바뀌지 않습니다(게시본이 없으면 빌더는 아무것도 그리지 않습니다). 관리자 메뉴 「빌더」에서 초안을 만들고 게시합니다.
-- **0.6.3 에서 올리기:** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.7.0.zip --force --allow-unsigned` 를 **같은 zip 으로 두 번** 실행합니다(0.7.0 에서 늘어난 리스너·라우트 미들웨어는 두 번째 실행에서 훅 캐시에 들어갑니다).
+- **0.6.3·0.7.0 에서 올리기:** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.7.1.zip --force --allow-unsigned` 를 **같은 zip 으로 두 번** 실행합니다(0.7.0 에서 늘어난 리스너·라우트 미들웨어는 두 번째 실행에서 훅 캐시에 들어갑니다. 0.7.0 에서 올릴 때도 `plugin.php` 가 바뀌어 두 번입니다).
+- **0.7.0 에서 올릴 때 주의:** 코드 앞뒤에 빈 줄바꿈(`<br>`)이나 공백류만 있는 문단은 이제 코드로 인식됩니다. 0.7.0 에서 글자로 보이던 그런 문단이 올린 뒤에는 묶음 내용(묶음이 없거나 게시본이 없으면 빈 자리)으로 바뀝니다.
 - 설치 방법은 그누보드7 판·운영 환경에 따라 다를 수 있습니다. 대부분은 위 순서로 되지만, 먼저 시험 사이트에서 확인하세요.
 
 ## home-widgets 에서 옮기기
@@ -223,7 +224,7 @@ php artisan g7-builder:page-clear --page=home --published-only
 
 ## 일반 페이지 본문에 넣기
 - 일반 페이지(페이지 모듈) 본문에 `[빌더페이지내용:이름]`(별칭 `[g7-builder:이름]`)만 든 문단을 두면, 그 자리에 블록 묶음 `embed-<이름>` 의 **게시본**을 그립니다.
-- 인식: 본문 최상위의 속성 없는 `<p>` 하나에 코드 하나만 들었을 때만입니다. 코드 앞뒤에는 공백류(공백·탭·줄바꿈·`&nbsp;`·`&#160;`·`&#xA0;`)와 속성 없는 빈 줄바꿈(`<br>`·`<br/>`·`<br />`, 개수 제한 없음)만 올 수 있습니다. 문장 속·표·목록·인용 안, 다른 글자가 섞인 문단, 정렬 등 속성이 붙은 문단, 굵게 등 서식 안, 속성 있는 `<br>`, 코드 글자 사이의 줄바꿈·보이지 않는 글자(U+200B·U+FEFF, 앞뒤 포함), 전각 괄호, 한 문단에 코드 두 개, 대문자·형식이 틀린 이름은 글자 그대로 남습니다. 한 페이지에 코드 20개까지.
+- 인식: 본문 최상위의 속성 없는 `<p>` 하나에 코드 하나만 들었을 때만입니다. 코드 앞뒤에는 공백류(공백·탭·줄바꿈·U+00A0 글자·`&nbsp;`·`&#160;`·`&#xA0;` — 16진 숫자는 대소문자 무관이라 `&#xa0;` 도 받고, `x`·`nbsp` 는 소문자만 받습니다)와 속성 없는 빈 줄바꿈(`<br>`·`<br/>`·`<br />`, 개수 제한 없음)만 올 수 있습니다. 문장 속·표·목록·인용 안, 다른 글자가 섞인 문단, 정렬 등 속성이 붙은 문단, 굵게 등 서식 안, 속성 있는 `<br>`, 코드 글자 사이의 줄바꿈·보이지 않는 글자(U+200B·U+FEFF, 앞뒤 포함), 전각 괄호, 한 문단에 코드 두 개, 대문자·형식이 틀린 이름은 글자 그대로 남습니다. 한 페이지에 코드 20개까지.
 - 데이터: 플러그인 라우트 미들웨어가 페이지 공개 조회 응답(`api.modules.sirsoft-page.pages.show`)에 `data.gbuilder_embed` 한 칸만 덧붙입니다(`data.content` 는 그대로). 코드가 없는 페이지·200 이 아닌 응답은 바이트 그대로입니다.
   ```json
   { "v": 1, "degraded": false,
@@ -262,9 +263,11 @@ MIT. 동봉 아이콘은 Font Awesome Free 6.4.0(CC BY 4.0) — `resources/icons
 
 ## English summary
 G7 Builder draws the Gnuboard7 home page body from a published section/column/block layout (JSON).
-Only the published layout reaches visitors and search bots. This is version 0.7.0: the same blocks can also be built as
+Only the published layout reaches visitors and search bots. This is version 0.7.1: the same blocks can also be built as
 **block bundles** and placed into a regular page body with one line of code (`[빌더페이지내용:<name>]`).
-Upgrading from 0.6.3 needs core 7.2.0 or later and `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` run twice with the same zip.
+Upgrading from 0.6.3 or 0.7.0 needs core 7.2.0 or later and `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` run twice with the same zip.
+From 0.7.1 a code paragraph with only empty line breaks or whitespace around the code is recognised, so such a paragraph
+that showed as text in 0.7.0 shows the bundle after the upgrade.
 
 - 12 block types: text, recent, popular (period tabs), news ticker, gallery, webzine, HTML (core sanitiser), hero,
   buttons, image (by address), feature grid and spacer/divider.
