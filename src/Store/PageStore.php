@@ -11,7 +11,7 @@ use RuntimeException;
  * - 조회는 늘 `status` 조건을 건다.
  * - 날것 SQL 을 쓰지 않는다(쿼리 빌더만. 표 별칭 없음 — 정본 3장 U).
  * - 게시할 때 그 전 게시본을 이력에 남기고, 페이지마다 최근 {@see HISTORY_KEEP}개만 둔다.
- * - 게시 판 번호는 페이지 안에서 늘 커진다(게시본을 지운 뒤 다시 게시해도 옛 번호를 다시 쓰지 않는다 — 캐시 키 충돌 방지).
+ * - 게시 판 번호는 페이지 안에서 늘 커진다(게시본을 지운 뒤 다시 게시해도 옛 번호를 다시 쓰지 않는다 — 캐시 키 충돌 방지, {@see PageRevisions}).
  * - 1d-2(명령서 4-6): 프리셋 적용 전 자동 백업도 같은 이력 표에 `kind = preset_backup` 으로 넣는다. 상한은 종류별로 센다
  *   (게시 이력 {@see HISTORY_KEEP}개, 백업 {@see BACKUP_KEEP}개) — 백업 때문에 게시 이력이 밀려나지 않는다.
  * - 1e(명령서 4-2): home-widgets 구성 가져오기 전 백업은 같은 구조로 `kind = import_backup`, `preset = home-widgets`(원천 표식).
@@ -198,7 +198,7 @@ final class PageStore implements PageRepository
                 ->lockForUpdate()
                 ->first(['id', 'revision', 'schema_version', 'config', 'updated_by', 'updated_at']);
 
-            $next = $this->nextRevision($pageKey);
+            $next = (new PageRevisions)->next($pageKey);
 
             if ($current !== null) {
                 $this->history()->insert($pageKey, $current, (int) $current->revision, $now, self::KIND_PUBLISH, null);
@@ -233,7 +233,7 @@ final class PageStore implements PageRepository
     }
 
     /**
-     * 그 상태의 한 줄만 지운다. 이력은 남긴다.
+     * 그 상태의 한 줄만 지운다. 이력은 남긴다. 게시본을 지울 때는 그 판 번호를 먼저 남긴다({@see PageRevisions}).
      *
      * @return int 지운 줄 수(0 또는 1)
      */
@@ -241,10 +241,16 @@ final class PageStore implements PageRepository
     {
         $this->assertStatus($status);
 
-        return DB::table(self::PAGES)
-            ->where('page_key', $pageKey)
-            ->where('status', $status)
-            ->delete();
+        return DB::transaction(function () use ($pageKey, $status): int {
+            $query = static fn () => DB::table(self::PAGES)->where('page_key', $pageKey)->where('status', $status);
+
+            if ($status === self::STATUS_PUBLISHED) {
+                $row = $query()->lockForUpdate()->first(['revision']);
+                (new PageRevisions)->remember($pageKey, $row === null ? 0 : (int) $row->revision);
+            }
+
+            return $query()->delete();
+        });
     }
 
     /**
@@ -253,14 +259,6 @@ final class PageStore implements PageRepository
     public function historyCount(string $pageKey): int
     {
         return $this->history()->count($pageKey);
-    }
-
-    private function nextRevision(string $pageKey): int
-    {
-        $inPages = (int) DB::table(self::PAGES)->where('page_key', $pageKey)->where('status', self::STATUS_PUBLISHED)->max('revision');
-        $inHistory = (int) DB::table(PageHistory::TABLE)->where('page_key', $pageKey)->max('revision');
-
-        return max($inPages, $inHistory) + 1;
     }
 
     /** 저장된 종류 값 → 아는 종류(모르는 값·옛 줄은 게시 이력) */
