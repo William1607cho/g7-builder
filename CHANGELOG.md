@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.7.1] - Unreleased
+
+Upgrade from 0.7.0: run `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` twice with the same zip (`plugin.php` changed).
+
+### Fixed
+- Page API: if changing the response body fails, the response is restored as a whole (body bytes, the data read by `getData()` and the original value), not only the body bytes. The no-store headers stay.
+
+### Security
+- Hardening of an error path in the page API.
+
+### Documentation
+- README upgrade lines include `--allow-unsigned`.
+
 ## [0.7.0] - 2026-11-29
 
 Builder blocks inside regular pages: block bundles and placing a published bundle into a page body with one line of code.
