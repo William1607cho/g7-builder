@@ -113,6 +113,28 @@ class Plugin extends AbstractPlugin
     }
 
     /**
+     * 플러그인 라우트 미들웨어(2b) — 일반 페이지 공개 조회 응답에 빌더 묶음 조각을 덧붙인다.
+     *
+     * 코어 게이트가 라우트 이름을 `targets` 와 대조하므로 다른 응답에는 실행되지 않는다. 클래스 이름은 문자열로 적는다(위 주의).
+     * 본문에 코드가 없는 페이지의 응답은 건드리지 않는다(`Http\Middleware\PageEmbedExtension` 머리말).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getMiddleware(): array
+    {
+        return [
+            [
+                'class' => 'Plugins\\G7\\Builder\\Http\\Middleware\\PageEmbedExtension',
+                'groups' => ['api'],
+                'timing' => 'after_core',
+                'targets' => [
+                    'api.modules.sirsoft-page.pages.show',
+                ],
+            ],
+        ];
+    }
+
+    /**
      * 활성화 — 관리자 메뉴 등록(easy-topmenu·home-widgets 와 같은 방식).
      *
      * 설치·업데이트 때는 PluginManager 가 선언형 동기화로 등록하지만, 비활성화 후 재활성화할

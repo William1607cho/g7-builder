@@ -1,0 +1,79 @@
+<?php
+
+namespace Plugins\G7\Builder\Http\Middleware;
+
+use App\Seo\SeoRenderRequest;
+use Closure;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Plugins\G7\Builder\Data\Audience;
+use Plugins\G7\Builder\Embed\PageEmbedder;
+use Plugins\G7\Builder\Support\SafeLog;
+use Throwable;
+
+/**
+ * 일반 페이지 공개 응답에 빌더 묶음 조각(`data.gbuilder_embed`)을 덧붙이는 플러그인 라우트 미들웨어.
+ *
+ * 붙는 곳은 `plugin.php::getMiddleware()` 의 `targets` 하나뿐이다(페이지 모듈 공개 조회 라우트, `after_core`).
+ * 사람 화면 요청과 봇 렌더의 데이터 소스 요청(서버 자기 호출)이 모두 이 길을 지난다.
+ *
+ * - 응답이 200 JSON 이 아니거나, `data` 가 없거나, 본문에 코드가 없으면 응답 객체를 **건드리지 않는다**(바이트·머리글 그대로).
+ * - 덧붙일 때는 `data.gbuilder_embed` 한 칸만 더한다(`data.content` 등 다른 칸은 그대로). 그 응답만 `Cache-Control: private, no-store`
+ *   + `Vary` 에 `Authorization`(보는 사람별 블록·안내가 들기 때문).
+ * - 봇 렌더 자기 호출({@see SeoRenderRequest} 서명 머리글)은 언제나 비회원 기준이고 안내를 싣지 않는다. 그 호출에서 채우기가 실패하면
+ *   503 을 돌려준다 — 코어 봇 렌더가 이 데이터 소스를 「일시 장애」로 치고 그 화면을 공용 SEO 캐시에 넣지 않는다.
+ * - 빌더 쪽 예외는 원본 응답으로 끝낸다(로그는 사유 키·예외 클래스만).
+ */
+final class PageEmbedExtension
+{
+    public const DEGRADED_STATUS = 503;
+
+    public function handle(Request $request, Closure $next): mixed
+    {
+        $response = $next($request);
+
+        try {
+            return self::apply($request, $response, app(PageEmbedder::class));
+        } catch (Throwable $e) {
+            SafeLog::warning('page embed middleware failed', $e);
+
+            return $response;
+        }
+    }
+
+    /**
+     * 응답을 고칠지 정하고 고친다 — 고치지 않을 때는 받은 객체를 그대로 돌려준다.
+     */
+    public static function apply(Request $request, mixed $response, PageEmbedder $embedder): mixed
+    {
+        if (! $response instanceof JsonResponse || $response->getStatusCode() !== 200) {
+            return $response;
+        }
+
+        $payload = $response->getData(true);
+        $data = is_array($payload) ? ($payload['data'] ?? null) : null;
+        if (! is_array($data)) {
+            return $response;
+        }
+
+        $loopback = SeoRenderRequest::matches($request);
+        $embed = $embedder->embed($data, $loopback ? Audience::guest() : Audience::caller());
+
+        if ($embed === null) {
+            return $response;
+        }
+
+        if ($loopback && $embed['degraded']) {
+            $failed = new JsonResponse(['success' => false, 'message' => 'degraded', 'data' => null], self::DEGRADED_STATUS);
+            NoStoreResponse::apply($failed);
+
+            return $failed;
+        }
+
+        $payload['data']['gbuilder_embed'] = $embed;
+        $response->setData($payload);
+        NoStoreResponse::apply($response);
+
+        return $response;
+    }
+}
