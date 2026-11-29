@@ -30,17 +30,27 @@ namespace Illuminate\Http {
             }
         }
 
+        /*
+         * Laravel 과 같은 세 칸: 원래 값(`original`), 인코딩한 자료(`data` — `getData()` 가 읽음), 보내는 본문(`content`).
+         * `setData()` 는 앞의 둘을 바꾼 뒤 본문을 맞추고, `setJson()` 은 자료와 본문을, `setContent()` 는 본문만 바꾼다.
+         */
         class JsonResponse
         {
             public G7bHeaderBag $headers;
 
+            public mixed $original = null;
+
+            protected string $data = '{}';
+
             private string $content;
 
             /** @param array<string, string> $headers */
-            public function __construct(mixed $data = null, private int $status = 200, array $headers = [], private int $options = 0)
+            public function __construct(mixed $data = null, private int $status = 200, array $headers = [], protected int $options = 0)
             {
                 $this->headers = new G7bHeaderBag(array_change_key_case($headers));
-                $this->content = (string) json_encode($data, $this->options);
+                $this->original = $data;
+                $this->data = (string) json_encode($data, $this->options);
+                $this->content = $this->data;
             }
 
             public function getStatusCode(): int
@@ -50,14 +60,29 @@ namespace Illuminate\Http {
 
             public function getData(bool $assoc = false): mixed
             {
-                return json_decode($this->content, $assoc);
+                return json_decode($this->data, $assoc);
             }
 
             public function setData(mixed $data): static
             {
-                $this->content = (string) json_encode($data, $this->options);
+                $this->original = $data;
+                $this->data = (string) json_encode($data, $this->options);
+                $this->content = $this->data;
 
                 return $this;
+            }
+
+            public function setJson(string $json): static
+            {
+                $this->data = $json;
+                $this->content = $json;
+
+                return $this;
+            }
+
+            public function getOriginalContent(): mixed
+            {
+                return $this->original;
             }
 
             public function getContent(): string
@@ -65,7 +90,7 @@ namespace Illuminate\Http {
                 return $this->content;
             }
 
-            /** 2c: 본문 바이트를 그대로 둔다(덧붙이기 실패 때 원래 본문으로 되돌리는 시험) */
+            /** 본문 바이트만 바꾼다(자료·원래 값은 그대로) */
             public function setContent(?string $content): static
             {
                 $this->content = (string) $content;

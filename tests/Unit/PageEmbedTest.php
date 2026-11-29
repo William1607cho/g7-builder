@@ -165,7 +165,8 @@ T::case('2b 5-2 블록 일부 실패 — 그 묶음은 그리고 실패만 표�
 });
 
 /**
- * 본문을 바꾸는 순간의 Cache-Control 을 남기는 응답(머리글 순서 시험). `$throw` 면 본문을 반쯤 바꾼 뒤 예외를 낸다(인코딩 실패 흉내).
+ * 본문을 바꾸는 순간의 Cache-Control 을 남기는 응답(머리글 순서 시험). `$throw` 면 Laravel 의 인코딩 실패처럼
+ * 원래 값·자료 칸을 이미 바꾼 뒤(본문은 그대로) 예외를 낸다.
  */
 class G7bOrderResponse extends JsonResponse
 {
@@ -177,7 +178,8 @@ class G7bOrderResponse extends JsonResponse
     {
         $this->cacheControlAtSet = $this->headers->get('Cache-Control');
         if ($this->throw) {
-            parent::setData(['broken' => true]);
+            $this->original = $data;
+            $this->data = (string) json_encode(['broken' => true], $this->options);
 
             throw new InvalidArgumentException('가짜 인코딩 실패 /secret/path');
         }
@@ -220,11 +222,20 @@ function g7b_header_mismatches(string $class): array
     // 2) 본문 바꾸기 실패 — 같은 객체, 원래 본문 바이트, 캐시 금지 머리글은 남김(안전 쪽), 경고 로그(메시지 없음)
     $broken = g7b_order_response(G7B_EMBED_BODY, true);
     $orig = $broken->getContent();
+    $origData = $broken->getData(true);
+    $origValue = $broken->getOriginalContent();
     $before = count(Illuminate\Support\Facades\Log::$records);
     $out2 = $run($broken);
     $logs = array_slice(Illuminate\Support\Facades\Log::$records, $before);
     if ($out2 !== $broken || $out2->getContent() !== $orig || $out2->getStatusCode() !== 200) {
         $bad[] = '실패 — 원래 본문 그대로가 아님';
+    }
+    // 응답 객체 안의 자료·원래 값도 원래대로(바깥 미들웨어가 getData()·getOriginalContent() 로 다시 써도 원래 본문)
+    if ($out2->getData(true) !== $origData) {
+        $bad[] = '실패 — getData() 가 원래 배열과 다름';
+    }
+    if ($out2->getOriginalContent() !== $origValue) {
+        $bad[] = '실패 — 원래 값 칸이 원래와 다름';
     }
     if ($out2->headers->get('Cache-Control') !== 'private, no-store' || $out2->headers->get('Vary') !== 'Accept-Encoding, Authorization') {
         $bad[] = '실패 — 캐시 금지 머리글 없음: '.var_export($out2->headers->all(), true);
@@ -254,7 +265,9 @@ T::case('페이지 API 덧붙이기 — 변이 시험: 머리글을 뒤로·본�
     $src = (string) file_get_contents(dirname(__DIR__, 2).'/src/Http/Middleware/PageEmbedExtension.php');
     $mutants = [
         'G7bMwMutLate' => [["        NoStoreResponse::apply(\$response);\n\n        try {", '$response->setData($payload);'], ['        try {', '$response->setData($payload); NoStoreResponse::apply($response);']],
-        'G7bMwMutNoRestore' => [['$response->setContent($original);'], ['']],
+        'G7bMwMutNoRestore' => [['self::restore($response, $original, $originalValue);'], ['']],
+        'G7bMwMutBytesOnly' => [['self::restore($response, $original, $originalValue);'], ['$response->setContent($original);']],
+        'G7bMwMutNoValue' => [['$response->original = $value;'], ['']],
         'G7bMwMutAlways' => [["        if (\$embed === null) {"], ["        NoStoreResponse::apply(\$response);\n        if (\$embed === null) {"]],
     ];
     foreach ($mutants as $ns => [$from, $to]) {
