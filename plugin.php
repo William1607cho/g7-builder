@@ -162,21 +162,58 @@ class Plugin extends AbstractPlugin
     }
 
     /**
-     * 2b(설계 D-15 D): 켜기·끄기 때 일반 페이지 봇 캐시를 비운다 — 묶음 조각이 생기거나 사라진다(코어는 끌 때 SEO 캐시를 비우지 않는다).
-     * 커밋 뒤에 비우고, 실패는 켜기·끄기를 막지 않는다. 코어 클래스만 부른다(위 주의 — 이번 판 새 클래스는 부르지 않는다).
+     * 켜기·끄기 때 일반 페이지 봇 캐시를 비운다 — 묶음 조각이 생기거나 사라진다.
+     *
+     * 코어는 이 플러그인의 activate()/deactivate() 를 먼저 부르고, 그 뒤에 상태 기록·레이아웃 확장 등록/해제·미들웨어 색인 비우기·
+     * 훅 캐시 굽기를 한다. 그 사이의 봇 렌더가 옛 상태를 캐시에 남길 수 있으므로 두 번 비운다:
+     *  1. 지금(커밋 뒤 — 트랜잭션 밖이면 바로)
+     *  2. 요청(명령) 끝 — 앱의 terminating 콜백: 웹은 응답을 보낸 뒤, artisan 은 명령이 끝난 뒤. 코어 처리가 모두 끝난 다음이다.
+     * 실패는 켜기·끄기를 막지 않고 경고 로그(사유 키·예외 클래스·코드)만 남긴다.
+     * 코어 클래스만 부른다 — 끈 뒤에 도는 콜백이고, 업데이트 1회차에는 이 파일이 옛 클래스로 돌 수 있다(위 주의).
      */
     private static function forgetPageShowCache(): void
     {
         try {
             \Illuminate\Support\Facades\DB::afterCommit(static function (): void {
-                try {
-                    app(\App\Seo\Contracts\SeoCacheManagerInterface::class)->invalidateByLayout('page/show');
-                } catch (\Throwable) {
-                    // 봇 캐시는 수명이 지나면 사라진다 — 켜기·끄기를 막지 않는다
-                }
+                self::invalidatePageShow('page show cache toggle invalidation failed');
             });
+        } catch (\Throwable $e) {
+            self::warnPageShow('page show cache toggle invalidation failed', $e);
+        }
+
+        try {
+            app()->terminating(static function (): void {
+                self::invalidatePageShow('page show cache toggle end invalidation failed');
+            });
+        } catch (\Throwable $e) {
+            self::warnPageShow('page show cache toggle end invalidation failed', $e);
+        }
+    }
+
+    /** 일반 페이지 봇 캐시를 레이아웃 단위로 비운다(코어 공개 수단). 실패는 경고 로그만. */
+    private static function invalidatePageShow(string $reason): void
+    {
+        try {
+            app(\App\Seo\Contracts\SeoCacheManagerInterface::class)->invalidateByLayout('page/show');
+        } catch (\Throwable $e) {
+            self::warnPageShow($reason, $e);
+        }
+    }
+
+    /** 경고 로그 — 사유 키·예외 클래스 이름·코드만(메시지·추적은 남기지 않는다. 빌더 로그 한 곳과 같은 모양). */
+    private static function warnPageShow(string $reason, \Throwable $e): void
+    {
+        try {
+            $class = get_class($e);
+            $at = strpos($class, '@anonymous');
+            $code = $e->getCode();
+            \Illuminate\Support\Facades\Log::warning('[g7-builder] '.$reason, [
+                'reason' => $reason,
+                'exception' => $at === false ? $class : substr($class, 0, $at + strlen('@anonymous')),
+                'code' => is_int($code) ? $code : 0,
+            ]);
         } catch (\Throwable) {
-            // 위와 같음
+            // 로그를 못 남겨도 켜기·끄기를 막지 않는다(봇 캐시는 수명이 지나면 사라진다)
         }
     }
 

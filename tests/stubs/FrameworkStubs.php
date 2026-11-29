@@ -140,6 +140,23 @@ namespace {
             {
                 return self::$console;
             }
+
+            /** 2c: `app()->terminating()` 로 맡긴 콜백 — 요청(명령) 끝에 시험이 `terminate()` 로 차례로 부른다 */
+            public static array $terminating = [];
+
+            public function terminating(\Closure $fn): void
+            {
+                self::$terminating[] = $fn;
+            }
+
+            public static function terminate(): void
+            {
+                $queued = self::$terminating;
+                self::$terminating = [];
+                foreach ($queued as $fn) {
+                    $fn();
+                }
+            }
         }
     }
 
