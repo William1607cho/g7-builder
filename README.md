@@ -233,6 +233,7 @@ php artisan g7-builder:page-clear --page=home --published-only
   - `degraded`: 채우기 시간 예산(1.2초)을 넘겼거나 예외가 나 빈 자리로 둔 것이 있으면 참입니다. 무엇이 왜 실패했는지는 싣지 않습니다.
   - 덧붙인 응답만 `Cache-Control: private, no-store` 와 `Vary` 에 `Authorization` 을 더합니다(보는 사람 기준 블록).
 - 봇 화면: 봇 렌더의 데이터 소스 자기 호출(코어 서명 머리글)은 비회원 기준으로 채웁니다. 그 호출에서 `degraded` 면 503 을 돌려 코어가 그 화면을 공용 SEO 캐시에 넣지 않게 합니다.
+- 봇 캐시 비우기(`invalidateByLayout('page/show')`, 늘 커밋 뒤·실패는 경고 로그만): 묶음 게시·게시본 지우기·묶음 지우기(관리자·artisan 공통), 일반 페이지 만들기·수정·지우기·공개 전환·버전 복원, 묶음이 있을 때의 글 변경·웹진 애드온 켜기/끄기, 빌더 켜기/끄기.
 - 그리기: overlay `resources/extensions/page-show.json`(생성기 `scripts/build-page-show.php` — 홈 overlay 의 섹션 트리를 그대로 가져옴)이 `page/show` 의 본문 확장점 노드 `page_html_content` 를 `replace` 로 두 노드로 바꿉니다.
   1. 원래와 같은 확장점 노드 — 조각이 **없을 때만** 원래 본문을 그립니다(ckeditor5 가 켜져 있으면 그 조각과 같은 `ck-content` 모양, 꺼져 있으면 레이아웃 기본 `HtmlContent`).
   2. 조각 반복 노드 — `html` 조각은 원래 본문과 같은 `HtmlContent`(사람 화면 DOMPurify·봇 화면 코어 정제기 그대로), `bundle` 조각은 홈과 같은 섹션 트리.

@@ -224,20 +224,47 @@ namespace Illuminate\Support\Facades {
             /** 2a: 지금 열린 트랜잭션 깊이(커밋 전에 캐시를 비우는지 보는 시험용) */
             public static int $depth = 0;
 
+            /** 2b: 커밋 뒤에 부를 것(바깥 트랜잭션이 커밋되면 차례로 부르고, 되돌리면 버린다) */
+            public static array $afterCommit = [];
+
             public static function transaction(\Closure $fn): mixed
             {
                 $tables = \G7bDb::$tables;
                 $auto = \G7bDb::$autoId;
                 self::$depth++;
                 try {
-                    return $fn();
+                    $result = $fn();
                 } catch (\Throwable $e) {
                     \G7bDb::$tables = $tables;
                     \G7bDb::$autoId = $auto;
+                    if (self::$depth === 1) {
+                        self::$afterCommit = [];
+                    }
                     throw $e;
                 } finally {
                     self::$depth--;
                 }
+
+                if (self::$depth === 0) {
+                    $queued = self::$afterCommit;
+                    self::$afterCommit = [];
+                    foreach ($queued as $cb) {
+                        $cb();
+                    }
+                }
+
+                return $result;
+            }
+
+            /** 2b: Laravel 과 같이 — 트랜잭션 밖이면 바로, 안이면 바깥 커밋 뒤 */
+            public static function afterCommit(\Closure $fn): void
+            {
+                if (self::$depth === 0) {
+                    $fn();
+
+                    return;
+                }
+                self::$afterCommit[] = $fn;
             }
 
             public static function getDriverName(): string

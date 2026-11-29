@@ -109,6 +109,8 @@ class Plugin extends AbstractPlugin
             'Plugins\\G7\\Builder\\Listeners\\SeoHomeContextListener',
             'Plugins\\G7\\Builder\\Listeners\\SeoDraftNoindexListener',
             'Plugins\\G7\\Builder\\Listeners\\BlockDataGenerationListener',
+            // 2b: 일반 페이지 변경(복원 포함) → 일반 페이지 봇 캐시 비우기
+            'Plugins\\G7\\Builder\\Listeners\\PageShowCacheListener',
         ];
     }
 
@@ -154,7 +156,28 @@ class Plugin extends AbstractPlugin
             );
         }
 
+        self::forgetPageShowCache();
+
         return true;
+    }
+
+    /**
+     * 2b(설계 D-15 D): 켜기·끄기 때 일반 페이지 봇 캐시를 비운다 — 묶음 조각이 생기거나 사라진다(코어는 끌 때 SEO 캐시를 비우지 않는다).
+     * 커밋 뒤에 비우고, 실패는 켜기·끄기를 막지 않는다. 코어 클래스만 부른다(위 주의 — 이번 판 새 클래스는 부르지 않는다).
+     */
+    private static function forgetPageShowCache(): void
+    {
+        try {
+            \Illuminate\Support\Facades\DB::afterCommit(static function (): void {
+                try {
+                    app(\App\Seo\Contracts\SeoCacheManagerInterface::class)->invalidateByLayout('page/show');
+                } catch (\Throwable) {
+                    // 봇 캐시는 수명이 지나면 사라진다 — 켜기·끄기를 막지 않는다
+                }
+            });
+        } catch (\Throwable) {
+            // 위와 같음
+        }
     }
 
     /**
@@ -169,6 +192,8 @@ class Plugin extends AbstractPlugin
             $this->getIdentifier(),
             currentSlugs: [],
         );
+
+        self::forgetPageShowCache();
 
         return true;
     }

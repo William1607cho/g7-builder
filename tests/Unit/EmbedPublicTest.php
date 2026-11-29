@@ -116,7 +116,9 @@ T::case('2a 5-3 봇 홈 캐시 무효화는 홈 게시 때만(묶음 게시는 �
     $bundles->create('embed-a', 'A', 1);
     $editor->saveDraft('embed-a', g7b_embed_doc('a'), 1);
     $editor->publish('embed-a', 1);
-    T::same([], $rec->calls, '묶음 게시 — 봇 홈 캐시 그대로');
+    // 2b(5-4): 묶음 게시는 일반 페이지 봇 캐시(page/show)만 비운다 — 봇 홈 캐시는 그대로
+    T::same(['page/show'], $rec->calls, '묶음 게시 — 봇 홈 캐시 그대로(일반 페이지만)');
+    $rec->calls = [];
     $editor->saveDraft('home', g7b_embed_doc('h'), 1);
     $editor->publish('home', 1);
     T::same(['home'], $rec->calls, '홈 게시 — 봇 홈 캐시 비움(전과 같음)');
