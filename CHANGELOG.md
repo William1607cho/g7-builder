@@ -6,6 +6,9 @@ Admin screen redesign, steps 1–3. No migration. Visitor pages, search-bot page
 
 Upgrade note (history): each template now keeps 5 history entries in total, whatever the kind (was: 10 publish entries plus 5 backups of each kind). Nothing is deleted by the upgrade itself; a template that holds more than 5 entries keeps them until its next save, publish, preset apply or import, which trims the oldest down to 5.
 
+### Admin screen polish
+- Dark mode contrast: the pressed edit-mode button now has white text on a darker blue, and primary buttons (publish, save) and selected board chips use the darker blue too, so their text reaches 4.5:1. A test reads the colours from the built stylesheet and checks buttons, chips and status pills in light and dark.
+
 ### Changed (step 3)
 - Block cards: a tinted head band on every block — drag handle, the block icon (same as in the add-block grid), the block name in bold, and "Up · Down · Delete" on the right; in a narrow column the buttons move to a second line and the name is never cut. Darker card border and wider gaps between blocks. Drawn in one place for all block types.
 - "Add block": one dashed "+ Add block" box at the end of each column (the icon grid under every column is gone) opens a dialog titled with the section and column. Picking a block appends it to that column, closes the dialog and moves keyboard focus and scrolling to the new block card. The dialog closes with "Close", Esc or a click outside and keeps keyboard focus inside.

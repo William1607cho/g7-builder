@@ -1182,9 +1182,9 @@
       }
     }
   }
-  .gbuilder\:dark\:bg-blue-500 {
+  .gbuilder\:dark\:bg-blue-700 {
     &:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
-      background-color: var(--gbuilder-color-blue-500);
+      background-color: var(--gbuilder-color-blue-700);
     }
   }
   .gbuilder\:dark\:bg-gray-700\/50 {
@@ -1364,10 +1364,17 @@
       }
     }
   }
-  .gbuilder\:dark\:aria-pressed\:bg-blue-500 {
+  .gbuilder\:dark\:aria-pressed\:bg-blue-700 {
     &:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
       &[aria-pressed="true"] {
-        background-color: var(--gbuilder-color-blue-500);
+        background-color: var(--gbuilder-color-blue-700);
+      }
+    }
+  }
+  .gbuilder\:dark\:aria-pressed\:text-white {
+    &:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
+      &[aria-pressed="true"] {
+        color: var(--gbuilder-color-white);
       }
     }
   }

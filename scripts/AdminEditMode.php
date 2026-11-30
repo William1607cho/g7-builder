@@ -28,8 +28,8 @@ trait AdminEditMode
     /** Address tab value of the open tab, from the checked computed value */
     public const TAB_VALUE = "{{(_computed?.gbTab ?? -1) === -1 ? 'layout' : String((_computed?.gbTab ?? -1) + 1)}}";
 
-    /** Segmented control: pressed state through aria-pressed (static class string) */
-    private const C_MODE_BTN = 'gbuilder:inline-flex gbuilder:items-center gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-1 gbuilder:text-sm gbuilder:text-gray-700 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-50 gbuilder:aria-pressed:border-blue-600 gbuilder:aria-pressed:bg-blue-600 gbuilder:aria-pressed:font-medium gbuilder:aria-pressed:text-white gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200 gbuilder:dark:hover:bg-gray-700 gbuilder:dark:aria-pressed:border-blue-400 gbuilder:dark:aria-pressed:bg-blue-500';
+    /** Segmented control: pressed state through aria-pressed (static class string); dark pressed = white on blue-700 (contrast ≥ 4.5) */
+    private const C_MODE_BTN = 'gbuilder:inline-flex gbuilder:items-center gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-1 gbuilder:text-sm gbuilder:text-gray-700 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-50 gbuilder:aria-pressed:border-blue-600 gbuilder:aria-pressed:bg-blue-600 gbuilder:aria-pressed:font-medium gbuilder:aria-pressed:text-white gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200 gbuilder:dark:hover:bg-gray-700 gbuilder:dark:aria-pressed:border-blue-400 gbuilder:dark:aria-pressed:bg-blue-700 gbuilder:dark:aria-pressed:text-white';
 
     /**
      * @return array<string, mixed>

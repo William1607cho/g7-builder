@@ -55,7 +55,7 @@ final class AdminLayoutGenerator
     ];
 
     /** 게시판 선택 칩 — 고름/안 고름 */
-    private const C_CHIP_ON = 'gbuilder:inline-flex gbuilder:items-center gbuilder:rounded-full gbuilder:border gbuilder:border-blue-600 gbuilder:bg-blue-600 gbuilder:px-3 gbuilder:py-1 gbuilder:text-xs gbuilder:font-medium gbuilder:text-white gbuilder:dark:border-blue-400 gbuilder:dark:bg-blue-500';
+    private const C_CHIP_ON = 'gbuilder:inline-flex gbuilder:items-center gbuilder:rounded-full gbuilder:border gbuilder:border-blue-600 gbuilder:bg-blue-600 gbuilder:px-3 gbuilder:py-1 gbuilder:text-xs gbuilder:font-medium gbuilder:text-white gbuilder:dark:border-blue-400 gbuilder:dark:bg-blue-700';
 
     private const C_CHIP_OFF = 'gbuilder:inline-flex gbuilder:items-center gbuilder:rounded-full gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-1 gbuilder:text-xs gbuilder:text-gray-700 gbuilder:hover:bg-gray-100 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200 gbuilder:dark:hover:bg-gray-700';
 
@@ -93,7 +93,7 @@ final class AdminLayoutGenerator
 
     private const C_BTN = 'gbuilder:inline-flex gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-1.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-50 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:dark:hover:bg-gray-700';
 
-    private const C_BTN_PRIMARY = 'gbuilder:inline-flex gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-md gbuilder:bg-blue-600 gbuilder:px-3 gbuilder:py-1.5 gbuilder:text-sm gbuilder:font-medium gbuilder:text-white gbuilder:hover:bg-blue-700 gbuilder:disabled:opacity-50 gbuilder:dark:bg-blue-500 gbuilder:dark:hover:bg-blue-600';
+    private const C_BTN_PRIMARY = 'gbuilder:inline-flex gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-md gbuilder:bg-blue-600 gbuilder:px-3 gbuilder:py-1.5 gbuilder:text-sm gbuilder:font-medium gbuilder:text-white gbuilder:hover:bg-blue-700 gbuilder:disabled:opacity-50 gbuilder:dark:bg-blue-700 gbuilder:dark:hover:bg-blue-600';
 
     private const C_BTN_DANGER = 'gbuilder:inline-flex gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-md gbuilder:border gbuilder:border-red-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-1.5 gbuilder:text-sm gbuilder:text-red-700 gbuilder:hover:bg-red-50 gbuilder:dark:border-red-700 gbuilder:dark:bg-gray-800 gbuilder:dark:text-red-300 gbuilder:dark:hover:bg-gray-700';
 
