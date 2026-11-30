@@ -62,13 +62,19 @@ final class AdminLayoutGenerator
 
     private const S = '(_local.sections ?? pageDraft?.data?.config?.sections ?? [])';
 
-    private const C_PAGE = 'gbuilder:flex gbuilder:flex-col gbuilder:gap-6';
+    /** 0.8.0: outer wrapper — padding 32px from 1024px, 24px for 640–1023px, 16px below 640px; gray-50 (dark gray-900) */
+    private const C_PAGE = 'gbuilder:flex gbuilder:flex-col gbuilder:gap-6 gbuilder:bg-gray-50 gbuilder:p-8 gbuilder:dark:bg-gray-900';
+
+    private const C_PAGE_T = 'gbuilder:flex gbuilder:flex-col gbuilder:gap-6 gbuilder:bg-gray-50 gbuilder:p-6 gbuilder:dark:bg-gray-900';
+
+    private const C_PAGE_M = 'gbuilder:flex gbuilder:flex-col gbuilder:gap-6 gbuilder:bg-gray-50 gbuilder:p-4 gbuilder:dark:bg-gray-900';
 
     private const C_BAR = 'gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2';
 
     private const C_H2 = 'gbuilder:text-xl gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100';
 
-    private const C_H3 = 'gbuilder:text-base gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100';
+    /** card titles 18px (0.8.0) */
+    private const C_H3 = 'gbuilder:text-lg gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100';
 
     private const C_MUTED = 'gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400';
 
@@ -76,9 +82,10 @@ final class AdminLayoutGenerator
 
     private const C_ERR = 'gbuilder:text-sm gbuilder:text-red-700 gbuilder:dark:text-red-300';
 
-    private const C_CARD = 'gbuilder:flex gbuilder:flex-col gbuilder:gap-3 gbuilder:rounded-lg gbuilder:border gbuilder:border-gray-200 gbuilder:bg-white gbuilder:p-4 gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-900';
+    /** card: padding 16, gap 16 (0.8.0, was 12), dark gray-800 so it stands out from the gray-900 wrapper */
+    private const C_CARD = 'gbuilder:flex gbuilder:flex-col gbuilder:gap-4 gbuilder:rounded-lg gbuilder:border gbuilder:border-gray-200 gbuilder:bg-white gbuilder:p-4 gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800';
 
-    private const C_SUBCARD = 'gbuilder:flex gbuilder:flex-col gbuilder:gap-2 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-200 gbuilder:bg-gray-50 gbuilder:p-3 gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800';
+    private const C_SUBCARD = 'gbuilder:flex gbuilder:flex-col gbuilder:gap-2 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-200 gbuilder:bg-gray-50 gbuilder:p-3 gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-900';
 
     private const C_BTN = 'gbuilder:inline-flex gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-1.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-50 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:dark:hover:bg-gray-700';
 
@@ -256,7 +263,7 @@ final class AdminLayoutGenerator
     private function page(): array
     {
         // 0.8.0: header and presets in both views; list view; edit view nodes each carry the edit condition (depth limit)
-        return $this->div(self::C_PAGE, [
+        $page = $this->div(self::C_PAGE, [
             $this->header(),
             $this->presetPanel(),
             $this->missingRedirect(),
@@ -276,6 +283,13 @@ final class AdminLayoutGenerator
             ]),
             $this->bottomBar(),
         ], ['data-testid' => 'gbuilder-admin']);
+        // engine width ranges (no Tailwind width prefixes)
+        $page['responsive'] = [
+            '0-639' => ['props' => ['className' => self::C_PAGE_M]],
+            '640-1023' => ['props' => ['className' => self::C_PAGE_T]],
+        ];
+
+        return $page;
     }
 
     /**

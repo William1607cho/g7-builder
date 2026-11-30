@@ -567,6 +567,12 @@
   .gbuilder\:p-5 {
     padding: calc(var(--gbuilder-spacing) * 5);
   }
+  .gbuilder\:p-6 {
+    padding: calc(var(--gbuilder-spacing) * 6);
+  }
+  .gbuilder\:p-8 {
+    padding: calc(var(--gbuilder-spacing) * 8);
+  }
   .gbuilder\:px-1 {
     padding-inline: calc(var(--gbuilder-spacing) * 1);
   }
