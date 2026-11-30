@@ -150,6 +150,8 @@ trait AdminEditView
                             $this->text('Span', '', self::LANG.'history_hide', '{{_local.showHistory === true}}'),
                         ],
                     ],
+                    // preset slots: overwrite slot 1–4 with this layout (AdminPresetSlots)
+                    ...$this->slotMenuItems(),
                 ], ['data-testid' => 'gbuilder-admin-more-menu'], '{{_local.showMore === true}}'),
             ], ['data-testid' => 'gbuilder-admin-more-wrap']),
             [

@@ -125,7 +125,7 @@ T::case('080b 아래 줄 — 오른쪽 정렬, 더보기·미리보기·초안 �
     foreach (['gbuilder:absolute', 'gbuilder:bottom-full', 'gbuilder:right-0', 'gbuilder:mb-2', 'gbuilder:p-2'] as $c) {
         T::true(str_contains($menu, $c), '메뉴는 단추 위로: '.$c);
     }
-    T::same(['gbuilder-admin-discard', 'gbuilder-admin-history-toggle'], g7b_uc_ids($wrap['children'][1]), '메뉴 안 차례');
+    T::same(['gbuilder-admin-discard', 'gbuilder-admin-history-toggle', 'gbuilder-admin-slot-overwrite-1', 'gbuilder-admin-slot-overwrite-2', 'gbuilder-admin-slot-overwrite-3', 'gbuilder-admin-slot-overwrite-4'], g7b_uc_ids($wrap['children'][1]), '메뉴 안 차례(프리셋 슬롯 덮어쓰기 4개 끝에)');
     T::same("{{".AdminLayoutGenerator::KEY." === 'home' && ".AdminLayoutGenerator::MODE." === 'draft'}}", $bar['children'][1]['if'] ?? null, '미리보기 링크는 홈(초안 편집)');
     $off = $bar['children'][2];
     T::same("{{".AdminLayoutGenerator::KEY." !== 'home' && ".AdminLayoutGenerator::MODE." === 'draft'}}", $off['if'] ?? null, '홈 아닌 초안 편집은 흐린 미리보기');

@@ -34,6 +34,7 @@ final class AdminLayoutGenerator
     use AdminFieldKinds;
     use AdminIconPicker;
     use AdminLinkPanel;
+    use AdminPresetSlots;
     use AdminRepeatKinds;
     use AdminSectionTabs;
     use AdminTemplateList;
@@ -192,7 +193,8 @@ final class AdminLayoutGenerator
                 'gbIcons' => self::iconStateOptions(),
                 // 1d-2: 프리셋 칸(펼침·카드 목록 — 이름·설명·썸네일만)
                 'showPresets' => false,
-                'gbPresets' => $this->presets,
+                // preset slots: the bundled defaults until the slot list arrives
+                'gbPresets' => self::defaultSlotCards($this->presets),
                 // 0.8.0: template list (create form, missing-address notice) and the edit view "more" menu
                 'showCreate' => false,
                 'newBundleName' => '',
@@ -252,6 +254,7 @@ final class AdminLayoutGenerator
                 ],
                 $this->bundleDataSource(),
                 $this->linksDataSource(),
+                $this->presetSlotsDataSource(),
             ],
             'modals' => [
                 // 0.8.0: the publish dialog names the template ("‘<name>’ 템플릿을 발행합니다…") and refetches the list (status)
@@ -280,6 +283,8 @@ final class AdminLayoutGenerator
                 // 0.8.0 step 3: direct save, copy to draft (AdminEditMode)
                 $this->directModal(),
                 $this->copyModal(),
+                // preset slots: overwrite with this layout / back to default (AdminPresetSlots)
+                ...$this->slotModals(),
             ],
             'slots' => [
                 'content' => [$this->page()],
@@ -442,8 +447,9 @@ final class AdminLayoutGenerator
                 'if' => "{{(pc.thumbnail ?? '') !== ''}}",
                 'props' => ['src' => '{{pc.thumbnail}}', 'alt' => '', 'className' => self::C_THUMB, 'loading' => 'lazy'],
             ],
-            $this->text('H4', self::C_H3, '{{pc.name}}'),
-            $this->text('P', self::C_MUTED, '{{pc.description}}'),
+            ...$this->slotCardTitle(),
+            $this->text('P', self::C_MUTED, '{{pc.description}}', "{{(pc.description ?? '') !== ''}}"),
+            ...$this->slotCardLines(),
             // 0.8.0 step 2: buttons at the card bottom, level across cards whatever the description length
             $this->div(self::C_INLINE.' gbuilder:mt-auto', [
                 [
@@ -463,13 +469,14 @@ final class AdminLayoutGenerator
                     'handler' => 'sequence',
                     'actions' => [
                         ['handler' => 'setState', 'params' => ['target' => 'global', 'gbuilderPreset' => null]],
-                        ['handler' => 'setState', 'params' => ['target' => 'global', 'gbuilderPreset' => ['id' => '{{pc.id}}', 'name' => '{{pc.name}}', 'where' => self::WHERE]]],
+                        // the slot number: the slot's current content (overwritten, else its default) is applied
+                        ['handler' => 'setState', 'params' => ['target' => 'global', 'gbuilderPreset' => ['id' => '{{String(pc.slot)}}', 'name' => "{{(pc.name ?? '') !== '' ? pc.name : '#' + pc.slot}}", 'where' => self::WHERE]]],
                         ['handler' => 'openModal', 'target' => 'gbuilder_preset_modal'],
                     ],
                 ]], ['data-testid' => 'gbuilder-admin-preset-apply-{{pc.id}}', 'disabled' => '{{_local.dirty === true || !'.self::KNOWN.'}}']),
             ], ['data-testid' => 'gbuilder-admin-preset-actions-{{pc.id}}']),
         ]);
-        $card['iteration'] = ['source' => '{{_local.gbPresets ?? []}}', 'item_var' => 'pc'];
+        $card['iteration'] = ['source' => '{{'.self::SLOT_CARDS.'}}', 'item_var' => 'pc'];
 
         return $this->div(self::C_CARD, [
             $this->text('H3', self::C_H3, self::LANG.'presets_title'),

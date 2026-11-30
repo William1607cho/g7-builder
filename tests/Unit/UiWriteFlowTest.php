@@ -35,7 +35,7 @@ T::case('프리셋·되돌리기 뒤 이동 — 연 자리(목록·바로·초�
     $where = '{{'.AdminLayoutGenerator::EDITING.' ? '.AdminLayoutGenerator::MODE." : 'list'}}";
     T::same($where, AdminLayoutGenerator::WHERE, '자리 식');
     $json = g7b_ts_json();
-    T::same(1, substr_count($json, '"gbuilderPreset":{"id":"{{pc.id}}","name":"{{pc.name}}","where":'.json_encode($where, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES).'}'), '프리셋 적용이 자리 기억');
+    T::same(1, substr_count($json, '"gbuilderPreset":{"id":"{{String(pc.slot)}}","name":"{{(pc.name ?? \'\') !== \'\' ? pc.name : \'#\' + pc.slot}}","where":'.json_encode($where, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES).'}'), '프리셋 적용이 자리 기억');
     T::same(1, substr_count($json, '"gbuilderRestore":{"id":"{{h.id}}","revision":"{{h.revision}}","where":'.json_encode($where, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES).'}'), '되돌리기가 자리 기억');
     foreach (['gbuilder_preset_modal' => 'gbuilderPreset', 'gbuilder_restore_modal' => 'gbuilderRestore'] as $id => $global) {
         $succ = g7b_wf_confirm($id)['onSuccess'][0]['actions'] ?? [];

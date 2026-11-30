@@ -5,6 +5,7 @@
             "pageHistory": "Builder publish history",
             "adminBoards": "Builder board list",
             "pageLinks": "Builder page links",
+            "presetSlots": "Builder preset slots",
             "bundles": "Builder templates"
         }
     },
@@ -62,6 +63,9 @@
         "presets_backup_note": "\"Apply to draft\" keeps the current layout (the draft, or the published layout if there is no draft) in the history as a \"before preset\" backup. The published layout does not change.",
         "presets_dirty": "You have unsaved changes. Save them before applying a preset.",
         "preset_preview": "Preview",
+        "slot_overwrite": "Overwrite preset {{slot}} with this layout",
+        "slot_default_is": "Default: {{name}}",
+        "slot_reset": "Back to default",
         "preset_apply": "Apply to draft",
         "history_kind": {
             "publish": "Published",
@@ -397,12 +401,23 @@
             "close": "Close",
             "add_block_title": "Add a block to section {{section}} · column {{column}}",
             "icon_title": "Choose an icon · {{block}}",
+            "slot_title": "Overwrite preset",
+            "slot_target": "Preset {{slot}} — current name: {{name}}",
+            "slot_target_home": "Preset {{slot}} — current name: Home",
+            "slot_confirm": "This preset is overwritten with this template's saved layout (draft edit: the draft, else the published layout; direct edit: the published layout). Templates that used this preset do not change.",
+            "slot_reset_title": "Back to the default preset",
+            "slot_reset_target": "Preset {{slot}} — current name: {{name}} → default: {{default}}",
+            "slot_reset_target_home": "Preset {{slot}} — current name: Home → default: {{default}}",
+            "slot_reset_confirm": "The overwritten layout is removed and the plugin's default preset comes back. The removed layout cannot be restored.",
             "home_widgets_notice": "Another plugin (home screen settings) is drawing the home page, so visitors may not see this."
         },
         "messages": {
             "direct_saved": "Saved. Visitors see it right away.",
             "page_linked": "The template code was added to the page.",
             "page_unlinked": "The template code was removed from the page.",
+            "slot_saved": "The preset was overwritten.",
+            "slot_reset": "The preset is back to its default.",
+            "slot_empty": "There is no saved layout with sections to write into the preset.",
             "codes_left": "The code could not be removed from: {{names}} — remove it in the page editor.",
             "codes_module_missing": "The page module is missing or turned off, so no page code was removed. Only the template was deleted.",
             "codes_truncated": "There are too many pages; the code was removed from the first ones only. Remove the rest in the page editor.",

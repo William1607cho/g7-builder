@@ -5,6 +5,7 @@ namespace Plugins\G7\Builder\Support;
 use Plugins\G7\Builder\Data\Audience;
 use Plugins\G7\Builder\Data\BoardSource;
 use Plugins\G7\Builder\Presets\PresetRegistry;
+use Plugins\G7\Builder\Presets\PresetSlots;
 use Plugins\G7\Builder\Schema\DisplayContext;
 use Plugins\G7\Builder\Schema\PageSanitizer;
 use Plugins\G7\Builder\Schema\SchemaMigrator;
@@ -26,6 +27,7 @@ final class PresetApplier
         private readonly Invalidator $invalidator,
         private readonly PresetRegistry $presets,
         private readonly BoardSource $boards,
+        private readonly ?PresetSlots $slots = null,
     ) {}
 
     /**
@@ -33,14 +35,17 @@ final class PresetApplier
      */
     public function apply(string $pageKey, mixed $presetFlag, ?int $userId): array
     {
-        $id = PresetRegistry::validId($presetFlag);
-        $doc = $id === null ? null : $this->presets->get($id);
+        // a slot number 1–4 (the overwritten slot, else its bundled default) or a bundled id
+        $slot = PresetSlots::number($presetFlag);
+        $row = $slot === null || $this->slots === null ? null : $this->slots->find($slot);
+        $id = $row !== null ? PresetSlots::key((int) $slot) : ($slot !== null ? PresetSlots::DEFAULTS[$slot] : PresetRegistry::validId($presetFlag));
+        $page = $row !== null ? $row['page'] : ($id === null ? null : ($this->presets->get($id)['page'] ?? null));
 
-        if ($id === null || $doc === null) {
+        if ($id === null || $page === null) {
             return ['ok' => false, 'error' => 'invalid_preset', 'backup_id' => null, 'preset' => null];
         }
 
-        $result = $this->sanitizer->sanitize($doc['page']);
+        $result = $this->sanitizer->sanitize($page);
 
         if (! $result->ok || $result->config === null) {
             return ['ok' => false, 'error' => 'invalid_preset', 'backup_id' => null, 'preset' => null];

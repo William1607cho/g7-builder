@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Plugins\G7\Builder\Http\Controllers\Admin\BundleAdminController;
 use Plugins\G7\Builder\Http\Controllers\Admin\LinkAdminController;
 use Plugins\G7\Builder\Http\Controllers\Admin\PageAdminController;
+use Plugins\G7\Builder\Http\Controllers\Admin\PresetAdminController;
 use Plugins\G7\Builder\Http\Controllers\PageController;
 
 /*
@@ -98,4 +99,16 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'permission:
     Route::delete('pages/{page}/links/{pageId}', [LinkAdminController::class, 'unlink'])
         ->where(['page' => 'embed-[a-z0-9-]{1,32}', 'pageId' => '[0-9]{1,9}'])
         ->name('pages.links.destroy');
+
+    // Preset slots 1–4: the four cards; overwrite a slot with a template's saved layout; back to the bundled default
+    Route::get('presets', [PresetAdminController::class, 'index'])
+        ->name('presets.index');
+
+    Route::put('presets/{slot}', [PresetAdminController::class, 'overwrite'])
+        ->where('slot', '[1234]')
+        ->name('presets.overwrite');
+
+    Route::delete('presets/{slot}', [PresetAdminController::class, 'reset'])
+        ->where('slot', '[1234]')
+        ->name('presets.reset');
 });

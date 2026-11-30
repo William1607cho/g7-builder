@@ -19,6 +19,14 @@ Upgrade note (history): each template now keeps 5 history entries in total, what
 - The in-page notice for a missing template code (shown to people who may edit the page) now says "template" (Korean "템플릿", "발행") instead of "bundle".
 - Draft preview through a linked page is not available yet (the page screen does not pass `?draft` on to the page API): "Preview" of templates other than home stays dimmed with that reason. Home keeps `/?draft=1`.
 
+### Preset slots
+- Four fixed preset slots. Slot 1–4 start as the bundled presets (community, magazine, commercial landing, portfolio).
+- "More" in the edit view offers "Overwrite preset N with this layout" for each slot (dimmed while there are unsaved edits or no sections). The dialog names the slot number and its current name. The saved layout shown for the edit mode is written (draft edit: the draft, else the published layout; direct edit: the published layout).
+- An overwritten slot is stored in the database (`builder_pages`, key `preset-N`, status `preset`); plugin upgrades do not replace it. Its card shows "Default: <name>" and "Back to default" (dialog), which deletes the stored row. Slot writes are not kept in the template history.
+- Slot rows never appear as templates, page codes or pages (other queries filter by status; `preset-N` is not a page key).
+- "Apply to draft" sends the slot number and applies the slot's current content; the "before preset" backup names `preset-N` for an overwritten slot.
+- Admin API: `GET presets`, `PUT presets/{slot}` (`page`, `mode`), `DELETE presets/{slot}` (slot 1–4).
+
 ### Admin screen polish
 - Dark mode contrast: the pressed edit-mode button now has white text on a darker blue, and primary buttons (publish, save) and selected board chips use the darker blue too, so their text reaches 4.5:1. A test reads the colours from the built stylesheet and checks buttons, chips and status pills in light and dark.
 - Icon fields (board block title icons, button and hero button icons, feature grid item icons) show the chosen icon, its name and a "Change" button instead of a drop-down. "Change" opens a dialog titled with the block ("Choose an icon · Recent posts"): a name filter on top (a one-line notice when nothing matches), "No icon" as the first cell (dimmed with the reason where the block needs an icon), then the 65 icons as pictures — each with its name as accessible name and hover title, the current one marked by its border colour. Picking closes the dialog, updates the field and returns focus to "Change"; Esc, a click outside and "Close" close it, and keyboard focus stays inside. A stored value that is not in the icon list shows as "Unknown icon". Stored values and visitor output are unchanged.
