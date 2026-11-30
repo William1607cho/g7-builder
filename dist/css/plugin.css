@@ -121,6 +121,9 @@
   .gbuilder\:m-0 {
     margin: calc(var(--gbuilder-spacing) * 0);
   }
+  .gbuilder\:-mx-3 {
+    margin-inline: calc(var(--gbuilder-spacing) * -3);
+  }
   .gbuilder\:-mx-4 {
     margin-inline: calc(var(--gbuilder-spacing) * -4);
   }
@@ -129,6 +132,9 @@
   }
   .gbuilder\:mx-auto {
     margin-inline: auto;
+  }
+  .gbuilder\:-mt-3 {
+    margin-top: calc(var(--gbuilder-spacing) * -3);
   }
   .gbuilder\:mt-auto {
     margin-top: auto;
@@ -400,6 +406,9 @@
   }
   .gbuilder\:gap-4 {
     gap: calc(var(--gbuilder-spacing) * 4);
+  }
+  .gbuilder\:gap-5 {
+    gap: calc(var(--gbuilder-spacing) * 5);
   }
   .gbuilder\:gap-6 {
     gap: calc(var(--gbuilder-spacing) * 6);

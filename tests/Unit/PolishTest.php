@@ -80,6 +80,6 @@ T::case('관리자 다듬기 — 생성 화면(안내 문구·종류 선택형 �
         }
     }
     T::true($icons >= 6, '아이콘 칸 1c 6종 이상');
-    // + one icon per block-add tile (0.8.0 step 2)
-    T::same($icons + count(BlockRegistry::defaults()->names()), substr_count($json, '"name":"g7-builder.Icon"'), '아이콘 미리보기 = 아이콘 칸 수 + 블록 추가 타일 수');
+    // + one icon per block-add tile (0.8.0 step 2) + the block head icon (0.8.0 step 3, one node for all types)
+    T::same($icons + count(BlockRegistry::defaults()->names()) + 1, substr_count($json, '"name":"g7-builder.Icon"'), '아이콘 미리보기 = 아이콘 칸 수 + 블록 추가 타일 수 + 블록 머리 1');
 });

@@ -26,6 +26,7 @@ use Plugins\G7\Builder\Support\BuilderPermission;
 final class AdminLayoutGenerator
 {
     use AdminBlockGrid;
+    use AdminBlockHead;
     use AdminBundlePanel;
     use AdminBundleRename;
     use AdminEditView;
@@ -615,11 +616,8 @@ final class AdminLayoutGenerator
     {
         // 블록 종류별 폼 — 감싸개 없이 칸마다 종류 조건을 단다(깊이 상한 10).
         $forms = [];
-        $typeNames = [];
 
         foreach ($this->blocks->names() as $type) {
-            $typeNames[] = $this->text('Span', self::C_ROW_LABEL, self::LANG.'block_type.'.$type, "{{blk.type === '{$type}'}}");
-
             foreach ($this->blocks->get($type)->fields() as $name => $field) {
                 $node = $this->field($type, $name, $field, "blk.props?.{$name}", fn (string $value): string => $this->mapBlock("{...b, props: {...b.props, {$name}: {$value}}}"), 7);
                 $node['if'] = "{{blk.type === '{$type}'}}";
@@ -632,10 +630,9 @@ final class AdminLayoutGenerator
             }
         }
 
-        $card = $this->div('gbuilder:flex gbuilder:flex-col gbuilder:gap-3 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-200 gbuilder:bg-white gbuilder:p-3 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-900', [
-            $this->div(self::C_INLINE, [
-                ['type' => 'basic', 'name' => 'Span', 'props' => ['className' => self::C_HANDLE, 'data-drag-handle' => true, 'title' => self::LANG.'drag', 'aria-hidden' => 'true'], 'text' => '⋮⋮'],
-                ...$typeNames,
+        // 0.8.0 step 3: head band drawn in one place (AdminBlockHead)
+        $card = $this->div(self::C_BLK_CARD, [
+            $this->blockHead([
                 $this->button(self::C_BTN_SMALL, self::LANG.'move_up', [$this->edit($this->mapColumn(
                     'bi > 0 ? {...c, blocks: c.blocks.map((b, j) => j === bi - 1 ? c.blocks[bi] : (j === bi ? c.blocks[bi - 1] : b))} : c'
                 ))], ['disabled' => '{{bi === 0}}', 'aria-label' => self::LANG.'move_up']),
@@ -652,7 +649,7 @@ final class AdminLayoutGenerator
         return [
             'type' => 'basic',
             'name' => 'Div',
-            'props' => ['className' => 'gbuilder:flex gbuilder:flex-col gbuilder:gap-2'],
+            'props' => ['className' => self::C_BLK_LIST],
             'sortable' => [
                 'source' => '{{col.blocks ?? []}}',
                 'itemKey' => 'id',
