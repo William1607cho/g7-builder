@@ -457,7 +457,8 @@ final class AdminLayoutGenerator
                     'name' => 'A',
                     'props' => [
                         'className' => self::C_BTN_SMALL,
-                        'href' => '/?preset={{pc.id}}',
+                        // the slot number: an overwritten slot previews as written (builder permission)
+                        'href' => '/?preset={{pc.slot}}',
                         'target' => '_blank',
                         'rel' => 'noopener noreferrer',
                         'data-testid' => 'gbuilder-admin-preset-preview-{{pc.id}}',

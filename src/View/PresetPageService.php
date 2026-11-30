@@ -3,6 +3,7 @@
 namespace Plugins\G7\Builder\View;
 
 use Plugins\G7\Builder\Presets\PresetRegistry;
+use Plugins\G7\Builder\Presets\PresetSlots;
 use Plugins\G7\Builder\Schema\PageSanitizer;
 
 /**
@@ -11,6 +12,9 @@ use Plugins\G7\Builder\Schema\PageSanitizer;
  * - DB 에 아무것도 쓰지 않는다(초안·게시본·이력과 무관). 화면 데이터 캐시에도 넣지 않는다(파일이 작고 정제가 싸다).
  * - 판 번호는 0, `is_preset: true`·`preset: <id>` 를 덧붙인다. 초안 표식(`is_draft`)은 붙이지 않는다.
  * - 허용 목록 밖 id·깨진 파일이면 null — 호출처는 `?preset` 이 없는 것과 같게 처리한다.
+ * - Slot numbers `1`–`4` ({@see PresetSlots}): an overwritten slot only when `$privileged` (builder permission) —
+ *   `preset: "<N>"`, cache tag `slot<N>@<stored text hash>`, `modified: true` (the caller answers `private, no-store`).
+ *   Otherwise the slot's bundled default, answered exactly like its string id (same body, same cache tag).
  */
 final class PresetPageService
 {
@@ -18,33 +22,61 @@ final class PresetPageService
         private readonly PresetRegistry $presets,
         private readonly PageSanitizer $sanitizer,
         private readonly PageViewBuilder $builder,
+        private readonly ?PresetSlots $slots = null,
     ) {}
 
     /**
      * @return array<string, mixed>|null
      */
-    public function view(string $id): ?array
+    public function view(string $id, bool $privileged = false): ?array
     {
-        $doc = $this->presets->get($id);
+        return $this->resolve($id, $privileged)['view'] ?? null;
+    }
 
-        if ($doc === null) {
-            return null;
+    /**
+     * 블록 데이터 캐시의 preset 칸(`<id>@<내용 해시>`, overwritten slot `slot<N>@<hash>`).
+     */
+    public function cacheTag(string $id, bool $privileged = false): ?string
+    {
+        return $this->resolve($id, $privileged)['tag'] ?? null;
+    }
+
+    /**
+     * @return array{view: array<string, mixed>, tag: string, modified: bool}|null
+     */
+    public function resolve(string $flag, bool $privileged = false): ?array
+    {
+        $slot = PresetSlots::number($flag);
+
+        if ($slot !== null && $privileged && $this->slots !== null) {
+            $row = $this->slots->find($slot);
+
+            if ($row !== null) {
+                $view = $this->draw($row['page'], (string) $slot);
+
+                return $view === null ? null : ['view' => $view, 'tag' => 'slot'.$slot.'@'.$row['hash'], 'modified' => true];
+            }
         }
 
-        $result = $this->sanitizer->sanitize($doc['page']);
+        $id = $slot !== null ? PresetSlots::DEFAULTS[$slot] : PresetRegistry::validId($flag);
+        $doc = $id === null ? null : $this->presets->get($id);
+        $tag = $id === null ? null : $this->presets->cacheTag($id);
+        $view = $doc === null ? null : $this->draw($doc['page'], $id);
+
+        return $view === null || $tag === null ? null : ['view' => $view, 'tag' => $tag, 'modified' => false];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function draw(mixed $page, string $id): ?array
+    {
+        $result = $this->sanitizer->sanitize($page);
 
         if (! $result->ok || $result->config === null) {
             return null;
         }
 
         return $this->builder->build($result->config, 0) + ['is_preset' => true, 'preset' => $id];
-    }
-
-    /**
-     * 블록 데이터 캐시의 preset 칸(`<id>@<내용 해시>`).
-     */
-    public function cacheTag(string $id): ?string
-    {
-        return $this->presets->cacheTag($id);
     }
 }

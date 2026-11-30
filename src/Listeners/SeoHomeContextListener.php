@@ -5,7 +5,6 @@ namespace Plugins\G7\Builder\Listeners;
 use App\Contracts\Extension\HookListenerInterface;
 use Plugins\G7\Builder\Data\Audience;
 use Plugins\G7\Builder\Data\BlockDataCache;
-use Plugins\G7\Builder\Presets\PresetRegistry;
 use Plugins\G7\Builder\Support\PreviewGate;
 use Plugins\G7\Builder\Support\SafeLog;
 use Plugins\G7\Builder\View\BlockDataService;
@@ -56,7 +55,8 @@ class SeoHomeContextListener implements HookListenerInterface
 
         try {
             // 다듬기(TrimStrings) 전 원문으로 판정 — 공개 API 와 같은 규칙(4-5)
-            $preset = PresetRegistry::validId(PreviewGate::rawQuery(request()->server('QUERY_STRING'), 'preset'));
+            // bundled ids and slot numbers 1–4; a bot is never privileged, so a slot is always its bundled default
+            $preset = PreviewGate::decide(PreviewGate::rawQuery(request()->server('QUERY_STRING'), 'preset'), null, null, static fn (object $u): bool => false)['preset'];
             $view = $preset === null ? null : app(PresetPageService::class)->view($preset);
             $tag = $view === null ? null : app(PresetPageService::class)->cacheTag((string) $preset);
 

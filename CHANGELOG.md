@@ -26,6 +26,9 @@ Upgrade note (history): each template now keeps 5 history entries in total, what
 - Slot rows never appear as templates, page codes or pages (other queries filter by status; `preset-N` is not a page key).
 - "Apply to draft" sends the slot number and applies the slot's current content; the "before preset" backup names `preset-N` for an overwritten slot.
 - Admin API: `GET presets`, `PUT presets/{slot}` (`page`, `mode`), `DELETE presets/{slot}` (slot 1–4).
+- Home preview `?preset=1`–`4` (exact strings): a slot at its default answers exactly like its bundled id (`?preset=2` = `?preset=magazine`, same body and block data cache). An overwritten slot is shown only to users with the builder permission (`preset: "N"`, its own block data cache tag, `private, no-store`); guests, other members and search bots get that slot's default. The bundled ids keep working as before; bot pages with `?preset` stay `noindex`.
+- The preset cards' "Preview" opens `/?preset=<slot>`.
+- Tests: `tests/Feature/preset_slots.php` runs the slot API and the preview through the real application (rolled-back transaction).
 
 ### Admin screen polish
 - Dark mode contrast: the pressed edit-mode button now has white text on a darker blue, and primary buttons (publish, save) and selected board chips use the darker blue too, so their text reaches 4.5:1. A test reads the colours from the built stylesheet and checks buttons, chips and status pills in light and dark.

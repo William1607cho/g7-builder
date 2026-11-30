@@ -3394,7 +3394,7 @@
               "name": "A",
               "props": {
                "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:rounded gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:text-gray-700 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-40 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200 gbuilder:dark:hover:bg-gray-700",
-               "href": "/?preset={{pc.id}}",
+               "href": "/?preset={{pc.slot}}",
                "target": "_blank",
                "rel": "noopener noreferrer",
                "data-testid": "gbuilder-admin-preset-preview-{{pc.id}}"

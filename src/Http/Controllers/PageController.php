@@ -54,21 +54,29 @@ class PageController extends PublicBaseController
             return $this->success('common.success', $this->filled($view, $page, (int) ($view['revision'] ?? 0), false));
         }
 
+        $can = static fn (object $user): bool => method_exists($user, 'hasPermission')
+            && $user->hasPermission(BuilderPermission::MANAGE, PermissionType::Admin) === true;
         $choice = PreviewGate::decide(
             // 다듬기(TrimStrings) 전 원문 — 앞뒤 공백 거부(4-5)
             PreviewGate::rawQuery($request->server('QUERY_STRING'), 'preset'),
             $request->query('draft'),
             $request->user(),
-            static fn (object $user): bool => method_exists($user, 'hasPermission')
-                && $user->hasPermission(BuilderPermission::MANAGE, PermissionType::Admin) === true,
+            $can,
         );
 
         if ($choice['preset'] !== null) {
-            $view = $this->presets->view($choice['preset']);
-            $tag = $this->presets->cacheTag($choice['preset']);
+            // slot numbers: the overwritten slot only for the builder permission, else the bundled default
+            $user = $request->user();
+            $resolved = $this->presets->resolve($choice['preset'], $user !== null && $can($user));
 
-            if ($view !== null && $tag !== null) {
-                return $this->success('common.success', $this->filled($view, $page, 0, false, $tag));
+            if ($resolved !== null) {
+                $response = $this->success('common.success', $this->filled($resolved['view'], $page, 0, false, $resolved['tag']));
+
+                if ($resolved['modified']) {
+                    $response->headers->set('Cache-Control', 'private, no-store');
+                }
+
+                return $response;
             }
         }
 

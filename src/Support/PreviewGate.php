@@ -3,6 +3,7 @@
 namespace Plugins\G7\Builder\Support;
 
 use Plugins\G7\Builder\Presets\PresetRegistry;
+use Plugins\G7\Builder\Presets\PresetSlots;
 
 /**
  * 공개 화면이 무엇을 그릴지 — 프리셋 미리보기 / 초안 미리보기 / 게시본(1d-2, 명령서 4-5) — 순수 함수.
@@ -11,6 +12,8 @@ use Plugins\G7\Builder\Presets\PresetRegistry;
  *   (초안 내용이 어떤 조합으로도 공개 경로에 나오지 않게).
  * - 허용 목록 밖 값(대소문자·공백·배열·경로 이동·32자 초과)은 `preset` 이 없는 것과 같다 → 1d-1 초안 관문({@see DraftGate}) 그대로.
  * - 설정 없이 늘 열려 있다(비회원·회원·봇 모두 같은 프리셋을 본다 — 프리셋은 사용자와 무관한 파일이다).
+ * - Slot numbers `1`–`4` pass too (exact strings only). An overwritten slot is shown only to the builder permission;
+ *   everyone else (and bots) gets that slot's bundled default — decided by the caller ({@see PresetPageService}).
  */
 final class PreviewGate
 {
@@ -23,7 +26,8 @@ final class PreviewGate
      */
     public static function decide(mixed $presetFlag, mixed $draftFlag, ?object $user, callable $can): array
     {
-        $preset = PresetRegistry::validId($presetFlag);
+        // a bundled id, or a slot number `1`–`4` (what the slot shows to whom: PresetPageService)
+        $preset = PresetRegistry::validId($presetFlag) ?? (PresetSlots::number($presetFlag) !== null && is_string($presetFlag) ? $presetFlag : null);
 
         if ($preset !== null) {
             return ['preset' => $preset, 'draft' => false];
