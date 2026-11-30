@@ -2,7 +2,21 @@
 
 ## [0.8.0] - Unreleased
 
-Admin screen redesign, steps 1–2. No migration. Visitor pages, search-bot pages and the page API (`gbuilder_embed`) are unchanged except two display-context rules for templates other than home (below); home output is unchanged.
+Admin screen redesign, steps 1–3. No migration. Visitor pages, search-bot pages and the page API (`gbuilder_embed`) are unchanged except two display-context rules for templates other than home (below); home output is unchanged.
+
+Upgrade note (history): each template now keeps 5 history entries in total, whatever the kind (was: 10 publish entries plus 5 backups of each kind). Nothing is deleted by the upgrade itself; a template that holds more than 5 entries keeps them until its next save, publish, preset apply or import, which trims the oldest down to 5.
+
+### Changed (step 3)
+- Block cards: a tinted head band on every block — drag handle, the block icon (same as in the add-block grid), the block name in bold, and "Up · Down · Delete" on the right; in a narrow column the buttons move to a second line and the name is never cut. Darker card border and wider gaps between blocks. Drawn in one place for all block types.
+- "Add block": one dashed "+ Add block" box at the end of each column (the icon grid under every column is gone) opens a dialog titled with the section and column. Picking a block appends it to that column, closes the dialog and moves keyboard focus and scrolling to the new block card. The dialog closes with "Close", Esc or a click outside and keeps keyboard focus inside.
+- Adding a section scrolls the tab bar so the new tab is visible.
+- Publishing home (or saving it in direct edit) shows one extra line when another plugin that draws the home page (Home Widgets) is active. It does not block; with an unknown plugin list nothing is shown.
+- Edit modes in the edit header: "Direct edit" (the published layout; "Save" writes it at once after a dialog naming the template, and the published layout before the save goes to the history) and "Draft edit" ("Copy the template layout to the draft", with an overwrite dialog when a draft exists; "Save draft"; "Publish draft to template"). The mode is in the address (`&mode=direct|draft`), checked on the screen; anything else opens the default — draft edit when a saved draft exists, direct edit otherwise. Switching mode is blocked while there are unsaved changes. Template, view, tab and mode are kept together on reload and tab moves.
+- In direct edit with a saved draft, a line says that direct edits do not go into the draft. Publishing a draft after the published layout changed in between warns that those direct edits will be lost.
+- Preset apply and history restore still write the draft only, and the edit view then switches to draft edit.
+- History: 5 entries per template in total (see the upgrade note), and each entry shows its kind — published, before direct save, before preset, before import.
+- The draft row's `revision` now records the published revision the draft was based on (no migration; old drafts keep 0). The template list uses it to tell "same as published" without sanitizing both layouts for every template; old drafts are still compared the old way.
+- Admin API: `GET pages/{page}/draft?mode=direct|draft`, `PUT pages/{page}/published` (direct save), `POST pages/{page}/draft/copy`.
 
 ### Changed (step 2)
 - Names: the plugin list shows "William Page Builder" (Korean "윌리엄 페이지 빌더"), the admin menu "Page Builder" ("페이지 빌더"). Identifiers, the menu slug and address, and the permission wording are unchanged.
