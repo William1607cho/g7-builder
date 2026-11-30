@@ -106,6 +106,9 @@
   .gbuilder\:bottom-full {
     bottom: 100%;
   }
+  .gbuilder\:left-0 {
+    left: calc(var(--gbuilder-spacing) * 0);
+  }
   .gbuilder\:isolate {
     isolation: isolate;
   }
@@ -483,6 +486,9 @@
     :where(& > :not(:last-child)) {
       border-color: var(--gbuilder-color-gray-100);
     }
+  }
+  .gbuilder\:self-start {
+    align-self: flex-start;
   }
   .gbuilder\:truncate {
     overflow: hidden;

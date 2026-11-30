@@ -110,7 +110,8 @@ trait AdminPresetSlots
     {
         return [
             $this->text('P', self::C_MUTED, self::LANG.'slot_default_is|name={{pc.default_name}}', '{{pc.modified === true}}'),
-            $this->button(self::C_BTN_SMALL, self::LANG.'slot_reset', [[
+            // its own width in the card column (the card is a column flex box)
+            $this->button(self::C_BTN_SMALL.' gbuilder:self-start', self::LANG.'slot_reset', [[
                 'type' => 'click',
                 'handler' => 'sequence',
                 'actions' => [

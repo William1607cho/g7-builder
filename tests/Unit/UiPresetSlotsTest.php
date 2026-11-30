@@ -48,6 +48,10 @@ T::case('프리셋 카드 — 덮어쓴 슬롯만 「기본값: 이름」·「�
     T::true(str_contains($json, 'slot_default_is|name={{pc.default_name}}') && str_contains($json, '"if":"{{pc.modified === true}}"'), '덮어쓴 슬롯만 기본값 이름');
     $reset = g7b_ts_node($l, 'gbuilder-admin-slot-reset-{{pc.slot}}')[0] ?? [];
     T::same('{{pc.modified === true}}', $reset['if'] ?? null, '되돌리기 단추는 덮어쓴 슬롯만');
+    T::true(str_contains((string) ($reset['props']['className'] ?? ''), 'gbuilder:self-start'), '되돌리기 단추는 제 폭(카드 폭으로 늘지 않음)');
+    $menu = g7b_ts_node($l, 'gbuilder-admin-more-menu')[0] ?? [];
+    $narrow = (string) ($menu['responsive']['0-639']['props']['className'] ?? '');
+    T::true(str_contains((string) ($menu['props']['className'] ?? ''), 'gbuilder:right-0') && str_contains($narrow, 'gbuilder:left-0') && ! str_contains($narrow, 'gbuilder:right-0'), '더보기 메뉴 — 넓으면 오른쪽, 좁으면 왼쪽 맞춤');
     T::true(str_contains($json, '$t:g7-builder.admin.bundles.home_label'), '홈에서 온 슬롯 이름 「홈」');
     T::true(str_contains($json, '"id":"{{String(pc.slot)}}"'), '적용 = 슬롯 번호');
 });

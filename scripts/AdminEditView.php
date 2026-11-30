@@ -127,6 +127,21 @@ trait AdminEditView
      *
      * @return array<string, mixed>
      */
+    /**
+     * The "More" menu: opens upward above its button, right-aligned to it; on narrow screens (engine range 0–639)
+     * left-aligned instead, so the longer slot items never run past the left edge.
+     *
+     * @param  list<array<string, mixed>>  $items
+     * @return array<string, mixed>
+     */
+    private function moreMenu(array $items, array $props, string $if): array
+    {
+        $menu = $this->div(self::C_MORE_MENU, $items, $props, $if);
+        $menu['responsive'] = ['0-639' => ['props' => ['className' => str_replace('gbuilder:right-0', 'gbuilder:left-0', self::C_MORE_MENU)]]];
+
+        return $menu;
+    }
+
     private function bottomBar(): array
     {
         return $this->div(self::C_BOTTOM_BAR, [
@@ -135,7 +150,7 @@ trait AdminEditView
                     'data-testid' => 'gbuilder-admin-more',
                     'aria-expanded' => '{{_local.showMore === true}}',
                 ]),
-                $this->div(self::C_MORE_MENU, [
+                $this->moreMenu([
                     $this->button(self::C_BTN_DANGER.' gbuilder:whitespace-nowrap', self::LANG.'discard', [['type' => 'click', 'handler' => 'openModal', 'target' => 'gbuilder_discard_modal']], [
                         'data-testid' => 'gbuilder-admin-discard',
                         'disabled' => "{{pageDraft?.data?.source !== 'draft'}}",

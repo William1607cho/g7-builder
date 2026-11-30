@@ -3733,7 +3733,7 @@
             "name": "Button",
             "props": {
              "type": "button",
-             "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:rounded gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:text-gray-700 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-40 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200 gbuilder:dark:hover:bg-gray-700",
+             "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:rounded gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:text-gray-700 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-40 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200 gbuilder:dark:hover:bg-gray-700 gbuilder:self-start",
              "data-testid": "gbuilder-admin-slot-reset-{{pc.slot}}"
             },
             "actions": [
@@ -12593,7 +12593,14 @@
             ],
             "text": "$t:g7-builder.admin.slot_overwrite|slot=4"
            }
-          ]
+          ],
+          "responsive": {
+           "0-639": {
+            "props": {
+             "className": "gbuilder:absolute gbuilder:bottom-full gbuilder:left-0 gbuilder:z-20 gbuilder:mb-2 gbuilder:flex gbuilder:flex-col gbuilder:items-stretch gbuilder:gap-2 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-200 gbuilder:bg-white gbuilder:p-2 gbuilder:shadow-lg gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800"
+            }
+           }
+          }
          }
         ]
        },
