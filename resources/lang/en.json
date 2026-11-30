@@ -32,7 +32,7 @@
             "published": "Published",
             "unpublished": "Not published",
             "draft_pending": "Draft pending",
-            "preview_later": "Preview becomes available once pages are linked",
+            "preview_later": "Draft preview through a linked page is not available yet",
             "home_no_delete": "The home template cannot be deleted"
         },
         "list_failed": "Could not load the template list, so only the home template is shown. Reload in a moment.",

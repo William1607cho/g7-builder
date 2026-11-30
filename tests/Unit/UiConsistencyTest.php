@@ -164,5 +164,6 @@ T::case('080b 문구 — 새 키 ko·en 모두', function (): void {
         T::true(($ko['bundles'][$k] ?? '') !== '' && ($en['bundles'][$k] ?? '') !== '', 'bundles.'.$k);
     }
     T::same('홈 템플릿은 지울 수 없습니다', $ko['bundles']['home_no_delete'] ?? null, '삭제 이유');
-    T::same('페이지 연결 뒤에 미리볼 수 있습니다', $ko['bundles']['preview_later'] ?? null, '미리보기 이유');
+    // the page screen does not pass `?draft` on to the page API, so a draft preview through a linked page waits
+    T::same('연결된 페이지의 초안 미리보기는 아직 준비되지 않았습니다', $ko['bundles']['preview_later'] ?? null, '미리보기 이유');
 });

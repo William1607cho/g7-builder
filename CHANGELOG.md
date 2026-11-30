@@ -14,6 +14,7 @@ Upgrade note (history): each template now keeps 5 history entries in total, what
 - Edit view card "Pages to link" (templates other than home): pick one of the pages that can be linked and are not linked yet, the place (at the end, default, or at the start) and "Link"; the linked pages are listed with "Unlink" (dimmed with the reason when you may not edit that page). Home shows "Home screen (fixed)". A template with no published layout can be linked with a warning that visitors see nothing there; without the page module the card says so.
 - Template list: each box shows its linked pages (the first title and "and N more", or "No linked pages"; home: "Home screen"), and a notice counts pages that still hold the code of a deleted template.
 - Deleting a template offers "Delete with codes" and "Delete template only"; pages whose code could not be removed are named afterwards.
+- Draft preview through a linked page is not available yet (the page screen does not pass `?draft` on to the page API): "Preview" of templates other than home stays dimmed with that reason. Home keeps `/?draft=1`.
 
 ### Admin screen polish
 - Dark mode contrast: the pressed edit-mode button now has white text on a darker blue, and primary buttons (publish, save) and selected board chips use the darker blue too, so their text reaches 4.5:1. A test reads the colours from the built stylesheet and checks buttons, chips and status pills in light and dark.
