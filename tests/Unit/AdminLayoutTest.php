@@ -55,6 +55,12 @@ T::case('관리자 화면 생성기 — 칸 선언에서 입력 부품을 만든
 
                 continue;
             }
+            if (($field['kind'] ?? '') === 'icon') {
+                // icon fields: a "Change" button that opens the icon dialog (no select box)
+                T::same(1, substr_count((string) $json, '"data-testid":"gbuilder-admin-f-'.$type.'-'.$name.'-change-{{ci + 1}}-{{bi + 1}}"'), "블록 {$type}.{$name} 바꾸기 단추 1개");
+
+                continue;
+            }
             T::same(1, substr_count((string) $json, '"data-testid":"gbuilder-admin-f-'.$type.'-'.$name.'"'), "블록 {$type}.{$name} 입력 1개");
         }
     }
@@ -70,7 +76,7 @@ T::case('관리자 화면 생성기 — 칸 선언에서 입력 부품을 만든
         }
     }
     T::same($colors, substr_count((string) $json, '"type":"color"'), '색 입력 = 색 칸 수(섹션 배경 + 1d-1 히어로 배경색)');
-    T::same(8, substr_count((string) $json, '"name":"Modal"'), '모달 8개(확인 5: 게시·버리기·되돌리기·1d-2 프리셋 적용·2a 묶음 지우기 + 0.8.0 step 3 블록 추가·바로 편집 저장·초안으로 복사)');
+    T::same(9, substr_count((string) $json, '"name":"Modal"'), '모달 9개(확인 5: 게시·버리기·되돌리기·프리셋 적용·묶음 지우기 + 블록 추가·바로 편집 저장·초안으로 복사·아이콘 고르기)');
     T::same(0, substr_count((string) $json, 'confirm('), '브라우저 confirm 0');
     T::same(2, substr_count((string) $json, '"sortable":'), '끌어서 정렬 2곳(섹션·블록)');
     T::same(2 + $lists, substr_count((string) $json, '"text":"$t:g7-builder.admin.move_up"'), '위 버튼: 섹션·블록 + 반복 항목 칸마다(키보드 접근)');

@@ -128,7 +128,8 @@ trait AdminBlockGrid
 
             $groups[] = $this->div(self::C_TILE_GROUP, [
                 $this->text('Span', self::C_LABEL, self::LANG.'block_group.'.$group),
-                $this->div(self::C_TILES, $tiles),
+                // narrow screens: three columns (engine `responsive`, like the icon dialog)
+                $this->div(self::C_TILES, $tiles) + ['responsive' => ['0-639' => ['props' => ['className' => self::C_TILES_M]]]],
             ], ['role' => 'group', 'aria-label' => self::LANG.'block_group.'.$group]);
         }
 

@@ -8,6 +8,8 @@ Upgrade note (history): each template now keeps 5 history entries in total, what
 
 ### Admin screen polish
 - Dark mode contrast: the pressed edit-mode button now has white text on a darker blue, and primary buttons (publish, save) and selected board chips use the darker blue too, so their text reaches 4.5:1. A test reads the colours from the built stylesheet and checks buttons, chips and status pills in light and dark.
+- Icon fields (board block title icons, button and hero button icons, feature grid item icons) show the chosen icon, its name and a "Change" button instead of a drop-down. "Change" opens a dialog titled with the block ("Choose an icon · Recent posts"): a name filter on top (a one-line notice when nothing matches), "No icon" as the first cell (dimmed with the reason where the block needs an icon), then the 65 icons as pictures — each with its name as accessible name and hover title, the current one marked by its border colour. Picking closes the dialog, updates the field and returns focus to "Change"; Esc, a click outside and "Close" close it, and keyboard focus stays inside. A stored value that is not in the icon list shows as "Unknown icon". Stored values and visitor output are unchanged.
+- Narrow screens: the icon grid and the add-block grid use fewer columns, and the icon grid scrolls inside the dialog.
 
 ### Changed (step 3)
 - Block cards: a tinted head band on every block — drag handle, the block icon (same as in the add-block grid), the block name in bold, and "Up · Down · Delete" on the right; in a narrow column the buttons move to a second line and the name is never cut. Darker card border and wider gaps between blocks. Drawn in one place for all block types.

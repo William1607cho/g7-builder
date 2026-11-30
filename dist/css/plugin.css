@@ -257,6 +257,9 @@
   .gbuilder\:h-auto {
     height: auto;
   }
+  .gbuilder\:max-h-\[60vh\] {
+    max-height: 60vh;
+  }
   .gbuilder\:min-h-0 {
     min-height: calc(var(--gbuilder-spacing) * 0);
   }
@@ -280,6 +283,9 @@
   }
   .gbuilder\:w-14 {
     width: calc(var(--gbuilder-spacing) * 14);
+  }
+  .gbuilder\:w-36 {
+    width: calc(var(--gbuilder-spacing) * 36);
   }
   .gbuilder\:w-full {
     width: 100%;
@@ -337,6 +343,12 @@
   }
   .gbuilder\:grid-cols-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .gbuilder\:grid-cols-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .gbuilder\:grid-cols-8 {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
   }
   .gbuilder\:grid-cols-\[4rem_minmax\(0\,1fr\)\] {
     grid-template-columns: 4rem minmax(0,1fr);
@@ -446,6 +458,9 @@
   }
   .gbuilder\:overflow-x-auto {
     overflow-x: auto;
+  }
+  .gbuilder\:overflow-y-auto {
+    overflow-y: auto;
   }
   .gbuilder\:rounded {
     border-radius: 0.25rem;
@@ -630,6 +645,9 @@
   }
   .gbuilder\:p-0 {
     padding: calc(var(--gbuilder-spacing) * 0);
+  }
+  .gbuilder\:p-1 {
+    padding: calc(var(--gbuilder-spacing) * 1);
   }
   .gbuilder\:p-2 {
     padding: calc(var(--gbuilder-spacing) * 2);
@@ -1044,6 +1062,11 @@
     &:focus-visible {
       --tw-outline-style: none;
       outline-style: none;
+    }
+  }
+  .gbuilder\:disabled\:cursor-not-allowed {
+    &:disabled {
+      cursor: not-allowed;
     }
   }
   .gbuilder\:disabled\:opacity-40 {

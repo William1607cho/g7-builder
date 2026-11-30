@@ -32,6 +32,7 @@ final class AdminLayoutGenerator
     use AdminEditMode;
     use AdminEditView;
     use AdminFieldKinds;
+    use AdminIconPicker;
     use AdminRepeatKinds;
     use AdminSectionTabs;
     use AdminTemplateList;
@@ -186,7 +187,7 @@ final class AdminLayoutGenerator
                 'saveErrors' => null,
                 'saveNotes' => [],
                 'showHistory' => false,
-                // 1d-1 순서 10: 아이콘 선택지 한 벌(아이콘 칸마다 되풀이하지 않는다)
+                // icon names, once (read by the icon fields and the icon dialog)
                 'gbIcons' => self::iconStateOptions(),
                 // 1d-2: 프리셋 칸(펼침·카드 목록 — 이름·설명·썸네일만)
                 'showPresets' => false,
@@ -267,6 +268,7 @@ final class AdminLayoutGenerator
                     null, ['bundles'], 'preset_named|template={{'.self::NAME.'}}|preset={{_global.gbuilderPreset?.name ?? \'\'}}', [$this->toDraftMode()]),
                 $this->bundleDeleteModal(),
                 $this->addBlockModal(),
+                $this->iconModal(),
                 // 0.8.0 step 3: direct save, copy to draft (AdminEditMode)
                 $this->directModal(),
                 $this->copyModal(),
@@ -723,7 +725,7 @@ final class AdminLayoutGenerator
                 $this->input('Textarea', ['rows' => 8, 'maxLength' => (int) ($field['max'] ?? 20000), 'spellCheck' => 'false'], "{{{$valueExpr} ?? ''}}", $update('$event.target.value'), $testid),
                 $this->text('P', self::C_MUTED, self::LANG.'html_hint'),
             ],
-            'icon' => [$this->div(self::C_INLINE, $this->iconControls($valueExpr, $update, $testid, (string) ($field['default'] ?? '')))],
+            'icon' => [$this->div(self::C_INLINE, $this->iconControls($scope, $valueExpr, $testid, (string) ($field['default'] ?? '')))],
             'boards' => $this->boardControls($valueExpr, $update, $testid),
             'link', 'image' => $this->urlControls($valueExpr, $update, $testid, $kind === 'image'),
             'list' => $this->listControls($scope, $name, $field, $valueExpr, $update, $testid),

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace G7BuilderDev;
 
-use Plugins\G7\Builder\Schema\IconSet;
-
 /**
  * 관리자 생성기 — 1d-1 칸 종류의 입력 부품(링크·이미지 주소·반복 항목). {@see AdminLayoutGenerator} 가 쓴다.
  *
@@ -73,7 +71,7 @@ trait AdminRepeatKinds
         foreach ($item as $sub => $subField) {
             $set = fn (string $value): string => $update("{$list}.map((x, k) => k === ii ? {...x, {$sub}: {$value}} : x)");
             $cells[] = $this->text('Span', self::C_MUTED, self::LANG."item.{$scope}.{$sub}");
-            array_push($cells, ...$this->itemControl($scope, (string) $sub, $subField, "it.{$sub}", $set, "{$testid}-{$sub}-{{ii + 1}}"));
+            array_push($cells, ...$this->itemControl($scope, (string) $sub, $subField, "it.{$sub}", $set, "{$testid}-{$sub}-{{ii + 1}}", $name));
         }
 
         $row = $this->div('gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-200 gbuilder:p-2 gbuilder:dark:border-gray-700', [
@@ -101,7 +99,7 @@ trait AdminRepeatKinds
      * @param  callable(string): string  $set
      * @return list<array<string, mixed>>
      */
-    private function itemControl(string $scope, string $sub, array $f, string $valueExpr, callable $set, string $testid): array
+    private function itemControl(string $scope, string $sub, array $f, string $valueExpr, callable $set, string $testid, string $list = ''): array
     {
         $kind = (string) ($f['kind'] ?? '');
 
@@ -116,43 +114,8 @@ trait AdminRepeatKinds
                 'props' => ['checked' => "{{{$valueExpr} === true}}", 'size' => 'sm', 'ariaLabel' => self::LANG."item.{$scope}.{$sub}", 'data-testid' => $testid],
                 'actions' => [$this->edit($set('$event.target.checked === true'), [], 'change')],
             ]],
-            'icon' => $this->iconControls($valueExpr, $set, $testid, (string) ($f['default'] ?? '')),
+            'icon' => $this->iconControls($scope, $valueExpr, $testid, (string) ($f['default'] ?? ''), $list),
             default => throw new \RuntimeException("알 수 없는 항목 칸 종류: {$scope}.{$sub} ({$kind})"),
         };
-    }
-
-    /**
-     * 아이콘 선택지 한 벌(1d-1 순서 10) — 화면 상태 `_local.gbIcons` 초기값. 아이콘 칸마다 같은 61개 목록을 되풀이해 적던 것을
-     * 한 곳으로 모은다(1c NEXT 「아이콘 선택지를 데이터 소스 하나로」). 이름이 곧 표시 글자라 번역이 없다.
-     *
-     * @return list<array{value: string, label: string}>
-     */
-    public static function iconStateOptions(): array
-    {
-        $options = [];
-
-        foreach (IconSet::names() as $name) {
-            $options[] = ['value' => $name, 'label' => $name];
-        }
-
-        return $options;
-    }
-
-    /**
-     * 아이콘 선택 상자의 선택지.
-     *
-     * - 필수 칸(1c 게시판 블록 6종): 화면 상태 한 벌을 읽는 식 `{{_local.gbIcons ?? []}}` — 표시 글자가 아이콘 이름이라 번역이 없다.
-     * - 기본값이 빈 값인 칸(1d-1 버튼·히어로·격자 항목): 맨 앞 「없음」 선택지가 번역 키(`$t:`)라 선택지를 그대로 적는다
-     *   (식 결과 안의 번역 키 처리는 확인하지 않았다 — 화면 글자가 바뀔 위험을 피한다).
-     *
-     * @return string|list<array{value: string, label: string}>
-     */
-    private function iconOptions(bool $optional): string|array
-    {
-        if (! $optional) {
-            return '{{_local.gbIcons ?? []}}';
-        }
-
-        return [['value' => '', 'label' => self::LANG.'none'], ...self::iconStateOptions()];
     }
 }
