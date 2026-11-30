@@ -37,8 +37,6 @@ final class PageEditor
      */
     public function draft(string $pageKey): array
     {
-        $published = null;
-
         foreach ([PageStore::STATUS_DRAFT, PageStore::STATUS_PUBLISHED] as $status) {
             $row = $this->store->find($pageKey, $status);
 
@@ -49,17 +47,14 @@ final class PageEditor
             $result = $this->sanitizer->sanitize($row['config']);
 
             if ($result->ok && $result->config !== null) {
-                if ($status === PageStore::STATUS_DRAFT) {
-                    $published = $this->publishedConfig($pageKey);
-                }
-
                 return [
                     'source' => $status,
                     'config' => $result->config,
                     'revision' => $status === PageStore::STATUS_PUBLISHED ? $row['revision'] : 0,
                     'updated_at' => $row['updated_at'] ?? null,
+                    // 0.8.0 step 3: base revision first, old drafts the old way ({@see DraftStatus})
                     'same_as_published' => $status === PageStore::STATUS_PUBLISHED
-                        || ($published !== null && self::sameConfig($result->config, $published)),
+                        || $this->status()->same($pageKey, $this->store->pair($pageKey)),
                 ];
             }
         }
@@ -159,19 +154,18 @@ final class PageEditor
     }
 
     /**
-     * @return array<string, mixed>|null
+     * 0.8.0 step 3: template list status — no full edit data per template ({@see DraftStatus::forList()}).
+     *
+     * @return array{source: string, same_as_published: bool}
      */
-    private function publishedConfig(string $pageKey): ?array
+    public function listStatus(string $pageKey): array
     {
-        $row = $this->store->find($pageKey, PageStore::STATUS_PUBLISHED);
+        return $this->status()->forList($pageKey);
+    }
 
-        if ($row === null) {
-            return null;
-        }
-
-        $result = $this->sanitizer->sanitize($row['config']);
-
-        return $result->ok ? $result->config : null;
+    private function status(): DraftStatus
+    {
+        return new DraftStatus($this->store, $this->sanitizer);
     }
 
     /**

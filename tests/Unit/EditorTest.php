@@ -116,8 +116,10 @@ final class G7bFakeRepo implements PageRepository
     public function pair(string $pageKey): array
     {
         $this->calls[] = 'pair';
+        $one = fn (string $s): ?array => isset($this->rows[$s]) ? ['revision' => (int) $this->rows[$s]['revision'], 'config' => (string) json_encode($this->rows[$s]['config'])] : null;
 
-        return ['draft' => null, 'published' => null];
+        // this fake keeps draft revision 0 (old rows): "same as published" takes the old sanitize-and-compare way
+        return ['draft' => $one('draft'), 'published' => $one('published')];
     }
 }
 

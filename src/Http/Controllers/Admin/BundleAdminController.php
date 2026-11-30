@@ -45,7 +45,8 @@ class BundleAdminController extends AdminBaseController
 
         foreach ($this->bundles->all() as $entry) {
             // 0.8.0: status wording needs to know whether a saved draft differs from the published layout
-            $entry = TemplateStatus::decorate($entry, $editor->draft($entry['key']), $homeLabel);
+            // 0.8.0 step 3: light check per template (base revision, stored strings — no sanitizing)
+            $entry = TemplateStatus::decorate($entry, $editor->listStatus($entry['key']), $homeLabel);
             $out[] = ['code' => PageKeys::code($entry['key'])] + ['published_at' => $presenter->siteTime($entry['published_at'])] + $entry;
         }
 
