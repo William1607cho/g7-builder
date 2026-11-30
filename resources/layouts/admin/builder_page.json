@@ -2063,7 +2063,7 @@
                "handler": "setState",
                "params": {
                 "target": "$parent._local",
-                "sections": null,
+                "sections": "{{result.data?.config?.sections ?? null}}",
                 "dirty": false,
                 "saveErrors": null
                }
@@ -3598,11 +3598,20 @@
        {
         "type": "basic",
         "name": "P",
-        "if": "{{_local.dirty === true}}",
+        "if": "{{_local.dirty === true && (_computed?.gbMode ?? 'draft') === 'draft'}}",
         "props": {
          "className": "gbuilder:text-sm gbuilder:text-amber-700 gbuilder:dark:text-amber-300"
         },
         "text": "$t:g7-builder.admin.dirty"
+       },
+       {
+        "type": "basic",
+        "name": "P",
+        "if": "{{_local.dirty === true && (_computed?.gbMode ?? 'draft') === 'direct'}}",
+        "props": {
+         "className": "gbuilder:text-sm gbuilder:text-amber-700 gbuilder:dark:text-amber-300"
+        },
+        "text": "$t:g7-builder.admin.dirty_direct"
        },
        {
         "type": "basic",

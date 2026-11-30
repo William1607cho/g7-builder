@@ -110,7 +110,8 @@ T::case('080c 바로 편집 저장 창 — 템플릿 이름·「방문자 화면
     T::same('{{($parent._local?.sections ?? pageDraft?.data?.config?.sections ?? [])}}', $call['params']['body']['config']['sections'] ?? null, '본문 = 부모 편집 섹션(없으면 받아 온 발행본)');
     $succ = $call['onSuccess'][0]['actions'] ?? [];
     T::same('$parent._local', $succ[0]['params']['target'] ?? null, '성공 → 부모 상태');
-    T::same([true, null, false], [array_key_exists('sections', $succ[0]['params'] ?? []), $succ[0]['params']['sections'] ?? null, $succ[0]['params']['dirty'] ?? null], '편집 비움');
+    // browser: filled from the save result (not emptied) so the open tab stays — see the next case
+    T::same(['{{result.data?.config?.sections ?? null}}', false], [$succ[0]['params']['sections'] ?? null, $succ[0]['params']['dirty'] ?? null], '저장 결과로 채움·편집 표시 끔');
     $refetch = array_column(array_column(array_filter($succ, static fn (array $a): bool => $a['handler'] === 'refetchDataSource'), 'params'), 'dataSourceId');
     T::same(['pageDraft', 'pageHistory', 'bundles'], $refetch, '편집 데이터·이력·목록(알약) 다시');
     $hw = g7b_em_one($m, 'gbuilder-admin-direct-hw-notice');
@@ -160,6 +161,20 @@ T::case('080c 프리셋 적용 — 초안으로(그대로) 뒤 초안 편집으�
     T::same('navigate', $last['handler'] ?? null, '마지막 = 주소 이동');
     T::same('draft', $last['params']['query']['mode'] ?? null, '초안 편집으로');
     T::same(AdminLayoutGenerator::PAGE, $last['params']['query']['template'] ?? null, '같은 템플릿');
+});
+
+T::case('080c 브라우저에서 찾은 것 — 편집 중 안내는 방식별, 이력 제목 5개, 바로 저장 뒤 저장 결과로 편집 섹션', function (): void {
+    $l = g7b_ts_layout();
+    $draft = g7b_ts_find($l, 'text', '$t:g7-builder.admin.dirty')[0] ?? [];
+    $direct = g7b_ts_find($l, 'text', '$t:g7-builder.admin.dirty_direct')[0] ?? [];
+    T::same('{{_local.dirty === true && '.G7B_EM_MODE." === 'draft'}}", $draft['if'] ?? null, '초안 편집: 「발행하려면 먼저 초안을 저장」');
+    T::same('{{_local.dirty === true && '.G7B_EM_MODE." === 'direct'}}", $direct['if'] ?? null, '바로 편집: 저장하면 바로 반영');
+    $root = dirname(__DIR__, 2);
+    $ko = json_decode((string) file_get_contents($root.'/resources/lang/ko.json'), true)['admin'] ?? [];
+    T::same('저장하지 않은 변경이 있습니다. 「저장」을 누르면 방문자 화면에 바로 반영됩니다.', $ko['dirty_direct'] ?? null, 'ko 바로 편집 안내');
+    T::same('이력(최근 5개)', $ko['history_title'] ?? null, 'ko 이력 제목');
+    $succ = g7b_em_one(g7b_em_modal('gbuilder_direct_modal'), 'gbuilder_direct_modal-confirm')['actions'][0]['onSuccess'][0]['actions'] ?? [];
+    T::same('{{result.data?.config?.sections ?? null}}', $succ[0]['params']['sections'] ?? null, '저장 결과 구성으로 바로 채움(탭 유지 — 초안 저장과 같음)');
 });
 
 T::case('080c 문구 — ko·en', function (): void {

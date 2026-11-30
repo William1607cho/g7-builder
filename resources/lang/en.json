@@ -76,6 +76,7 @@
             "empty": "No layout yet. Add a section."
         },
         "dirty": "You have unsaved changes. Save the draft before publishing.",
+        "dirty_direct": "You have unsaved changes. \"Save\" shows them to visitors right away.",
         "errors_title": "Not saved — fix the positions below.",
         "sections": "Sections",
         "section": "Section",
@@ -332,7 +333,7 @@
                 "icon_pos": {"before": "Before label", "after": "After label"}
             }
         },
-        "history_title": "Publish history (latest 10)",
+        "history_title": "History (latest 5)",
         "history_empty": "No history.",
         "revision": "Rev.",
         "editor_id": "Editor",

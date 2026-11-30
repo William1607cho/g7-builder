@@ -137,7 +137,8 @@ trait AdminEditMode
     private function directModal(): array
     {
         return $this->confirmModal('gbuilder_direct_modal', 'direct', 'PUT', self::API.'/published', 'direct_saved', self::C_BTN_PRIMARY,
-            ['sections' => null, 'dirty' => false, 'saveErrors' => null],
+            // the saved layout fills the edit state at once (like "Save draft") — the open tab stays in range
+            ['sections' => '{{result.data?.config?.sections ?? null}}', 'dirty' => false, 'saveErrors' => null],
             ['config' => ['_meta' => ['version' => 1], 'sections' => '{{'.self::PARENT_S.'}}']],
             $this->homeWidgetsNotice('gbuilder-admin-direct-hw-notice'), ['bundles'], 'direct_named|name={{'.self::NAME.'}}');
     }

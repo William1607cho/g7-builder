@@ -335,7 +335,9 @@ final class AdminLayoutGenerator
         // missing, null and empty lists all count as zero sections.
         $lines[] = $this->text('P', self::C_MUTED, self::LANG.'source.empty', '{{('.self::S.'?.length ?? 0) === 0}}');
 
-        $lines[] = $this->text('P', self::C_WARN, self::LANG.'dirty', '{{_local.dirty === true}}');
+        // 0.8.0 step 3: the unsaved-changes line follows the edit mode
+        $lines[] = $this->text('P', self::C_WARN, self::LANG.'dirty', '{{_local.dirty === true && '.self::MODE." === 'draft'}}");
+        $lines[] = $this->text('P', self::C_WARN, self::LANG.'dirty_direct', '{{_local.dirty === true && '.self::MODE." === 'direct'}}");
         $lines[] = $this->directNotice();
 
         return $this->div('gbuilder:flex gbuilder:flex-col gbuilder:gap-1', $lines, ['data-testid' => 'gbuilder-admin-status']);
