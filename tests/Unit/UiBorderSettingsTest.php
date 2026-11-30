@@ -68,4 +68,5 @@ T::case('관리자 — 배경색 아래 「블록 테두리」 묶음, 색 없�
         T::same(false, str_contains((string) json_encode($sel['actions'] ?? []), 'border_color'), $name.' — 값은 지우지 않음');
     }
     T::same(null, g7b_ts_node($l, 'gbuilder-admin-f-section-padding')[0]['props']['disabled'] ?? null, '다른 칸은 그대로');
+    T::true(str_contains((string) (g7b_ts_node($l, 'gbuilder-admin-section-border-group')[0]['props']['className'] ?? ''), 'gbuilder:col-span-full'), '묶음 제목은 한 줄 전체(배경색 아래)');
 });

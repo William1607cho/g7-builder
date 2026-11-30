@@ -593,7 +593,8 @@ final class AdminLayoutGenerator
         foreach (SectionSettings::fields() as $name => $field) {
             if ($name === 'border_color') {
                 // "Block border" group under the background colour
-                $group = $this->text('P', self::C_H3.' gbuilder:text-sm', self::LANG.'section_border_group');
+                // the whole form row, so the group starts under the background colour (two-column form)
+                $group = $this->text('P', self::C_H3.' gbuilder:col-span-full gbuilder:text-sm', self::LANG.'section_border_group');
                 $group['props']['data-testid'] = 'gbuilder-admin-section-border-group';
                 $fields[] = $group;
             }

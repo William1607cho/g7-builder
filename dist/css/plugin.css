@@ -124,6 +124,9 @@
   .gbuilder\:\[grid-column\:var\(--gbuilder-sk-c\)\/span_var\(--gbuilder-sk-s\)\] {
     grid-column: var(--gbuilder-sk-c)/span var(--gbuilder-sk-s);
   }
+  .gbuilder\:col-span-full {
+    grid-column: 1 / -1;
+  }
   .gbuilder\:col-start-2 {
     grid-column-start: 2;
   }

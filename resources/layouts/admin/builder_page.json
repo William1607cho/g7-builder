@@ -6583,7 +6583,7 @@
           "type": "basic",
           "name": "P",
           "props": {
-           "className": "gbuilder:text-lg gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100 gbuilder:text-sm",
+           "className": "gbuilder:text-lg gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100 gbuilder:col-span-full gbuilder:text-sm",
            "data-testid": "gbuilder-admin-section-border-group"
           },
           "text": "$t:g7-builder.admin.section_border_group"
