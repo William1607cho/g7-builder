@@ -92,7 +92,8 @@ T::case('080b 탭 — 옮겨 가기: 탭·목록 줄 누르기, 섹션 추가는
     $add = g7b_uc_one('gbuilder-admin-add-section');
     $seq = $add['actions'][0] ?? [];
     T::same('sequence', $seq['handler'] ?? null, '추가 = 차례 실행');
-    T::same(['setState', 'navigate'], array_column($seq['actions'] ?? [], 'handler'), '섹션 더함 → 새 탭');
+    // 0.8.0 step 3: + scroll the new tab into view (UiAddBlockModalTest)
+    T::same(['setState', 'navigate', 'g7-builder.reveal'], array_column($seq['actions'] ?? [], 'handler'), '섹션 더함 → 새 탭 → 보이게');
     T::same(true, $seq['actions'][0]['params']['dirty'] ?? null, '편집 표시');
     T::same('', $seq['actions'][0]['params']['gbTabSec'] ?? null, '새 섹션은 번호로');
     T::same('{{String((_local.sections ?? pageDraft?.data?.config?.sections ?? []).length)}}', $seq['actions'][1]['params']['query']['tab'] ?? null, '새 탭 = 늘어난 섹션 수(차례 실행은 바뀐 상태를 읽음)');

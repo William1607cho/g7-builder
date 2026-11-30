@@ -187,7 +187,7 @@ T::case('080a 확인 창 — 발행·프리셋·삭제에 템플릿 이름, 삭�
     T::true(str_contains($json, '$t:g7-builder.admin.modal.preset_named|template={{'.AdminLayoutGenerator::NAME.'}}|preset={{_global.gbuilderPreset?.name ?? \'\'}}'), '프리셋');
     T::true(str_contains($json, "\$t:g7-builder.admin.modal.bundle_delete_named|name={{_global.gbuilderDelete?.label ?? ''}}"), '삭제');
     T::same(1, substr_count($json, '"text":"$t:g7-builder.admin.modal.delete_only"'), '삭제 단추 하나');
-    T::same(5, substr_count($json, '"name":"Modal"'), '모달 5개(엔진 모달)');
+    T::same(6, substr_count($json, '"name":"Modal"'), '모달 6개(엔진 모달 — 0.8.0 step 3 블록 추가 창 더함)');
     T::same(0, preg_match('/\b(window\.)?(confirm|alert)\(/', $json), '브라우저 confirm·alert 0');
 });
 

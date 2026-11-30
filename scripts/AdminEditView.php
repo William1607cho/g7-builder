@@ -181,4 +181,21 @@ trait AdminEditView
 
         return ['type' => $node['type'], 'name' => $node['name'], 'if' => '{{'.$cond.'}}'] + $node;
     }
+
+    /**
+     * 0.8.0 step 3: publishing home while another plugin that draws home (g7-home-widgets) is active — one warning
+     * line in the dialog; it does not block. Judged only from the active plugin list; an unknown list shows nothing.
+     *
+     * @return array<string, mixed>
+     */
+    private function homeWidgetsNotice(): array
+    {
+        return [
+            'type' => 'basic',
+            'name' => 'P',
+            'if' => '{{'.self::KEY." === 'home' && (_global.activePlugins?.includes('g7-home-widgets') ?? false)}}",
+            'props' => ['className' => self::C_WARN, 'role' => 'note', 'data-testid' => 'gbuilder-admin-publish-hw-notice'],
+            'text' => self::LANG.'modal.home_widgets_notice',
+        ];
+    }
 }

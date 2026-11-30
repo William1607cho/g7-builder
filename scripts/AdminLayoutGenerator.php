@@ -61,7 +61,7 @@ final class AdminLayoutGenerator
     private const C_ICON_PREVIEW = 'gbuilder:size-5 gbuilder:shrink-0 gbuilder:text-gray-700 gbuilder:dark:text-gray-200';
 
     /** 이 화면이 쓰는 엔진 핸들러(코어 기본 핸들러만 — 확장 핸들러는 0) */
-    public const ALLOWED_HANDLERS = ['setState', 'apiCall', 'openModal', 'closeModal', 'refetchDataSource', 'toast', 'sequence', 'showErrorPage', 'navigate', 'g7-builder.copyCode'];
+    public const ALLOWED_HANDLERS = ['setState', 'apiCall', 'openModal', 'closeModal', 'refetchDataSource', 'toast', 'sequence', 'showErrorPage', 'navigate', 'g7-builder.copyCode', 'g7-builder.reveal'];
 
     private const S = '(_local.sections ?? pageDraft?.data?.config?.sections ?? [])';
 
@@ -245,8 +245,9 @@ final class AdminLayoutGenerator
             ],
             'modals' => [
                 // 0.8.0: the publish dialog names the template ("‘<name>’ 템플릿을 발행합니다…") and refetches the list (status)
+                // 0.8.0 step 3: home + another plugin that draws home is active → one warning line (does not block)
                 $this->confirmModal('gbuilder_publish_modal', 'publish', 'POST', self::API.'/publish', 'published', self::C_BTN_PRIMARY, ['sections' => null],
-                    null, null, ['bundles'], 'publish_named|name={{'.self::NAME.'}}'),
+                    null, $this->homeWidgetsNotice(), ['bundles'], 'publish_named|name={{'.self::NAME.'}}'),
                 // 0.8.0 step 2: draft changes refetch the list too (status pills)
                 // the open tab keeps its section id: if the reloaded sections differ there, the computed tab is the layout tab
                 $this->confirmModal('gbuilder_discard_modal', 'discard', 'DELETE', self::API.'/draft', 'discarded', self::C_BTN_DANGER, ['sections' => null, 'dirty' => false, 'saveErrors' => null],
@@ -260,6 +261,7 @@ final class AdminLayoutGenerator
                     ['preset' => '{{_global.gbuilderPreset?.id ?? \'\'}}'],
                     null, ['bundles'], 'preset_named|template={{'.self::NAME.'}}|preset={{_global.gbuilderPreset?.name ?? \'\'}}'),
                 $this->bundleDeleteModal(),
+                $this->addBlockModal(),
             ],
             'slots' => [
                 'content' => [$this->page()],
@@ -537,6 +539,8 @@ final class AdminLayoutGenerator
                     // a sequence step reads the state the previous step set: the new length = the new section's number
                     ['handler' => 'setState', 'params' => ['target' => 'local', 'sections' => "{{[...{$s}, {$newSection}]}}", 'dirty' => true, 'gbTabSec' => '']],
                     $this->go(['template' => '{{'.self::KEY.'}}', 'view' => 'edit', 'tab' => "{{String({$s}.length)}}"], self::NO_REFETCH),
+                    // 0.8.0 step 3: the new tab scrolls into view in the tab bar (focus stays)
+                    ['handler' => 'g7-builder.reveal', 'params' => ['testid' => "gbuilder-admin-tab-{{{$s}.length}}", 'focus' => false]],
                 ],
             ]], ['data-testid' => 'gbuilder-admin-add-section', 'disabled' => "{{{$s}.length >= ".PageSanitizer::MAX_SECTIONS.'}}']),
         ], ['data-testid' => 'gbuilder-admin-section-list'], '{{'.self::TAB.' === -1}}');
@@ -590,9 +594,8 @@ final class AdminLayoutGenerator
             ]),
             $this->blockList(),
             $this->text('P', self::C_MUTED, self::LANG.'no_blocks', '{{(col.blocks?.length ?? 0) === 0}}'),
-            // 0.8.0 step 2: icon grid (AdminBlockGrid)
-            $this->text('H4', self::C_LABEL, self::LANG.'add_block'),
-            $this->addBlockGrid(),
+            // 0.8.0 step 3: one "+ add block" box opens the icon grid dialog (AdminBlockGrid)
+            $this->addBlockBox(),
         ], ['data-testid' => 'gbuilder-admin-col-{{ci + 1}}']);
         $column['iteration'] = ['source' => "{{{$sect}.columns ?? []}}", 'item_var' => 'col', 'index_var' => 'ci'];
 

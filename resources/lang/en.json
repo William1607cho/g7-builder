@@ -341,7 +341,10 @@
             "bundle_delete_title": "Delete template",
             "bundle_delete_confirm": "Delete this template's draft, published layout and history? This cannot be undone. Pages that use this template will show nothing in its place.",
             "cancel": "Cancel",
-            "confirm": "Confirm"
+            "confirm": "Confirm",
+            "close": "Close",
+            "add_block_title": "Add a block to section {{section}} · column {{column}}",
+            "home_widgets_notice": "Another plugin (home screen settings) is drawing the home page, so visitors may not see this."
         },
         "messages": {
             "saved": "Draft saved.",

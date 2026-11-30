@@ -46,10 +46,11 @@ T::case('080b 블록 아이콘·묶음 — 12종 모두 아이콘 하나·묶음
     T::same($sorted, $all, '모든 블록이 정확히 한 묶음에');
 });
 
-T::case('080b 블록 추가 격자 — 열마다 묶음별 아이콘 단추(아이콘 위·이름 아래), 옛 선택 상자 없음', function (): void {
+// 0.8.0 step 3: the grid moved into the add-block dialog (one grid; tile test ids no longer carry the column)
+T::case('080b 블록 추가 격자 — 묶음별 아이콘 단추(아이콘 위·이름 아래), 옛 선택 상자 없음', function (): void {
     $json = g7b_ts_json();
     T::same(0, substr_count($json, 'admin.add_block_placeholder'), '옛 선택 상자 자리표시 없음');
-    $area = g7b_uc_one('gbuilder-admin-add-block-{{ci + 1}}');
+    $area = g7b_uc_one('gbuilder-admin-add-block-grid');
     T::same('Div', $area['name'] ?? null, '격자 감싸개');
     $groups = $area['children'] ?? [];
     T::same(4, count($groups), '묶음 4');
@@ -60,7 +61,7 @@ T::case('080b 블록 추가 격자 — 열마다 묶음별 아이콘 단추(아�
         T::same('$t:g7-builder.admin.block_group.'.$g, $grp['children'][0]['text'] ?? null, $g.' 묶음 이름(보임)');
     }
     foreach (AdminLayoutGenerator::BLOCK_ICONS as $type => $icon) {
-        $tile = g7b_uc_one('gbuilder-admin-add-'.$type.'-{{ci + 1}}');
+        $tile = g7b_uc_one('gbuilder-admin-add-'.$type);
         T::same('Button', $tile['name'] ?? null, $type.' 단추(키보드 초점·Enter)');
         T::true(str_contains((string) ($tile['props']['className'] ?? ''), 'gbuilder:flex-col'), $type.' 아이콘 위·이름 아래');
         T::true(str_contains((string) ($tile['props']['className'] ?? ''), 'gbuilder:focus-visible:ring-2'), $type.' 초점 표시');
@@ -69,8 +70,9 @@ T::case('080b 블록 추가 격자 — 열마다 묶음별 아이콘 단추(아�
         T::same('$t:g7-builder.admin.block_type.'.$type, $tile['children'][1]['text'] ?? null, $type.' 블록 이름');
         // browser: "HTML 직접 입력" broke inside a word — Korean names wrap between words
         T::true(str_contains((string) ($tile['children'][1]['props']['className'] ?? ''), 'gbuilder:break-keep'), $type.' 이름은 낱말 단위 줄바꿈');
-        $act = $tile['actions'][0] ?? [];
-        T::same(['click', 'setState', true], [$act['type'] ?? null, $act['handler'] ?? null, $act['params']['dirty'] ?? null], $type.' 누르면 열 끝에 더함·편집 표시');
+        // 0.8.0 step 3: a sequence (add → close dialog → focus) — the add step is checked in UiAddBlockModalTest
+        $act = $tile['actions'][0]['actions'][0] ?? [];
+        T::same(['setState', true], [$act['handler'] ?? null, $act['params']['dirty'] ?? null], $type.' 누르면 열 끝에 더함·편집 표시');
         T::true(str_contains((string) ($act['params']['sections'] ?? ''), "type: '{$type}'"), $type.' 종류');
     }
 });

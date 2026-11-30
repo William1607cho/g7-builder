@@ -1,5 +1,6 @@
 /*
- * g7-builder 화면 스크립트 — 아이콘 확장 컴포넌트 `g7-builder.Icon` 과 관리자 「코드 복사」 핸들러 `g7-builder.copyCode` 를 등록한다.
+ * g7-builder 화면 스크립트 — 아이콘 확장 컴포넌트 `g7-builder.Icon` 과 관리자 핸들러 `g7-builder.copyCode`(코드 복사)·
+ * `g7-builder.reveal`(새 블록·새 탭으로 초점·스크롤)을 등록한다.
  *
  * - 엔진 7.2.0 확장 컴포넌트 자가 등록(`G7Core.getComponentRegistry().registerExtensionComponent`, 코어 번들 hello_module 선례).
  *   등록은 첫 렌더보다 먼저 끝난다(코어가 확장 번들 로드를 초기 라우트 처리 전에 기다린다).
@@ -149,6 +150,54 @@
         });
     }
 
+    /*
+     * 0.8.0 step 3: admin "show this" handler `g7-builder.reveal` — scrolls the element with `params.testid` into view
+     * and, when `params.focus` is true, moves keyboard focus to it (a non-focusable card gets tabindex -1 first).
+     * Only builder admin test ids are accepted. The element may appear a few frames later (state → render), so it waits
+     * up to ~30 frames; not found resolves false (nothing else happens). No network, no state writes.
+     */
+    var REVEAL_RULE = /^gbuilder-admin-[a-z0-9-]{1,80}$/;
+
+    function reveal(action) {
+        var params = action && action.params ? action.params : {};
+        var id = params.testid;
+
+        if (typeof id !== 'string' || !REVEAL_RULE.test(id)) {
+            return Promise.resolve(false);
+        }
+
+        return new Promise(function (resolve) {
+            var frames = 0;
+
+            function attempt() {
+                var el = document.querySelector('[data-testid="' + id + '"]');
+
+                if (!el) {
+                    if (++frames > 30) {
+                        resolve(false);
+                    } else {
+                        window.requestAnimationFrame(attempt);
+                    }
+
+                    return;
+                }
+
+                el.scrollIntoView({ block: params.focus === true ? 'center' : 'nearest', inline: 'nearest' });
+
+                if (params.focus === true) {
+                    if (el.tabIndex < 0 && !el.hasAttribute('tabindex')) {
+                        el.setAttribute('tabindex', '-1');
+                    }
+                    el.focus({ preventScroll: true });
+                }
+
+                resolve(true);
+            }
+
+            attempt();
+        });
+    }
+
     function registerHandler() {
         var core = window.G7Core;
         var dispatcher = core && core.getActionDispatcher ? core.getActionDispatcher() : null;
@@ -158,6 +207,7 @@
         }
 
         dispatcher.registerHandler(ID + '.copyCode', copyCode, { category: 'plugin', source: ID });
+        dispatcher.registerHandler(ID + '.reveal', reveal, { category: 'plugin', source: ID });
 
         return true;
     }

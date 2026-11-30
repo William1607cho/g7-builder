@@ -56,11 +56,13 @@ T::case('관리자 다듬기 — 생성 화면(안내 문구·종류 선택형 �
     }
 
     T::same($textFields, substr_count($json, '"text":"$t:g7-builder.admin.text_hint"'), '텍스트 칸마다 「글자만 저장됩니다」 안내');
-    // 0.8.0 step 2: the select box became an icon grid — one grid per column, one tile per registered type (UiIconGridTest)
-    T::same(1, substr_count($json, '"data-testid":"gbuilder-admin-add-block-{{ci + 1}}"'), '블록 추가는 열마다 격자 하나');
-    T::same(1, substr_count($json, '"data-testid":"gbuilder-admin-add-text-{{ci + 1}}"'), '텍스트 칸(타일) 하나');
+    // 0.8.0 step 2: the select box became an icon grid, one tile per registered type (UiIconGridTest)
+    // 0.8.0 step 3: one grid in the add-block dialog, opened by a "+" box per column (UiAddBlockModalTest)
+    T::same(1, substr_count($json, '"data-testid":"gbuilder-admin-add-block-grid"'), '블록 추가 격자는 모달에 하나');
+    T::same(1, substr_count($json, '"data-testid":"gbuilder-admin-add-box-{{ci + 1}}"'), '열마다 「+」 박스 하나');
+    T::same(1, substr_count($json, '"data-testid":"gbuilder-admin-add-text"'), '텍스트 칸(타일) 하나');
     T::same(0, substr_count($json, '"label":"$t:g7-builder.admin.block_type.'), '옛 선택지 없음');
-    T::same(count(BlockRegistry::defaults()->names()), substr_count($json, '"data-testid":"gbuilder-admin-add-') - 2, '타일 = 등록 종류 수(격자·섹션 추가 단추 빼고)');
+    T::same(count(BlockRegistry::defaults()->names()), substr_count($json, '"data-testid":"gbuilder-admin-add-') - 4, '타일 = 등록 종류 수(격자·「+」 박스·닫기·섹션 추가 단추 빼고)');
     // 1d-1: 랜딩 블록이 뒤에 붙는다 — 1c 7종(텍스트 + 흡수 6)은 그대로·같은 순서
     T::same(['text', 'recent', 'popular', 'ticker', 'html', 'gallery', 'webzine'], array_slice(BlockRegistry::defaults()->names(), 0, 7), '1c 블록 7종 그대로(순서)');
     // 0.8.0 step 2: "same as published" became the green status pill in the edit header
