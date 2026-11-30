@@ -123,7 +123,7 @@ final class AdminLayoutGenerator
     private const C_GRID_FORM_M = 'gbuilder:grid gbuilder:grid-cols-1 gbuilder:gap-3';
 
     /** Section list row label (layout tab): "섹션 N" and the column count stay, the first block title is cut */
-    private const C_SEC_ROW_LABEL = 'gbuilder:flex gbuilder:min-w-0 gbuilder:flex-1 gbuilder:items-center gbuilder:gap-1 gbuilder:text-left gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:text-gray-100';
+    private const C_SEC_ROW_LABEL = 'gbuilder:flex gbuilder:min-w-0 gbuilder:flex-1 gbuilder:items-center gbuilder:justify-start gbuilder:gap-1 gbuilder:text-left gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:text-gray-100';
 
     private const C_COLS = 'gbuilder:grid gbuilder:grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gbuilder:gap-4';
 

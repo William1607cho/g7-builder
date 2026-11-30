@@ -2834,7 +2834,7 @@
            "name": "Button",
            "props": {
             "type": "button",
-            "className": "gbuilder:flex gbuilder:min-w-0 gbuilder:flex-1 gbuilder:items-center gbuilder:gap-1 gbuilder:text-left gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:text-gray-100",
+            "className": "gbuilder:flex gbuilder:min-w-0 gbuilder:flex-1 gbuilder:items-center gbuilder:justify-start gbuilder:gap-1 gbuilder:text-left gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:text-gray-100",
             "data-testid": "gbuilder-admin-sec-{{si + 1}}"
            },
            "actions": [
@@ -9299,6 +9299,9 @@
                    {
                     "type": "basic",
                     "name": "Span",
+                    "props": {
+                     "className": "gbuilder:break-keep"
+                    },
                     "text": "$t:g7-builder.admin.block_type.text"
                    }
                   ]
@@ -9334,6 +9337,9 @@
                    {
                     "type": "basic",
                     "name": "Span",
+                    "props": {
+                     "className": "gbuilder:break-keep"
+                    },
                     "text": "$t:g7-builder.admin.block_type.html"
                    }
                   ]
@@ -9397,6 +9403,9 @@
                    {
                     "type": "basic",
                     "name": "Span",
+                    "props": {
+                     "className": "gbuilder:break-keep"
+                    },
                     "text": "$t:g7-builder.admin.block_type.recent"
                    }
                   ]
@@ -9432,6 +9441,9 @@
                    {
                     "type": "basic",
                     "name": "Span",
+                    "props": {
+                     "className": "gbuilder:break-keep"
+                    },
                     "text": "$t:g7-builder.admin.block_type.popular"
                    }
                   ]
@@ -9467,6 +9479,9 @@
                    {
                     "type": "basic",
                     "name": "Span",
+                    "props": {
+                     "className": "gbuilder:break-keep"
+                    },
                     "text": "$t:g7-builder.admin.block_type.ticker"
                    }
                   ]
@@ -9502,6 +9517,9 @@
                    {
                     "type": "basic",
                     "name": "Span",
+                    "props": {
+                     "className": "gbuilder:break-keep"
+                    },
                     "text": "$t:g7-builder.admin.block_type.gallery"
                    }
                   ]
@@ -9537,6 +9555,9 @@
                    {
                     "type": "basic",
                     "name": "Span",
+                    "props": {
+                     "className": "gbuilder:break-keep"
+                    },
                     "text": "$t:g7-builder.admin.block_type.webzine"
                    }
                   ]
@@ -9600,6 +9621,9 @@
                    {
                     "type": "basic",
                     "name": "Span",
+                    "props": {
+                     "className": "gbuilder:break-keep"
+                    },
                     "text": "$t:g7-builder.admin.block_type.image"
                    }
                   ]
@@ -9635,6 +9659,9 @@
                    {
                     "type": "basic",
                     "name": "Span",
+                    "props": {
+                     "className": "gbuilder:break-keep"
+                    },
                     "text": "$t:g7-builder.admin.block_type.hero"
                    }
                   ]
@@ -9698,6 +9725,9 @@
                    {
                     "type": "basic",
                     "name": "Span",
+                    "props": {
+                     "className": "gbuilder:break-keep"
+                    },
                     "text": "$t:g7-builder.admin.block_type.spacer"
                    }
                   ]
@@ -9733,6 +9763,9 @@
                    {
                     "type": "basic",
                     "name": "Span",
+                    "props": {
+                     "className": "gbuilder:break-keep"
+                    },
                     "text": "$t:g7-builder.admin.block_type.grid"
                    }
                   ]
@@ -9768,6 +9801,9 @@
                    {
                     "type": "basic",
                     "name": "Span",
+                    "props": {
+                     "className": "gbuilder:break-keep"
+                    },
                     "text": "$t:g7-builder.admin.block_type.button"
                    }
                   ]

@@ -67,6 +67,8 @@ T::case('080b 블록 추가 격자 — 열마다 묶음별 아이콘 단추(아�
         T::same(['g7-builder.Icon', 'Span'], array_column($tile['children'] ?? [], 'name'), $type.' 아이콘 + 이름');
         T::same($icon, $tile['children'][0]['props']['name'] ?? null, $type.' 아이콘 이름');
         T::same('$t:g7-builder.admin.block_type.'.$type, $tile['children'][1]['text'] ?? null, $type.' 블록 이름');
+        // browser: "HTML 직접 입력" broke inside a word — Korean names wrap between words
+        T::true(str_contains((string) ($tile['children'][1]['props']['className'] ?? ''), 'gbuilder:break-keep'), $type.' 이름은 낱말 단위 줄바꿈');
         $act = $tile['actions'][0] ?? [];
         T::same(['click', 'setState', true], [$act['type'] ?? null, $act['handler'] ?? null, $act['params']['dirty'] ?? null], $type.' 누르면 열 끝에 더함·편집 표시');
         T::true(str_contains((string) ($act['params']['sections'] ?? ''), "type: '{$type}'"), $type.' 종류');

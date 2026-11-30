@@ -84,6 +84,8 @@ T::case('080b 탭 — 옮겨 가기: 탭·목록 줄 누르기, 섹션 추가는
         T::true(in_array($n['params']['query']['tab'], ['layout', '{{String(si + 1)}}', '{{String((_local.sections ?? pageDraft?.data?.config?.sections ?? []).length)}}'], true), '탭 값 출처: '.$n['params']['query']['tab']);
     }
     $row = g7b_uc_one('gbuilder-admin-sec-{{si + 1}}');
+    // browser: the core button centres its content — the row name starts at the left (the front is never cut)
+    T::true(str_contains((string) ($row['props']['className'] ?? ''), 'gbuilder:justify-start'), '목록 줄 이름은 왼쪽부터');
     $act = $row['actions'][0] ?? [];
     T::same(['setState', 'navigate'], array_column($act['actions'] ?? [], 'handler'), '목록 줄 → 그 섹션 탭');
     T::same('{{sec.id}}', $act['actions'][0]['params']['gbTabSec'] ?? null, '연 섹션 id 기억');

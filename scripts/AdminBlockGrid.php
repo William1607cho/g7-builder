@@ -85,7 +85,8 @@ trait AdminBlockGrid
             'actions' => [$this->edit($this->mapColumn("{...c, blocks: [...(c.blocks ?? []), {$new}]}"))],
             'children' => [
                 ['type' => 'composite', 'name' => 'g7-builder.Icon', 'props' => ['name' => self::BLOCK_ICONS[$type], 'className' => self::C_TILE_ICON]],
-                $this->text('Span', '', self::LANG.'block_type.'.$type),
+                // Korean names wrap between words ("HTML 직접 입력" broke inside a word)
+                $this->text('Span', 'gbuilder:break-keep', self::LANG.'block_type.'.$type),
             ],
         ];
     }
