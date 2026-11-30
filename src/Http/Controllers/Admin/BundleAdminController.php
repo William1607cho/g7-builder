@@ -12,6 +12,7 @@ use Plugins\G7\Builder\Support\BundleLabel;
 use Plugins\G7\Builder\Support\HistoryPresenter;
 use Plugins\G7\Builder\Support\PageEditor;
 use Plugins\G7\Builder\Support\PageKeys;
+use Plugins\G7\Builder\Support\PageLinks;
 use Plugins\G7\Builder\Support\PreviewGate;
 use Plugins\G7\Builder\Support\RenameGuard;
 use Plugins\G7\Builder\Support\SafeLog;
@@ -116,10 +117,20 @@ class BundleAdminController extends AdminBaseController
         return ResponseHelper::success('messages.label_saved', ['key' => $page, 'label' => $label], domain: self::DOMAIN);
     }
 
-    public function destroy(string $page, BundleDeleter $deleter): JsonResponse
+    /**
+     * `?codes=1`: "remove the codes too" — unlink the pages first (through the core page save); the pages that could
+     * not be unlinked are listed by title in `codes_left`, and the template is deleted anyway.
+     */
+    public function destroy(Request $request, string $page, BundleDeleter $deleter, PageLinks $links): JsonResponse
     {
+        if (! PageKeys::isEmbed($page) || ! $this->bundles->exists($page)) {
+            return ResponseHelper::error('messages.bundle_not_found', 404, domain: self::DOMAIN);
+        }
+
+        $left = $request->query('codes') === '1' ? $links->unlinkAll($page)['failed'] : [];
+
         try {
-            $deleted = PageKeys::isEmbed($page) ? $deleter->delete($page) : null;
+            $deleted = $deleter->delete($page);
         } catch (Throwable $e) {
             return $this->writeFailed('bundle delete failed', $e);
         }
@@ -128,7 +139,7 @@ class BundleAdminController extends AdminBaseController
             return ResponseHelper::error('messages.bundle_not_found', 404, domain: self::DOMAIN);
         }
 
-        return ResponseHelper::success('messages.bundle_deleted', ['key' => $page, 'deleted' => $deleted], domain: self::DOMAIN);
+        return ResponseHelper::success('messages.bundle_deleted', ['key' => $page, 'deleted' => $deleted, 'codes_left' => array_column($left, 'title')], domain: self::DOMAIN);
     }
 
     /** DB 예외 — 로그는 클래스 이름·코드·사유 키만(SQL·바인딩 값 없음), 응답은 사유 키 문구만 */

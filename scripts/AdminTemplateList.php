@@ -156,6 +156,7 @@ trait AdminTemplateList
                 'props' => ['className' => self::C_WARN, 'role' => 'status', 'data-testid' => 'gbuilder-admin-list-failed'],
                 'text' => self::LANG.'list_failed',
             ],
+            $this->orphanNotice(),
             $this->div(self::C_BOX_GRID, [$this->templateBox(), $this->addBox()], ['data-testid' => 'gbuilder-admin-boxes']),
             $this->bundleCreate(),
         ], ['data-testid' => 'gbuilder-admin-list'], '{{!'.self::EDITING.'}}');
@@ -193,7 +194,7 @@ trait AdminTemplateList
                     ],
                     $this->statusPills('b', ['data-testid' => 'gbuilder-admin-box-status-{{b.key}}']),
                     ['type' => 'basic', 'name' => 'Span', 'props' => ['className' => self::C_THUMB_SLOT, 'aria-hidden' => 'true', 'data-testid' => 'gbuilder-admin-box-thumb-{{b.key}}']],
-                    ['type' => 'basic', 'name' => 'Span', 'props' => ['className' => self::C_LINKS_SLOT, 'aria-hidden' => 'true', 'data-testid' => 'gbuilder-admin-box-links-{{b.key}}']],
+                    $this->boxLinks(),
                 ],
             ],
             $this->div(self::C_BOX_ACTIONS, [

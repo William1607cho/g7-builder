@@ -43,6 +43,7 @@
     --gbuilder-color-white: #fff;
     --gbuilder-spacing: 0.25rem;
     --gbuilder-container-sm: 24rem;
+    --gbuilder-container-md: 28rem;
     --gbuilder-container-xl: 36rem;
     --gbuilder-container-2xl: 42rem;
     --gbuilder-container-3xl: 48rem;
@@ -287,6 +288,9 @@
   .gbuilder\:w-36 {
     width: calc(var(--gbuilder-spacing) * 36);
   }
+  .gbuilder\:w-auto {
+    width: auto;
+  }
   .gbuilder\:w-full {
     width: 100%;
   }
@@ -301,6 +305,9 @@
   }
   .gbuilder\:max-w-full {
     max-width: 100%;
+  }
+  .gbuilder\:max-w-md {
+    max-width: var(--gbuilder-container-md);
   }
   .gbuilder\:max-w-sm {
     max-width: var(--gbuilder-container-sm);

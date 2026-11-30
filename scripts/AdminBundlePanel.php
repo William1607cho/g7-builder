@@ -116,28 +116,47 @@ trait AdminBundlePanel
                 $this->div('gbuilder:flex gbuilder:flex-col gbuilder:gap-4', [
                     $this->text('P', 'gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:text-gray-100', self::LANG."modal.bundle_delete_named|name={{_global.gbuilderDelete?.label ?? ''}}"),
                     $this->text('P', self::C_MUTED, "{{_global.gbuilderDelete?.key ?? ''}}"),
-                    $this->div('gbuilder:flex gbuilder:justify-end gbuilder:gap-2', [
+                    $this->text('P', self::C_MUTED, self::LANG.'modal.delete_codes_hint'),
+                    $this->div('gbuilder:flex gbuilder:flex-wrap gbuilder:justify-end gbuilder:gap-2', [
                         $this->button(self::C_BTN, self::LANG.'modal.cancel', [['type' => 'click', 'handler' => 'closeModal', 'target' => $id]]),
-                        $this->button(self::C_BTN_DANGER, self::LANG.'modal.delete_only', [[
-                            'type' => 'click',
-                            'handler' => 'apiCall',
-                            'auth_required' => true,
-                            'target' => self::BUNDLES_API."/{{_global.gbuilderDelete?.key ?? ''}}",
-                            'params' => ['method' => 'DELETE'],
-                            'onSuccess' => [['handler' => 'sequence', 'actions' => [
-                                ['handler' => 'closeModal', 'target' => $id],
-                                ['handler' => 'toast', 'params' => ['type' => 'success', 'message' => self::LANG.'messages.bundle_deleted']],
-                                ['if' => $wasSelected] + $this->go([], 'bundles,pageDraft,pageHistory'),
-                                ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'bundles']],
-                            ]]],
-                            'onError' => [['handler' => 'sequence', 'actions' => [
-                                ['handler' => 'closeModal', 'target' => $id],
-                                ['handler' => 'toast', 'params' => ['type' => 'error', 'message' => '{{error.message}}']],
-                            ]]],
-                        ]], ['data-testid' => $id.'-confirm']),
+                        // page linking: "remove the codes too" unlinks the pages first; pages left are named in a warning
+                        $this->button(self::C_BTN_DANGER, self::LANG.'modal.delete_with_codes', [$this->deleteCall('?codes=1', $wasSelected)], ['data-testid' => $id.'-confirm-codes']),
+                        $this->button(self::C_BTN_DANGER, self::LANG.'modal.delete_only', [$this->deleteCall('', $wasSelected)], ['data-testid' => $id.'-confirm']),
                     ]),
                 ]),
             ],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function deleteCall(string $query, string $wasSelected): array
+    {
+        $id = self::BUNDLE_DELETE_MODAL;
+
+        return [
+            'type' => 'click',
+            'handler' => 'apiCall',
+            'auth_required' => true,
+            'target' => self::BUNDLES_API."/{{_global.gbuilderDelete?.key ?? ''}}".$query,
+            'params' => ['method' => 'DELETE'],
+            'onSuccess' => [['handler' => 'sequence', 'actions' => [
+                ['handler' => 'closeModal', 'target' => $id],
+                ['handler' => 'toast', 'params' => ['type' => 'success', 'message' => self::LANG.'messages.bundle_deleted']],
+                [
+                    'handler' => 'toast',
+                    'if' => '{{(result.data?.codes_left?.length ?? 0) > 0}}',
+                    'params' => ['type' => 'warning', 'message' => self::LANG."messages.codes_left|names={{(result.data?.codes_left ?? []).join(', ')}}"],
+                ],
+                ['if' => $wasSelected] + $this->go([], 'bundles,pageDraft,pageHistory'),
+                ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'bundles']],
+                ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'pageLinks']],
+            ]]],
+            'onError' => [['handler' => 'sequence', 'actions' => [
+                ['handler' => 'closeModal', 'target' => $id],
+                ['handler' => 'toast', 'params' => ['type' => 'error', 'message' => '{{error.message}}']],
+            ]]],
         ];
     }
 }

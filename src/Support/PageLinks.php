@@ -136,6 +136,41 @@ final class PageLinks
     }
 
     /**
+     * Template delete with "remove the codes too": unlink every page whose body has this template's code
+     * (recognised or not). Pages that could not be unlinked are returned by title — the template is deleted anyway
+     * by the caller, and their leftover code shows nothing on the visitor page.
+     *
+     * @return array{removed: int, failed: list<array{id: int, title: string, error: string}>}
+     */
+    public function unlinkAll(string $templateKey): array
+    {
+        $name = PageKeys::name($templateKey);
+        if ($name === null || ! $this->pages->available()) {
+            return ['removed' => 0, 'failed' => []];
+        }
+
+        $removed = 0;
+        $failed = [];
+        foreach ($this->pages->pages(self::LIST_LIMIT) as $p) {
+            $has = false;
+            foreach (self::bodies($p['content']) as $html) {
+                $has = $has || PageLinker::hasRawCode($html, $name);
+            }
+            if (! $has) {
+                continue;
+            }
+            $r = $this->unlink($templateKey, $p['id']);
+            if ($r['ok']) {
+                $removed++;
+            } else {
+                $failed[] = ['id' => $p['id'], 'title' => $p['title'], 'error' => (string) $r['error']];
+            }
+        }
+
+        return ['removed' => $removed, 'failed' => $failed];
+    }
+
+    /**
      * @return array{0: array<string, mixed>|null, 1: string|null}
      */
     private function target(?string $name, int $pageId): array

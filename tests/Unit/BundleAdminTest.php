@@ -108,7 +108,7 @@ T::case('2a 5-4 → 0.8.0 관리자 화면 — 편집 대상은 모양 확인을
     T::same(0, substr_count($rest, 'route?.') + substr_count($rest, 'route.') + substr_count($rest, 'query.') + substr_count($rest, 'query?.'), '주소창 값은 확인 식 안에서만');
     T::same(0, substr_count($json, '/admin/pages/home'), '홈 고정 주소 0');
     T::true(str_contains($json, '/api/plugins/g7-builder/admin/pages/{{'.AdminLayoutGenerator::KEY.'}}/draft'), '초안 주소 = 확인된 키(없거나 틀리면 홈)');
-    T::same(['pageDraft', 'pageHistory', 'adminBoards', 'bundles'], array_column($layout['data_sources'], 'id'), '데이터 소스(템플릿 목록 더함)');
+    T::same(['pageDraft', 'pageHistory', 'adminBoards', 'bundles', 'pageLinks'], array_column($layout['data_sources'], 'id'), '데이터 소스(템플릿 목록·페이지 연결 목록 더함)');
     T::same(2, substr_count($json, '"template":"{{b.key}}"'), '고르기·편집은 목록 줄의 key 로만 주소를 바꿈');
     $current = '(bundles?.data ?? []).find((x) => x.key === '.AdminLayoutGenerator::KEY.')';
     T::same(1, substr_count($json, '"handler":"g7-builder.copyCode","params":{"text":"{{'.$current."?.code ?? ''}}\"}"), '코드 복사 — 서버가 준 코드');

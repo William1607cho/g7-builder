@@ -124,6 +124,18 @@ T::case('목록 — 페이지마다 연결 가능 여부·이유·본문 코드 
     T::same('save_failed', $links->link('embed-demo', 9, 'end')['error'], '코어 저장 예외 → save_failed');
 });
 
+T::case('템플릿 삭제 「코드도 지움」 — 코드가 든 페이지마다 해제, 못 지운 페이지는 이름으로', function (): void {
+    [$g, $links] = g7b_pl_kit(['content' => ['ko' => '<p>[빌더페이지내용:demo]</p>']]);
+    $g->rows[10] = ['id' => 10, 'slug' => 'b', 'title' => '바뀐 코드', 'mode' => 'html', 'can_update' => true, 'content' => ['ko' => '<p>[빌더페이지내용:demo] 덧붙임</p>']];
+    $g->rows[11] = ['id' => 11, 'slug' => 'c', 'title' => '못 고침', 'mode' => 'html', 'can_update' => false, 'content' => ['ko' => '<p>[g7-builder:demo]</p>']];
+    $g->rows[12] = ['id' => 12, 'slug' => 'd', 'title' => '다른 템플릿', 'mode' => 'html', 'can_update' => true, 'content' => ['ko' => '<p>[빌더페이지내용:other]</p>']];
+    $r = $links->unlinkAll('embed-demo');
+    T::same(1, $r['removed'], '지운 페이지 1');
+    T::same([['id' => 10, 'title' => '바뀐 코드', 'error' => 'code_changed'], ['id' => 11, 'title' => '못 고침', 'error' => 'forbidden']], $r['failed'], '못 지운 페이지와 이유');
+    T::same([9], array_column($g->saves, 0), '저장은 지운 페이지만(다른 템플릿 페이지 손대지 않음)');
+    T::same(['removed' => 0, 'failed' => []], $links->unlinkAll('home'), '홈은 대상 없음');
+});
+
 T::case('라우트 — 연결 입구 3개는 빌더 권한 관리자 묶음 안, 템플릿 키는 embed- 만, 페이지 id 는 숫자', function (): void {
     $src = (string) file_get_contents(dirname(__DIR__, 2).'/src/routes/api.php');
     $group = strpos($src, "Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'permission:admin,g7-builder.pages.manage'])->group(function () {");

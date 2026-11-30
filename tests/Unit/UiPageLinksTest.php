@@ -1,0 +1,62 @@
+<?php
+
+require_once dirname(__DIR__, 2).'/scripts/admin-autoload.php';
+
+use G7BuilderDev\AdminLayoutGenerator;
+
+/*
+ * Page linking on the admin screen: the links data source, the edit view card (picker of linkable pages not yet
+ * linked, place end/start, link; linked pages with unlink or a dimmed unlink with the reason; home fixed; warnings),
+ * the list box line, the notice for codes of deleted templates, and the two-way delete dialog.
+ */
+
+T::case('연결 데이터 소스 — 관리자 links API, 실패하면 빈 목록', function (): void {
+    $ds = array_values(array_filter(g7b_ts_layout()['data_sources'] ?? [], static fn (array $d): bool => ($d['id'] ?? '') === 'pageLinks'))[0] ?? [];
+    T::same([AdminLayoutGenerator::LINKS_API, 'GET', true], [$ds['endpoint'] ?? null, $ds['method'] ?? null, $ds['auth_required'] ?? null], '관리자 API');
+    T::same(['available' => true, 'pages' => []], $ds['fallback']['data'] ?? null, '실패 → 빈 목록');
+});
+
+T::case('편집 화면 「연결할 페이지」 — 고르기·자리·연결, 연결된 페이지와 해제, 홈은 고정, 안내 둘', function (): void {
+    $l = g7b_ts_layout();
+    $card = g7b_ts_node($l, 'gbuilder-admin-links')[0] ?? [];
+    T::true(str_contains((string) ($card['if'] ?? ''), AdminLayoutGenerator::EDITING), '편집 화면에만');
+    $json = (string) json_encode($card, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    T::true(str_contains($json, '$t:g7-builder.admin.links.home_fixed'), '홈은 「홈 화면(고정)」');
+    T::true(str_contains($json, '$t:g7-builder.admin.links.no_published') && str_contains($json, 'pageDraft?.data?.has_published !== true'), '발행본 없으면 경고(막지 않음)');
+    T::true(str_contains($json, '$t:g7-builder.admin.links.module_missing'), '페이지 모듈 없음 이유');
+    $pick = g7b_ts_node($l, 'gbuilder-admin-link-pick')[0] ?? [];
+    T::true(str_contains((string) ($pick['props']['options'] ?? ''), 'p.linkable === true && !p.codes.includes('), '고르기 목록 = 연결 가능하고 아직 안 된 페이지');
+    $add = g7b_ts_node($l, 'gbuilder-admin-link-add')[0] ?? [];
+    $call = $add['actions'][0] ?? [];
+    T::same(['apiCall', 'POST', AdminLayoutGenerator::LINKS_BASE], [$call['handler'] ?? null, $call['params']['method'] ?? null, $call['target'] ?? null], '연결 = POST 템플릿 links');
+    T::same(['page_id', 'where'], array_keys($call['params']['body'] ?? []), '본문 page_id·where');
+    T::true(str_contains((string) ($add['props']['disabled'] ?? ''), "(_local.gbLinkPage ?? '') === ''"), '고른 페이지 없으면 흐림');
+    $un = g7b_ts_node($l, 'gbuilder-admin-link-unlink-{{lp.id}}')[0] ?? [];
+    T::same(['DELETE', AdminLayoutGenerator::LINKS_BASE.'/{{lp.id}}', '{{lp.can_update === true}}'], [$un['actions'][0]['params']['method'] ?? null, $un['actions'][0]['target'] ?? null, $un['if'] ?? null], '해제 = DELETE, 고칠 수 있을 때');
+    $off = g7b_ts_node($l, 'gbuilder-admin-link-unlink-off-{{lp.id}}')[0] ?? [];
+    T::same(['{{lp.can_update !== true}}', '$t:g7-builder.admin.links.unlink_forbidden'], [$off['if'] ?? null, $off['props']['title'] ?? null], '못 고치면 흐림 + 이유');
+    T::same('pageLinks', $call['onSuccess'][0]['actions'][2]['params']['dataSourceId'] ?? null, '성공 → 연결 목록 다시');
+    T::true(str_contains(AdminLayoutGenerator::LINKS_BASE, '{{'.AdminLayoutGenerator::KEY.'}}'), '템플릿 키는 모양 확인한 주소 키');
+});
+
+T::case('목록 — 상자 「연결된 페이지」 줄, 지워진 템플릿 코드 안내', function (): void {
+    $l = g7b_ts_layout();
+    $slot = g7b_ts_node($l, 'gbuilder-admin-box-links-{{b.key}}')[0] ?? [];
+    T::same(['$t:g7-builder.admin.links.box_home', '$t:g7-builder.admin.links.box_none'], [$slot['children'][0]['text'] ?? null, $slot['children'][1]['text'] ?? null], '홈 / 없음');
+    T::true(str_contains((string) ($slot['children'][3]['text'] ?? ''), 'links.more|count='), '여러 개면 「외 N개」');
+    $notice = g7b_ts_node($l, 'gbuilder-admin-orphan-codes')[0] ?? [];
+    T::true(str_starts_with((string) ($notice['text'] ?? ''), '$t:g7-builder.admin.links.orphans|count='), '지워진 템플릿 코드가 남은 페이지 N개');
+});
+
+T::case('템플릿 삭제 — 「코드도 지움 / 템플릿만 지움」, 못 지운 페이지 이름 안내', function (): void {
+    $m = array_values(array_filter(g7b_ts_layout()['modals'] ?? [], static fn (array $x): bool => ($x['id'] ?? '') === AdminLayoutGenerator::BUNDLE_DELETE_MODAL))[0] ?? [];
+    $codes = g7b_ts_node($m, AdminLayoutGenerator::BUNDLE_DELETE_MODAL.'-confirm-codes')[0] ?? [];
+    $only = g7b_ts_node($m, AdminLayoutGenerator::BUNDLE_DELETE_MODAL.'-confirm')[0] ?? [];
+    T::same(['$t:g7-builder.admin.modal.delete_with_codes', '$t:g7-builder.admin.modal.delete_only'], [$codes['text'] ?? null, $only['text'] ?? null], '두 갈래');
+    T::true(str_ends_with((string) ($codes['actions'][0]['target'] ?? ''), '?codes=1') && ! str_contains((string) ($only['actions'][0]['target'] ?? ''), 'codes'), '코드도 지움 = ?codes=1');
+    $warn = array_values(array_filter($codes['actions'][0]['onSuccess'][0]['actions'] ?? [], static fn (array $a): bool => ($a['params']['type'] ?? '') === 'warning'))[0] ?? [];
+    T::same('{{(result.data?.codes_left?.length ?? 0) > 0}}', $warn['if'] ?? null, '못 지운 페이지가 있을 때만');
+    T::true(str_contains((string) ($warn['params']['message'] ?? ''), 'codes_left|names='), '이름 안내');
+    $src = (string) file_get_contents(dirname(__DIR__, 2).'/src/Http/Controllers/Admin/BundleAdminController.php');
+    T::true(str_contains($src, "\$request->query('codes') === '1' ? \$links->unlinkAll(\$page)['failed'] : []"), '서버: codes=1 일 때만 먼저 해제');
+});

@@ -1,0 +1,177 @@
+<?php
+
+declare(strict_types=1);
+
+namespace G7BuilderDev;
+
+/**
+ * Page linking on the admin screen:
+ * - edit view card "Pages to link": pick a page (only pages that can be linked and are not linked yet), where
+ *   (end, default, or start), "Link"; the linked pages below with "Unlink" (dimmed with the reason when the page
+ *   cannot be edited). Home shows "home screen (fixed)", no picker. A template with no published layout links with
+ *   a warning only. No page module: a reason line, nothing to pick.
+ * - list box "linked pages" line: first page title + "and N more", or "No linked pages".
+ * - list notice: pages still holding a code of a deleted template.
+ * Data source `pageLinks` (admin API `links`: pages with their template codes and edit right). Page ids in write
+ * addresses come only from that list; the template name only from the shape-checked address key.
+ */
+trait AdminLinkPanel
+{
+    public const LINKS_API = '/api/plugins/g7-builder/admin/links';
+
+    /** Pages from the links API */
+    private const LPAGES = '(pageLinks?.data?.pages ?? [])';
+
+    /** Template name of the address key (`embed-` cut off; home has none) */
+    private const LNAME = '('.self::KEY.".startsWith('embed-') ? ".self::KEY.".slice(6) : '')";
+
+    /** Pages linked to the template being edited */
+    private const LINKED = '('.self::LPAGES.'.filter((p) => p.codes.includes('.self::LNAME.')))';
+
+    private const C_LINK_ROW = 'gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-200 gbuilder:px-3 gbuilder:py-2 gbuilder:dark:border-gray-700';
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function linksDataSource(): array
+    {
+        return [
+            'id' => 'pageLinks',
+            'label_key' => '$t:g7-builder.editor.data_source.pageLinks',
+            'type' => 'api',
+            'endpoint' => self::LINKS_API,
+            'method' => 'GET',
+            'auto_fetch' => true,
+            'auth_required' => true,
+            'loading_strategy' => 'progressive',
+            'fallback' => ['data' => ['available' => true, 'pages' => []]],
+        ];
+    }
+
+    /**
+     * List box line: linked pages of box `b` (home: the home screen).
+     *
+     * @return array<string, mixed>
+     */
+    private function boxLinks(): array
+    {
+        $linked = '('.self::LPAGES.".filter((p) => p.codes.includes(b.key.startsWith('embed-') ? b.key.slice(6) : '')))";
+
+        return [
+            'type' => 'basic',
+            'name' => 'Span',
+            'props' => ['className' => self::C_LINKS_SLOT.' gbuilder:truncate gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-300', 'data-testid' => 'gbuilder-admin-box-links-{{b.key}}'],
+            'children' => [
+                $this->text('Span', '', self::LANG.'links.box_home', '{{b.home === true}}'),
+                $this->text('Span', '', self::LANG.'links.box_none', "{{b.home !== true && {$linked}.length === 0}}"),
+                $this->text('Span', '', "{{{$linked}[0]?.title ?? ''}}", "{{b.home !== true && {$linked}.length > 0}}"),
+                $this->text('Span', '', self::LANG."links.more|count={{{$linked}.length - 1}}", "{{b.home !== true && {$linked}.length > 1}}"),
+            ],
+        ];
+    }
+
+    /**
+     * List notice: pages still holding the code of a template that no longer exists (they show nothing there).
+     *
+     * @return array<string, mixed>
+     */
+    private function orphanNotice(): array
+    {
+        $orphans = '('.self::LPAGES.".filter((p) => p.codes.some((c) => !".self::LIST.".some((x) => x.key === 'embed-' + c))))";
+
+        return [
+            'type' => 'basic',
+            'name' => 'P',
+            'if' => "{{(bundles?.data?.length ?? 0) > 0 && {$orphans}.length > 0}}",
+            'props' => ['className' => self::C_WARN, 'role' => 'status', 'data-testid' => 'gbuilder-admin-orphan-codes'],
+            'text' => self::LANG."links.orphans|count={{{$orphans}.length}}",
+        ];
+    }
+
+    /**
+     * Edit view card "Pages to link".
+     *
+     * @return array<string, mixed>
+     */
+    private function linkPanel(): array
+    {
+        $pick = '('.self::LPAGES.'.filter((p) => p.linkable === true && !p.codes.includes('.self::LNAME.')))';
+        $off = "(pageLinks?.data?.available === false || (_local.gbLinkPage ?? '') === '')";
+        $embed = self::KEY." !== 'home'";
+
+        $row = $this->div(self::C_LINK_ROW, [
+            $this->text('Span', self::C_H3.' gbuilder:text-sm', '{{lp.title}}'),
+            $this->text('Span', self::C_MUTED, "{{'/page/' + lp.slug}}"),
+            $this->button(self::C_BTN_SMALL, self::LANG.'links.unlink', [$this->linkCall('DELETE', self::LINKS_BASE.'/{{lp.id}}', null, 'page_unlinked')], [
+                'data-testid' => 'gbuilder-admin-link-unlink-{{lp.id}}',
+            ]) + ['if' => '{{lp.can_update === true}}'],
+            $this->offButton(self::C_BTN_OFF, 'links.unlink', 'links.unlink_forbidden', 'gbuilder-admin-link-unlink-off-{{lp.id}}', '{{lp.can_update !== true}}'),
+        ], ['data-testid' => 'gbuilder-admin-link-row-{{lp.id}}']);
+        $row['iteration'] = ['source' => '{{'.self::LINKED.'}}', 'item_var' => 'lp'];
+
+        return $this->div(self::C_CARD, [
+            $this->text('H3', self::C_H3, self::LANG.'links.title'),
+            $this->text('P', self::C_MUTED, self::LANG.'links.home_fixed', '{{'.self::KEY." === 'home'}}"),
+            $this->text('P', self::C_WARN, self::LANG.'links.module_missing', "{{{$embed} && pageLinks?.data?.available === false}}"),
+            $this->text('P', self::C_WARN, self::LANG.'links.no_published', "{{{$embed} && pageDraft?.data?.has_published !== true}}"),
+            $this->div(self::C_INLINE, [
+                $this->text('Label', self::C_LABEL, self::LANG.'links.pick'),
+                [
+                    'type' => 'basic',
+                    'name' => 'Select',
+                    'props' => [
+                        'className' => self::C_INPUT.' gbuilder:max-w-md',
+                        'value' => "{{_local.gbLinkPage ?? ''}}",
+                        'options' => "{{[{value: '', label: '―'}, ...{$pick}.map((p) => ({value: String(p.id), label: p.title + ' (/page/' + p.slug + ')'}))]}}",
+                        'aria-label' => self::LANG.'links.pick',
+                        'data-testid' => 'gbuilder-admin-link-pick',
+                    ],
+                    'actions' => [['type' => 'change', 'handler' => 'setState', 'params' => ['target' => 'local', 'gbLinkPage' => '{{$event.target.value}}']]],
+                ],
+                $this->text('Label', self::C_LABEL, self::LANG.'links.where'),
+                [
+                    'type' => 'basic',
+                    'name' => 'Select',
+                    'props' => [
+                        'className' => self::C_INPUT.' gbuilder:w-auto',
+                        'value' => "{{_local.gbLinkWhere === 'start' ? 'start' : 'end'}}",
+                        'options' => [['value' => 'end', 'label' => self::LANG.'links.where_end'], ['value' => 'start', 'label' => self::LANG.'links.where_start']],
+                        'aria-label' => self::LANG.'links.where',
+                        'data-testid' => 'gbuilder-admin-link-where',
+                    ],
+                    'actions' => [['type' => 'change', 'handler' => 'setState', 'params' => ['target' => 'local', 'gbLinkWhere' => '{{$event.target.value}}']]],
+                ],
+                $this->button(self::C_BTN_PRIMARY, self::LANG.'links.link', [$this->linkCall('POST', self::LINKS_BASE, [
+                    'page_id' => "{{Number(_local.gbLinkPage ?? '0')}}",
+                    'where' => "{{_local.gbLinkWhere === 'start' ? 'start' : 'end'}}",
+                ], 'page_linked')], ['disabled' => "{{{$off}}}", 'data-testid' => 'gbuilder-admin-link-add']),
+            ], ['data-testid' => 'gbuilder-admin-link-form'], "{{{$embed} && pageLinks?.data?.available !== false}}"),
+            $this->text('P', self::C_MUTED, self::LANG.'links.none', "{{{$embed} && ".self::LINKED.'.length === 0}}'),
+            $this->div('gbuilder:flex gbuilder:flex-col gbuilder:gap-2', [$row], ['data-testid' => 'gbuilder-admin-link-list'], "{{{$embed}}}"),
+        ], ['data-testid' => 'gbuilder-admin-links']);
+    }
+
+    /** Link API of the template being edited (address key, `embed-` only — the server route takes nothing else) */
+    public const LINKS_BASE ='/api/plugins/g7-builder/admin/pages/{{'.self::KEY.'}}/links';
+
+    /**
+     * @param  array<string, mixed>|null  $body
+     * @return array<string, mixed>
+     */
+    private function linkCall(string $method, string $target, ?array $body, string $message): array
+    {
+        return [
+            'type' => 'click',
+            'handler' => 'apiCall',
+            'auth_required' => true,
+            'target' => $target,
+            'params' => ['method' => $method] + ($body !== null ? ['body' => $body] : []),
+            'onSuccess' => [['handler' => 'sequence', 'actions' => [
+                ['handler' => 'setState', 'params' => ['target' => 'local', 'gbLinkPage' => '']],
+                ['handler' => 'toast', 'params' => ['type' => 'success', 'message' => self::LANG.'messages.'.$message]],
+                ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'pageLinks']],
+            ]]],
+            'onError' => [['handler' => 'toast', 'params' => ['type' => 'error', 'message' => '{{error.message}}']]],
+        ];
+    }
+}

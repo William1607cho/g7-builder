@@ -33,6 +33,7 @@ final class AdminLayoutGenerator
     use AdminEditView;
     use AdminFieldKinds;
     use AdminIconPicker;
+    use AdminLinkPanel;
     use AdminRepeatKinds;
     use AdminSectionTabs;
     use AdminTemplateList;
@@ -200,6 +201,9 @@ final class AdminLayoutGenerator
                 'showMore' => false,
                 // 0.8.0 step 2: the template list request failed (home box only + notice)
                 'gbListFailed' => false,
+                // page linking: picked page id (string, '' = none) and where (end | start)
+                'gbLinkPage' => '',
+                'gbLinkWhere' => 'end',
             ],
             // 0.8.0 step 2: the open edit tab (-1 = "Section layout") — the only reader of the address tab value
             // 0.8.0 step 3: + the edit mode (the only other reader of the address mode value is the pageDraft parameter)
@@ -247,6 +251,7 @@ final class AdminLayoutGenerator
                     'fallback' => ['data' => []],
                 ],
                 $this->bundleDataSource(),
+                $this->linksDataSource(),
             ],
             'modals' => [
                 // 0.8.0: the publish dialog names the template ("‘<name>’ 템플릿을 발행합니다…") and refetches the list (status)
@@ -296,6 +301,8 @@ final class AdminLayoutGenerator
             $this->missingRedirect(),
             $this->listView(),
             $this->editHeader(),
+            // page linking (AdminLinkPanel)
+            $this->inEdit($this->linkPanel()),
             $this->inEdit($this->status()),
             $this->inEdit($this->errors()),
             $this->inEdit($this->saveNotes()),

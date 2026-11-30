@@ -217,7 +217,8 @@ T::case('080a 박스 — 고르면 「미리보기 · 편집 · 삭제」(홈은
     T::same(false, array_key_exists('if', $bar[0]), '모든 박스에 늘');
     $del = g7b_ts_node($bar[0], 'gbuilder-admin-box-delete-{{b.key}}');
     T::same('{{b.home !== true}}', $del[0]['if'] ?? null, '홈에는 삭제 없음');
-    foreach (['gbuilder-admin-box-thumb-{{b.key}}', 'gbuilder-admin-box-links-{{b.key}}'] as $id) {
+    // the linked pages slot is filled now (page linking — PageLinksUiTest); the thumbnail slot is still empty
+    foreach (['gbuilder-admin-box-thumb-{{b.key}}'] as $id) {
         $slot = g7b_ts_node(g7b_ts_layout(), $id);
         T::same(1, count($slot), $id);
         T::same(false, array_key_exists('text', $slot[0]) || array_key_exists('children', $slot[0]), $id.' 글자·자식 없음');
