@@ -4,6 +4,7 @@ namespace Plugins\G7\Builder\View;
 
 use Plugins\G7\Builder\Schema\PageSanitizer;
 use Plugins\G7\Builder\Store\PageStore;
+use Plugins\G7\Builder\Support\PageKeys;
 
 /**
  * 공개 경로의 화면 데이터 — 게시본만 돌려준다.
@@ -49,7 +50,7 @@ final class PublishedPageService
 
         $result = $this->sanitizer->sanitize($row['config']);
         $view = $result->ok && $result->config !== null
-            ? $this->builder->build($result->config, $row['revision'])
+            ? $this->builder->build($result->config, $row['revision'], PageKeys::isEmbed($pageKey))
             : PageViewBuilder::empty();
 
         $this->cache->put($pageKey, $result->ok ? $row['revision'] : 0, $view);

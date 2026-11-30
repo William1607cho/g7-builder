@@ -3278,7 +3278,8 @@
               },
               {
                "value": "full",
-               "label": "$t:g7-builder.admin.option.section.width.full"
+               "label": "$t:g7-builder.admin.option.section.width.full",
+               "disabled": "{{((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home') !== 'home'}}"
               }
              ],
              "data-testid": "gbuilder-admin-f-section-width"
@@ -3294,6 +3295,16 @@
               }
              }
             ]
+           },
+           {
+            "type": "basic",
+            "name": "P",
+            "if": "{{((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home') !== 'home'}}",
+            "props": {
+             "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400",
+             "data-testid": "gbuilder-admin-width-home-only"
+            },
+            "text": "$t:g7-builder.admin.width_home_only"
            }
           ]
          },
@@ -8788,6 +8799,16 @@
                 }
                ],
                "if": "{{blk.type === 'hero'}}"
+              },
+              {
+               "type": "basic",
+               "name": "P",
+               "if": "{{blk.type === 'hero' && ((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home') !== 'home'}}",
+               "props": {
+                "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400",
+                "data-testid": "gbuilder-admin-hero-heading-note"
+               },
+               "text": "$t:g7-builder.admin.hero_h2_note"
               },
               {
                "type": "basic",

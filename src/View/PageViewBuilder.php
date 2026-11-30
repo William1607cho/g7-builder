@@ -60,14 +60,15 @@ final class PageViewBuilder
     /**
      * @param  array<string, mixed>  $config  {@see \Plugins\G7\Builder\Schema\PageSanitizer} 가 정제한 구성
      * @param  int  $revision  게시 판 번호
+     * @param  bool  $embed  홈이 아닌 템플릿(일반 페이지 본문 안) — 0.8.0 표시 맥락: 폭 「전체」는 본문 폭, 히어로 제목은 h2
      * @return array<string, mixed>
      */
-    public function build(array $config, int $revision): array
+    public function build(array $config, int $revision, bool $embed = false): array
     {
         $sections = [];
 
         foreach ($config['sections'] ?? [] as $section) {
-            $sections[] = $this->section($section);
+            $sections[] = $this->section($section, $embed);
         }
 
         return [
@@ -81,11 +82,16 @@ final class PageViewBuilder
      * @param  array<string, mixed>  $section
      * @return array<string, mixed>
      */
-    private function section(array $section): array
+    private function section(array $section, bool $embed): array
     {
         $settings = $section['settings'] ?? [];
         $padding = SectionSettings::PADDING[$settings['padding'] ?? ''] ?? SectionSettings::PADDING[SectionSettings::DEFAULT_PADDING];
         $widthKey = isset(SectionSettings::WIDTH[$settings['width'] ?? '']) ? $settings['width'] : SectionSettings::DEFAULT_WIDTH;
+
+        if ($embed && $widthKey === 'full') {
+            // 템플릿은 일반 페이지 본문 안에 들어간다 — 이미 저장된 「전체」는 본문 폭으로 그린다(0.8.0)
+            $widthKey = SectionSettings::DEFAULT_WIDTH;
+        }
         $row = SectionSettings::WIDTH[$widthKey].' '.$padding;
         $rowDesktop = SectionSettings::WIDTH_DESKTOP[$widthKey].' '.$padding;
         $accent = is_string($settings['background'] ?? null) ? $settings['background'] : '';
@@ -100,10 +106,18 @@ final class PageViewBuilder
                     continue;
                 }
 
-                $blocks[] = [
+                $view = [
                     'id' => (string) $block['id'],
                     'type' => (string) $block['type'],
                 ] + $this->blocks->get((string) $block['type'])->view($block['props'] ?? [], $tone);
+
+                if ($embed && $view['type'] === 'hero') {
+                    // 페이지 제목(h1)과 겹치지 않게 템플릿의 히어로 제목은 h2(0.8.0)
+                    $view['is_h1'] = false;
+                    $view['is_h2'] = true;
+                }
+
+                $blocks[] = $view;
             }
 
             $columns[] = [

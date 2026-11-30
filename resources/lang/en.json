@@ -71,6 +71,8 @@
         "add_section": "Add section",
         "no_sections": "No sections.",
         "tab_layout": "Section layout",
+        "width_home_only": "A template other than home sits inside a page body, so only the content width is available.",
+        "hero_h2_note": "Outside home the hero title is drawn as h2 (the page title is the h1).",
         "tabs_label": "Edit tabs",
         "section_settings": "Section settings",
         "columns": "Columns",

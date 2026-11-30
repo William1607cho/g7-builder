@@ -5,6 +5,7 @@ namespace Plugins\G7\Builder\Support;
 use Plugins\G7\Builder\Data\Audience;
 use Plugins\G7\Builder\Data\BoardSource;
 use Plugins\G7\Builder\Presets\PresetRegistry;
+use Plugins\G7\Builder\Schema\DisplayContext;
 use Plugins\G7\Builder\Schema\PageSanitizer;
 use Plugins\G7\Builder\Schema\SchemaMigrator;
 use Plugins\G7\Builder\Store\PageRepository;
@@ -50,7 +51,8 @@ final class PresetApplier
             $slugs[$board['slug']] ??= (int) $board['id'];
         }
 
-        $config = self::resolveSlugs($result->config, $slugs);
+        // 0.8.0 표시 맥락: 템플릿에 적용하면 프리셋의 폭 「전체」는 본문 폭으로(상업 랜딩형 1섹션)
+        $config = self::resolveSlugs(DisplayContext::contentWidthOnly($pageKey, $result->config), $slugs);
         $backupId = $this->store->applyPreset($pageKey, $config, SchemaMigrator::CURRENT, $userId, $id);
         $this->invalidator->draftChanged($pageKey);
 

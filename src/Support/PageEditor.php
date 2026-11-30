@@ -2,6 +2,7 @@
 
 namespace Plugins\G7\Builder\Support;
 
+use Plugins\G7\Builder\Schema\DisplayContext;
 use Plugins\G7\Builder\Schema\PageSanitizer;
 use Plugins\G7\Builder\Schema\SchemaMigrator;
 use Plugins\G7\Builder\Store\PageRepository;
@@ -108,6 +109,13 @@ final class PageEditor
             return ['ok' => false, 'errors' => $result->errors, 'notes' => [], 'config' => null];
         }
 
+        // 0.8.0 표시 맥락: 홈이 아닌 템플릿은 폭 「전체」를 저장하지 않는다
+        $context = DisplayContext::fullWidthErrors($pageKey, $result->config);
+
+        if ($context !== []) {
+            return ['ok' => false, 'errors' => $context, 'notes' => [], 'config' => null];
+        }
+
         $this->store->saveDraft($pageKey, $result->config, SchemaMigrator::CURRENT, $userId);
         $this->invalidator->draftChanged($pageKey);
 
@@ -179,7 +187,8 @@ final class PageEditor
             return ['ok' => false, 'error' => 'invalid_history', 'revision' => 0];
         }
 
-        $this->store->saveDraft($pageKey, $result->config, SchemaMigrator::CURRENT, $userId);
+        // 0.8.0 표시 맥락: 옛 이력의 폭 「전체」는 템플릿이면 본문 폭으로 가져온다(되돌리기는 막지 않음)
+        $this->store->saveDraft($pageKey, DisplayContext::contentWidthOnly($pageKey, $result->config), SchemaMigrator::CURRENT, $userId);
         $this->invalidator->draftChanged($pageKey);
 
         return ['ok' => true, 'error' => null, 'revision' => $row['revision']];

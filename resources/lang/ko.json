@@ -71,6 +71,8 @@
         "add_section": "섹션 추가",
         "no_sections": "섹션이 없습니다.",
         "tab_layout": "섹션 레이아웃",
+        "width_home_only": "홈이 아닌 템플릿은 일반 페이지 본문 안에 들어가므로 「본문 폭」만 쓸 수 있습니다.",
+        "hero_h2_note": "홈이 아닌 템플릿에서는 히어로 제목을 h2 로 그립니다(페이지 제목이 h1).",
         "tabs_label": "편집 탭",
         "section_settings": "섹션 설정",
         "columns": "열 수",

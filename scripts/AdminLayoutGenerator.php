@@ -624,6 +624,11 @@ final class AdminLayoutGenerator
                 $node = $this->field($type, $name, $field, "blk.props?.{$name}", fn (string $value): string => $this->mapBlock("{...b, props: {...b.props, {$name}: {$value}}}"), 7);
                 $node['if'] = "{{blk.type === '{$type}'}}";
                 $forms[] = $node;
+
+                if ($type === 'hero' && $name === 'heading') {
+                    // 0.8.0 display context: outside home the hero title is drawn as h2 (the page title is the h1)
+                    $forms[] = ['type' => 'basic', 'name' => 'P', 'if' => "{{blk.type === 'hero' && ".self::KEY." !== 'home'}}", 'props' => ['className' => self::C_MUTED, 'data-testid' => 'gbuilder-admin-hero-heading-note'], 'text' => self::LANG.'hero_h2_note'];
+                }
             }
         }
 
@@ -724,6 +729,11 @@ final class AdminLayoutGenerator
             return $this->div(self::C_FIELD, [$label, $this->div(self::C_INLINE, $controls)]);
         }
 
+        if ($scope === 'section' && $name === 'width') {
+            // 0.8.0 display context: the server rejects "full" outside home (DisplayContext)
+            $controls[] = ['type' => 'basic', 'name' => 'P', 'if' => '{{'.self::KEY." !== 'home'}}", 'props' => ['className' => self::C_MUTED, 'data-testid' => 'gbuilder-admin-width-home-only'], 'text' => self::LANG.'width_home_only'];
+        }
+
         return $this->div(self::C_FIELD, [$label, ...$controls]);
     }
 
@@ -779,7 +789,14 @@ final class AdminLayoutGenerator
         $options = [];
 
         foreach ($values as $v) {
-            $options[] = ['value' => (string) $v, 'label' => self::LANG."option.{$scope}.{$name}.{$v}"];
+            $option = ['value' => (string) $v, 'label' => self::LANG."option.{$scope}.{$name}.{$v}"];
+
+            if ($scope === 'section' && $name === 'width' && $v === 'full') {
+                // 0.8.0 display context: a template that is not home sits inside a page body — no full width
+                $option['disabled'] = '{{'.self::KEY." !== 'home'}}";
+            }
+
+            $options[] = $option;
         }
 
         return [
