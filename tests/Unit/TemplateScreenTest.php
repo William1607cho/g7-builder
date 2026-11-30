@@ -119,9 +119,10 @@ T::case('080a 주소 — 박스 고르기·편집·목록으로는 navigate repl
     foreach ($navs as $n) {
         T::same('/admin/plugins/g7-builder/pages', $n['params']['path'] ?? null, '빌더 주소 하나');
         T::same(true, $n['params']['replace'] ?? null, 'replace');
+        // 0.8.0 step 2: + the edit tab (`layout`, a section number from the list index or the new section count)
         foreach (($n['params']['query'] ?? []) as $name => $value) {
-            T::true(in_array($name, ['template', 'view'], true), '쿼리 칸: '.$name);
-            T::true(in_array($value, ['{{b.key}}', '{{'.AdminLayoutGenerator::KEY.'}}', '{{result.data?.key}}', 'edit'], true), '쿼리 값 출처: '.substr((string) $value, 0, 40));
+            T::true(in_array($name, ['template', 'view', 'tab'], true), '쿼리 칸: '.$name);
+            T::true(in_array($value, ['{{b.key}}', '{{'.AdminLayoutGenerator::KEY.'}}', '{{result.data?.key}}', 'edit', 'layout', '{{String(si + 1)}}', '{{String((_local.sections ?? pageDraft?.data?.config?.sections ?? []).length)}}'], true), '쿼리 값 출처: '.substr((string) $value, 0, 40));
         }
     }
     T::true(in_array('navigate', AdminLayoutGenerator::ALLOWED_HANDLERS, true), '허용 핸들러에 navigate');
@@ -136,7 +137,7 @@ T::case('080a 화면 — 처음엔 목록(홈 선택), 편집 화면은 view=edi
     $page = g7b_ts_layout()['slots']['content'][0];
     $list = g7b_ts_node($page, 'gbuilder-admin-list');
     T::same(1, count($list), '목록 화면 1');
-    foreach (['gbuilder-admin-save', 'gbuilder-admin-publish', 'gbuilder-admin-discard', 'gbuilder-admin-main'] as $id) {
+    foreach (['gbuilder-admin-save', 'gbuilder-admin-publish', 'gbuilder-admin-discard', 'gbuilder-admin-tabs'] as $id) {
         $found = false;
         foreach ($page['children'] as $child) {
             if (str_contains((string) json_encode($child, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), '"data-testid":"'.$id.'"')) {

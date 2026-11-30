@@ -18,7 +18,7 @@ use Plugins\G7\Builder\Support\BuilderPermission;
  *
  * 화면 상태(`_local`)
  *   sections  편집 중인 섹션 배열(null 이면 초안 데이터 소스 값) — 배열은 setState 가 통째로 교체한다
- *   sel       고른 섹션 자리
+ *   gbTabSec  이 화면에서 연 섹션 탭의 섹션 id(0.8.0 step 2 — 연 탭 자체는 주소 `tab` 과 계산 값 `_computed.gbTab`)
  *   dirty     저장하지 않은 변경 여부(참이면 게시 버튼을 막는다)
  *   saveErrors 저장 실패 위치 목록, showHistory 이력 펼침
  * 모달은 부모 `_local` 을 `$parent._local` 로 고친다(closeModal 보다 먼저 — 엔진 modal-usage 규칙).
@@ -30,6 +30,7 @@ final class AdminLayoutGenerator
     use AdminEditView;
     use AdminFieldKinds;
     use AdminRepeatKinds;
+    use AdminSectionTabs;
     use AdminTemplateList;
 
     public const LAYOUT_NAME = 'builder_page';
@@ -97,8 +98,6 @@ final class AdminLayoutGenerator
 
     private const C_ROW = 'gbuilder:flex gbuilder:items-center gbuilder:gap-2 gbuilder:rounded-md gbuilder:border gbuilder:p-2';
 
-    private const C_ROW_ON = 'gbuilder:border-blue-500 gbuilder:bg-blue-50 gbuilder:dark:border-blue-400 gbuilder:dark:bg-gray-800';
-
     private const C_ROW_OFF = 'gbuilder:border-gray-200 gbuilder:bg-white gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-900';
 
     private const C_HANDLE = 'gbuilder:cursor-grab gbuilder:select-none gbuilder:px-1 gbuilder:text-gray-400 gbuilder:dark:text-gray-500';
@@ -113,15 +112,17 @@ final class AdminLayoutGenerator
 
     private const C_COLOR = 'gbuilder:h-9 gbuilder:w-14 gbuilder:cursor-pointer gbuilder:rounded gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800';
 
-    private const C_INLINE = 'gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2';
+    /** Empty colour swatch behind a transparent picker box (same size as C_COLOR) */
+    private const C_COLOR_EMPTY = 'gbuilder:absolute gbuilder:inset-0 gbuilder:rounded gbuilder:border-2 gbuilder:border-dashed gbuilder:border-gray-400 gbuilder:bg-white gbuilder:dark:border-gray-500 gbuilder:dark:bg-gray-800';
+
+    private const C_INLINE ='gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2';
 
     private const C_GRID_FORM = 'gbuilder:grid gbuilder:grid-cols-2 gbuilder:gap-4';
 
     private const C_GRID_FORM_M = 'gbuilder:grid gbuilder:grid-cols-1 gbuilder:gap-3';
 
-    private const C_MAIN = 'gbuilder:grid gbuilder:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gbuilder:items-start gbuilder:gap-6';
-
-    private const C_MAIN_M = 'gbuilder:grid gbuilder:grid-cols-1 gbuilder:gap-4';
+    /** Section list row label (layout tab): "섹션 N" and the column count stay, the first block title is cut */
+    private const C_SEC_ROW_LABEL = 'gbuilder:flex gbuilder:min-w-0 gbuilder:flex-1 gbuilder:items-center gbuilder:gap-1 gbuilder:text-left gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:text-gray-100';
 
     private const C_COLS = 'gbuilder:grid gbuilder:grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gbuilder:gap-4';
 
@@ -176,7 +177,8 @@ final class AdminLayoutGenerator
             'permissions' => [BuilderPermission::MANAGE],
             'state' => [
                 'sections' => null,
-                'sel' => 0,
+                // 0.8.0 step 2: id of the section whose tab was opened on this screen ('' = trust the address number)
+                'gbTabSec' => '',
                 'dirty' => false,
                 'saveErrors' => null,
                 'saveNotes' => [],
@@ -195,6 +197,8 @@ final class AdminLayoutGenerator
                 // 0.8.0 step 2: the template list request failed (home box only + notice)
                 'gbListFailed' => false,
             ],
+            // 0.8.0 step 2: the open edit tab (-1 = "Section layout") — the only reader of the address tab value
+            'computed' => ['gbTab' => '{{'.self::TAB_COMPUTED.'}}'],
             'transition_overlay' => ['wait_for' => ['pageDraft']],
             'data_sources' => [
                 [
@@ -242,14 +246,15 @@ final class AdminLayoutGenerator
                 $this->confirmModal('gbuilder_publish_modal', 'publish', 'POST', self::API.'/publish', 'published', self::C_BTN_PRIMARY, ['sections' => null],
                     null, null, ['bundles'], 'publish_named|name={{'.self::NAME.'}}'),
                 // 0.8.0 step 2: draft changes refetch the list too (status pills)
-                $this->confirmModal('gbuilder_discard_modal', 'discard', 'DELETE', self::API.'/draft', 'discarded', self::C_BTN_DANGER, ['sections' => null, 'dirty' => false, 'saveErrors' => null, 'sel' => 0],
+                // the open tab keeps its section id: if the reloaded sections differ there, the computed tab is the layout tab
+                $this->confirmModal('gbuilder_discard_modal', 'discard', 'DELETE', self::API.'/draft', 'discarded', self::C_BTN_DANGER, ['sections' => null, 'dirty' => false, 'saveErrors' => null],
                     null, null, ['bundles']),
-                $this->confirmModal('gbuilder_restore_modal', 'restore', 'POST', self::API.'/history/{{_global.gbuilderRestore?.id}}/restore', 'restored', self::C_BTN_PRIMARY, ['sections' => null, 'dirty' => false, 'saveErrors' => null, 'sel' => 0],
+                $this->confirmModal('gbuilder_restore_modal', 'restore', 'POST', self::API.'/history/{{_global.gbuilderRestore?.id}}/restore', 'restored', self::C_BTN_PRIMARY, ['sections' => null, 'dirty' => false, 'saveErrors' => null],
                     null, null, ['bundles']),
                 // 1d-2: 프리셋 「초안에 적용」 — 엔진 모달로 한 번 확인(브라우저 confirm 아님)
                 // 0.8.0: target = selected template (list) or the one being edited; the dialog names both
                 $this->confirmModal('gbuilder_preset_modal', 'preset', 'POST', self::API.'/preset', 'preset_applied', self::C_BTN_PRIMARY,
-                    ['sections' => null, 'dirty' => false, 'saveErrors' => null, 'saveNotes' => [], 'sel' => 0, 'showHistory' => true],
+                    ['sections' => null, 'dirty' => false, 'saveErrors' => null, 'saveNotes' => [], 'showHistory' => true],
                     ['preset' => '{{_global.gbuilderPreset?.id ?? \'\'}}'],
                     null, ['bundles'], 'preset_named|template={{'.self::NAME.'}}|preset={{_global.gbuilderPreset?.name ?? \'\'}}'),
                 $this->bundleDeleteModal(),
@@ -279,13 +284,11 @@ final class AdminLayoutGenerator
             $this->inEdit($this->saveNotes()),
             $this->inEdit($this->bundleRenameForm()),
             $this->inEdit($this->historyPanel()),
-            $this->inEdit([
-                'type' => 'basic',
-                'name' => 'Div',
-                'props' => ['className' => self::C_MAIN, 'data-testid' => 'gbuilder-admin-main'],
-                'responsive' => ['mobile' => ['props' => ['className' => self::C_MAIN_M]]],
-                'children' => [$this->sectionList(), $this->sectionEditor()],
-            ]),
+            // 0.8.0 step 2: tabs — "Section layout" (section list) / one tab per section (that section's form)
+            $this->inEdit($this->tabBar()),
+            $this->tabFix(),
+            $this->inEdit($this->sectionList()),
+            $this->inEdit($this->sectionEditor()),
             $this->bottomBar(),
         ], ['data-testid' => 'gbuilder-admin']);
         // engine width ranges (no Tailwind width prefixes)
@@ -455,15 +458,16 @@ final class AdminLayoutGenerator
     }
 
     /**
-     * 왼쪽: 섹션 목록 — 끌어서 순서 바꾸기(엔진 sortable) + 위·아래·삭제 버튼(키보드 접근).
+     * "Section layout" tab: section list — drag to reorder (engine sortable) + up/down/delete buttons (keyboard),
+     * a row opens that section's tab, "add section" opens the new section's tab (0.8.0 step 2).
      *
      * @return array<string, mixed>
      */
     private function sectionList(): array
     {
         $s = self::S;
-        $sel = $this->sel();
-        $row = $this->div("{{si === {$sel} ? '".self::C_ROW.' '.self::C_ROW_ON."' : '".self::C_ROW.' '.self::C_ROW_OFF."'}}", [
+        $name = $this->sectionName();
+        $row = $this->div(self::C_ROW.' '.self::C_ROW_OFF, [
             ['type' => 'basic', 'name' => 'Span', 'props' => [
                 'className' => self::C_HANDLE,
                 'data-drag-handle' => true,
@@ -473,28 +477,25 @@ final class AdminLayoutGenerator
             [
                 'type' => 'basic',
                 'name' => 'Button',
-                'props' => ['type' => 'button', 'className' => self::C_ROW_LABEL, 'data-testid' => 'gbuilder-admin-sec-{{si + 1}}'],
-                'actions' => [['type' => 'click', 'handler' => 'setState', 'params' => ['target' => 'local', 'sel' => '{{si}}']]],
+                'props' => ['type' => 'button', 'className' => self::C_SEC_ROW_LABEL, 'data-testid' => 'gbuilder-admin-sec-{{si + 1}}'],
+                'actions' => [$this->goTab('{{String(si + 1)}}', '{{sec.id}}')],
                 'children' => [
-                    $this->text('Span', '', self::LANG.'section'),
-                    $this->text('Span', '', '{{si + 1}}'),
-                    $this->text('Span', self::C_MUTED, '{{sec.columns?.length ?? 0}}'),
-                    $this->text('Span', self::C_MUTED, self::LANG.'cols_unit'),
-                    $this->text('Span', self::C_MUTED, self::LANG.'hidden_mobile', '{{sec.settings?.hide_mobile === true}}'),
-                    $this->text('Span', self::C_MUTED.' gbuilder:truncate', "{{sec.columns?.[0]?.blocks?.[0]?.props?.title ?? ''}}"),
+                    $name[0],
+                    $name[1],
+                    $this->text('Span', self::C_MUTED.' gbuilder:shrink-0', '{{sec.columns?.length ?? 0}}'),
+                    $this->text('Span', self::C_MUTED.' gbuilder:shrink-0', self::LANG.'cols_unit'),
+                    $this->text('Span', self::C_MUTED.' gbuilder:shrink-0', self::LANG.'hidden_mobile', '{{sec.settings?.hide_mobile === true}}'),
+                    $name[2],
                 ],
             ],
             $this->button(self::C_BTN_SMALL, self::LANG.'move_up', [$this->edit(
                 "si > 0 ? {$s}.map((x, i) => i === si - 1 ? {$s}[si] : (i === si ? {$s}[si - 1] : x)) : {$s}",
-                ['sel' => '{{si > 0 ? si - 1 : si}}'],
             )], ['disabled' => '{{si === 0}}', 'aria-label' => self::LANG.'move_up']),
             $this->button(self::C_BTN_SMALL, self::LANG.'move_down', [$this->edit(
                 "si < {$s}.length - 1 ? {$s}.map((x, i) => i === si + 1 ? {$s}[si] : (i === si ? {$s}[si + 1] : x)) : {$s}",
-                ['sel' => "{{si < {$s}.length - 1 ? si + 1 : si}}"],
             )], ['disabled' => "{{si === {$s}.length - 1}}", 'aria-label' => self::LANG.'move_down']),
             $this->button(self::C_BTN_SMALL, self::LANG.'remove', [$this->edit(
                 "{$s}.filter((x, i) => i !== si)",
-                ['sel' => "{{Math.max(0, Math.min({$sel}, {$s}.length - 2))}}"],
             )], ['aria-label' => self::LANG.'remove', 'data-testid' => 'gbuilder-admin-sec-remove-{{si + 1}}']),
         ]);
 
@@ -524,15 +525,19 @@ final class AdminLayoutGenerator
                         'target' => 'local',
                         'sections' => '{{$sortedItems}}',
                         'dirty' => true,
-                        'sel' => "{{\$oldIndex === {$sel} ? \$newIndex : {$sel}}}",
                     ],
                 ]],
             ],
-            $this->button(self::C_BTN, self::LANG.'add_section', [$this->edit(
-                "[...{$s}, {$newSection}]",
-                ['sel' => "{{{$s}.length}}"],
-            )], ['data-testid' => 'gbuilder-admin-add-section', 'disabled' => "{{{$s}.length >= ".PageSanitizer::MAX_SECTIONS.'}}']),
-        ], ['data-testid' => 'gbuilder-admin-section-list']);
+            $this->button(self::C_BTN, self::LANG.'add_section', [[
+                'type' => 'click',
+                'handler' => 'sequence',
+                'actions' => [
+                    // a sequence step reads the state the previous step set: the new length = the new section's number
+                    ['handler' => 'setState', 'params' => ['target' => 'local', 'sections' => "{{[...{$s}, {$newSection}]}}", 'dirty' => true, 'gbTabSec' => '']],
+                    $this->go(['template' => '{{'.self::KEY.'}}', 'view' => 'edit', 'tab' => "{{String({$s}.length)}}"], self::NO_REFETCH),
+                ],
+            ]], ['data-testid' => 'gbuilder-admin-add-section', 'disabled' => "{{{$s}.length >= ".PageSanitizer::MAX_SECTIONS.'}}']),
+        ], ['data-testid' => 'gbuilder-admin-section-list'], '{{'.self::TAB.' === -1}}');
     }
 
     /**
@@ -587,19 +592,15 @@ final class AdminLayoutGenerator
         ], ['data-testid' => 'gbuilder-admin-col-{{ci + 1}}']);
         $column['iteration'] = ['source' => "{{{$sect}.columns ?? []}}", 'item_var' => 'col', 'index_var' => 'ci'];
 
-        // 깊이 상한(10) 안에 두려고 편집 카드 아래에 감싸개를 두지 않고 각 노드에 조건을 단다.
-        $has = "{{{$s}.length > 0}}";
-        $settings['if'] = $has;
-
+        // 0.8.0 step 2: one section tab — shown only when the computed tab opens a section (so the section exists)
         return $this->div(self::C_CARD, [
-            $this->text('P', self::C_MUTED, self::LANG.'select_section', "{{{$s}.length === 0}}"),
             $this->div(self::C_INLINE, [
                 $this->text('H3', self::C_H3, self::LANG.'section_settings'),
                 $this->text('Span', self::C_H3, '{{'.$this->sel().' + 1}}'),
-            ], [], $has),
+            ]),
             $settings,
-            $this->div(self::C_COLS, [$column], ['data-testid' => 'gbuilder-admin-columns-area'], $has),
-        ], ['data-testid' => 'gbuilder-admin-section-editor']);
+            $this->div(self::C_COLS, [$column], ['data-testid' => 'gbuilder-admin-columns-area']),
+        ], ['data-testid' => 'gbuilder-admin-section-editor'], '{{'.self::TAB.' >= 0}}');
     }
 
     /**
@@ -771,8 +772,23 @@ final class AdminLayoutGenerator
      */
     private function colorControls(string $valueExpr, callable $update, string $testid): array
     {
+        // 0.8.0 step 2: no colour → the picker box turns transparent over a dashed empty swatch (it still opens the picker)
+        // input() puts the text-input class first (`+` keeps it), so the picker box class is set here — before step 2
+        // the picker box had the full-width text-input class and showed as a long white bar
+        $input = $this->input('Input', ['type' => 'color'], "{{{$valueExpr} || '#ffffff'}}", $update('$event.target.value'), $testid);
+        $input['props']['className'] = self::C_COLOR.' gbuilder:relative gbuilder:block gbuilder:data-[empty=true]:opacity-0';
+        $input['props']['data-empty'] = "{{({$valueExpr} ?? '') === ''}}";
+
         return [
-            $this->input('Input', ['type' => 'color', 'className' => self::C_COLOR], "{{{$valueExpr} || '#ffffff'}}", $update('$event.target.value'), $testid),
+            [
+                'type' => 'basic',
+                'name' => 'Span',
+                'props' => ['className' => 'gbuilder:relative gbuilder:inline-block gbuilder:shrink-0'],
+                'children' => [
+                    ['type' => 'basic', 'name' => 'Span', 'props' => ['className' => self::C_COLOR_EMPTY, 'aria-hidden' => 'true', 'data-testid' => $testid.'-swatch']],
+                    $input,
+                ],
+            ],
             $this->button(self::C_BTN_SMALL, self::LANG.'color_none', [$this->edit($update("''"))], ['data-testid' => $testid.'-none']),
             $this->text('Span', self::C_MUTED, self::LANG.'none', "{{({$valueExpr} ?? '') === ''}}"),
             $this->text('Span', self::C_MUTED, "{{{$valueExpr}}}", "{{({$valueExpr} ?? '') !== ''}}"),
@@ -815,12 +831,10 @@ final class AdminLayoutGenerator
 
     // ------------------------------------------------------------------ 상태 식
 
-    /** 고른 섹션 자리(범위 안으로 자름) */
+    /** 열린 섹션 탭의 자리(0.8.0 step 2 — 레이아웃 계산 값, -1 이면 섹션 레이아웃 탭이라 섹션 폼이 그려지지 않는다) */
     private function sel(): string
     {
-        $s = self::S;
-
-        return "Math.min(_local.sel ?? 0, Math.max(0, {$s}.length - 1))";
+        return self::TAB;
     }
 
     /** 고른 섹션 */

@@ -101,7 +101,8 @@ T::case('2a 5-4 → 0.8.0 관리자 화면 — 편집 대상은 모양 확인을
     $layout = (new AdminLayoutGenerator(BlockRegistry::defaults()))->build();
     $json = (string) json_encode($layout, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     // the address is read only inside the checked expressions (key, edit flag, missing flag)
-    $rest = str_replace([AdminLayoutGenerator::MISSING, AdminLayoutGenerator::EDITING, AdminLayoutGenerator::KNOWN, AdminLayoutGenerator::KEY, AdminLayoutGenerator::SHAPE], '', $json);
+    // 0.8.0 step 2: + the edit tab check (computed value) and the tab fix condition (UiTabsTest)
+    $rest = str_replace([AdminLayoutGenerator::TAB_COMPUTED, AdminLayoutGenerator::TAB_SHAPE, "(query?.tab ?? '') !== '' && query.tab !== 'layout'", AdminLayoutGenerator::MISSING, AdminLayoutGenerator::EDITING, AdminLayoutGenerator::KNOWN, AdminLayoutGenerator::KEY, AdminLayoutGenerator::SHAPE], '', $json);
     T::same(0, substr_count($rest, 'route?.') + substr_count($rest, 'route.') + substr_count($rest, 'query.') + substr_count($rest, 'query?.'), '주소창 값은 확인 식 안에서만');
     T::same(0, substr_count($json, '/admin/pages/home'), '홈 고정 주소 0');
     T::true(str_contains($json, '/api/plugins/g7-builder/admin/pages/{{'.AdminLayoutGenerator::KEY.'}}/draft'), '초안 주소 = 확인된 키(없거나 틀리면 홈)');
