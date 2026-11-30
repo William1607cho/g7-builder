@@ -134,6 +134,9 @@
   .gbuilder\:mx-auto {
     margin-inline: auto;
   }
+  .gbuilder\:ms-1 {
+    margin-inline-start: calc(var(--gbuilder-spacing) * 1);
+  }
   .gbuilder\:-mt-3 {
     margin-top: calc(var(--gbuilder-spacing) * -3);
   }

@@ -3196,6 +3196,9 @@
                 "type": "basic",
                 "name": "Span",
                 "if": "{{b.home !== true && ((pageLinks?.data?.pages ?? []).filter((p) => p.codes.includes(b.key.startsWith('embed-') ? b.key.slice(6) : ''))).length > 1}}",
+                "props": {
+                 "className": "gbuilder:ms-1"
+                },
                 "text": "$t:g7-builder.admin.links.more|count={{((pageLinks?.data?.pages ?? []).filter((p) => p.codes.includes(b.key.startsWith('embed-') ? b.key.slice(6) : ''))).length - 1}}"
                }
               ]

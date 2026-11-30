@@ -65,7 +65,8 @@ trait AdminLinkPanel
                 $this->text('Span', '', self::LANG.'links.box_home', '{{b.home === true}}'),
                 $this->text('Span', '', self::LANG.'links.box_none', "{{b.home !== true && {$linked}.length === 0}}"),
                 $this->text('Span', '', "{{{$linked}[0]?.title ?? ''}}", "{{b.home !== true && {$linked}.length > 0}}"),
-                $this->text('Span', '', self::LANG."links.more|count={{{$linked}.length - 1}}", "{{b.home !== true && {$linked}.length > 1}}"),
+                // separate span: keep a gap after the first title ("Title and 2 more")
+                $this->text('Span', 'gbuilder:ms-1', self::LANG."links.more|count={{{$linked}.length - 1}}", "{{b.home !== true && {$linked}.length > 1}}"),
             ],
         ];
     }
