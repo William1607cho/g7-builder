@@ -41,6 +41,9 @@ T::case('0.8.0 용어 — 화면 문구(ko.json)에 묶음·게시(발행 뜻)·
     T::same('초안 저장', $ko['admin']['save'], '단추 「초안 저장」');
     T::same('발행됨', $ko['admin']['bundles']['published'], '상태 「발행됨」');
     T::same('발행본 없음', $ko['admin']['bundles']['unpublished'], '상태 「발행본 없음」');
+    T::same('초안 있음', $ko['admin']['bundles']['draft_pending'], '상태 「초안 있음」');
+    T::same('삭제', $ko['admin']['bundles']['delete'], '박스 동작 「삭제」');
+    T::same('템플릿만 지움', $ko['admin']['modal']['delete_only'], '삭제 확인 단추 「템플릿만 지움」');
 });
 
 T::case('0.8.0 용어 — 서버 안내(messages.php)는 본문 자리 안내 한 줄 말고 0', function (): void {

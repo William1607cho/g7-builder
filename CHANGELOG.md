@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.8.0] - Unreleased
+
+Admin screen redesign, step 1. Visitor pages, search-bot pages and the page API (`gbuilder_embed`) are unchanged. No migration.
+
+### Changed
+- Wording: inside the builder screen a "bundle" is now a "template" (outside it, a "builder template"), and "publish" in Korean is "발행". Status words are "Published", "Draft pending" and "Not published". Codes, the `bundle` segment type, the `embed-` key prefix, artisan command names and options, admin API paths and the permission identifier are unchanged. The in-page notice for a missing code keeps its old wording for now.
+- Admin screen in two steps. List: the title with a "Presets" toggle next to it, then one box per template (home first, a "+" box at the end to create one). Selecting a box shows "Preview · Edit · Delete" above it (no delete for home; preview for home only). Each box shows the name, the status and empty places reserved for a thumbnail and linked pages. Edit: template name (code, copy and rename for templates), "Back to list", "Publish draft to template", and a bottom bar with "Preview" (home), "Save draft" and "More" ("Discard draft", "History"). The "Editing:" line, the list toggle and the home-only description are gone.
+- Address: the list is `/admin/plugins/g7-builder/pages` (optionally `?template=<key>`), the edit view adds `&view=edit`; selecting, editing and going back replace the address, so reload keeps the template and the view. The address key is shape-checked on the screen (`home` or `embed-` + 1–32 of `a-z0-9-`); a malformed key or one the server does not list falls back to home with a notice. The edit view (all write buttons) opens only for a key in the server list.
+- Confirm dialogs for publish, preset and delete name the template; delete offers "Delete template only".
+- Admin template list API: each row has `draft_pending` (a saved draft differs from the published layout), and home carries its display name.
+- Spacing matches the core admin screens: 32 px outer padding from 1024 px wide (24 px from 640 px, 16 px below), 24 px page title (20 px below 640 px), 16 px gaps inside cards, 18 px card titles, darker card background in dark mode. The bottom bar is sticky at the bottom of the admin scroll area.
+
 ## [0.7.1] - 2026-11-29
 
 Upgrade from 0.7.0: run `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` twice with the same zip (`plugin.php` changed).
