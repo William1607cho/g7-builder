@@ -32,10 +32,11 @@
             "unpublished": "Not published",
             "draft_pending": "Draft pending"
         },
-        "title": "Builder",
+        "title": "Page Builder",
+        "by": "by William",
+        "builder_home": "Builder home",
         "description": "Pick a template, then use Edit to compose sections, columns and blocks. Save a draft, check it with Preview, then publish.",
         "address_missing": "The template in the address was not found, so the home template is shown.",
-        "back_to_list": "Back to list",
         "publish_template": "Publish draft to template",
         "more": "More",
         "save": "Save draft",

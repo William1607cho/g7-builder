@@ -1098,6 +1098,52 @@
          },
          {
           "type": "basic",
+          "name": "Span",
+          "props": {
+           "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400"
+          },
+          "text": "$t:g7-builder.admin.by"
+         },
+         {
+          "type": "basic",
+          "name": "Button",
+          "props": {
+           "type": "button",
+           "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-1.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-50 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:dark:hover:bg-gray-700",
+           "data-testid": "gbuilder-admin-home",
+           "disabled": "{{(query?.view === 'edit' && (((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home') === 'home' || (bundles?.data ?? []).some((x) => x.key === ((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home')))) && _local.dirty === true}}"
+          },
+          "actions": [
+           {
+            "type": "click",
+            "handler": "sequence",
+            "actions": [
+             {
+              "handler": "setState",
+              "params": {
+               "target": "local",
+               "showPresets": false,
+               "showMore": false
+              }
+             },
+             {
+              "handler": "navigate",
+              "params": {
+               "path": "/admin/plugins/g7-builder/pages",
+               "replace": true,
+               "query": {
+                "template": "{{((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home')}}"
+               },
+               "refetch_data_sources": "bundles"
+              }
+             }
+            ]
+           }
+          ],
+          "text": "$t:g7-builder.admin.builder_home"
+         },
+         {
+          "type": "basic",
           "name": "Button",
           "props": {
            "type": "button",
@@ -1888,7 +1934,7 @@
         "type": "basic",
         "name": "Div",
         "props": {
-         "className": "gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2"
+         "className": "gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2 gbuilder:min-w-0 gbuilder:flex-1"
         },
         "children": [
          {
@@ -1974,7 +2020,7 @@
         "type": "basic",
         "name": "Div",
         "props": {
-         "className": "gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2"
+         "className": "gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2 gbuilder:ml-auto gbuilder:shrink-0"
         },
         "children": [
          {
@@ -1982,44 +2028,7 @@
           "name": "Button",
           "props": {
            "type": "button",
-           "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-1.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-50 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:dark:hover:bg-gray-700",
-           "data-testid": "gbuilder-admin-back",
-           "disabled": "{{_local.dirty === true}}"
-          },
-          "actions": [
-           {
-            "type": "click",
-            "handler": "sequence",
-            "actions": [
-             {
-              "handler": "setState",
-              "params": {
-               "target": "local",
-               "showMore": false
-              }
-             },
-             {
-              "handler": "navigate",
-              "params": {
-               "path": "/admin/plugins/g7-builder/pages",
-               "replace": true,
-               "query": {
-                "template": "{{((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home')}}"
-               },
-               "refetch_data_sources": "bundles"
-              }
-             }
-            ]
-           }
-          ],
-          "text": "$t:g7-builder.admin.back_to_list"
-         },
-         {
-          "type": "basic",
-          "name": "Button",
-          "props": {
-           "type": "button",
-           "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-md gbuilder:bg-blue-600 gbuilder:px-3 gbuilder:py-1.5 gbuilder:text-sm gbuilder:font-medium gbuilder:text-white gbuilder:hover:bg-blue-700 gbuilder:disabled:opacity-50 gbuilder:dark:bg-blue-500 gbuilder:dark:hover:bg-blue-600",
+           "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-md gbuilder:bg-blue-600 gbuilder:px-3 gbuilder:py-1.5 gbuilder:text-sm gbuilder:font-medium gbuilder:text-white gbuilder:hover:bg-blue-700 gbuilder:disabled:opacity-50 gbuilder:dark:bg-blue-500 gbuilder:dark:hover:bg-blue-600 gbuilder:whitespace-nowrap",
            "data-testid": "gbuilder-admin-publish",
            "disabled": "{{_local.dirty === true}}"
           },

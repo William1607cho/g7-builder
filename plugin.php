@@ -7,7 +7,7 @@ use App\Extension\AbstractPlugin;
 use App\Extension\Helpers\ExtensionMenuSyncHelper;
 
 /**
- * 빌더 (g7-builder).
+ * 윌리엄 페이지 빌더 (g7-builder).
  *
  * 홈 화면 본문을 섹션·열·블록 구성(JSON)으로 그린다. 구성은 자체 테이블 `builder_pages`
  * (페이지 키 + 상태 초안·게시 한 줄씩)에 두고, 게시할 때 이전 게시본을 `builder_page_history`
@@ -18,7 +18,7 @@ use App\Extension\Helpers\ExtensionMenuSyncHelper;
  *   빌더 권한이 있는 로그인 사용자는 `/?draft=1` 로 초안을 미리 본다.
  * - 봇 화면: `core.seo.filter_context` 필터가 같은 게시본 서비스 결과를 같은 키에 넣는다.
  *   `draft` 쿼리가 있는 봇 요청은 `core.seo.filter_view_data` 로 noindex 를 붙인다.
- * - 관리자 화면(1b-2): 메뉴 「빌더」 → `/admin/plugins/g7-builder/pages`. 권한 `g7-builder.pages.manage`(admin 역할만).
+ * - 관리자 화면(1b-2): 메뉴 「페이지 빌더」 → `/admin/plugins/g7-builder/pages`. 권한 `g7-builder.pages.manage`(admin 역할만).
  *
  * 주의(11/10 교훈): 업데이트 1회차에는 이 파일이 옛 클래스로 실행될 수 있다. 그래서 이 파일은
  * 이번 판에 새로 만든 클래스의 상수·메서드를 부르지 않고, 리스너는 클래스 이름 문자열로만 적는다.
@@ -79,7 +79,7 @@ class Plugin extends AbstractPlugin
     }
 
     /**
-     * 관리자 사이드바 메뉴 — 「빌더」 1개.
+     * 관리자 사이드바 메뉴 — 「페이지 빌더」 1개(0.8.0: 표시 이름만 바꿈, 슬러그·주소 그대로).
      *
      * @return array<int, array<string, mixed>>
      */
@@ -87,7 +87,7 @@ class Plugin extends AbstractPlugin
     {
         return [
             [
-                'name' => ['ko' => '빌더', 'en' => 'Builder'],
+                'name' => ['ko' => '페이지 빌더', 'en' => 'Page Builder'],
                 'slug' => 'g7-builder-pages',
                 'url' => '/admin/plugins/g7-builder/pages',
                 'icon' => 'fas fa-table-columns',

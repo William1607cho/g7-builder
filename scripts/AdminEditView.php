@@ -7,8 +7,8 @@ namespace G7BuilderDev;
 /**
  * 0.8.0 step 1: page header (both views), edit view header and the bottom button bar.
  *
- * - Header: title "빌더" with the "프리셋" toggle next to it — same place in list and edit views.
- * - Edit header: template name, code / copy / rename (templates only), "목록으로", "초안을 템플릿으로 발행".
+ * - Header: title "페이지 빌더", small "by William", "빌더 홈", the "프리셋" toggle — same place in every view (step 2).
+ * - Edit header: template name, code / copy / rename (templates only), "초안을 템플릿으로 발행" at the right end.
  * - Bottom bar: sticky at the bottom of the admin scroll area — "미리보기" (home only, as before), "초안 저장",
  *   "더보기" holding "초안 버리기" and "이력".
  * Every edit-view node carries {@see AdminTemplateList::EDITING} itself (no extra wrapper: the form depth limit).
@@ -23,6 +23,10 @@ trait AdminEditView
     private const C_H1_M = 'gbuilder:text-xl gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100';
 
     /**
+     * Header row (0.8.0 step 2): "Page builder" · small "by William" · "Builder home" · "Presets" — one node for every view.
+     * "Builder home" goes to the list with the template in view still selected and folds the presets; like the old
+     * "Back to list" it is blocked while the edit view has unsaved changes (no warning dialog).
+     *
      * @return array<string, mixed>
      */
     private function header(): array
@@ -36,6 +40,18 @@ trait AdminEditView
                     'responsive' => ['0-639' => ['props' => ['className' => self::C_H1_M]]],
                     'text' => self::LANG.'title',
                 ],
+                $this->text('Span', self::C_MUTED, self::LANG.'by'),
+                $this->button(self::C_BTN, self::LANG.'builder_home', [[
+                    'type' => 'click',
+                    'handler' => 'sequence',
+                    'actions' => [
+                        ['handler' => 'setState', 'params' => ['target' => 'local', 'showPresets' => false, 'showMore' => false]],
+                        $this->go(['template' => '{{'.self::KEY.'}}'], 'bundles'),
+                    ],
+                ]], [
+                    'data-testid' => 'gbuilder-admin-home',
+                    'disabled' => '{{'.self::EDITING.' && _local.dirty === true}}',
+                ]),
                 [
                     'type' => 'basic',
                     'name' => 'Button',
@@ -56,8 +72,9 @@ trait AdminEditView
         $template = '{{'.self::KEY.' !== \'home\'}}';
         $current = self::LIST.'.find((x) => x.key === '.self::KEY.')';
 
+        // the name side shrinks; the publish side keeps its width at the right end and wraps to its own line when narrow
         return $this->div('gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:justify-between gbuilder:gap-3', [
-            $this->div(self::C_INLINE, [
+            $this->div(self::C_INLINE.' gbuilder:min-w-0 gbuilder:flex-1', [
                 $this->text('H2', self::C_H2, '{{'.self::NAME.'}}'),
                 $this->text('Span', self::C_MUTED, "{{{$current}?.code ?? ''}}", $template),
                 [
@@ -83,20 +100,8 @@ trait AdminEditView
                     'text' => self::LANG.'bundles.rename',
                 ],
             ]),
-            $this->div(self::C_BAR, [
-                $this->button(self::C_BTN, self::LANG.'back_to_list', [[
-                    'type' => 'click',
-                    'handler' => 'sequence',
-                    'actions' => [
-                        ['handler' => 'setState', 'params' => ['target' => 'local', 'showMore' => false]],
-                        $this->go(['template' => '{{'.self::KEY.'}}'], 'bundles'),
-                    ],
-                ]], [
-                    'data-testid' => 'gbuilder-admin-back',
-                    // unsaved changes stay on this screen (save or discard first)
-                    'disabled' => '{{_local.dirty === true}}',
-                ]),
-                $this->button(self::C_BTN_PRIMARY, self::LANG.'publish_template', [['type' => 'click', 'handler' => 'openModal', 'target' => 'gbuilder_publish_modal']], [
+            $this->div(self::C_BAR.' gbuilder:ml-auto gbuilder:shrink-0', [
+                $this->button(self::C_BTN_PRIMARY.' gbuilder:whitespace-nowrap', self::LANG.'publish_template', [['type' => 'click', 'handler' => 'openModal', 'target' => 'gbuilder_publish_modal']], [
                     'data-testid' => 'gbuilder-admin-publish',
                     'disabled' => '{{_local.dirty === true}}',
                 ]),

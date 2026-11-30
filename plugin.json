@@ -2,8 +2,8 @@
   "identifier": "g7-builder",
   "vendor": "William Cho",
   "name": {
-    "ko": "빌더",
-    "en": "G7 Builder"
+    "ko": "윌리엄 페이지 빌더",
+    "en": "William Page Builder"
   },
   "version": "0.7.1",
   "license": "MIT",

@@ -721,6 +721,9 @@
   .gbuilder\:\[overflow-wrap\:anywhere\] {
     overflow-wrap: anywhere;
   }
+  .gbuilder\:whitespace-nowrap {
+    white-space: nowrap;
+  }
   .gbuilder\:whitespace-pre-line {
     white-space: pre-line;
   }

@@ -190,7 +190,7 @@ T::case('080a 확인 창 — 발행·프리셋·삭제에 템플릿 이름, 삭�
 
 T::case('080a 편집 화면 — 목록으로·발행, 아래 줄 미리보기·초안 저장·더보기(초안 버리기·이력), 옛 줄 없음', function (): void {
     $json = g7b_ts_json();
-    foreach (['back_to_list', 'publish_template', 'more', 'preview', 'save', 'discard', 'history'] as $k) {
+    foreach (['builder_home', 'publish_template', 'more', 'preview', 'save', 'discard', 'history'] as $k) {
         T::true(str_contains($json, '$t:g7-builder.admin.'.$k.'"'), '문구 '.$k);
     }
     $bar = g7b_ts_node(g7b_ts_layout(), 'gbuilder-admin-bottom-bar');
