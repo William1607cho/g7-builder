@@ -2321,61 +2321,7 @@
                "props": {
                 "className": "gbuilder:break-keep"
                },
-               "text": "$t:g7-builder.admin.block_type.image"
-              }
-             ]
-            },
-            {
-             "type": "basic",
-             "name": "Button",
-             "props": {
-              "type": "button",
-              "className": "gbuilder:flex gbuilder:flex-col gbuilder:items-center gbuilder:justify-center gbuilder:gap-1 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-200 gbuilder:bg-white gbuilder:px-2 gbuilder:py-3 gbuilder:text-center gbuilder:text-xs gbuilder:text-gray-800 gbuilder:hover:border-blue-400 gbuilder:hover:bg-blue-50 gbuilder:focus-visible:outline-none gbuilder:focus-visible:ring-2 gbuilder:focus-visible:ring-blue-500 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:dark:hover:border-blue-400 gbuilder:dark:hover:bg-gray-700",
-              "data-testid": "gbuilder-admin-add-hero"
-             },
-             "actions": [
-              {
-               "type": "click",
-               "handler": "sequence",
-               "actions": [
-                {
-                 "handler": "setState",
-                 "params": {
-                  "target": "$parent._local",
-                  "sections": "{{($parent._local?.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_global.gbAddCol?.s ?? -1) ? {...x, columns: x.columns.map((c, k) => k === (_global.gbAddCol?.c ?? -1) ? {...c, blocks: [...(c.blocks ?? []), {id: 'b' + Date.now(), type: 'hero', props: {eyebrow: \"\", title: \"\", subtitle: \"\", buttons: [], heading: \"h1\", align: \"center\", height: \"md\", background: \"none\", bg_color: \"\", bg_image: \"\", overlay: \"60\"}}]} : c)} : x)}}",
-                  "dirty": true
-                 }
-                },
-                {
-                 "handler": "closeModal",
-                 "target": "gbuilder_add_block_modal"
-                },
-                {
-                 "handler": "g7-builder.reveal",
-                 "params": {
-                  "testid": "gbuilder-admin-blk-{{(_global.gbAddCol?.c ?? 0) + 1}}-{{_global.gbAddCol?.n ?? 0}}",
-                  "focus": true
-                 }
-                }
-               ]
-              }
-             ],
-             "children": [
-              {
-               "type": "composite",
-               "name": "g7-builder.Icon",
-               "props": {
-                "name": "panorama",
-                "className": "gbuilder:size-6 gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
-               }
-              },
-              {
-               "type": "basic",
-               "name": "Span",
-               "props": {
-                "className": "gbuilder:break-keep"
-               },
-               "text": "$t:g7-builder.admin.block_type.hero"
+               "text": "$t:g7-builder.admin.add_media_tile"
               }
              ]
             }
@@ -3472,6 +3418,252 @@
                }
               }
              ]
+            }
+           ]
+          }
+         ],
+         "text": "$t:g7-builder.admin.modal.confirm"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gbuilder_shape_modal",
+   "type": "composite",
+   "name": "Modal",
+   "props": {
+    "title": "$t:g7-builder.admin.modal.shape_title",
+    "size": "sm"
+   },
+   "children": [
+    {
+     "type": "basic",
+     "name": "Div",
+     "props": {
+      "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-3"
+     },
+     "children": [
+      {
+       "type": "basic",
+       "name": "P",
+       "props": {
+        "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
+       },
+       "text": "$t:g7-builder.admin.modal.shape_lost"
+      },
+      {
+       "type": "basic",
+       "name": "Div",
+       "props": {
+        "className": "gbuilder:flex gbuilder:flex-wrap gbuilder:gap-1",
+        "data-testid": "gbuilder-admin-shape-lost"
+       },
+       "children": [
+        {
+         "type": "basic",
+         "name": "Span",
+         "if": "{{(_global.gbShape?.lost ?? []).includes('image.alt')}}",
+         "props": {
+          "className": "gbuilder:rounded gbuilder:bg-gray-100 gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:bg-gray-700 gbuilder:dark:text-gray-100"
+         },
+         "text": "$t:g7-builder.admin.field.image.alt"
+        },
+        {
+         "type": "basic",
+         "name": "Span",
+         "if": "{{(_global.gbShape?.lost ?? []).includes('image.decorative')}}",
+         "props": {
+          "className": "gbuilder:rounded gbuilder:bg-gray-100 gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:bg-gray-700 gbuilder:dark:text-gray-100"
+         },
+         "text": "$t:g7-builder.admin.field.image.decorative"
+        },
+        {
+         "type": "basic",
+         "name": "Span",
+         "if": "{{(_global.gbShape?.lost ?? []).includes('image.href')}}",
+         "props": {
+          "className": "gbuilder:rounded gbuilder:bg-gray-100 gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:bg-gray-700 gbuilder:dark:text-gray-100"
+         },
+         "text": "$t:g7-builder.admin.field.image.href"
+        },
+        {
+         "type": "basic",
+         "name": "Span",
+         "if": "{{(_global.gbShape?.lost ?? []).includes('image.fit')}}",
+         "props": {
+          "className": "gbuilder:rounded gbuilder:bg-gray-100 gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:bg-gray-700 gbuilder:dark:text-gray-100"
+         },
+         "text": "$t:g7-builder.admin.field.image.fit"
+        },
+        {
+         "type": "basic",
+         "name": "Span",
+         "if": "{{(_global.gbShape?.lost ?? []).includes('image.radius')}}",
+         "props": {
+          "className": "gbuilder:rounded gbuilder:bg-gray-100 gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:bg-gray-700 gbuilder:dark:text-gray-100"
+         },
+         "text": "$t:g7-builder.admin.field.image.radius"
+        },
+        {
+         "type": "basic",
+         "name": "Span",
+         "if": "{{(_global.gbShape?.lost ?? []).includes('image.max_width')}}",
+         "props": {
+          "className": "gbuilder:rounded gbuilder:bg-gray-100 gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:bg-gray-700 gbuilder:dark:text-gray-100"
+         },
+         "text": "$t:g7-builder.admin.field.image.max_width"
+        },
+        {
+         "type": "basic",
+         "name": "Span",
+         "if": "{{(_global.gbShape?.lost ?? []).includes('image.align')}}",
+         "props": {
+          "className": "gbuilder:rounded gbuilder:bg-gray-100 gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:bg-gray-700 gbuilder:dark:text-gray-100"
+         },
+         "text": "$t:g7-builder.admin.field.image.align"
+        },
+        {
+         "type": "basic",
+         "name": "Span",
+         "if": "{{(_global.gbShape?.lost ?? []).includes('image.caption_v')}}",
+         "props": {
+          "className": "gbuilder:rounded gbuilder:bg-gray-100 gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:bg-gray-700 gbuilder:dark:text-gray-100"
+         },
+         "text": "$t:g7-builder.admin.field.image.caption_v"
+        },
+        {
+         "type": "basic",
+         "name": "Span",
+         "if": "{{(_global.gbShape?.lost ?? []).includes('hero.eyebrow')}}",
+         "props": {
+          "className": "gbuilder:rounded gbuilder:bg-gray-100 gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:bg-gray-700 gbuilder:dark:text-gray-100"
+         },
+         "text": "$t:g7-builder.admin.field.hero.eyebrow"
+        },
+        {
+         "type": "basic",
+         "name": "Span",
+         "if": "{{(_global.gbShape?.lost ?? []).includes('hero.title')}}",
+         "props": {
+          "className": "gbuilder:rounded gbuilder:bg-gray-100 gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:bg-gray-700 gbuilder:dark:text-gray-100"
+         },
+         "text": "$t:g7-builder.admin.field.hero.title"
+        },
+        {
+         "type": "basic",
+         "name": "Span",
+         "if": "{{(_global.gbShape?.lost ?? []).includes('hero.subtitle')}}",
+         "props": {
+          "className": "gbuilder:rounded gbuilder:bg-gray-100 gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:bg-gray-700 gbuilder:dark:text-gray-100"
+         },
+         "text": "$t:g7-builder.admin.field.hero.subtitle"
+        },
+        {
+         "type": "basic",
+         "name": "Span",
+         "if": "{{(_global.gbShape?.lost ?? []).includes('hero.buttons')}}",
+         "props": {
+          "className": "gbuilder:rounded gbuilder:bg-gray-100 gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:bg-gray-700 gbuilder:dark:text-gray-100"
+         },
+         "text": "$t:g7-builder.admin.field.hero.buttons"
+        },
+        {
+         "type": "basic",
+         "name": "Span",
+         "if": "{{(_global.gbShape?.lost ?? []).includes('hero.heading')}}",
+         "props": {
+          "className": "gbuilder:rounded gbuilder:bg-gray-100 gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:bg-gray-700 gbuilder:dark:text-gray-100"
+         },
+         "text": "$t:g7-builder.admin.field.hero.heading"
+        },
+        {
+         "type": "basic",
+         "name": "Span",
+         "if": "{{(_global.gbShape?.lost ?? []).includes('hero.height')}}",
+         "props": {
+          "className": "gbuilder:rounded gbuilder:bg-gray-100 gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:bg-gray-700 gbuilder:dark:text-gray-100"
+         },
+         "text": "$t:g7-builder.admin.field.hero.height"
+        },
+        {
+         "type": "basic",
+         "name": "Span",
+         "if": "{{(_global.gbShape?.lost ?? []).includes('hero.bg_color')}}",
+         "props": {
+          "className": "gbuilder:rounded gbuilder:bg-gray-100 gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:bg-gray-700 gbuilder:dark:text-gray-100"
+         },
+         "text": "$t:g7-builder.admin.field.hero.bg_color"
+        }
+       ]
+      },
+      {
+       "type": "basic",
+       "name": "P",
+       "props": {
+        "className": "gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:text-gray-100"
+       },
+       "text": "$t:g7-builder.admin.modal.shape_confirm"
+      },
+      {
+       "type": "basic",
+       "name": "Div",
+       "props": {
+        "className": "gbuilder:flex gbuilder:justify-end gbuilder:gap-2"
+       },
+       "children": [
+        {
+         "type": "basic",
+         "name": "Button",
+         "props": {
+          "type": "button",
+          "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-1.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-50 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:dark:hover:bg-gray-700"
+         },
+         "actions": [
+          {
+           "type": "click",
+           "handler": "closeModal",
+           "target": "gbuilder_shape_modal"
+          }
+         ],
+         "text": "$t:g7-builder.admin.modal.cancel"
+        },
+        {
+         "type": "basic",
+         "name": "Button",
+         "props": {
+          "type": "button",
+          "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-md gbuilder:bg-blue-600 gbuilder:px-3 gbuilder:py-1.5 gbuilder:text-sm gbuilder:font-medium gbuilder:text-white gbuilder:hover:bg-blue-700 gbuilder:disabled:opacity-50 gbuilder:dark:bg-blue-700 gbuilder:dark:hover:bg-blue-600",
+          "data-testid": "gbuilder_shape_modal-confirm"
+         },
+         "actions": [
+          {
+           "type": "click",
+           "handler": "sequence",
+           "actions": [
+            {
+             "if": "{{_global.gbShape?.to === 'hero'}}",
+             "handler": "setState",
+             "params": {
+              "target": "$parent._local",
+              "sections": "{{($parent._local?.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_global.gbShape?.s ?? -1) ? {...x, columns: x.columns.map((c, k) => k === (_global.gbShape?.c ?? -1) ? {...c, blocks: c.blocks.map((b, j) => j === (_global.gbShape?.b ?? -1) ? ({id: b.id, type: 'hero', props: {...{eyebrow: \"\", title: \"\", subtitle: \"\", buttons: [], heading: \"h1\", align: \"center\", height: \"md\", background: \"none\", bg_color: \"\", bg_image: \"\", overlay: \"60\"}, title: String(b.props?.caption_title ?? ''), subtitle: String(b.props?.caption ?? ''), align: (b.props?.align === 'left' ? 'left' : 'center'), background: ((b.props?.src ?? '') !== '' ? 'image' : 'none'), bg_image: (b.props?.src ?? ''), overlay: (b.props?.overlay ?? '60')}}) : b)} : c)} : x)}}",
+              "dirty": true
+             }
+            },
+            {
+             "if": "{{_global.gbShape?.to === 'image'}}",
+             "handler": "setState",
+             "params": {
+              "target": "$parent._local",
+              "sections": "{{($parent._local?.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_global.gbShape?.s ?? -1) ? {...x, columns: x.columns.map((c, k) => k === (_global.gbShape?.c ?? -1) ? {...c, blocks: c.blocks.map((b, j) => j === (_global.gbShape?.b ?? -1) ? ({id: b.id, type: 'image', props: {...{src: \"\", alt: \"\", decorative: false, caption_pos: \"below\", caption_title: \"\", caption: \"\", caption_v: \"bottom\", overlay: \"60\", href: \"\", fit: \"contain\", radius: \"md\", align: \"center\", max_width: \"full\"}, src: (b.props?.background === 'image' ? (b.props?.bg_image ?? '') : ''), caption_pos: 'overlay', caption_v: 'middle', caption_title: String(b.props?.title ?? '').slice(0, 60), caption: String(b.props?.subtitle ?? '').slice(0, 120), align: (b.props?.align === 'left' ? 'left' : 'center'), overlay: (b.props?.overlay ?? '60')}}) : b)} : c)} : x)}}",
+              "dirty": true
+             }
+            },
+            {
+             "handler": "closeModal",
+             "target": "gbuilder_shape_modal"
             }
            ]
           }
@@ -7140,6 +7332,149 @@
                   }
                  ],
                  "text": "$t:g7-builder.admin.remove"
+                }
+               ]
+              },
+              {
+               "type": "basic",
+               "name": "Div",
+               "if": "{{blk.type === 'image' || blk.type === 'hero'}}",
+               "props": {
+                "className": "gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2",
+                "role": "group",
+                "aria-label": "$t:g7-builder.admin.shape",
+                "data-testid": "gbuilder-admin-shape"
+               },
+               "children": [
+                {
+                 "type": "basic",
+                 "name": "Span",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
+                 },
+                 "text": "$t:g7-builder.admin.shape"
+                },
+                {
+                 "type": "basic",
+                 "name": "Button",
+                 "props": {
+                  "type": "button",
+                  "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:rounded gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:text-gray-700 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-40 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200 gbuilder:dark:hover:bg-gray-700 gbuilder:aria-pressed:border-blue-700 gbuilder:aria-pressed:bg-blue-700 gbuilder:aria-pressed:text-white",
+                  "aria-pressed": "{{blk.type === 'hero'}}",
+                  "data-testid": "gbuilder-admin-shape-hero"
+                 },
+                 "actions": [
+                  {
+                   "type": "click",
+                   "handler": "sequence",
+                   "actions": [
+                    {
+                     "handler": "setState",
+                     "params": {
+                      "target": "global",
+                      "gbShape": null
+                     }
+                    },
+                    {
+                     "handler": "setState",
+                     "params": {
+                      "target": "global",
+                      "gbShape": {
+                       "s": "{{(_computed?.gbTab ?? -1)}}",
+                       "c": "{{ci}}",
+                       "b": "{{bi}}",
+                       "to": "hero",
+                       "lost": "{{[((blk.props?.alt ?? '') !== '') ? 'image.alt' : '', (blk.props?.decorative === true) ? 'image.decorative' : '', ((blk.props?.href ?? '') !== '') ? 'image.href' : '', ((blk.props?.fit ?? 'contain') !== 'contain') ? 'image.fit' : '', ((blk.props?.radius ?? 'md') !== 'md') ? 'image.radius' : '', ((blk.props?.max_width ?? 'full') !== 'full') ? 'image.max_width' : '', (blk.props?.align === 'right') ? 'image.align' : '', (blk.props?.caption_pos === 'overlay' && (blk.props?.caption_v ?? 'bottom') !== 'bottom') ? 'image.caption_v' : ''].filter((x) => x !== '')}}"
+                      }
+                     }
+                    },
+                    {
+                     "if": "{{blk.type === 'image' && ([((blk.props?.alt ?? '') !== '') ? 'image.alt' : '', (blk.props?.decorative === true) ? 'image.decorative' : '', ((blk.props?.href ?? '') !== '') ? 'image.href' : '', ((blk.props?.fit ?? 'contain') !== 'contain') ? 'image.fit' : '', ((blk.props?.radius ?? 'md') !== 'md') ? 'image.radius' : '', ((blk.props?.max_width ?? 'full') !== 'full') ? 'image.max_width' : '', (blk.props?.align === 'right') ? 'image.align' : '', (blk.props?.caption_pos === 'overlay' && (blk.props?.caption_v ?? 'bottom') !== 'bottom') ? 'image.caption_v' : ''].filter((x) => x !== '')).length === 0}}",
+                     "handler": "setState",
+                     "params": {
+                      "target": "local",
+                      "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({id: b.id, type: 'hero', props: {...{eyebrow: \"\", title: \"\", subtitle: \"\", buttons: [], heading: \"h1\", align: \"center\", height: \"md\", background: \"none\", bg_color: \"\", bg_image: \"\", overlay: \"60\"}, title: String(b.props?.caption_title ?? ''), subtitle: String(b.props?.caption ?? ''), align: (b.props?.align === 'left' ? 'left' : 'center'), background: ((b.props?.src ?? '') !== '' ? 'image' : 'none'), bg_image: (b.props?.src ?? ''), overlay: (b.props?.overlay ?? '60')}}) : b)}) : c)}) : x)}}",
+                      "dirty": true
+                     }
+                    },
+                    {
+                     "if": "{{blk.type === 'image' && ([((blk.props?.alt ?? '') !== '') ? 'image.alt' : '', (blk.props?.decorative === true) ? 'image.decorative' : '', ((blk.props?.href ?? '') !== '') ? 'image.href' : '', ((blk.props?.fit ?? 'contain') !== 'contain') ? 'image.fit' : '', ((blk.props?.radius ?? 'md') !== 'md') ? 'image.radius' : '', ((blk.props?.max_width ?? 'full') !== 'full') ? 'image.max_width' : '', (blk.props?.align === 'right') ? 'image.align' : '', (blk.props?.caption_pos === 'overlay' && (blk.props?.caption_v ?? 'bottom') !== 'bottom') ? 'image.caption_v' : ''].filter((x) => x !== '')).length > 0}}",
+                     "handler": "setState",
+                     "params": {
+                      "target": "local",
+                      "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? [])}}"
+                     }
+                    },
+                    {
+                     "if": "{{blk.type === 'image' && ([((blk.props?.alt ?? '') !== '') ? 'image.alt' : '', (blk.props?.decorative === true) ? 'image.decorative' : '', ((blk.props?.href ?? '') !== '') ? 'image.href' : '', ((blk.props?.fit ?? 'contain') !== 'contain') ? 'image.fit' : '', ((blk.props?.radius ?? 'md') !== 'md') ? 'image.radius' : '', ((blk.props?.max_width ?? 'full') !== 'full') ? 'image.max_width' : '', (blk.props?.align === 'right') ? 'image.align' : '', (blk.props?.caption_pos === 'overlay' && (blk.props?.caption_v ?? 'bottom') !== 'bottom') ? 'image.caption_v' : ''].filter((x) => x !== '')).length > 0}}",
+                     "handler": "openModal",
+                     "target": "gbuilder_shape_modal"
+                    }
+                   ]
+                  }
+                 ],
+                 "text": "$t:g7-builder.admin.shape_hero"
+                },
+                {
+                 "type": "basic",
+                 "name": "Button",
+                 "props": {
+                  "type": "button",
+                  "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:rounded gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:text-gray-700 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-40 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200 gbuilder:dark:hover:bg-gray-700 gbuilder:aria-pressed:border-blue-700 gbuilder:aria-pressed:bg-blue-700 gbuilder:aria-pressed:text-white",
+                  "aria-pressed": "{{blk.type === 'image'}}",
+                  "data-testid": "gbuilder-admin-shape-image"
+                 },
+                 "actions": [
+                  {
+                   "type": "click",
+                   "handler": "sequence",
+                   "actions": [
+                    {
+                     "handler": "setState",
+                     "params": {
+                      "target": "global",
+                      "gbShape": null
+                     }
+                    },
+                    {
+                     "handler": "setState",
+                     "params": {
+                      "target": "global",
+                      "gbShape": {
+                       "s": "{{(_computed?.gbTab ?? -1)}}",
+                       "c": "{{ci}}",
+                       "b": "{{bi}}",
+                       "to": "image",
+                       "lost": "{{[((blk.props?.eyebrow ?? '') !== '') ? 'hero.eyebrow' : '', (String(blk.props?.title ?? '').length > 60) ? 'hero.title' : '', (String(blk.props?.subtitle ?? '').length > 120) ? 'hero.subtitle' : '', ((blk.props?.buttons?.length ?? 0) > 0) ? 'hero.buttons' : '', ((blk.props?.heading ?? 'h1') !== 'h1') ? 'hero.heading' : '', ((blk.props?.height ?? 'md') !== 'md') ? 'hero.height' : '', (blk.props?.background === 'color' && (blk.props?.bg_color ?? '') !== '') ? 'hero.bg_color' : ''].filter((x) => x !== '')}}"
+                      }
+                     }
+                    },
+                    {
+                     "if": "{{blk.type === 'hero' && ([((blk.props?.eyebrow ?? '') !== '') ? 'hero.eyebrow' : '', (String(blk.props?.title ?? '').length > 60) ? 'hero.title' : '', (String(blk.props?.subtitle ?? '').length > 120) ? 'hero.subtitle' : '', ((blk.props?.buttons?.length ?? 0) > 0) ? 'hero.buttons' : '', ((blk.props?.heading ?? 'h1') !== 'h1') ? 'hero.heading' : '', ((blk.props?.height ?? 'md') !== 'md') ? 'hero.height' : '', (blk.props?.background === 'color' && (blk.props?.bg_color ?? '') !== '') ? 'hero.bg_color' : ''].filter((x) => x !== '')).length === 0}}",
+                     "handler": "setState",
+                     "params": {
+                      "target": "local",
+                      "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({id: b.id, type: 'image', props: {...{src: \"\", alt: \"\", decorative: false, caption_pos: \"below\", caption_title: \"\", caption: \"\", caption_v: \"bottom\", overlay: \"60\", href: \"\", fit: \"contain\", radius: \"md\", align: \"center\", max_width: \"full\"}, src: (b.props?.background === 'image' ? (b.props?.bg_image ?? '') : ''), caption_pos: 'overlay', caption_v: 'middle', caption_title: String(b.props?.title ?? '').slice(0, 60), caption: String(b.props?.subtitle ?? '').slice(0, 120), align: (b.props?.align === 'left' ? 'left' : 'center'), overlay: (b.props?.overlay ?? '60')}}) : b)}) : c)}) : x)}}",
+                      "dirty": true
+                     }
+                    },
+                    {
+                     "if": "{{blk.type === 'hero' && ([((blk.props?.eyebrow ?? '') !== '') ? 'hero.eyebrow' : '', (String(blk.props?.title ?? '').length > 60) ? 'hero.title' : '', (String(blk.props?.subtitle ?? '').length > 120) ? 'hero.subtitle' : '', ((blk.props?.buttons?.length ?? 0) > 0) ? 'hero.buttons' : '', ((blk.props?.heading ?? 'h1') !== 'h1') ? 'hero.heading' : '', ((blk.props?.height ?? 'md') !== 'md') ? 'hero.height' : '', (blk.props?.background === 'color' && (blk.props?.bg_color ?? '') !== '') ? 'hero.bg_color' : ''].filter((x) => x !== '')).length > 0}}",
+                     "handler": "setState",
+                     "params": {
+                      "target": "local",
+                      "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? [])}}"
+                     }
+                    },
+                    {
+                     "if": "{{blk.type === 'hero' && ([((blk.props?.eyebrow ?? '') !== '') ? 'hero.eyebrow' : '', (String(blk.props?.title ?? '').length > 60) ? 'hero.title' : '', (String(blk.props?.subtitle ?? '').length > 120) ? 'hero.subtitle' : '', ((blk.props?.buttons?.length ?? 0) > 0) ? 'hero.buttons' : '', ((blk.props?.heading ?? 'h1') !== 'h1') ? 'hero.heading' : '', ((blk.props?.height ?? 'md') !== 'md') ? 'hero.height' : '', (blk.props?.background === 'color' && (blk.props?.bg_color ?? '') !== '') ? 'hero.bg_color' : ''].filter((x) => x !== '')).length > 0}}",
+                     "handler": "openModal",
+                     "target": "gbuilder_shape_modal"
+                    }
+                   ]
+                  }
+                 ],
+                 "text": "$t:g7-builder.admin.shape_image"
                 }
                ]
               },

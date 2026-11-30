@@ -34,7 +34,8 @@ trait AdminBlockGrid
     public const BLOCK_GROUPS = [
         'text' => ['text', 'html'],
         'board' => ['recent', 'popular', 'ticker', 'gallery', 'webzine'],
-        'media' => ['image', 'hero'],
+        // one "Image · text overlay" tile adds an image block; its form switches to the banner (hero) shape
+        'media' => ['image'],
         'layout' => ['spacer', 'grid', 'button'],
     ];
 
@@ -164,7 +165,7 @@ trait AdminBlockGrid
             'children' => [
                 ['type' => 'composite', 'name' => 'g7-builder.Icon', 'props' => ['name' => self::BLOCK_ICONS[$type], 'className' => self::C_TILE_ICON]],
                 // Korean names wrap between words ("HTML 직접 입력" broke inside a word)
-                $this->text('Span', 'gbuilder:break-keep', self::LANG.'block_type.'.$type),
+                $this->text('Span', 'gbuilder:break-keep', $type === 'image' ? self::LANG.'add_media_tile' : self::LANG.'block_type.'.$type),
             ],
         ];
     }

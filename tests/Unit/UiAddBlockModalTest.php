@@ -87,7 +87,8 @@ T::case('080c 블록 추가 모달 — 제목 「섹션 N · 열 M」, 격자 4�
 
 T::case('080c 타일 — 부모 지역 섹션의 그 열 끝에 더하고 편집 표시, 모달 닫고, 새 블록 카드로 초점·스크롤', function (): void {
     $m = g7b_am_modal();
-    foreach (AdminLayoutGenerator::BLOCK_ICONS as $type => $icon) {
+    // hero has no tile of its own — "Image · text overlay" adds an image block (UiShapeSwitchTest)
+    foreach (array_diff_key(AdminLayoutGenerator::BLOCK_ICONS, ['hero' => true]) as $type => $icon) {
         $tile = g7b_am_one($m, 'gbuilder-admin-add-'.$type);
         T::same('Button', $tile['name'] ?? null, $type.' 단추');
         T::same(['g7-builder.Icon', 'Span'], array_column($tile['children'] ?? [], 'name'), $type.' 아이콘 위·이름 아래');

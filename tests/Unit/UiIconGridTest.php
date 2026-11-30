@@ -41,9 +41,10 @@ T::case('080b 블록 아이콘·묶음 — 12종 모두 아이콘 하나·묶음
     T::same(['text', 'board', 'media', 'layout'], array_keys($groups), '묶음 차례(글·게시판·미디어·배치)');
     $all = array_merge(...array_values($groups));
     sort($all);
-    $sorted = $types;
+    // hero has no tile: the "Image · text overlay" tile adds an image block and the form switches its shape
+    $sorted = array_values(array_diff($types, ['hero']));
     sort($sorted);
-    T::same($sorted, $all, '모든 블록이 정확히 한 묶음에');
+    T::same($sorted, $all, '모든 블록이 정확히 한 묶음에(히어로는 이미지 타일로)');
 });
 
 // 0.8.0 step 3: the grid moved into the add-block dialog (one grid; tile test ids no longer carry the column)
@@ -60,14 +61,14 @@ T::case('080b 블록 추가 격자 — 묶음별 아이콘 단추(아이콘 위�
         T::same('$t:g7-builder.admin.block_group.'.$g, $grp['props']['aria-label'] ?? null, $g.' 묶음 이름(읽기)');
         T::same('$t:g7-builder.admin.block_group.'.$g, $grp['children'][0]['text'] ?? null, $g.' 묶음 이름(보임)');
     }
-    foreach (AdminLayoutGenerator::BLOCK_ICONS as $type => $icon) {
+    foreach (array_diff_key(AdminLayoutGenerator::BLOCK_ICONS, ['hero' => true]) as $type => $icon) {
         $tile = g7b_uc_one('gbuilder-admin-add-'.$type);
         T::same('Button', $tile['name'] ?? null, $type.' 단추(키보드 초점·Enter)');
         T::true(str_contains((string) ($tile['props']['className'] ?? ''), 'gbuilder:flex-col'), $type.' 아이콘 위·이름 아래');
         T::true(str_contains((string) ($tile['props']['className'] ?? ''), 'gbuilder:focus-visible:ring-2'), $type.' 초점 표시');
         T::same(['g7-builder.Icon', 'Span'], array_column($tile['children'] ?? [], 'name'), $type.' 아이콘 + 이름');
         T::same($icon, $tile['children'][0]['props']['name'] ?? null, $type.' 아이콘 이름');
-        T::same('$t:g7-builder.admin.block_type.'.$type, $tile['children'][1]['text'] ?? null, $type.' 블록 이름');
+        T::same($type === 'image' ? '$t:g7-builder.admin.add_media_tile' : '$t:g7-builder.admin.block_type.'.$type, $tile['children'][1]['text'] ?? null, $type.' 블록 이름(이미지는 「이미지·텍스트 오버레이」)');
         // browser: "HTML 직접 입력" broke inside a word — Korean names wrap between words
         T::true(str_contains((string) ($tile['children'][1]['props']['className'] ?? ''), 'gbuilder:break-keep'), $type.' 이름은 낱말 단위 줄바꿈');
         // 0.8.0 step 3: a sequence (add → close dialog → focus) — the add step is checked in UiAddBlockModalTest

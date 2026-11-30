@@ -1181,9 +1181,19 @@
       border-color: var(--gbuilder-color-blue-600);
     }
   }
+  .gbuilder\:aria-pressed\:border-blue-700 {
+    &[aria-pressed="true"] {
+      border-color: var(--gbuilder-color-blue-700);
+    }
+  }
   .gbuilder\:aria-pressed\:bg-blue-600 {
     &[aria-pressed="true"] {
       background-color: var(--gbuilder-color-blue-600);
+    }
+  }
+  .gbuilder\:aria-pressed\:bg-blue-700 {
+    &[aria-pressed="true"] {
+      background-color: var(--gbuilder-color-blue-700);
     }
   }
   .gbuilder\:aria-pressed\:font-medium {
@@ -1320,6 +1330,11 @@
   .gbuilder\:dark\:bg-gray-600 {
     &:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
       background-color: var(--gbuilder-color-gray-600);
+    }
+  }
+  .gbuilder\:dark\:bg-gray-700 {
+    &:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
+      background-color: var(--gbuilder-color-gray-700);
     }
   }
   .gbuilder\:dark\:bg-gray-700\/50 {

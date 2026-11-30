@@ -35,6 +35,7 @@ final class AdminLayoutGenerator
     use AdminIconPicker;
     use AdminLinkPanel;
     use AdminPresetSlots;
+    use AdminShapeSwitch;
     use AdminSketch;
     use AdminRepeatKinds;
     use AdminSectionTabs;
@@ -286,6 +287,8 @@ final class AdminLayoutGenerator
                 $this->copyModal(),
                 // preset slots: overwrite with this layout / back to default (AdminPresetSlots)
                 ...$this->slotModals(),
+                // image ↔ banner: fields that cannot be carried over (AdminShapeSwitch)
+                $this->shapeModal(),
             ],
             'slots' => [
                 'content' => [$this->page()],
@@ -659,7 +662,8 @@ final class AdminLayoutGenerator
     private function blockList(): array
     {
         // 블록 종류별 폼 — 감싸개 없이 칸마다 종류 조건을 단다(깊이 상한 10).
-        $forms = [];
+        // image and hero start with "Shape: Image / Banner (hero)" (AdminShapeSwitch)
+        $forms = [$this->shapeSwitch()];
 
         foreach ($this->blocks->names() as $type) {
             foreach ($this->blocks->get($type)->fields() as $name => $field) {
