@@ -17,13 +17,14 @@ trait AdminBlockHead
     /** Block card: darker border than other cards (gray-400 / dark gray-500) so one block's extent reads at a glance */
     private const C_BLK_CARD = 'gbuilder:flex gbuilder:flex-col gbuilder:gap-3 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-400 gbuilder:bg-white gbuilder:p-3 gbuilder:dark:border-gray-500 gbuilder:dark:bg-gray-900';
 
-    private const C_BLK_HEAD = 'gbuilder:-mx-3 gbuilder:-mt-3 gbuilder:flex gbuilder:items-center gbuilder:gap-2 gbuilder:rounded-t-md gbuilder:border-b gbuilder:border-gray-300 gbuilder:bg-gray-100 gbuilder:px-3 gbuilder:py-2 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800';
+    /** flex-wrap: in a narrow column the buttons move to a second line inside the band (the name is never cut) */
+    private const C_BLK_HEAD = 'gbuilder:-mx-3 gbuilder:-mt-3 gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2 gbuilder:rounded-t-md gbuilder:border-b gbuilder:border-gray-300 gbuilder:bg-gray-100 gbuilder:px-3 gbuilder:py-2 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800';
 
     private const C_BLK_HANDLE = 'gbuilder:cursor-grab gbuilder:select-none gbuilder:px-1 gbuilder:text-gray-500 gbuilder:dark:text-gray-400';
 
     private const C_BLK_ICON = 'gbuilder:size-4 gbuilder:shrink-0 gbuilder:text-gray-700 gbuilder:dark:text-gray-200';
 
-    private const C_BLK_NAME = 'gbuilder:min-w-0 gbuilder:flex-1 gbuilder:truncate gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100';
+    private const C_BLK_NAME = 'gbuilder:flex-1 gbuilder:whitespace-nowrap gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100';
 
     /** Gap between block cards (was gap-2) */
     private const C_BLK_LIST = 'gbuilder:flex gbuilder:flex-col gbuilder:gap-5';

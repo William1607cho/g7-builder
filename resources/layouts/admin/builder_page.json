@@ -4312,7 +4312,7 @@
                "type": "basic",
                "name": "Div",
                "props": {
-                "className": "gbuilder:-mx-3 gbuilder:-mt-3 gbuilder:flex gbuilder:items-center gbuilder:gap-2 gbuilder:rounded-t-md gbuilder:border-b gbuilder:border-gray-300 gbuilder:bg-gray-100 gbuilder:px-3 gbuilder:py-2 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800",
+                "className": "gbuilder:-mx-3 gbuilder:-mt-3 gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2 gbuilder:rounded-t-md gbuilder:border-b gbuilder:border-gray-300 gbuilder:bg-gray-100 gbuilder:px-3 gbuilder:py-2 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800",
                 "data-testid": "gbuilder-admin-blk-head-{{ci + 1}}-{{bi + 1}}"
                },
                "children": [
@@ -4341,7 +4341,7 @@
                  "name": "Span",
                  "if": "{{blk.type === 'text'}}",
                  "props": {
-                  "className": "gbuilder:min-w-0 gbuilder:flex-1 gbuilder:truncate gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
+                  "className": "gbuilder:flex-1 gbuilder:whitespace-nowrap gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
                  },
                  "text": "$t:g7-builder.admin.block_type.text"
                 },
@@ -4350,7 +4350,7 @@
                  "name": "Span",
                  "if": "{{blk.type === 'recent'}}",
                  "props": {
-                  "className": "gbuilder:min-w-0 gbuilder:flex-1 gbuilder:truncate gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
+                  "className": "gbuilder:flex-1 gbuilder:whitespace-nowrap gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
                  },
                  "text": "$t:g7-builder.admin.block_type.recent"
                 },
@@ -4359,7 +4359,7 @@
                  "name": "Span",
                  "if": "{{blk.type === 'popular'}}",
                  "props": {
-                  "className": "gbuilder:min-w-0 gbuilder:flex-1 gbuilder:truncate gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
+                  "className": "gbuilder:flex-1 gbuilder:whitespace-nowrap gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
                  },
                  "text": "$t:g7-builder.admin.block_type.popular"
                 },
@@ -4368,7 +4368,7 @@
                  "name": "Span",
                  "if": "{{blk.type === 'ticker'}}",
                  "props": {
-                  "className": "gbuilder:min-w-0 gbuilder:flex-1 gbuilder:truncate gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
+                  "className": "gbuilder:flex-1 gbuilder:whitespace-nowrap gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
                  },
                  "text": "$t:g7-builder.admin.block_type.ticker"
                 },
@@ -4377,7 +4377,7 @@
                  "name": "Span",
                  "if": "{{blk.type === 'html'}}",
                  "props": {
-                  "className": "gbuilder:min-w-0 gbuilder:flex-1 gbuilder:truncate gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
+                  "className": "gbuilder:flex-1 gbuilder:whitespace-nowrap gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
                  },
                  "text": "$t:g7-builder.admin.block_type.html"
                 },
@@ -4386,7 +4386,7 @@
                  "name": "Span",
                  "if": "{{blk.type === 'gallery'}}",
                  "props": {
-                  "className": "gbuilder:min-w-0 gbuilder:flex-1 gbuilder:truncate gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
+                  "className": "gbuilder:flex-1 gbuilder:whitespace-nowrap gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
                  },
                  "text": "$t:g7-builder.admin.block_type.gallery"
                 },
@@ -4395,7 +4395,7 @@
                  "name": "Span",
                  "if": "{{blk.type === 'webzine'}}",
                  "props": {
-                  "className": "gbuilder:min-w-0 gbuilder:flex-1 gbuilder:truncate gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
+                  "className": "gbuilder:flex-1 gbuilder:whitespace-nowrap gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
                  },
                  "text": "$t:g7-builder.admin.block_type.webzine"
                 },
@@ -4404,7 +4404,7 @@
                  "name": "Span",
                  "if": "{{blk.type === 'spacer'}}",
                  "props": {
-                  "className": "gbuilder:min-w-0 gbuilder:flex-1 gbuilder:truncate gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
+                  "className": "gbuilder:flex-1 gbuilder:whitespace-nowrap gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
                  },
                  "text": "$t:g7-builder.admin.block_type.spacer"
                 },
@@ -4413,7 +4413,7 @@
                  "name": "Span",
                  "if": "{{blk.type === 'button'}}",
                  "props": {
-                  "className": "gbuilder:min-w-0 gbuilder:flex-1 gbuilder:truncate gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
+                  "className": "gbuilder:flex-1 gbuilder:whitespace-nowrap gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
                  },
                  "text": "$t:g7-builder.admin.block_type.button"
                 },
@@ -4422,7 +4422,7 @@
                  "name": "Span",
                  "if": "{{blk.type === 'image'}}",
                  "props": {
-                  "className": "gbuilder:min-w-0 gbuilder:flex-1 gbuilder:truncate gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
+                  "className": "gbuilder:flex-1 gbuilder:whitespace-nowrap gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
                  },
                  "text": "$t:g7-builder.admin.block_type.image"
                 },
@@ -4431,7 +4431,7 @@
                  "name": "Span",
                  "if": "{{blk.type === 'grid'}}",
                  "props": {
-                  "className": "gbuilder:min-w-0 gbuilder:flex-1 gbuilder:truncate gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
+                  "className": "gbuilder:flex-1 gbuilder:whitespace-nowrap gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
                  },
                  "text": "$t:g7-builder.admin.block_type.grid"
                 },
@@ -4440,7 +4440,7 @@
                  "name": "Span",
                  "if": "{{blk.type === 'hero'}}",
                  "props": {
-                  "className": "gbuilder:min-w-0 gbuilder:flex-1 gbuilder:truncate gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
+                  "className": "gbuilder:flex-1 gbuilder:whitespace-nowrap gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
                  },
                  "text": "$t:g7-builder.admin.block_type.hero"
                 },

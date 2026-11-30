@@ -35,7 +35,7 @@ T::case('080c 블록 카드 — 테두리 진하게(밝음 gray-400·어두움 g
 T::case('080c 블록 머리 띠 — 카드 가장자리까지 옅은 바탕, 어두움은 카드보다 한 단계 밝게', function (): void {
     $head = g7b_bh_one(G7B_BH_HEAD);
     $cls = (string) ($head['props']['className'] ?? '');
-    foreach (['gbuilder:-mx-3', 'gbuilder:-mt-3', 'gbuilder:px-3', 'gbuilder:py-2', 'gbuilder:bg-gray-100', 'gbuilder:dark:bg-gray-800', 'gbuilder:border-b', 'gbuilder:items-center'] as $c) {
+    foreach (['gbuilder:-mx-3', 'gbuilder:-mt-3', 'gbuilder:px-3', 'gbuilder:py-2', 'gbuilder:bg-gray-100', 'gbuilder:dark:bg-gray-800', 'gbuilder:border-b', 'gbuilder:items-center', 'gbuilder:flex-wrap'] as $c) {
         T::true(str_contains($cls, $c), '띠 클래스 '.$c);
     }
     $card = (string) (g7b_bh_one(G7B_BH_CARD)['props']['className'] ?? '');
@@ -60,6 +60,9 @@ T::case('080c 블록 머리 차례 — 손잡이 · 아이콘 · 굵은 이름(1
         T::same("{{blk.type === '{$type}'}}", $n['if'] ?? null, $type.' 조건');
         T::true(str_contains((string) ($n['props']['className'] ?? ''), 'gbuilder:font-semibold'), $type.' 굵게');
         T::true(str_contains((string) ($n['props']['className'] ?? ''), 'gbuilder:flex-1'), $type.' 이름이 남는 폭을 차지(단추는 오른쪽)');
+        // browser: in a 4-column section the name was cut to one letter — the name keeps its width, the buttons wrap
+        T::true(str_contains((string) ($n['props']['className'] ?? ''), 'gbuilder:whitespace-nowrap'), $type.' 이름은 줄이지 않음');
+        T::same(false, str_contains((string) ($n['props']['className'] ?? ''), 'gbuilder:truncate'), $type.' 이름 자르기 없음');
     }
     $tail = array_slice($c, -3);
     T::same(['$t:g7-builder.admin.move_up', '$t:g7-builder.admin.move_down', '$t:g7-builder.admin.remove'], array_column($tail, 'text'), '오른쪽 단추 차례');
