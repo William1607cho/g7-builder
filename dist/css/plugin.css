@@ -510,6 +510,9 @@
   .gbuilder\:rounded-2xl {
     border-radius: var(--gbuilder-radius-2xl);
   }
+  .gbuilder\:rounded-\[var\(--gbuilder-br\,0\)\]\! {
+    border-radius: var(--gbuilder-br,0) !important;
+  }
   .gbuilder\:rounded-full {
     border-radius: calc(infinity * 1px);
   }
@@ -544,6 +547,10 @@
     border-style: var(--tw-border-style);
     border-width: 2px;
   }
+  .gbuilder\:border-\[length\:var\(--gbuilder-bw\,0\)\]\! {
+    border-style: var(--tw-border-style) !important;
+    border-width: var(--gbuilder-bw,0) !important;
+  }
   .gbuilder\:border-t {
     border-top-style: var(--tw-border-style);
     border-top-width: 1px;
@@ -572,19 +579,34 @@
     --tw-border-style: dashed;
     border-style: dashed;
   }
+  .gbuilder\:border-dashed\! {
+    --tw-border-style: dashed !important;
+    border-style: dashed !important;
+  }
   .gbuilder\:border-dotted {
     --tw-border-style: dotted;
     border-style: dotted;
   }
+  .gbuilder\:border-dotted\! {
+    --tw-border-style: dotted !important;
+    border-style: dotted !important;
+  }
   .gbuilder\:border-solid {
     --tw-border-style: solid;
     border-style: solid;
+  }
+  .gbuilder\:border-solid\! {
+    --tw-border-style: solid !important;
+    border-style: solid !important;
   }
   .gbuilder\:border-\[color\:var\(--color-primary-600\,\#2563eb\)\] {
     border-color: var(--color-primary-600,#2563eb);
   }
   .gbuilder\:border-\[color\:var\(--color-primary-700\,\#1d4ed8\)\] {
     border-color: var(--color-primary-700,#1d4ed8);
+  }
+  .gbuilder\:border-\[color\:var\(--gbuilder-bc\,transparent\)\]\! {
+    border-color: var(--gbuilder-bc,transparent) !important;
   }
   .gbuilder\:border-amber-200 {
     border-color: var(--gbuilder-color-amber-200);

@@ -8,11 +8,12 @@ use Plugins\G7\Builder\Schema\SectionSettings;
 /** 1b-2 섹션 설정 정제(4-5)와 1b-1 데이터 호환 */
 function g7b_settings(mixed $in): array
 {
-    return FieldSanitizer::sanitizeAll(SectionSettings::fields(), $in);
+    // the four base fields (block border fields are optional — UiBorderSettingsTest)
+    return array_diff_key(FieldSanitizer::sanitizeAll(SectionSettings::fields(), $in), array_flip(SectionSettings::OPTIONAL));
 }
 
 T::case('섹션 설정 — 칸 넷과 기본값', function (): void {
-    T::same(['background', 'padding', 'width', 'hide_mobile'], array_keys(SectionSettings::fields()), '칸 이름·순서');
+    T::same(['background', 'border_color', 'border_width', 'border_style', 'border_radius', 'padding', 'width', 'hide_mobile'], array_keys(SectionSettings::fields()), '칸 이름·순서(블록 테두리 묶음은 배경색 아래)');
     T::same(['background' => '', 'padding' => 'md', 'width' => 'content', 'hide_mobile' => false], g7b_settings([]), '빈 입력은 기본값');
     T::same(['background' => '', 'padding' => 'md', 'width' => 'content', 'hide_mobile' => false], g7b_settings('x'), '객체가 아니면 기본값');
 });

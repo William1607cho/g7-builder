@@ -45,6 +45,29 @@ final class SectionSettings
         'full' => 'gbuilder:-mx-8',
     ];
 
+    /**
+     * Block card border (every block card of the section, outside only). Drawn only when a colour is set; values go
+     * to the screen as CSS variables (`--gbuilder-bc`·`--gbuilder-bw`·`--gbuilder-br`), so bot pages — which do not
+     * send style objects — keep the class fallbacks: no border (decoration is not sent to bots, text is).
+     */
+    public const BORDER_WIDTHS = ['1', '2', '4'];
+
+    public const BORDER_STYLES = ['solid', 'dotted', 'dashed'];
+
+    public const BORDER_RADII = ['0', '4', '8', '16'];
+
+    /** Border line style → class (width/colour/radius come from the variables, with "none" fallbacks) */
+    public const BORDER_STYLE_CLASS = [
+        'solid' => 'gbuilder:border-solid!',
+        'dotted' => 'gbuilder:border-dotted!',
+        'dashed' => 'gbuilder:border-dashed!',
+    ];
+
+    public const BORDER_BASE_CLASS = 'gbuilder:border-[length:var(--gbuilder-bw,0)]! gbuilder:border-[color:var(--gbuilder-bc,transparent)]! gbuilder:rounded-[var(--gbuilder-br,0)]!';
+
+    /** Fields kept only when given (the sanitizer does not add them — stored layouts without them stay byte for byte) */
+    public const OPTIONAL = ['border_color', 'border_width', 'border_style', 'border_radius'];
+
     public const DEFAULT_PADDING = 'md';
 
     public const DEFAULT_WIDTH = 'content';
@@ -56,6 +79,11 @@ final class SectionSettings
     {
         return [
             'background' => ['kind' => 'color', 'default' => ''],
+            // block card border group — width/style/radius are dimmed (kept) while the colour is "none"
+            'border_color' => ['kind' => 'color', 'default' => ''],
+            'border_width' => ['kind' => 'enum', 'values' => self::BORDER_WIDTHS, 'default' => '1', 'off_unless' => 'border_color'],
+            'border_style' => ['kind' => 'enum', 'values' => self::BORDER_STYLES, 'default' => 'solid', 'off_unless' => 'border_color'],
+            'border_radius' => ['kind' => 'enum', 'values' => self::BORDER_RADII, 'default' => '0', 'off_unless' => 'border_color'],
             'padding' => ['kind' => 'enum', 'values' => array_keys(self::PADDING), 'default' => self::DEFAULT_PADDING],
             'width' => ['kind' => 'enum', 'values' => array_keys(self::WIDTH), 'default' => self::DEFAULT_WIDTH],
             'hide_mobile' => ['kind' => 'bool', 'default' => false],

@@ -92,6 +92,7 @@
         "hero_h2_note": "Outside home the hero title is drawn as h2 (the page title is the h1).",
         "tabs_label": "Edit tabs",
         "section_settings": "Section settings",
+        "section_border_group": "Block border — every block card of this section (outside only). Not drawn without a colour.",
         "columns": "Columns",
         "columns_hint": "Reducing the column count removes the trailing columns and their blocks.",
         "column": "Column",
@@ -149,6 +150,10 @@
         "field": {
             "section": {
                 "background": "Background",
+                "border_color": "Border colour",
+                "border_width": "Width",
+                "border_style": "Line",
+                "border_radius": "Corner radius",
                 "padding": "Padding",
                 "width": "Width",
                 "hide_mobile": "Hide on mobile"
@@ -270,6 +275,9 @@
         "list_range_hero_buttons": "0 to 2 buttons. A button with an empty link or label is not drawn.",
         "option": {
             "section": {
+                "border_width": {"1": "1px", "2": "2px", "4": "4px"},
+                "border_style": {"solid": "Solid", "dotted": "Dotted", "dashed": "Dashed"},
+                "border_radius": {"0": "None", "4": "4px", "8": "8px", "16": "16px"},
                 "padding": {
                     "none": "None",
                     "sm": "Small",

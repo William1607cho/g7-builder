@@ -69,13 +69,13 @@ T::case('관리자 화면 생성기 — 칸 선언에서 입력 부품을 만든
         T::same(1, substr_count((string) $json, '"data-testid":"gbuilder-admin-f-section-'.$name.'"'), "섹션 {$name} 입력 1개");
     }
 
-    $colors = 1; // 섹션 배경
+    $colors = 2; // 섹션 배경 + 블록 테두리 색
     foreach (BlockRegistry::defaults()->names() as $type) {
         foreach (BlockRegistry::defaults()->get($type)->fields() as $field) {
             $colors += ($field['kind'] ?? '') === 'color' ? 1 : 0;
         }
     }
-    T::same($colors, substr_count((string) $json, '"type":"color"'), '색 입력 = 색 칸 수(섹션 배경 + 1d-1 히어로 배경색)');
+    T::same($colors, substr_count((string) $json, '"type":"color"'), '색 입력 = 색 칸 수(섹션 배경·블록 테두리 + 히어로 배경색)');
     T::same(11, substr_count((string) $json, '"name":"Modal"'), '모달 11개(확인 5: 게시·버리기·되돌리기·프리셋 적용·묶음 지우기 + 블록 추가·바로 편집 저장·초안으로 복사·아이콘 고르기 + 프리셋 슬롯 덮어쓰기·기본값으로)');
     T::same(0, substr_count((string) $json, 'confirm('), '브라우저 confirm 0');
     T::same(2, substr_count((string) $json, '"sortable":'), '끌어서 정렬 2곳(섹션·블록)');

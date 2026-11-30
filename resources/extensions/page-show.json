@@ -151,7 +151,10 @@
                                         "data-testid": "{{sec.testid}}-cols",
                                         "style": {
                                             "--gbuilder-cols": "{{sec.vars.cols}}",
-                                            "--gbuilder-accent": "{{sec.vars.accent}}"
+                                            "--gbuilder-accent": "{{sec.vars.accent}}",
+                                            "--gbuilder-bc": "{{sec.vars.bc ?? ''}}",
+                                            "--gbuilder-bw": "{{sec.vars.bw ?? ''}}",
+                                            "--gbuilder-br": "{{sec.vars.br ?? ''}}"
                                         }
                                     },
                                     "responsive": {

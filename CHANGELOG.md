@@ -19,6 +19,9 @@ Upgrade note (history): each template now keeps 5 history entries in total, what
 - The in-page notice for a missing template code (shown to people who may edit the page) now says "template" (Korean "템플릿", "발행") instead of "bundle".
 - Draft preview through a linked page is not available yet (the page screen does not pass `?draft` on to the page API): "Preview" of templates other than home stays dimmed with that reason. Home keeps `/?draft=1`.
 
+### Block styling
+- Section settings: "Block border" group under the background colour — colour ("none" by default), width 1/2/4px, line solid/dotted/dashed, corner radius none/4/8/16px. It applies to every block card of the section, outside only; with no colour nothing is drawn and the other three are dimmed (their values are kept). The fields are optional: layouts saved without them are stored and shown exactly as before. Values go to the page as CSS variables, so search-bot pages (no style objects) show no border; the text is unchanged.
+
 ### Preset slots
 - Four fixed preset slots. Slot 1–4 start as the bundled presets (community, magazine, commercial landing, portfolio).
 - "More" in the edit view offers "Overwrite preset N with this layout" for each slot (dimmed while there are unsaved edits or no sections). The dialog names the slot number and its current name. The saved layout shown for the edit mode is written (draft edit: the draft, else the published layout; direct edit: the published layout).

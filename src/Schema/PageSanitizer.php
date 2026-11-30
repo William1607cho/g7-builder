@@ -128,6 +128,12 @@ final class PageSanitizer
 
         $id = $this->claimId($section['id'] ?? null, $pos);
         $settings = FieldSanitizer::sanitizeAll(SectionSettings::fields(), $section['settings'] ?? []);
+        // optional fields (block border) stay out unless given — older layouts keep their exact stored form
+        foreach (SectionSettings::OPTIONAL as $optional) {
+            if (! is_array($section['settings'] ?? null) || ! array_key_exists($optional, $section['settings'])) {
+                unset($settings[$optional]);
+            }
+        }
 
         if (is_array($section['settings'] ?? null)) {
             $this->noteUnknownKeys($section['settings'], array_keys(SectionSettings::fields()), "{$pos}.settings");

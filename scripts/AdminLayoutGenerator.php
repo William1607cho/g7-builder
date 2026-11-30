@@ -588,7 +588,18 @@ final class AdminLayoutGenerator
         $fields = [];
 
         foreach (SectionSettings::fields() as $name => $field) {
-            $fields[] = $this->field('section', $name, $field, "{$sect}.settings?.{$name}", fn (string $value): string => $this->mapSection("{...x, settings: {...x.settings, {$name}: {$value}}}"), 4);
+            if ($name === 'border_color') {
+                // "Block border" group under the background colour
+                $group = $this->text('P', self::C_H3.' gbuilder:text-sm', self::LANG.'section_border_group');
+                $group['props']['data-testid'] = 'gbuilder-admin-section-border-group';
+                $fields[] = $group;
+            }
+            $node = $this->field('section', $name, $field, "{$sect}.settings?.{$name}", fn (string $value): string => $this->mapSection("{...x, settings: {...x.settings, {$name}: {$value}}}"), 4);
+            if (is_string($field['off_unless'] ?? null)) {
+                // dimmed (value kept) while the field it depends on is empty — e.g. border width without a colour
+                $node = self::dimSelect($node, "{{({$sect}.settings?.{$field['off_unless']} ?? '') === ''}}");
+            }
+            $fields[] = $node;
         }
 
         $fields[] = $this->div(self::C_FIELD, [
@@ -814,6 +825,24 @@ final class AdminLayoutGenerator
      * @param  list<string>  $values
      * @return array<string, mixed>
      */
+    /**
+     * Dims every select inside a field node (the value stays; the field reads as not in use).
+     *
+     * @param  array<string, mixed>  $node
+     * @return array<string, mixed>
+     */
+    private static function dimSelect(array $node, string $off): array
+    {
+        if (($node['name'] ?? '') === 'Select') {
+            $node['props']['disabled'] = $off;
+        }
+        foreach ($node['children'] ?? [] as $i => $child) {
+            $node['children'][$i] = self::dimSelect($child, $off);
+        }
+
+        return $node;
+    }
+
     private function select(string $scope, string $name, array $values, string $value, string $sectionsExpr, string $testid): array
     {
         $options = [];

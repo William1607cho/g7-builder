@@ -96,6 +96,7 @@ final class PageViewBuilder
         $rowDesktop = SectionSettings::WIDTH_DESKTOP[$widthKey].' '.$padding;
         $accent = is_string($settings['background'] ?? null) ? $settings['background'] : '';
         $tone = Contrast::toneFor($accent);
+        $border = self::border($settings);
         $columns = [];
 
         foreach ($section['columns'] ?? [] as $column) {
@@ -110,6 +111,11 @@ final class PageViewBuilder
                     'id' => (string) $block['id'],
                     'type' => (string) $block['type'],
                 ] + $this->blocks->get((string) $block['type'])->view($block['props'] ?? [], $tone);
+
+                if ($border !== null && isset($view['wrap_class'])) {
+                    // block card border of the section (outside of the card only)
+                    $view['wrap_class'] .= ' '.$border['class'];
+                }
 
                 if ($embed && $view['type'] === 'hero') {
                     // 페이지 제목(h1)과 겹치지 않게 템플릿의 히어로 제목은 h2(0.8.0)
@@ -138,11 +144,34 @@ final class PageViewBuilder
             'row_desktop_class' => $rowDesktop,
             'grid_class' => self::GRID_BASE.' '.($hasAccent ? self::GRID_ACCENT : self::GRID_PLAIN),
             'grid_mobile_class' => self::GRID_MOBILE_BASE.' '.($hasAccent ? self::GRID_ACCENT_MOBILE : self::GRID_PLAIN_MOBILE),
+            // border variables only when a border colour is set (sections without one keep their exact output)
             'vars' => [
                 'cols' => (string) count($columns),
                 'accent' => $accent,
-            ],
+            ] + ($border['vars'] ?? []),
             'cols' => $columns,
+        ];
+    }
+
+    /**
+     * Section block border: class + variables, or null when no colour is set (values outside the lists: defaults).
+     *
+     * @param  array<string, mixed>  $settings
+     * @return array{class: string, vars: array{bc: string, bw: string, br: string}}|null
+     */
+    private static function border(array $settings): ?array
+    {
+        $color = is_string($settings['border_color'] ?? null) ? $settings['border_color'] : '';
+        if (preg_match('/^#[0-9a-f]{6}$/', $color) !== 1) {
+            return null;
+        }
+        $width = in_array($settings['border_width'] ?? null, SectionSettings::BORDER_WIDTHS, true) ? $settings['border_width'] : '1';
+        $style = in_array($settings['border_style'] ?? null, SectionSettings::BORDER_STYLES, true) ? $settings['border_style'] : 'solid';
+        $radius = in_array($settings['border_radius'] ?? null, SectionSettings::BORDER_RADII, true) ? $settings['border_radius'] : '0';
+
+        return [
+            'class' => SectionSettings::BORDER_BASE_CLASS.' '.SectionSettings::BORDER_STYLE_CLASS[$style],
+            'vars' => ['bc' => $color, 'bw' => $width.'px', 'br' => $radius.'px'],
         ];
     }
 }
