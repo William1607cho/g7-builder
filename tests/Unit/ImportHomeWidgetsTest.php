@@ -242,7 +242,8 @@ T::case('4-2 멱등 — 같은 입력 같은 결과, --apply 반복은 「변화
     T::same(0, $n, '세 번째도 같은 구성 → 백업 0(원래 백업이 밀리지 않음)');
 });
 
-T::case('4-2 이력 상한 — 가져오기 백업 5(프리셋 백업·게시 이력을 밀어내지 않음)', function (): void {
+// 0.8.0 step 3: history is 5 rows in total per page, whatever the kind (HistoryTotalTest) — imports push out older rows
+T::case('4-2 → 0.8.0 이력 상한 — 종류 무관 합 5(가져오기 백업이 오래된 게시 이력부터 밀어냄)', function (): void {
     G7bDb::reset();
     [$imp, $store] = g7b_importer();
     for ($i = 1; $i <= 3; $i++) {
@@ -255,9 +256,9 @@ T::case('4-2 이력 상한 — 가져오기 백업 5(프리셋 백업·게시 �
         $imp->run($raw, 'file', null, true, null);
     }
     $kinds = array_count_values(array_column(G7bDb::$tables['builder_page_history'], 'kind'));
-    T::same(5, $kinds[PageStore::KIND_IMPORT_BACKUP] ?? 0, '가져오기 백업 5');
-    T::same(2, $kinds[PageStore::KIND_PUBLISH] ?? 0, '게시 이력 그대로(판 1·2)');
-    T::same(7, count($store->historyList('home')), '목록 7');
+    T::same(5, $kinds[PageStore::KIND_IMPORT_BACKUP] ?? 0, '가져오기 백업 5(가장 최근 5)');
+    T::same(0, $kinds[PageStore::KIND_PUBLISH] ?? 0, '게시 이력 2줄은 더 오래돼 잘림');
+    T::same(5, count($store->historyList('home')), '목록 5');
 });
 
 T::case('4-2 page-clear --published-only 판정·게시본만 지움', function (): void {
@@ -310,7 +311,8 @@ T::case('4-2 이력 표시 — 「가져오기 전 백업」은 백업 줄(종�
     T::same(['import_backup', true, 'home-widgets'], [$out[0]['kind'], $out[0]['is_backup'], $out[0]['preset']], '종류·백업·표식');
     T::same(PageStore::KIND_PUBLISH, PageStore::kindOf('something'), '모르는 종류 → 게시 이력');
     $layout = (string) file_get_contents(dirname(__DIR__, 2).'/resources/layouts/admin/builder_page.json');
-    T::true(str_contains($layout, 'history_import_backup') && str_contains($layout, "h.kind === 'import_backup'"), '관리자 배지 「가져오기 전 백업」');
+    // 0.8.0 step 3: one kind marker per row (history_kind.*)
+    T::true(str_contains($layout, 'history_kind.import_backup') && str_contains($layout, "h.kind === 'import_backup'"), '관리자 표식 「가져오기 전」');
     $ko = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/resources/lang/ko.json'), true);
     T::same('가져오기 전 백업', $ko['admin']['history_import_backup'] ?? null, '번역 문구');
 });

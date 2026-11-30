@@ -32,8 +32,9 @@ final class PageStore implements PageRepository
 
     public const IMPORT_KEEP = 5;
 
-    /** 0.8.0: the published layout just before a direct save */
+    /** 0.8.0: the published layout just before a direct save; history per page = 5 rows in total (all kinds) */
     public const KIND_DIRECT_BACKUP = 'direct_backup';
+    public const HISTORY_TOTAL = 5;
 
     private const PAGES = 'builder_pages';
 
@@ -66,8 +67,7 @@ final class PageStore implements PageRepository
     }
 
     /**
-     * 이력 목록 — 시각·수정자 id·판 번호·종류·프리셋 id 만(구성 본문은 싣지 않는다). 최근 것부터. 종류별 상한(게시 10 + 백업 5)만큼 읽는다.
-     *
+     * 이력 목록 — 시각·수정자 id·판 번호·종류·프리셋 id 만(구성 본문 없음). 최근 것부터({@see PageHistory::list()}).
      * @return list<array{id: int, revision: int, updated_by: int|null, published_at: string|null, archived_at: string|null, kind: string, preset: string|null}>
      */
     public function historyList(string $pageKey): array

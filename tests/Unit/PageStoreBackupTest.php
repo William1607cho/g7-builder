@@ -168,24 +168,25 @@ T::case('4-6 백업 → 되돌리기 왕복 — 원래 초안과 같다', functi
     T::same(false, array_key_exists('config', $list[0]), '목록에 구성 본문 없음');
 });
 
-T::case('4-6 이력 상한 — 게시 10 + 백업 5(백업이 게시 이력을 밀어내지 않는다)', function (): void {
+// 0.8.0 step 3: history is 5 rows in total per page, whatever the kind (was: publish 10 + backups 5 each)
+T::case('4-6 → 0.8.0 이력 상한 — 종류 무관 합 5, 가장 오래된 것부터', function (): void {
     G7bDb::reset();
     [$applier, $store] = g7b_applier();
     for ($i = 1; $i <= 12; $i++) {
         $store->publish('home', g7b_cfg('판 '.$i), 1, 3);
     }
-    T::same(10, count(g7b_history_rows(PageStore::KIND_PUBLISH)), '게시 이력 10');
+    T::same(5, count(g7b_history_rows(PageStore::KIND_PUBLISH)), '게시 이력 5');
     for ($i = 1; $i <= 7; $i++) {
         $store->saveDraft('home', g7b_cfg('초안 '.$i), 1, 3);
         $applier->apply('home', 'landing', 1);
     }
     T::same(5, count(g7b_history_rows(PageStore::KIND_PRESET_BACKUP)), '백업 5');
-    T::same(10, count(g7b_history_rows(PageStore::KIND_PUBLISH)), '게시 이력 10 그대로');
+    T::same(0, count(g7b_history_rows(PageStore::KIND_PUBLISH)), '더 오래된 게시 이력은 밀려남');
     $kept = array_map(static fn (array $r): array => json_decode($r['config'], true), g7b_history_rows(PageStore::KIND_PRESET_BACKUP));
     T::same(g7b_cfg('초안 3'), $kept[0], '오래된 백업부터 지움(남은 첫째 = 초안 3)');
     $store->publish('home', g7b_cfg('판 13'), 1, 3);
-    T::same(5, count(g7b_history_rows(PageStore::KIND_PRESET_BACKUP)), '게시해도 백업 5 그대로');
-    T::same(15, count($store->historyList('home')), '목록 15(10 + 5)');
+    T::same(4, count(g7b_history_rows(PageStore::KIND_PRESET_BACKUP)), '게시하면 가장 오래된 백업 하나가 밀려남');
+    T::same(5, count($store->historyList('home')), '목록 5');
     T::same(14, $store->find('home', PageStore::STATUS_PUBLISHED)['revision'] + 1, '판 번호는 계속 커짐(13)');
 });
 

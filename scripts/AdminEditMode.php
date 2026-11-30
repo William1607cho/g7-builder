@@ -152,6 +152,22 @@ trait AdminEditMode
     }
 
     /**
+     * History row kind markers (one shows per row). Backups use the amber badge, publish rows a gray one.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function historyKinds(): array
+    {
+        $out = [];
+
+        foreach (['publish', 'direct_backup', 'preset_backup', 'import_backup'] as $kind) {
+            $out[] = $this->text('Span', $kind === 'publish' ? self::C_PILL_GRAY : self::C_BADGE, self::LANG.'history_kind.'.$kind, "{{h.kind === '{$kind}'}}");
+        }
+
+        return $out;
+    }
+
+    /**
      * After a write that lands in the draft (preset, restore): switch to draft edit (same template, layout tab).
      *
      * @return array<string, mixed>

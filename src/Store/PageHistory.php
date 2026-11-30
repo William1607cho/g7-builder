@@ -15,6 +15,12 @@ final class PageHistory
 {
     public const TABLE = 'builder_page_history';
 
+    /**
+     * 0.8.0: rows read for the list. New writes keep 5 per page ({@see PageStore::HISTORY_TOTAL}); a page not written
+     * since the upgrade may still hold the old maximum (10 + 5 + 5 + 1), so the list reads that many.
+     */
+    public const LIST_LIMIT = 21;
+
     /** 백업 종류 => 상한 */
     public const BACKUP_KINDS = [PageStore::KIND_PRESET_BACKUP => PageStore::BACKUP_KEEP, PageStore::KIND_IMPORT_BACKUP => PageStore::IMPORT_KEEP, PageStore::KIND_DIRECT_BACKUP => PageStore::BACKUP_KEEP];
 
@@ -26,7 +32,7 @@ final class PageHistory
         $rows = DB::table(self::TABLE)
             ->where('page_key', $pageKey)
             ->orderByDesc('id')
-            ->limit(PageStore::HISTORY_KEEP + array_sum(self::BACKUP_KINDS))
+            ->limit(self::LIST_LIMIT)
             ->get(['id', 'revision', 'updated_by', 'published_at', 'archived_at', 'kind', 'preset']);
 
         $out = [];
@@ -110,20 +116,21 @@ final class PageHistory
         return (int) DB::table(self::TABLE)->insertGetId($row);
     }
 
-    /** 종류별 상한을 넘는 오래된 줄을 지운다 */
+    /**
+     * 0.8.0: keeps the newest {@see PageStore::HISTORY_TOTAL} rows of this page, whatever the kind. Called only by writes
+     * that add a history row of this page (publish, direct save, preset, import) — never on read, never for another page,
+     * so rows beyond 5 from before the upgrade stay until the page's next such write.
+     */
     public function prune(string $pageKey): void
     {
-        // 한 페이지의 이력은 많아야 (게시 10 + 백업 5) + 1 줄이라 id·종류만 모두 읽어 PHP 에서 자른다(규칙은 HistoryPolicy).
-        $rows = DB::table(self::TABLE)
-            ->where('page_key', $pageKey)
-            ->get(['id', 'kind']);
-        $byKind = [];
+        $ids = [];
 
-        foreach ($rows as $row) {
-            $byKind[] = ['id' => (int) $row->id, 'kind' => self::kindOf($row->kind ?? null)];
+        // the query builder returns a collection — read it with foreach (not array_map)
+        foreach (DB::table(self::TABLE)->where('page_key', $pageKey)->get(['id']) as $row) {
+            $ids[] = (int) $row->id;
         }
 
-        $stale = HistoryPolicy::staleByKind($byKind, [PageStore::KIND_PUBLISH => PageStore::HISTORY_KEEP] + self::BACKUP_KINDS);
+        $stale = HistoryPolicy::stale($ids, PageStore::HISTORY_TOTAL);
 
         if ($stale !== []) {
             DB::table(self::TABLE)->where('page_key', $pageKey)->whereIn('id', $stale)->delete();

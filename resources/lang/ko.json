@@ -64,6 +64,12 @@
         "preset_apply": "초안에 적용",
         "history_backup": "프리셋 적용 전 백업",
         "history_import_backup": "가져오기 전 백업",
+        "history_kind": {
+            "publish": "발행",
+            "direct_backup": "바로 편집 저장 전",
+            "preset_backup": "프리셋 적용 전",
+            "import_backup": "가져오기 전"
+        },
         "source": {
             "draft": "저장된 초안을 편집하고 있습니다.",
             "published": "초안이 없어 발행본 사본을 불러왔습니다(아직 저장하지 않음).",

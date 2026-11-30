@@ -126,7 +126,8 @@ T::case('2a 5-1 이력·판 번호는 키마다 따로(상한 10 도 키마다)'
     }
     $editor->saveDraft('home', $doc('h'), 1);
     T::same(1, $editor->publish('home', 1)['revision'], '홈 판 번호는 1부터(묶음과 섞이지 않음)');
-    T::same(10, $store->historyCount('embed-a'), '묶음 이력 10(상한)');
+    // 0.8.0 step 3: the cap is 5 rows in total per key (HistoryTotalTest)
+    T::same(PageStore::HISTORY_TOTAL, $store->historyCount('embed-a'), '묶음 이력 5(상한, 키마다)');
     T::same(0, $store->historyCount('home'), '홈 이력 0');
     T::same(12, $store->find('embed-a', PageStore::STATUS_PUBLISHED)['revision'], '묶음 판 12');
 });

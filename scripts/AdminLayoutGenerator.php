@@ -256,8 +256,9 @@ final class AdminLayoutGenerator
                 // the open tab keeps its section id: if the reloaded sections differ there, the computed tab is the layout tab
                 $this->confirmModal('gbuilder_discard_modal', 'discard', 'DELETE', self::API.'/draft', 'discarded', self::C_BTN_DANGER, ['sections' => null, 'dirty' => false, 'saveErrors' => null],
                     null, null, ['bundles']),
+                // 0.8.0 step 3: restoring still goes into the draft only, then the view switches to draft edit
                 $this->confirmModal('gbuilder_restore_modal', 'restore', 'POST', self::API.'/history/{{_global.gbuilderRestore?.id}}/restore', 'restored', self::C_BTN_PRIMARY, ['sections' => null, 'dirty' => false, 'saveErrors' => null],
-                    null, null, ['bundles']),
+                    null, null, ['bundles'], null, [$this->toDraftMode()]),
                 // 1d-2: 프리셋 「초안에 적용」 — 엔진 모달로 한 번 확인(브라우저 confirm 아님)
                 // 0.8.0: target = selected template (list) or the one being edited; the dialog names both
                 $this->confirmModal('gbuilder_preset_modal', 'preset', 'POST', self::API.'/preset', 'preset_applied', self::C_BTN_PRIMARY,
@@ -382,10 +383,8 @@ final class AdminLayoutGenerator
     private function historyPanel(): array
     {
         $row = $this->div(self::C_ROW.' '.self::C_ROW_OFF, [
-            // 1d-2: 「프리셋 적용 전 백업」은 따로 보인다(판 번호 0 = 초안을 백업한 것)
-            $this->text('Span', self::C_BADGE, self::LANG.'history_backup', '{{h.is_backup === true && h.kind !== \'import_backup\'}}'),
-            // 1e: 「가져오기 전 백업」(home-widgets 구성 가져오기 — 표식 h.preset = home-widgets)
-            $this->text('Span', self::C_BADGE, self::LANG.'history_import_backup', '{{h.kind === \'import_backup\'}}'),
+            // 0.8.0 step 3: one kind marker per row — publish · before direct save · before preset · before import
+            ...$this->historyKinds(),
             $this->text('Span', self::C_MUTED, '{{h.preset ?? \'\'}}', '{{h.is_backup === true && (h.preset ?? \'\') !== \'\'}}'),
             $this->text('Span', self::C_MUTED, self::LANG.'revision'),
             $this->text('Span', self::C_ROW_LABEL, '{{h.revision}}'),

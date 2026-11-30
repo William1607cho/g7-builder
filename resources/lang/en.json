@@ -64,6 +64,12 @@
         "preset_apply": "Apply to draft",
         "history_backup": "Backup before preset",
         "history_import_backup": "Backup before import",
+        "history_kind": {
+            "publish": "Published",
+            "direct_backup": "Before direct save",
+            "preset_backup": "Before preset",
+            "import_backup": "Before import"
+        },
         "source": {
             "draft": "Editing the saved draft.",
             "published": "No draft yet — loaded a copy of the published layout (not saved).",

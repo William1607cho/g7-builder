@@ -820,6 +820,20 @@
                "params": {
                 "dataSourceId": "bundles"
                }
+              },
+              {
+               "handler": "navigate",
+               "params": {
+                "path": "/admin/plugins/g7-builder/pages",
+                "replace": true,
+                "query": {
+                 "template": "{{((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home')}}",
+                 "view": "edit",
+                 "tab": "layout",
+                 "mode": "draft"
+                },
+                "refetch_data_sources": "pageDraft"
+               }
               }
              ]
             }
@@ -3856,11 +3870,29 @@
            {
             "type": "basic",
             "name": "Span",
-            "if": "{{h.is_backup === true && h.kind !== 'import_backup'}}",
+            "if": "{{h.kind === 'publish'}}",
+            "props": {
+             "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:rounded-full gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:font-medium gbuilder:ring-1 gbuilder:ring-inset gbuilder:dark:bg-gray-900 gbuilder:bg-gray-100 gbuilder:text-gray-700 gbuilder:ring-gray-200 gbuilder:dark:text-gray-300 gbuilder:dark:ring-gray-600"
+            },
+            "text": "$t:g7-builder.admin.history_kind.publish"
+           },
+           {
+            "type": "basic",
+            "name": "Span",
+            "if": "{{h.kind === 'direct_backup'}}",
             "props": {
              "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:rounded-full gbuilder:bg-amber-100 gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:font-medium gbuilder:text-amber-900 gbuilder:dark:bg-amber-900 gbuilder:dark:text-amber-100"
             },
-            "text": "$t:g7-builder.admin.history_backup"
+            "text": "$t:g7-builder.admin.history_kind.direct_backup"
+           },
+           {
+            "type": "basic",
+            "name": "Span",
+            "if": "{{h.kind === 'preset_backup'}}",
+            "props": {
+             "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:rounded-full gbuilder:bg-amber-100 gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:font-medium gbuilder:text-amber-900 gbuilder:dark:bg-amber-900 gbuilder:dark:text-amber-100"
+            },
+            "text": "$t:g7-builder.admin.history_kind.preset_backup"
            },
            {
             "type": "basic",
@@ -3869,7 +3901,7 @@
             "props": {
              "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:rounded-full gbuilder:bg-amber-100 gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:font-medium gbuilder:text-amber-900 gbuilder:dark:bg-amber-900 gbuilder:dark:text-amber-100"
             },
-            "text": "$t:g7-builder.admin.history_import_backup"
+            "text": "$t:g7-builder.admin.history_kind.import_backup"
            },
            {
             "type": "basic",

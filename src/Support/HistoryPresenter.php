@@ -2,6 +2,7 @@
 
 namespace Plugins\G7\Builder\Support;
 
+use Plugins\G7\Builder\Store\PageHistory;
 use Throwable;
 
 /**
@@ -29,8 +30,8 @@ final class HistoryPresenter
         foreach ($rows as $row) {
             $by = $row['updated_by'] ?? null;
             $name = $by !== null ? ($names[$by] ?? null) : null;
-            // 1e: 「가져오기 전 백업」(import_backup)도 백업 줄이다. 모르는 종류는 게시 이력.
-            $kind = in_array($row['kind'] ?? null, ['preset_backup', 'import_backup'], true) ? $row['kind'] : 'publish';
+            // 1e: 「가져오기 전 백업」, 0.8.0: 「바로 편집 저장 전」도 백업 줄이다. 모르는 종류는 게시 이력(저장소와 같은 판정).
+            $kind = PageHistory::kindOf($row['kind'] ?? null);
             $out[] = [
                 'id' => (int) $row['id'],
                 'revision' => (int) $row['revision'],
