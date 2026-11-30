@@ -58,8 +58,24 @@ T::case('관리자 화면 — 템플릿 박스·프리셋 카드에 같은 그�
             T::true(str_contains((string) ($cell['props']['className'] ?? ''), 'sk.k === '.$code.' ?'), $id.' 모양 '.$kind);
         }
     }
-    T::same(0, substr_count((string) json_encode($l), 'style'.'=\\"'), '인라인 style 문자열 0');
-    foreach ([['color' => 'red'], ['--gbuilder-x' => 'red'], ['--other' => '{{a}}'], [], ['--gbuilder-x' => '{{a}}', 'top' => '{{b}}']] as $bad) {
+    // every style object in the admin layout is a sketch variable set (nothing else carries style)
+    $styles = [];
+    $walk = static function (mixed $n) use (&$walk, &$styles): void {
+        if (is_array($n)) {
+            if (isset($n['props']['style'])) {
+                $styles[] = $n['props']['style'];
+            }
+            foreach ($n as $v) {
+                $walk($v);
+            }
+        }
+    };
+    $walk($l);
+    T::same(4, count($styles), 'style 은 약식 그림 둘(격자·칸) × 두 곳뿐');
+    foreach ($styles as $st) {
+        T::true(AdminLayoutChecks::cssVarsOnly($st), 'style = 약식 그림 변수만: '.json_encode($st));
+    }
+    foreach ([['color' => 'red'], ['--gbuilder-x' => 'red'], ['--other' => '{{a}}'], [], ['--gbuilder-x' => '{{a}}'], ['--gbuilder-sk-r' => "{{'url(x)'}}"], ['--gbuilder-sk-r' => '{{a}}', 'top' => '{{b}}']] as $bad) {
         T::same(false, AdminLayoutChecks::cssVarsOnly($bad), '거부: '.json_encode($bad));
     }
 });

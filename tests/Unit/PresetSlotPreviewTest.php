@@ -70,6 +70,15 @@ T::case('덮어쓴 슬롯 — 빌더 권한자만 그 구성(preset "N"·slotN �
     T::same(false, $svc->resolve('magazine', true)['modified'], '문자열 id 는 덮어쓴 슬롯을 보지 않음');
 });
 
+T::case('덮어쓴 슬롯이 정제에 실패하면 같은 번호의 기본값(게시본으로 빠지지 않음)', function (): void {
+    G7bDb::reset();
+    G7bDb::insert('builder_pages', ['page_key' => 'preset-2', 'status' => 'preset', 'schema_version' => 1, 'revision' => 0,
+        'config' => json_encode(['label' => 'x', 'from' => 'home', 'page' => ['sections' => 'broken']]), 'updated_by' => null, 'created_at' => null, 'updated_at' => null]);
+    $svc = g7b_sp_service();
+    $r = $svc->resolve('2', true);
+    T::same([false, $svc->resolve('magazine')['tag']], [$r['modified'] ?? null, $r['tag'] ?? null], '권한자에게도 2번 기본값');
+});
+
 T::case('봇 화면 — ?preset=2 는 덮어쓴 슬롯이 있어도 기본값', function (): void {
     G7bDb::reset();
     (new PresetSlots)->save(2, g7b_sp_cfg('봇에게 안 보임'), '소개', 'embed-about', 1, 1);

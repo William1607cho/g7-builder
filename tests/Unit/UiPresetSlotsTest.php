@@ -54,4 +54,7 @@ T::case('프리셋 카드 — 덮어쓴 슬롯만 「기본값: 이름」·「�
     T::true(str_contains((string) ($menu['props']['className'] ?? ''), 'gbuilder:right-0') && str_contains($narrow, 'gbuilder:left-0') && ! str_contains($narrow, 'gbuilder:right-0'), '더보기 메뉴 — 넓으면 오른쪽, 좁으면 왼쪽 맞춤');
     T::true(str_contains($json, '$t:g7-builder.admin.bundles.home_label'), '홈에서 온 슬롯 이름 「홈」');
     T::true(str_contains($json, '"id":"{{String(pc.slot)}}"'), '적용 = 슬롯 번호');
+    $apply = g7b_ts_node($l, 'gbuilder-admin-preset-apply-{{pc.id}}')[0] ?? [];
+    T::true(str_contains((string) ($apply['props']['disabled'] ?? ''), 'pc.fallback === true'), '슬롯 목록이 오기 전(대체 카드)에는 적용 흐림');
+    T::same([true, true, true, true], array_column(g7b_ts_layout()['state']['gbPresets'] ?? [], 'fallback'), '대체 카드 표시');
 });

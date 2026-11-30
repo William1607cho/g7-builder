@@ -51,10 +51,11 @@ final class PresetPageService
         if ($slot !== null && $privileged && $this->slots !== null) {
             $row = $this->slots->find($slot);
 
-            if ($row !== null) {
-                $view = $this->draw($row['page'], (string) $slot);
+            $view = $row === null ? null : $this->draw($row['page'], (string) $slot);
 
-                return $view === null ? null : ['view' => $view, 'tag' => 'slot'.$slot.'@'.$row['hash'], 'modified' => true];
+            // a stored slot that no longer sanitises (e.g. a block type removed later) falls back to the default
+            if ($view !== null) {
+                return ['view' => $view, 'tag' => 'slot'.$slot.'@'.$row['hash'], 'modified' => true];
             }
         }
 

@@ -471,7 +471,8 @@ final class AdminLayoutGenerator
                         ['handler' => 'setState', 'params' => ['target' => 'global', 'gbuilderPreset' => ['id' => '{{String(pc.slot)}}', 'name' => "{{(pc.name ?? '') !== '' ? pc.name : '#' + pc.slot}}", 'where' => self::WHERE]]],
                         ['handler' => 'openModal', 'target' => 'gbuilder_preset_modal'],
                     ],
-                ]], ['data-testid' => 'gbuilder-admin-preset-apply-{{pc.id}}', 'disabled' => '{{_local.dirty === true || !'.self::KNOWN.'}}']),
+                // preset slots: dimmed until the server slot list is there (a fallback card may hide an overwritten slot)
+                ]], ['data-testid' => 'gbuilder-admin-preset-apply-{{pc.id}}', 'disabled' => '{{_local.dirty === true || pc.fallback === true || !'.self::KNOWN.'}}']),
             ], ['data-testid' => 'gbuilder-admin-preset-actions-{{pc.id}}']),
         ]);
         $card['iteration'] = ['source' => '{{'.self::SLOT_CARDS.'}}', 'item_var' => 'pc'];

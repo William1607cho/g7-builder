@@ -43,7 +43,8 @@ trait AdminPresetSlots
         $out = [];
         foreach (PresetSlots::DEFAULTS as $slot => $id) {
             $card = $byId[$id] ?? ['id' => $id, 'name' => $id, 'description' => '', 'thumbnail' => ''];
-            $out[] = $card + ['slot' => $slot, 'modified' => false, 'from' => '', 'default_name' => $card['name'], 'updated_at' => null,
+            // `fallback`: shown before (or without) the server list — a slot may be overwritten there, so no apply
+            $out[] = $card + ['slot' => $slot, 'modified' => false, 'from' => '', 'default_name' => $card['name'], 'updated_at' => null, 'fallback' => true,
                 'sketch' => LayoutSketch::of((new PresetRegistry)->get($id)['page'] ?? null)];
         }
 

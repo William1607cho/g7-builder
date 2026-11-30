@@ -188,7 +188,10 @@ final class AdminLayoutChecks
         return $cur;
     }
 
-    /** A non-empty `style` object of `--gbuilder-<a-z0-9->` keys whose values are `{{…}}` expressions */
+    /** Layout sketch variables only: rows, row, first column, span — the only `style` the admin layout may carry */
+    public const STYLE_VARS = ['--gbuilder-sk-rows', '--gbuilder-sk-r', '--gbuilder-sk-c', '--gbuilder-sk-s'];
+
+    /** A non-empty `style` object of STYLE_VARS keys whose values are `{{…}}` expressions with no quoted text */
     public static function cssVarsOnly(mixed $style): bool
     {
         if (! is_array($style) || $style === [] || array_is_list($style)) {
@@ -196,7 +199,7 @@ final class AdminLayoutChecks
         }
 
         foreach ($style as $key => $value) {
-            if (preg_match('/^--gbuilder-[a-z0-9-]+$/', (string) $key) !== 1 || ! is_string($value) || preg_match('/^\{\{[^{}]+\}\}$/', $value) !== 1) {
+            if (! in_array((string) $key, self::STYLE_VARS, true) || ! is_string($value) || preg_match('/^\{\{[^{}\'"`]+\}\}$/', $value) !== 1) {
                 return false;
             }
         }

@@ -290,6 +290,7 @@
     "from": "",
     "default_name": "커뮤니티형",
     "updated_at": null,
+    "fallback": true,
     "sketch": {
      "rows": 5,
      "cells": [
@@ -343,6 +344,7 @@
     "from": "",
     "default_name": "매거진형",
     "updated_at": null,
+    "fallback": true,
     "sketch": {
      "rows": 4,
      "cells": [
@@ -390,6 +392,7 @@
     "from": "",
     "default_name": "상업 랜딩형",
     "updated_at": null,
+    "fallback": true,
     "sketch": {
      "rows": 7,
      "cells": [
@@ -455,6 +458,7 @@
     "from": "",
     "default_name": "포트폴리오형",
     "updated_at": null,
+    "fallback": true,
     "sketch": {
      "rows": 5,
      "cells": [
@@ -650,6 +654,7 @@
       "from": "",
       "default_name": "커뮤니티형",
       "updated_at": null,
+      "fallback": true,
       "sketch": {
        "rows": 5,
        "cells": [
@@ -703,6 +708,7 @@
       "from": "",
       "default_name": "매거진형",
       "updated_at": null,
+      "fallback": true,
       "sketch": {
        "rows": 4,
        "cells": [
@@ -750,6 +756,7 @@
       "from": "",
       "default_name": "상업 랜딩형",
       "updated_at": null,
+      "fallback": true,
       "sketch": {
        "rows": 7,
        "cells": [
@@ -815,6 +822,7 @@
       "from": "",
       "default_name": "포트폴리오형",
       "updated_at": null,
+      "fallback": true,
       "sketch": {
        "rows": 5,
        "cells": [
@@ -3797,7 +3805,7 @@
                "type": "button",
                "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:rounded gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:text-gray-700 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-40 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200 gbuilder:dark:hover:bg-gray-700",
                "data-testid": "gbuilder-admin-preset-apply-{{pc.id}}",
-               "disabled": "{{_local.dirty === true || !(((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home') === 'home' || (bundles?.data ?? []).some((x) => x.key === ((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home')))}}"
+               "disabled": "{{_local.dirty === true || pc.fallback === true || !(((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home') === 'home' || (bundles?.data ?? []).some((x) => x.key === ((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home')))}}"
               },
               "actions": [
                {
