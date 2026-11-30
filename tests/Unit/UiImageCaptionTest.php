@@ -42,10 +42,11 @@ T::case('이미지 아래 + 제목 — 굵은 글자(제목 태그 아님)·본�
 
 T::case('겹침 — 아래 캡션 대신 덮개 상자(세로 위치·정렬·흰 글자), 진하기는 변수', function (): void {
     $v = g7b_img(['src' => '/a.png', 'caption' => '설명', 'caption_title' => '제목', 'caption_pos' => 'overlay', 'caption_v' => 'top', 'overlay' => '75', 'radius' => 'lg']);
-    T::same([false, true, '0.75'], [$v['has_caption'], $v['overlay'], $v['ov']], '아래 캡션 없음·덮개·진하기');
+    T::same([false, true], [$v['has_caption'], $v['overlay']], '아래 캡션 없음·덮개');
+    T::true(str_contains($v['overlay_box_class'], 'gbuilder:bg-[rgba(0,0,0,0.75)]'), '진하기 75% — 히어로와 같은 클래스 표');
     T::same(['제목', '설명'], [$v['ov_title'], $v['ov_body']], '제목·본문');
     T::true(str_contains($v['overlay_box_class'], 'gbuilder:justify-start') && str_contains($v['overlay_box_class'], 'gbuilder:rounded-2xl') && str_contains($v['overlay_box_class'], 'gbuilder:pointer-events-none'), '위·모서리·링크 클릭 통과');
-    T::true(str_contains($v['overlay_box_class'], 'var(--gbuilder-ov,0)'), '봇(변수 없음)은 덮개 없음');
+    T::same(false, str_contains($v['overlay_box_class'], 'var('), '덮개는 클래스(봇 화면에도 흰 글자 밑 덮개)');
     T::true(str_contains($v['ov_title_class'], 'gbuilder:text-white') && str_contains($v['ov_body_class'], 'gbuilder:text-white'), '흰 글자');
     T::true(str_contains($v['figure_class'], 'gbuilder:relative'), '그림 상자가 기준');
     foreach (HeroBlock::OVERLAYS as $o) {

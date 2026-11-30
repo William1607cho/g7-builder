@@ -757,7 +757,7 @@ final class AdminLayoutGenerator
                 $this->text('P', self::C_MUTED, self::LANG.'text_hint'),
             ],
             // `fallback`: what to show while the value is not saved yet (e.g. the spacer step read as pixels)
-            'int' => [$this->input('Input', ['type' => 'number', 'min' => (int) ($field['min'] ?? 0), 'max' => (int) ($field['max'] ?? 0), 'step' => 1], "{{String({$valueExpr} ?? ".($field['fallback'] ?? "''").')}}', $update('Math.max('.(int) ($field['min'] ?? 0).', Math.min('.(int) ($field['max'] ?? 0).', Math.round(Number($event.target.value) || 0)))'), $testid)],
+            'int' => [$this->input('Input', ['type' => 'number', 'min' => (int) ($field['min'] ?? 0), 'max' => (int) ($field['max'] ?? 0), 'step' => 1], "{{String({$valueExpr} ?? ".($field['fallback'] ?? "''").')}}', $update("(\$event.target.value === '' ? {$valueExpr} : Math.max(".(int) ($field['min'] ?? 0).', Math.min('.(int) ($field['max'] ?? 0).', Math.round(Number($event.target.value) || 0))))'), $testid)],
             'enum' => [$this->select($scope, $name, (array) ($field['values'] ?? []), "{{{$valueExpr} ?? '".(string) ($field['default'] ?? '')."'}}", $update('$event.target.value'), $testid)],
             'bool' => [[
                 'type' => 'composite',
@@ -838,10 +838,6 @@ final class AdminLayoutGenerator
     }
 
     /**
-     * @param  list<string>  $values
-     * @return array<string, mixed>
-     */
-    /**
      * Dims every select inside a field node (the value stays; the field reads as not in use).
      *
      * @param  array<string, mixed>  $node
@@ -859,6 +855,10 @@ final class AdminLayoutGenerator
         return $node;
     }
 
+    /**
+     * @param  list<string>  $values
+     * @return array<string, mixed>
+     */
     private function select(string $scope, string $name, array $values, string $value, string $sectionsExpr, string $testid): array
     {
         $options = [];

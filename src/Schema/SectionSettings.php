@@ -63,7 +63,10 @@ final class SectionSettings
         'dashed' => 'gbuilder:border-dashed!',
     ];
 
-    public const BORDER_BASE_CLASS = 'gbuilder:border-[length:var(--gbuilder-bw,0)]! gbuilder:border-[color:var(--gbuilder-bc,transparent)]! gbuilder:rounded-[var(--gbuilder-br,0)]!';
+    public const BORDER_BASE_CLASS = 'gbuilder:border-[length:var(--gbuilder-bw,0)]! gbuilder:border-[color:var(--gbuilder-bc,transparent)]!';
+
+    /** Only when a radius is picked — "none" leaves each block's own corners as they are */
+    public const BORDER_RADIUS_CLASS = 'gbuilder:rounded-[var(--gbuilder-br,0)]!';
 
     /** Fields kept only when given (the sanitizer does not add them — stored layouts without them stay byte for byte) */
     public const OPTIONAL = ['border_color', 'border_width', 'border_style', 'border_radius'];

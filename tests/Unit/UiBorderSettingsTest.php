@@ -45,10 +45,12 @@ T::case('화면 — 색 없으면 테두리 없음(옛 출력과 같은 배열),
     $v = g7b_border_view(g7b_border_cfg(['border_color' => '#112233', 'border_width' => '2', 'border_style' => 'dotted', 'border_radius' => '8']));
     T::same(['cols' => '1', 'accent' => '', 'bc' => '#112233', 'bw' => '2px', 'br' => '8px'], $v['sections'][0]['vars'], '섹션 변수');
     foreach ($v['sections'][0]['cols'][0]['blocks'] as $i => $b) {
-        T::same($plain['sections'][0]['cols'][0]['blocks'][$i]['wrap_class'].' '.SectionSettings::BORDER_BASE_CLASS.' gbuilder:border-dotted!', $b['wrap_class'], '블록 카드 '.$b['id'].' — 바깥 테두리 클래스만 덧붙임');
+        T::same($plain['sections'][0]['cols'][0]['blocks'][$i]['wrap_class'].' '.SectionSettings::BORDER_BASE_CLASS.' gbuilder:border-dotted! '.SectionSettings::BORDER_RADIUS_CLASS, $b['wrap_class'], '블록 카드 '.$b['id'].' — 바깥 테두리 클래스만 덧붙임');
     }
+    $none = g7b_border_view(g7b_border_cfg(['border_color' => '#112233', 'border_radius' => '0']));
+    T::same(false, str_contains($none['sections'][0]['cols'][0]['blocks'][0]['wrap_class'], SectionSettings::BORDER_RADIUS_CLASS), '둥글기 없음 = 블록 제 모서리 그대로(덮지 않음)');
     T::same($plain['sections'][1], $v['sections'][1], '다른 섹션은 그대로');
-    foreach (['var(--gbuilder-bw,0)', 'var(--gbuilder-bc,transparent)', 'var(--gbuilder-br,0)'] as $fallback) {
+    foreach (['var(--gbuilder-bw,0)', 'var(--gbuilder-bc,transparent)'] as $fallback) {
         T::true(str_contains(SectionSettings::BORDER_BASE_CLASS, $fallback), '봇(변수 없음)은 테두리 없음: '.$fallback);
     }
 });

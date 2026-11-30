@@ -1019,10 +1019,7 @@
                                                             "if": "{{blk.type === 'image' && blk.has_image === true}}",
                                                             "props": {
                                                                 "className": "{{blk.figure_class}}",
-                                                                "data-testid": "gbuilder-image",
-                                                                "style": {
-                                                                    "--gbuilder-ov": "{{blk.ov ?? ''}}"
-                                                                }
+                                                                "data-testid": "gbuilder-image"
                                                             },
                                                             "children": [
                                                                 {

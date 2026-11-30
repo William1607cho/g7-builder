@@ -3564,6 +3564,15 @@
         {
          "type": "basic",
          "name": "Span",
+         "if": "{{(_global.gbShape?.lost ?? []).includes('hero.background')}}",
+         "props": {
+          "className": "gbuilder:rounded gbuilder:bg-gray-100 gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:bg-gray-700 gbuilder:dark:text-gray-100"
+         },
+         "text": "$t:g7-builder.admin.field.hero.background"
+        },
+        {
+         "type": "basic",
+         "name": "Span",
          "if": "{{(_global.gbShape?.lost ?? []).includes('hero.buttons')}}",
          "props": {
           "className": "gbuilder:rounded gbuilder:bg-gray-100 gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:bg-gray-700 gbuilder:dark:text-gray-100"
@@ -7445,12 +7454,12 @@
                        "c": "{{ci}}",
                        "b": "{{bi}}",
                        "to": "image",
-                       "lost": "{{[((blk.props?.eyebrow ?? '') !== '') ? 'hero.eyebrow' : '', (String(blk.props?.title ?? '').length > 60) ? 'hero.title' : '', (String(blk.props?.subtitle ?? '').length > 120) ? 'hero.subtitle' : '', ((blk.props?.buttons?.length ?? 0) > 0) ? 'hero.buttons' : '', ((blk.props?.heading ?? 'h1') !== 'h1') ? 'hero.heading' : '', ((blk.props?.height ?? 'md') !== 'md') ? 'hero.height' : '', (blk.props?.background === 'color' && (blk.props?.bg_color ?? '') !== '') ? 'hero.bg_color' : ''].filter((x) => x !== '')}}"
+                       "lost": "{{[((blk.props?.eyebrow ?? '') !== '') ? 'hero.eyebrow' : '', (String(blk.props?.title ?? '').length > 60) ? 'hero.title' : '', (String(blk.props?.subtitle ?? '').length > 120 || String(blk.props?.subtitle ?? '').includes('\\n')) ? 'hero.subtitle' : '', (blk.props?.background !== 'image' && ((blk.props?.title ?? '') !== '' || (blk.props?.subtitle ?? '') !== '')) ? 'hero.background' : '', ((blk.props?.buttons?.length ?? 0) > 0) ? 'hero.buttons' : '', ((blk.props?.heading ?? 'h1') !== 'h1') ? 'hero.heading' : '', ((blk.props?.height ?? 'md') !== 'md') ? 'hero.height' : '', (blk.props?.background === 'color' && (blk.props?.bg_color ?? '') !== '') ? 'hero.bg_color' : ''].filter((x) => x !== '')}}"
                       }
                      }
                     },
                     {
-                     "if": "{{blk.type === 'hero' && ([((blk.props?.eyebrow ?? '') !== '') ? 'hero.eyebrow' : '', (String(blk.props?.title ?? '').length > 60) ? 'hero.title' : '', (String(blk.props?.subtitle ?? '').length > 120) ? 'hero.subtitle' : '', ((blk.props?.buttons?.length ?? 0) > 0) ? 'hero.buttons' : '', ((blk.props?.heading ?? 'h1') !== 'h1') ? 'hero.heading' : '', ((blk.props?.height ?? 'md') !== 'md') ? 'hero.height' : '', (blk.props?.background === 'color' && (blk.props?.bg_color ?? '') !== '') ? 'hero.bg_color' : ''].filter((x) => x !== '')).length === 0}}",
+                     "if": "{{blk.type === 'hero' && ([((blk.props?.eyebrow ?? '') !== '') ? 'hero.eyebrow' : '', (String(blk.props?.title ?? '').length > 60) ? 'hero.title' : '', (String(blk.props?.subtitle ?? '').length > 120 || String(blk.props?.subtitle ?? '').includes('\\n')) ? 'hero.subtitle' : '', (blk.props?.background !== 'image' && ((blk.props?.title ?? '') !== '' || (blk.props?.subtitle ?? '') !== '')) ? 'hero.background' : '', ((blk.props?.buttons?.length ?? 0) > 0) ? 'hero.buttons' : '', ((blk.props?.heading ?? 'h1') !== 'h1') ? 'hero.heading' : '', ((blk.props?.height ?? 'md') !== 'md') ? 'hero.height' : '', (blk.props?.background === 'color' && (blk.props?.bg_color ?? '') !== '') ? 'hero.bg_color' : ''].filter((x) => x !== '')).length === 0}}",
                      "handler": "setState",
                      "params": {
                       "target": "local",
@@ -7459,7 +7468,7 @@
                      }
                     },
                     {
-                     "if": "{{blk.type === 'hero' && ([((blk.props?.eyebrow ?? '') !== '') ? 'hero.eyebrow' : '', (String(blk.props?.title ?? '').length > 60) ? 'hero.title' : '', (String(blk.props?.subtitle ?? '').length > 120) ? 'hero.subtitle' : '', ((blk.props?.buttons?.length ?? 0) > 0) ? 'hero.buttons' : '', ((blk.props?.heading ?? 'h1') !== 'h1') ? 'hero.heading' : '', ((blk.props?.height ?? 'md') !== 'md') ? 'hero.height' : '', (blk.props?.background === 'color' && (blk.props?.bg_color ?? '') !== '') ? 'hero.bg_color' : ''].filter((x) => x !== '')).length > 0}}",
+                     "if": "{{blk.type === 'hero' && ([((blk.props?.eyebrow ?? '') !== '') ? 'hero.eyebrow' : '', (String(blk.props?.title ?? '').length > 60) ? 'hero.title' : '', (String(blk.props?.subtitle ?? '').length > 120 || String(blk.props?.subtitle ?? '').includes('\\n')) ? 'hero.subtitle' : '', (blk.props?.background !== 'image' && ((blk.props?.title ?? '') !== '' || (blk.props?.subtitle ?? '') !== '')) ? 'hero.background' : '', ((blk.props?.buttons?.length ?? 0) > 0) ? 'hero.buttons' : '', ((blk.props?.heading ?? 'h1') !== 'h1') ? 'hero.heading' : '', ((blk.props?.height ?? 'md') !== 'md') ? 'hero.height' : '', (blk.props?.background === 'color' && (blk.props?.bg_color ?? '') !== '') ? 'hero.bg_color' : ''].filter((x) => x !== '')).length > 0}}",
                      "handler": "setState",
                      "params": {
                       "target": "local",
@@ -7467,7 +7476,7 @@
                      }
                     },
                     {
-                     "if": "{{blk.type === 'hero' && ([((blk.props?.eyebrow ?? '') !== '') ? 'hero.eyebrow' : '', (String(blk.props?.title ?? '').length > 60) ? 'hero.title' : '', (String(blk.props?.subtitle ?? '').length > 120) ? 'hero.subtitle' : '', ((blk.props?.buttons?.length ?? 0) > 0) ? 'hero.buttons' : '', ((blk.props?.heading ?? 'h1') !== 'h1') ? 'hero.heading' : '', ((blk.props?.height ?? 'md') !== 'md') ? 'hero.height' : '', (blk.props?.background === 'color' && (blk.props?.bg_color ?? '') !== '') ? 'hero.bg_color' : ''].filter((x) => x !== '')).length > 0}}",
+                     "if": "{{blk.type === 'hero' && ([((blk.props?.eyebrow ?? '') !== '') ? 'hero.eyebrow' : '', (String(blk.props?.title ?? '').length > 60) ? 'hero.title' : '', (String(blk.props?.subtitle ?? '').length > 120 || String(blk.props?.subtitle ?? '').includes('\\n')) ? 'hero.subtitle' : '', (blk.props?.background !== 'image' && ((blk.props?.title ?? '') !== '' || (blk.props?.subtitle ?? '') !== '')) ? 'hero.background' : '', ((blk.props?.buttons?.length ?? 0) > 0) ? 'hero.buttons' : '', ((blk.props?.heading ?? 'h1') !== 'h1') ? 'hero.heading' : '', ((blk.props?.height ?? 'md') !== 'md') ? 'hero.height' : '', (blk.props?.background === 'color' && (blk.props?.bg_color ?? '') !== '') ? 'hero.bg_color' : ''].filter((x) => x !== '')).length > 0}}",
                      "handler": "openModal",
                      "target": "gbuilder_shape_modal"
                     }
@@ -8068,7 +8077,7 @@
                    "handler": "setState",
                    "params": {
                     "target": "local",
-                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, limit: Math.max(1, Math.min(20, Math.round(Number($event.target.value) || 0)))}}) : b)}) : c)}) : x)}}",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, limit: ($event.target.value === '' ? blk.props?.limit : Math.max(1, Math.min(20, Math.round(Number($event.target.value) || 0))))}}) : b)}) : c)}) : x)}}",
                     "dirty": true
                    }
                   }
@@ -8467,7 +8476,7 @@
                    "handler": "setState",
                    "params": {
                     "target": "local",
-                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, limit: Math.max(1, Math.min(20, Math.round(Number($event.target.value) || 0)))}}) : b)}) : c)}) : x)}}",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, limit: ($event.target.value === '' ? blk.props?.limit : Math.max(1, Math.min(20, Math.round(Number($event.target.value) || 0))))}}) : b)}) : c)}) : x)}}",
                     "dirty": true
                    }
                   }
@@ -8918,7 +8927,7 @@
                    "handler": "setState",
                    "params": {
                     "target": "local",
-                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, limit: Math.max(1, Math.min(20, Math.round(Number($event.target.value) || 0)))}}) : b)}) : c)}) : x)}}",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, limit: ($event.target.value === '' ? blk.props?.limit : Math.max(1, Math.min(20, Math.round(Number($event.target.value) || 0))))}}) : b)}) : c)}) : x)}}",
                     "dirty": true
                    }
                   }
@@ -9539,7 +9548,7 @@
                    "handler": "setState",
                    "params": {
                     "target": "local",
-                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, limit: Math.max(1, Math.min(20, Math.round(Number($event.target.value) || 0)))}}) : b)}) : c)}) : x)}}",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, limit: ($event.target.value === '' ? blk.props?.limit : Math.max(1, Math.min(20, Math.round(Number($event.target.value) || 0))))}}) : b)}) : c)}) : x)}}",
                     "dirty": true
                    }
                   }
@@ -9938,7 +9947,7 @@
                    "handler": "setState",
                    "params": {
                     "target": "local",
-                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, limit: Math.max(1, Math.min(20, Math.round(Number($event.target.value) || 0)))}}) : b)}) : c)}) : x)}}",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, limit: ($event.target.value === '' ? blk.props?.limit : Math.max(1, Math.min(20, Math.round(Number($event.target.value) || 0))))}}) : b)}) : c)}) : x)}}",
                     "dirty": true
                    }
                   }
@@ -9980,7 +9989,7 @@
                    "handler": "setState",
                    "params": {
                     "target": "local",
-                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, height_px: Math.max(0, Math.min(240, Math.round(Number($event.target.value) || 0)))}}) : b)}) : c)}) : x)}}",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, height_px: ($event.target.value === '' ? blk.props?.height_px : Math.max(0, Math.min(240, Math.round(Number($event.target.value) || 0))))}}) : b)}) : c)}) : x)}}",
                     "dirty": true
                    }
                   }

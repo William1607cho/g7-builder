@@ -58,5 +58,6 @@ T::case('관리자 — 숫자 칸만(옛 단계 선택 숨김), 비면 단계를
     T::same(['number', 0, 240, 1], [$px['props']['type'] ?? null, $px['props']['min'] ?? null, $px['props']['max'] ?? null, $px['props']['step'] ?? null], '숫자 0~240');
     T::true(str_contains((string) ($px['props']['value'] ?? ''), "[blk.props?.height ?? 'md']"), '저장 전에는 단계를 px 로');
     T::true(str_contains((string) json_encode($px['actions'] ?? []), 'Math.max(0, Math.min(240, Math.round('), '0~240 정수로 맞춤');
+    T::true(str_contains((string) json_encode($px['actions'] ?? [], JSON_UNESCAPED_SLASHES), "(\$event.target.value === '' ? blk.props?.height_px :"), '칸을 비우는 동안은 값 그대로(0 으로 저장하지 않음)');
     T::same([[], []], [g7b_ts_node($l, 'gbuilder-admin-f-spacer-height'), g7b_ts_node($l, 'gbuilder-admin-f-spacer-height_mobile')], '옛 단계 선택 없음');
 });

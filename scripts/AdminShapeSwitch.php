@@ -36,7 +36,10 @@ trait AdminShapeSwitch
         'hero' => [
             'eyebrow' => "(B.props?.eyebrow ?? '') !== ''",
             'title' => "String(B.props?.title ?? '').length > 60",
-            'subtitle' => "String(B.props?.subtitle ?? '').length > 120",
+            // the caption is one line: line breaks of the subtitle are lost too
+            'subtitle' => "String(B.props?.subtitle ?? '').length > 120 || String(B.props?.subtitle ?? '').includes('\\n')",
+            // no background image: the image block draws nothing without an address, so its words would vanish
+            'background' => "B.props?.background !== 'image' && ((B.props?.title ?? '') !== '' || (B.props?.subtitle ?? '') !== '')",
             'buttons' => '(B.props?.buttons?.length ?? 0) > 0',
             'heading' => "(B.props?.heading ?? 'h1') !== 'h1'",
             'height' => "(B.props?.height ?? 'md') !== 'md'",

@@ -170,7 +170,7 @@ final class PageViewBuilder
         $radius = in_array($settings['border_radius'] ?? null, SectionSettings::BORDER_RADII, true) ? $settings['border_radius'] : '0';
 
         return [
-            'class' => SectionSettings::BORDER_BASE_CLASS.' '.SectionSettings::BORDER_STYLE_CLASS[$style],
+            'class' => SectionSettings::BORDER_BASE_CLASS.' '.SectionSettings::BORDER_STYLE_CLASS[$style].($radius !== '0' ? ' '.SectionSettings::BORDER_RADIUS_CLASS : ''),
             'vars' => ['bc' => $color, 'bw' => $width.'px', 'br' => $radius.'px'],
         ];
     }

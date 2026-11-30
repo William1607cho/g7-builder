@@ -29,7 +29,7 @@ final class HeroBlock implements BlockType
      * 1d-2(4-7, 1d-1 검토 #6): `bg-black/60` 은 color-mix 를 못 쓰는 옛 브라우저에서 불투명 검정 대체값이 되어 사진을 가린다 →
      * rgba 값을 바로 쓴다(어느 브라우저에서나 같은 반투명, 대비 계산 그대로).
      */
-    private const OVERLAY_CLASS = [
+    public const OVERLAY_CLASS = [
         '55' => 'gbuilder:bg-[rgba(0,0,0,0.55)]', '60' => 'gbuilder:bg-[rgba(0,0,0,0.6)]', '65' => 'gbuilder:bg-[rgba(0,0,0,0.65)]',
         '70' => 'gbuilder:bg-[rgba(0,0,0,0.7)]', '75' => 'gbuilder:bg-[rgba(0,0,0,0.75)]', '80' => 'gbuilder:bg-[rgba(0,0,0,0.8)]',
         '85' => 'gbuilder:bg-[rgba(0,0,0,0.85)]',

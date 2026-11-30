@@ -24,10 +24,11 @@ final class ImageBlock implements BlockType
     private const CAPTION_V = ['top' => 'gbuilder:justify-start', 'middle' => 'gbuilder:justify-center', 'bottom' => 'gbuilder:justify-end'];
 
     /**
-     * Overlay: a black layer whose opacity is the CSS variable `--gbuilder-ov` (55–85%, like the hero; white text keeps
-     * 4.5:1 over any photo from 55% — Contrast::whiteOnOverlay). Bots get no style objects: no layer, the text stays.
+     * Overlay: a black layer 55–85% from the hero's class table (white text keeps 4.5:1 over any photo from 55% —
+     * Contrast::whiteOnOverlay). A class, not a variable: the white text sits on the image for bots too, so the layer
+     * must reach them as well (like the hero).
      */
-    private const OVERLAY_BOX = 'gbuilder:absolute gbuilder:inset-0 gbuilder:flex gbuilder:flex-col gbuilder:gap-1 gbuilder:p-4 gbuilder:bg-[rgba(0,0,0,var(--gbuilder-ov,0))]';
+    private const OVERLAY_BOX = 'gbuilder:absolute gbuilder:inset-0 gbuilder:flex gbuilder:flex-col gbuilder:gap-1 gbuilder:p-4';
     private const RADIUS = [
         'none' => 'gbuilder:rounded-none',
         'sm' => 'gbuilder:rounded',
@@ -138,8 +139,7 @@ final class ImageBlock implements BlockType
         // through to a linked image; title and body in white
         return ['has_caption' => false, 'figure_class' => $view['figure_class'].' gbuilder:relative'] + $view + [
             'overlay' => true,
-            'ov' => '0.'.$layer,
-            'overlay_box_class' => self::OVERLAY_BOX.' gbuilder:pointer-events-none '.$v.' '.$radius,
+            'overlay_box_class' => self::OVERLAY_BOX.' '.HeroBlock::OVERLAY_CLASS[$layer].' gbuilder:pointer-events-none '.$v.' '.$radius,
             'has_ov_title' => $title !== '',
             'ov_title' => $title,
             'ov_title_class' => 'gbuilder:m-0 gbuilder:text-lg gbuilder:font-bold gbuilder:text-white',
