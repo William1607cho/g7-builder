@@ -23,6 +23,7 @@
     --gbuilder-color-green-300: oklch(87.1% 0.15 154.449);
     --gbuilder-color-green-700: oklch(52.7% 0.154 150.069);
     --gbuilder-color-green-800: oklch(44.8% 0.119 151.328);
+    --gbuilder-color-blue-50: oklch(97% 0.014 254.604);
     --gbuilder-color-blue-300: oklch(80.9% 0.105 251.813);
     --gbuilder-color-blue-400: oklch(70.7% 0.165 254.624);
     --gbuilder-color-blue-500: oklch(62.3% 0.214 259.815);
@@ -336,6 +337,9 @@
   }
   .gbuilder\:grid-cols-\[5rem_minmax\(0\,1fr\)\] {
     grid-template-columns: 5rem minmax(0,1fr);
+  }
+  .gbuilder\:grid-cols-\[repeat\(auto-fill\,minmax\(6rem\,1fr\)\)\] {
+    grid-template-columns: repeat(auto-fill,minmax(6rem,1fr));
   }
   .gbuilder\:grid-cols-\[repeat\(auto-fill\,minmax\(10rem\,1fr\)\)\] {
     grid-template-columns: repeat(auto-fill,minmax(10rem,1fr));
@@ -923,6 +927,13 @@
       color: var(--color-primary-700,#ab4b2b);
     }
   }
+  .gbuilder\:hover\:border-blue-400 {
+    &:hover {
+      @media (hover: hover) {
+        border-color: var(--gbuilder-color-blue-400);
+      }
+    }
+  }
   .gbuilder\:hover\:bg-\[color\:var\(--color-primary-50\,\#eff6ff\)\] {
     &:hover {
       @media (hover: hover) {
@@ -954,6 +965,13 @@
         @supports (color: color-mix(in lab, red, red)) {
           background-color: color-mix(in oklab, var(--gbuilder-color-black) 20%, transparent);
         }
+      }
+    }
+  }
+  .gbuilder\:hover\:bg-blue-50 {
+    &:hover {
+      @media (hover: hover) {
+        background-color: var(--gbuilder-color-blue-50);
       }
     }
   }
@@ -997,6 +1015,23 @@
       @media (hover: hover) {
         text-decoration-line: underline;
       }
+    }
+  }
+  .gbuilder\:focus-visible\:ring-2 {
+    &:focus-visible {
+      --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+      box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    }
+  }
+  .gbuilder\:focus-visible\:ring-blue-500 {
+    &:focus-visible {
+      --tw-ring-color: var(--gbuilder-color-blue-500);
+    }
+  }
+  .gbuilder\:focus-visible\:outline-none {
+    &:focus-visible {
+      --tw-outline-style: none;
+      outline-style: none;
     }
   }
   .gbuilder\:disabled\:opacity-40 {
@@ -1237,6 +1272,15 @@
       &:is(:where(.gbuilder\:group):hover *) {
         @media (hover: hover) {
           color: var(--color-primary-400,#e1937a);
+        }
+      }
+    }
+  }
+  .gbuilder\:dark\:hover\:border-blue-400 {
+    &:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
+      &:hover {
+        @media (hover: hover) {
+          border-color: var(--gbuilder-color-blue-400);
         }
       }
     }

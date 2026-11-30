@@ -12,6 +12,7 @@
         "chart-line", "circle-check", "circle-info", "comment", "comment-dots", "comments", "envelope", "file-lines",
         "film", "flag", "folder", "gear", "gift", "globe", "graduation-cap", "heart", "house", "laptop", "lightbulb",
         "link", "list", "message", "moon", "music", "paper-plane", "paw", "pen", "robot", "star", "store", "sun",
-        "tag", "tags", "user", "users", "utensils", "video", "wand-magic-sparkles"
+        "tag", "tags", "user", "users", "utensils", "video", "wand-magic-sparkles",
+        "arrows-up-down", "hand-pointer", "table-cells-large", "panorama"
     ]
 }

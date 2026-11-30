@@ -25,6 +25,7 @@ use Plugins\G7\Builder\Support\BuilderPermission;
  */
 final class AdminLayoutGenerator
 {
+    use AdminBlockGrid;
     use AdminBundlePanel;
     use AdminBundleRename;
     use AdminEditView;
@@ -588,7 +589,9 @@ final class AdminLayoutGenerator
             ]),
             $this->blockList(),
             $this->text('P', self::C_MUTED, self::LANG.'no_blocks', '{{(col.blocks?.length ?? 0) === 0}}'),
-            $this->div(self::C_INLINE, $this->addBlockButtons()),
+            // 0.8.0 step 2: icon grid (AdminBlockGrid)
+            $this->text('H4', self::C_LABEL, self::LANG.'add_block'),
+            $this->addBlockGrid(),
         ], ['data-testid' => 'gbuilder-admin-col-{{ci + 1}}']);
         $column['iteration'] = ['source' => "{{{$sect}.columns ?? []}}", 'item_var' => 'col', 'index_var' => 'ci'];
 
@@ -663,48 +666,6 @@ final class AdminLayoutGenerator
                     'dirty' => true,
                 ],
             ]],
-        ];
-    }
-
-    /**
-     * 블록 추가 — 종류 선택형(1c 관리자 다듬기). 선택 상자에서 종류를 고르면 그 종류의 기본값 블록이 열 끝에 붙는다.
-     * 값은 늘 빈 자리표시로 돌아온다(고를 때마다 하나씩 추가). 종류 목록·기본값은 블록 등록부에서 만든다.
-     *
-     * @return list<array<string, mixed>>
-     */
-    private function addBlockButtons(): array
-    {
-        $defaults = [];
-        $options = [['value' => '', 'label' => self::LANG.'add_block_placeholder']];
-
-        foreach ($this->blocks->names() as $type) {
-            $defaults[] = "{$type}: ".$this->defaultsLiteral($this->blocks->get($type)->fields());
-            $options[] = ['value' => $type, 'label' => self::LANG.'block_type.'.$type];
-        }
-
-        $table = '({'.implode(', ', $defaults).'})';
-        $pick = '$event.target.value';
-        $new = "{id: 'b' + Date.now(), type: {$pick}, props: {$table}[{$pick}]}";
-        $sections = "{$table}[{$pick}] ? ".$this->mapColumn("{...c, blocks: [...(c.blocks ?? []), {$new}]}").' : '.self::S;
-
-        return [
-            $this->text('Label', self::C_LABEL, self::LANG.'add_block_label'),
-            [
-                'type' => 'basic',
-                'name' => 'Select',
-                'props' => [
-                    'className' => self::C_INPUT,
-                    'value' => '',
-                    'options' => $options,
-                    'aria-label' => self::LANG.'add_block_label',
-                    'data-testid' => 'gbuilder-admin-add-block-{{ci + 1}}',
-                ],
-                'actions' => [[
-                    'type' => 'change',
-                    'handler' => 'setState',
-                    'params' => ['target' => 'local', 'sections' => '{{'.$sections.'}}', 'dirty' => "{{{$table}[{$pick}] ? true : (_local.dirty === true)}}"],
-                ]],
-            ],
         ];
     }
 

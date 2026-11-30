@@ -78,8 +78,12 @@
         "column": "열",
         "no_blocks": "블록이 없습니다.",
         "add_block": "블록 추가",
-        "add_block_label": "블록 추가 — 종류 고르기",
-        "add_block_placeholder": "추가할 블록 종류…",
+        "block_group": {
+            "text": "글",
+            "board": "게시판",
+            "media": "미디어",
+            "layout": "배치"
+        },
         "drag": "끌어서 순서 바꾸기",
         "move_up": "위로",
         "move_down": "아래로",

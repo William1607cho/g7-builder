@@ -78,8 +78,12 @@
         "column": "Column",
         "no_blocks": "No blocks.",
         "add_block": "Add block",
-        "add_block_label": "Add block — choose a type",
-        "add_block_placeholder": "Block type to add…",
+        "block_group": {
+            "text": "Text",
+            "board": "Boards",
+            "media": "Media",
+            "layout": "Layout"
+        },
         "drag": "Drag to reorder",
         "move_up": "Up",
         "move_down": "Down",
