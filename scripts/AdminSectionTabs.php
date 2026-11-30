@@ -50,7 +50,8 @@ trait AdminSectionTabs
             'handler' => 'sequence',
             'actions' => [
                 ['handler' => 'setState', 'params' => ['target' => 'local', 'gbTabSec' => $sectionId]],
-                $this->go(['template' => '{{'.self::KEY.'}}', 'view' => 'edit', 'tab' => $tab], self::NO_REFETCH),
+                // 0.8.0 step 3: the edit mode travels with the tab
+                $this->go(['template' => '{{'.self::KEY.'}}', 'view' => 'edit', 'tab' => $tab, 'mode' => '{{'.self::MODE.'}}'], self::NO_REFETCH),
             ],
         ];
     }
@@ -132,7 +133,7 @@ trait AdminSectionTabs
                 'props' => ['className' => 'gbuilder:hidden'],
                 'lifecycle' => ['onMount' => [
                     ['handler' => 'setState', 'params' => ['target' => 'local', 'gbTabSec' => '']],
-                    $this->go(['template' => '{{'.self::KEY.'}}', 'view' => 'edit', 'tab' => 'layout'], self::NO_REFETCH),
+                    $this->go(['template' => '{{'.self::KEY.'}}', 'view' => 'edit', 'tab' => 'layout', 'mode' => '{{'.self::MODE.'}}'], self::NO_REFETCH),
                 ]],
             ]],
         ];

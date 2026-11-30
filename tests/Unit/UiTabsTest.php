@@ -13,7 +13,8 @@ use G7BuilderDev\AdminLayoutGenerator;
 
 T::case('080b 탭 — 주소 값은 계산 값 한 곳에서만(모양·범위·같은 섹션), 그 밖에는 확인 식과 되돌림 노드뿐', function (): void {
     $layout = g7b_ts_layout();
-    T::same(['gbTab' => '{{'.AdminLayoutGenerator::TAB_COMPUTED.'}}'], $layout['computed'] ?? null, '레이아웃 계산 값 gbTab');
+    // 0.8.0 step 3: + gbMode (UiEditModeTest)
+    T::same(['gbTab' => '{{'.AdminLayoutGenerator::TAB_COMPUTED.'}}', 'gbMode' => '{{'.AdminLayoutGenerator::MODE_COMPUTED.'}}'], $layout['computed'] ?? null, '레이아웃 계산 값 gbTab·gbMode');
     $shape = AdminLayoutGenerator::TAB_SHAPE;
     T::true(str_contains($shape, "typeof query?.tab === 'string'"), '문자열만');
     T::true(str_contains($shape, 'query.tab.length >= 1 && query.tab.length <= 2'), '1~2자');
@@ -71,7 +72,9 @@ T::case('080b 탭 — 옮겨 가기: 탭·목록 줄 누르기, 섹션 추가는
     $layout = g7b_ts_layout();
     $navs = [];
     foreach (g7b_ts_find($layout, 'handler', 'navigate') as $n) {
-        if (array_key_exists('tab', (array) ($n['params']['query'] ?? []))) {
+        // 0.8.0 step 3: a mode change (mode written as a word) loads the other layout on purpose — not a tab move
+        $q = (array) ($n['params']['query'] ?? []);
+        if (array_key_exists('tab', $q) && ! in_array($q['mode'] ?? null, ['direct', 'draft'], true)) {
             $navs[] = $n;
         }
     }

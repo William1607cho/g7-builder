@@ -33,7 +33,8 @@ final class PageWriter
                 return false;
             }
 
-            $this->store->saveDraft($pageKey, $config, SchemaMigrator::CURRENT, $userId);
+            // 0.8.0: an import replaces the draft — it is based on the published revision at this moment
+            $this->store->replaceDraft($pageKey, $config, SchemaMigrator::CURRENT, $userId);
 
             return $publish ? $this->store->publish($pageKey, $config, SchemaMigrator::CURRENT, $userId) : 0;
         });

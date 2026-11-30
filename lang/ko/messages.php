@@ -2,6 +2,9 @@
 
 return [
     'draft_saved' => '초안을 저장했습니다.',
+    'direct_saved' => '저장했습니다. 방문자 화면에 바로 반영됩니다.',
+    'copied_to_draft' => '템플릿 구성을 초안으로 복사했습니다.',
+    'no_published' => '발행된 구성이 없어 복사하지 않았습니다.',
     'draft_discarded' => '초안을 버렸습니다.',
     'published' => '발행했습니다.',
     'restored' => '이력을 초안으로 가져왔습니다. 확인한 뒤 발행하세요.',

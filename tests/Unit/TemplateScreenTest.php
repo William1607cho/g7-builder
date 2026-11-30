@@ -121,8 +121,10 @@ T::case('080a 주소 — 박스 고르기·편집·목록으로는 navigate repl
         T::same(true, $n['params']['replace'] ?? null, 'replace');
         // 0.8.0 step 2: + the edit tab (`layout`, a section number from the list index or the new section count)
         foreach (($n['params']['query'] ?? []) as $name => $value) {
-            T::true(in_array($name, ['template', 'view', 'tab'], true), '쿼리 칸: '.$name);
-            T::true(in_array($value, ['{{b.key}}', '{{'.AdminLayoutGenerator::KEY.'}}', '{{result.data?.key}}', 'edit', 'layout', '{{String(si + 1)}}', '{{String((_local.sections ?? pageDraft?.data?.config?.sections ?? []).length)}}'], true), '쿼리 값 출처: '.substr((string) $value, 0, 40));
+            // 0.8.0 step 3: + the edit mode (the two words or the checked computed value) and the tab from the computed value
+            T::true(in_array($name, ['template', 'view', 'tab', 'mode'], true), '쿼리 칸: '.$name);
+            T::true(in_array($value, ['{{b.key}}', '{{'.AdminLayoutGenerator::KEY.'}}', '{{result.data?.key}}', 'edit', 'layout', '{{String(si + 1)}}', '{{String((_local.sections ?? pageDraft?.data?.config?.sections ?? []).length)}}',
+                'direct', 'draft', '{{'.AdminLayoutGenerator::MODE.'}}', AdminLayoutGenerator::TAB_VALUE], true), '쿼리 값 출처: '.substr((string) $value, 0, 40));
         }
     }
     T::true(in_array('navigate', AdminLayoutGenerator::ALLOWED_HANDLERS, true), '허용 핸들러에 navigate');
@@ -187,7 +189,7 @@ T::case('080a 확인 창 — 발행·프리셋·삭제에 템플릿 이름, 삭�
     T::true(str_contains($json, '$t:g7-builder.admin.modal.preset_named|template={{'.AdminLayoutGenerator::NAME.'}}|preset={{_global.gbuilderPreset?.name ?? \'\'}}'), '프리셋');
     T::true(str_contains($json, "\$t:g7-builder.admin.modal.bundle_delete_named|name={{_global.gbuilderDelete?.label ?? ''}}"), '삭제');
     T::same(1, substr_count($json, '"text":"$t:g7-builder.admin.modal.delete_only"'), '삭제 단추 하나');
-    T::same(6, substr_count($json, '"name":"Modal"'), '모달 6개(엔진 모달 — 0.8.0 step 3 블록 추가 창 더함)');
+    T::same(8, substr_count($json, '"name":"Modal"'), '모달 8개(엔진 모달 — 0.8.0 step 3 블록 추가·바로 편집 저장·초안으로 복사 창 더함)');
     T::same(0, preg_match('/\b(window\.)?(confirm|alert)\(/', $json), '브라우저 confirm·alert 0');
 });
 

@@ -46,6 +46,31 @@ interface PageRepository
     public function applyPreset(string $pageKey, array $config, int $schemaVersion, ?int $userId, string $presetId): ?int;
 
     /**
+     * 0.8.0 바로 편집 저장 — 게시와 같고 저장 직전 게시본은 `direct_backup` 이력, 초안은 그대로.
+     *
+     * @param  array<string, mixed>  $config  정제된 구성
+     * @return int 새 게시 판 번호
+     */
+    public function publishDirect(string $pageKey, array $config, int $schemaVersion, ?int $userId): int;
+
+    /**
+     * 0.8.0: 초안을 통째로 바꾼다(되돌리기 등 — 지금 게시 판 기준).
+     *
+     * @param  array<string, mixed>  $config  정제된 구성
+     */
+    public function replaceDraft(string $pageKey, array $config, int $schemaVersion, ?int $userId): void;
+
+    /** 0.8.0: 게시본을 초안으로 복사 — 게시 판 번호(게시본이 없으면 null) */
+    public function copyToDraft(string $pageKey, ?int $userId): ?int;
+
+    /**
+     * 0.8.0: 초안·게시본의 판 번호와 저장된 구성 문자열(디코드·정제 없음).
+     *
+     * @return array{draft: array{revision: int, config: string}|null, published: array{revision: int, config: string}|null}
+     */
+    public function pair(string $pageKey): array;
+
+    /**
      * 이력 한 줄의 구성.
      *
      * @return array{config: array<string, mixed>, revision: int, schema_version: int}|null

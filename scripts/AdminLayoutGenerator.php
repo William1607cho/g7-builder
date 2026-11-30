@@ -29,6 +29,7 @@ final class AdminLayoutGenerator
     use AdminBlockHead;
     use AdminBundlePanel;
     use AdminBundleRename;
+    use AdminEditMode;
     use AdminEditView;
     use AdminFieldKinds;
     use AdminRepeatKinds;
@@ -200,7 +201,8 @@ final class AdminLayoutGenerator
                 'gbListFailed' => false,
             ],
             // 0.8.0 step 2: the open edit tab (-1 = "Section layout") — the only reader of the address tab value
-            'computed' => ['gbTab' => '{{'.self::TAB_COMPUTED.'}}'],
+            // 0.8.0 step 3: + the edit mode (the only other reader of the address mode value is the pageDraft parameter)
+            'computed' => ['gbTab' => '{{'.self::TAB_COMPUTED.'}}', 'gbMode' => '{{'.self::MODE_COMPUTED.'}}'],
             'transition_overlay' => ['wait_for' => ['pageDraft']],
             'data_sources' => [
                 [
@@ -209,6 +211,8 @@ final class AdminLayoutGenerator
                     'type' => 'api',
                     'endpoint' => self::API.'/draft',
                     'method' => 'GET',
+                    // 0.8.0 step 3: the server answers for the edit mode (published layout for direct edit)
+                    'params' => ['mode' => '{{'.self::MODE_PARAM.'}}'],
                     'auto_fetch' => true,
                     'auth_required' => true,
                     'loading_strategy' => 'progressive',
@@ -247,7 +251,7 @@ final class AdminLayoutGenerator
                 // 0.8.0: the publish dialog names the template ("‘<name>’ 템플릿을 발행합니다…") and refetches the list (status)
                 // 0.8.0 step 3: home + another plugin that draws home is active → one warning line (does not block)
                 $this->confirmModal('gbuilder_publish_modal', 'publish', 'POST', self::API.'/publish', 'published', self::C_BTN_PRIMARY, ['sections' => null],
-                    null, $this->homeWidgetsNotice(), ['bundles'], 'publish_named|name={{'.self::NAME.'}}'),
+                    null, $this->publishExtra(), ['bundles'], 'publish_named|name={{'.self::NAME.'}}'),
                 // 0.8.0 step 2: draft changes refetch the list too (status pills)
                 // the open tab keeps its section id: if the reloaded sections differ there, the computed tab is the layout tab
                 $this->confirmModal('gbuilder_discard_modal', 'discard', 'DELETE', self::API.'/draft', 'discarded', self::C_BTN_DANGER, ['sections' => null, 'dirty' => false, 'saveErrors' => null],
@@ -259,9 +263,12 @@ final class AdminLayoutGenerator
                 $this->confirmModal('gbuilder_preset_modal', 'preset', 'POST', self::API.'/preset', 'preset_applied', self::C_BTN_PRIMARY,
                     ['sections' => null, 'dirty' => false, 'saveErrors' => null, 'saveNotes' => [], 'showHistory' => true],
                     ['preset' => '{{_global.gbuilderPreset?.id ?? \'\'}}'],
-                    null, ['bundles'], 'preset_named|template={{'.self::NAME.'}}|preset={{_global.gbuilderPreset?.name ?? \'\'}}'),
+                    null, ['bundles'], 'preset_named|template={{'.self::NAME.'}}|preset={{_global.gbuilderPreset?.name ?? \'\'}}', [$this->toDraftMode()]),
                 $this->bundleDeleteModal(),
                 $this->addBlockModal(),
+                // 0.8.0 step 3: direct save, copy to draft (AdminEditMode)
+                $this->directModal(),
+                $this->copyModal(),
             ],
             'slots' => [
                 'content' => [$this->page()],
@@ -312,7 +319,8 @@ final class AdminLayoutGenerator
         $lines = [];
 
         foreach (['draft', 'published'] as $source) {
-            $cond = "(pageDraft?.data?.source ?? 'empty') === '{$source}'";
+            // 0.8.0 step 3: where the draft came from — draft edit only (direct edit always shows the published layout)
+            $cond = self::MODE." === 'draft' && (pageDraft?.data?.source ?? 'empty') === '{$source}'";
 
             if ($source === 'draft') {
                 // 0.8.0 step 2: "same as published" is the green pill in the edit header now — no text line
@@ -327,6 +335,7 @@ final class AdminLayoutGenerator
         $lines[] = $this->text('P', self::C_MUTED, self::LANG.'source.empty', '{{('.self::S.'?.length ?? 0) === 0}}');
 
         $lines[] = $this->text('P', self::C_WARN, self::LANG.'dirty', '{{_local.dirty === true}}');
+        $lines[] = $this->directNotice();
 
         return $this->div('gbuilder:flex gbuilder:flex-col gbuilder:gap-1', $lines, ['data-testid' => 'gbuilder-admin-status']);
     }
@@ -538,7 +547,7 @@ final class AdminLayoutGenerator
                 'actions' => [
                     // a sequence step reads the state the previous step set: the new length = the new section's number
                     ['handler' => 'setState', 'params' => ['target' => 'local', 'sections' => "{{[...{$s}, {$newSection}]}}", 'dirty' => true, 'gbTabSec' => '']],
-                    $this->go(['template' => '{{'.self::KEY.'}}', 'view' => 'edit', 'tab' => "{{String({$s}.length)}}"], self::NO_REFETCH),
+                    $this->go(['template' => '{{'.self::KEY.'}}', 'view' => 'edit', 'tab' => "{{String({$s}.length)}}", 'mode' => '{{'.self::MODE.'}}'], self::NO_REFETCH),
                     // 0.8.0 step 3: the new tab scrolls into view in the tab bar (focus stays)
                     ['handler' => 'g7-builder.reveal', 'params' => ['testid' => "gbuilder-admin-tab-{{{$s}.length}}", 'focus' => false]],
                 ],
@@ -898,7 +907,7 @@ final class AdminLayoutGenerator
      * @param  string|null  $confirmText  Translation key (with `|param={{…}}`) under `modal.` replacing `{$key}_confirm` (0.8.0: names the template)
      * @return array<string, mixed>
      */
-    private function confirmModal(string $id, string $key, string $method, string $target, string $message, string $confirmClass, array $parentState, ?array $body = null, ?array $extra = null, array $refetch = [], ?string $confirmText = null): array
+    private function confirmModal(string $id, string $key, string $method, string $target, string $message, string $confirmClass, array $parentState, ?array $body = null, ?array $extra = null, array $refetch = [], ?string $confirmText = null, array $after = []): array
     {
         $onSuccess = [
             ['handler' => 'setState', 'params' => ['target' => '$parent._local'] + $parentState],
@@ -911,6 +920,9 @@ final class AdminLayoutGenerator
         foreach ($refetch as $source) {
             $onSuccess[] = ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => $source]];
         }
+
+        // 0.8.0 step 3: e.g. switch to draft edit after a write that lands in the draft
+        array_push($onSuccess, ...$after);
 
         return [
             'id' => $id,

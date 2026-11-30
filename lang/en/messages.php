@@ -2,6 +2,9 @@
 
 return [
     'draft_saved' => 'Draft saved.',
+    'direct_saved' => 'Saved. Visitors see it right away.',
+    'copied_to_draft' => 'The template layout was copied to the draft.',
+    'no_published' => 'Nothing is published yet, so nothing was copied.',
     'draft_discarded' => 'Draft discarded.',
     'published' => 'Published.',
     'restored' => 'History restored to the draft. Review it, then publish.',

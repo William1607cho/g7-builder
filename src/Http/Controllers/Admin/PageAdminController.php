@@ -39,28 +39,58 @@ class PageAdminController extends AdminBaseController
         parent::__construct();
     }
 
-    public function showDraft(string $page): JsonResponse
+    /**
+     * 0.8.0: the edit view data for the edit mode in `?mode=` (direct → published layout, draft → draft; anything else → default).
+     */
+    public function showDraft(Request $request, string $page): JsonResponse
     {
         if (! $this->access->known($page)) {
             return $this->unknownPage();
         }
 
-        return ResponseHelper::success('common.success', $this->editor->draft($page));
+        return ResponseHelper::success('common.success', $this->editor->editing($page, $request->query('mode')));
+    }
+
+    /** 0.8.0 direct edit: save straight into the published layout (same checks as saving a draft) */
+    public function saveDirect(Request $request, string $page): JsonResponse
+    {
+        $refused = $this->refuseWrite($request, $page);
+
+        if ($refused !== null) {
+            return $refused;
+        }
+
+        $result = $this->editor->saveDirect($page, $request->input('config'), $this->userId($request));
+
+        if (! $result['ok']) {
+            return ResponseHelper::validationError(['config' => $result['errors']], 'messages.invalid', domain: self::DOMAIN);
+        }
+
+        return ResponseHelper::success('messages.direct_saved', ['revision' => $result['revision'], 'config' => $result['config'], 'notes' => $result['notes']], domain: self::DOMAIN);
+    }
+
+    /** 0.8.0 draft edit: "copy the template layout to the draft" */
+    public function copyToDraft(Request $request, string $page): JsonResponse
+    {
+        if (! $this->access->known($page)) {
+            return $this->unknownPage();
+        }
+
+        $result = $this->editor->copyToDraft($page, $this->userId($request));
+
+        if (! $result['ok']) {
+            return ResponseHelper::error('messages.'.$result['error'], 422, domain: self::DOMAIN);
+        }
+
+        return ResponseHelper::success('messages.copied_to_draft', ['revision' => $result['revision']], domain: self::DOMAIN);
     }
 
     public function saveDraft(Request $request, string $page): JsonResponse
     {
-        if (! $this->access->known($page)) {
-            return $this->unknownPage();
-        }
+        $refused = $this->refuseWrite($request, $page);
 
-        if (strlen((string) $request->getContent()) > PageEditor::MAX_BYTES) {
-            return ResponseHelper::validationError(['config' => ['too_large']], 'messages.too_large', domain: self::DOMAIN);
-        }
-
-        // 묶음은 다른 이름으로 저장할 수 없다(이름 변경 입구 없음) — 본문에 주소와 다른 키·이름이 있으면 거부
-        if (PageKeys::isEmbed($page) && RenameGuard::attempted($request->all(), $page)) {
-            return ResponseHelper::validationError(['page' => ['rename_not_allowed']], 'messages.rename_not_allowed', domain: self::DOMAIN);
+        if ($refused !== null) {
+            return $refused;
         }
 
         $result = $this->editor->saveDraft($page, $request->input('config'), $this->userId($request));
@@ -155,6 +185,27 @@ class PageAdminController extends AdminBaseController
     public function boards(BoardSource $source): JsonResponse
     {
         return ResponseHelper::success('common.success', $source->readableBoards(Audience::caller()));
+    }
+
+    /**
+     * Layout writes (draft save, direct save): unknown key 404, body over 1 MiB, renaming a template — same rules for both.
+     */
+    private function refuseWrite(Request $request, string $page): ?JsonResponse
+    {
+        if (! $this->access->known($page)) {
+            return $this->unknownPage();
+        }
+
+        if (strlen((string) $request->getContent()) > PageEditor::MAX_BYTES) {
+            return ResponseHelper::validationError(['config' => ['too_large']], 'messages.too_large', domain: self::DOMAIN);
+        }
+
+        // 묶음은 다른 이름으로 저장할 수 없다(이름 변경 입구 없음) — 본문에 주소와 다른 키·이름이 있으면 거부
+        if (PageKeys::isEmbed($page) && RenameGuard::attempted($request->all(), $page)) {
+            return ResponseHelper::validationError(['page' => ['rename_not_allowed']], 'messages.rename_not_allowed', domain: self::DOMAIN);
+        }
+
+        return null;
     }
 
     /** 형식이 틀린 키·없는 묶음 — 같은 404(어느 쪽인지 가르지 않는다) */

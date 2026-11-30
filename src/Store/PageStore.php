@@ -8,15 +8,11 @@ use RuntimeException;
 /**
  * 페이지 구성 저장소 — `builder_pages`(페이지 키·상태별 한 줄)와 `builder_page_history`.
  *
- * - 조회는 늘 `status` 조건을 건다.
- * - 날것 SQL 을 쓰지 않는다(쿼리 빌더만. 표 별칭 없음 — 정본 3장 U).
- * - 게시할 때 그 전 게시본을 이력에 남기고, 페이지마다 최근 {@see HISTORY_KEEP}개만 둔다.
- * - 게시 판 번호는 페이지 안에서 늘 커진다(게시본을 지운 뒤 다시 게시해도 옛 번호를 다시 쓰지 않는다 — 캐시 키 충돌 방지, {@see PageRevisions}).
- * - 1d-2(명령서 4-6): 프리셋 적용 전 자동 백업도 같은 이력 표에 `kind = preset_backup` 으로 넣는다. 상한은 종류별로 센다
- *   (게시 이력 {@see HISTORY_KEEP}개, 백업 {@see BACKUP_KEEP}개) — 백업 때문에 게시 이력이 밀려나지 않는다.
- * - 1e(명령서 4-2): home-widgets 구성 가져오기 전 백업은 같은 구조로 `kind = import_backup`, `preset = home-widgets`(원천 표식).
- *   상한은 따로 {@see IMPORT_KEEP}개(표 구조 변경 없음 — `kind` 는 문자열 칸).
- * - 1e-2(명령서 4-5): 이력 표 읽기·넣기·자르기는 {@see PageHistory} 가 한다(이 클래스의 공개 메서드는 그대로 넘긴다 — 쿼리·값 같음).
+ * - 조회는 늘 `status` 조건을 건다. 날것 SQL 을 쓰지 않는다(쿼리 빌더만, 표 별칭 없음).
+ * - 게시할 때 그 전 게시본을 이력에 남긴다. 게시 판 번호는 페이지 안에서 늘 커진다({@see PageRevisions}).
+ * - 이력 종류: 게시 `publish`, 프리셋 적용 전 `preset_backup`, 가져오기 전 `import_backup`(표식 home-widgets),
+ *   0.8.0 바로 편집 저장 전 `direct_backup`. 이력 표 읽기·넣기·자르기는 {@see PageHistory}.
+ * - 0.8.0: 초안 줄 쓰기와 초안이 기댄 게시 판 번호(`revision`)는 {@see PageDrafts}.
  */
 final class PageStore implements PageRepository
 {
@@ -36,9 +32,14 @@ final class PageStore implements PageRepository
 
     public const IMPORT_KEEP = 5;
 
+    /** 0.8.0: the published layout just before a direct save */
+    public const KIND_DIRECT_BACKUP = 'direct_backup';
+
     private const PAGES = 'builder_pages';
 
     private ?PageHistory $history = null;
+
+    private ?PageDrafts $drafts = null;
 
     /**
      * @return array{config: array<string, mixed>, revision: int, schema_version: int, updated_at: string|null}|null
@@ -118,37 +119,8 @@ final class PageStore implements PageRepository
      */
     private function backupThenDraft(string $pageKey, array $config, int $schemaVersion, ?int $userId, string $kind, string $marker, ?callable $unchanged = null): int|false|null
     {
-        return DB::transaction(function () use ($pageKey, $config, $schemaVersion, $userId, $kind, $marker, $unchanged): int|false|null {
-            $source = null;
-
-            foreach ([self::STATUS_DRAFT, self::STATUS_PUBLISHED] as $status) {
-                $source = DB::table(self::PAGES)
-                    ->where('page_key', $pageKey)
-                    ->where('status', $status)
-                    ->lockForUpdate()
-                    ->first(['status', 'revision', 'schema_version', 'config', 'updated_by', 'updated_at']);
-
-                if ($source !== null) {
-                    break;
-                }
-            }
-
-            if ($unchanged !== null && $source !== null && $source->status === self::STATUS_DRAFT && $unchanged($this->decode($source->config), $source->schema_version ?? null)) {
-                return false;
-            }
-
-            $backupId = null;
-
-            if ($source !== null) {
-                $revision = $source->status === self::STATUS_PUBLISHED ? (int) $source->revision : 0;
-                $backupId = $this->history()->insert($pageKey, $source, $revision, now(), $kind, $marker);
-            }
-
-            $this->saveDraft($pageKey, $config, $schemaVersion, $userId);
-            $this->history()->prune($pageKey);
-
-            return $backupId;
-        });
+        // 0.8.0: body moved to PageDrafts (same queries and order)
+        return $this->drafts()->backupThenReplace($this->history(), $pageKey, $this->encode($config), $schemaVersion, $userId, $kind, $marker, $unchanged);
     }
 
     /**
@@ -160,36 +132,56 @@ final class PageStore implements PageRepository
     }
 
     /**
-     * 초안 한 줄을 넣거나 바꾼다.
+     * 초안 한 줄을 넣거나 바꾼다(편집 저장 — 초안이 기댄 판 번호는 {@see PageDrafts::write()}).
      *
      * @param  array<string, mixed>  $config  정제된 구성
      */
     public function saveDraft(string $pageKey, array $config, int $schemaVersion, ?int $userId): void
     {
-        $now = now();
+        $this->drafts()->write($pageKey, $this->encode($config), $schemaVersion, $userId, false);
+    }
 
-        DB::table(self::PAGES)->updateOrInsert(
-            ['page_key' => $pageKey, 'status' => self::STATUS_DRAFT],
-            [
-                'schema_version' => $schemaVersion,
-                'revision' => 0,
-                'config' => $this->encode($config),
-                'updated_by' => $userId,
-                'updated_at' => $now,
-                'created_at' => $now,
-            ],
-        );
+    /** 0.8.0: 초안을 통째로 바꾼다(프리셋·되돌리기·가져오기 — 지금 게시 판 기준) */
+    public function replaceDraft(string $pageKey, array $config, int $schemaVersion, ?int $userId): void
+    {
+        $this->drafts()->write($pageKey, $this->encode($config), $schemaVersion, $userId, true);
+    }
+
+    /** 0.8.0: 게시본을 초안으로 복사(게시 판 번호, 게시본이 없으면 null) */
+    public function copyToDraft(string $pageKey, ?int $userId): ?int
+    {
+        return $this->drafts()->copyFromPublished($pageKey, $userId);
+    }
+
+    /** 0.8.0: 초안·게시본의 판 번호와 저장된 구성 문자열(디코드 없음) */
+    public function pair(string $pageKey): array
+    {
+        return $this->drafts()->pair($pageKey);
     }
 
     /**
-     * 게시한다 — 그 전 게시본은 이력으로 옮기고 새 판 번호를 준다.
+     * 게시한다 — 그 전 게시본은 이력으로 옮기고 새 판 번호를 준다. 초안은 새 판 기준이 된다.
      *
      * @param  array<string, mixed>  $config  정제된 구성
      * @return int 새 게시 판 번호
      */
     public function publish(string $pageKey, array $config, int $schemaVersion, ?int $userId): int
     {
-        return DB::transaction(function () use ($pageKey, $config, $schemaVersion, $userId): int {
+        return $this->publishAs($pageKey, $config, $schemaVersion, $userId, self::KIND_PUBLISH);
+    }
+
+    /** 0.8.0 바로 편집 저장 — 게시와 같고, 저장 직전 게시본은 `direct_backup` 이력, 초안은 그대로 */
+    public function publishDirect(string $pageKey, array $config, int $schemaVersion, ?int $userId): int
+    {
+        return $this->publishAs($pageKey, $config, $schemaVersion, $userId, self::KIND_DIRECT_BACKUP);
+    }
+
+    /**
+     * @param  array<string, mixed>  $config
+     */
+    private function publishAs(string $pageKey, array $config, int $schemaVersion, ?int $userId, string $kind): int
+    {
+        return DB::transaction(function () use ($pageKey, $config, $schemaVersion, $userId, $kind): int {
             $now = now();
 
             $current = DB::table(self::PAGES)
@@ -201,7 +193,7 @@ final class PageStore implements PageRepository
             $next = (new PageRevisions)->next($pageKey);
 
             if ($current !== null) {
-                $this->history()->insert($pageKey, $current, (int) $current->revision, $now, self::KIND_PUBLISH, null);
+                $this->history()->insert($pageKey, $current, (int) $current->revision, $now, $kind, null);
 
                 DB::table(self::PAGES)
                     ->where('id', $current->id)
@@ -224,6 +216,10 @@ final class PageStore implements PageRepository
                     'created_at' => $now,
                     'updated_at' => $now,
                 ]);
+            }
+
+            if ($kind === self::KIND_PUBLISH) {
+                $this->drafts()->syncAfterPublish($pageKey, $next);
             }
 
             $this->history()->prune($pageKey);
@@ -270,6 +266,11 @@ final class PageStore implements PageRepository
     private function history(): PageHistory
     {
         return $this->history ??= new PageHistory;
+    }
+
+    private function drafts(): PageDrafts
+    {
+        return $this->drafts ??= new PageDrafts;
     }
 
     private function assertStatus(string $status): void

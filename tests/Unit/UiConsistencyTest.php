@@ -115,7 +115,8 @@ T::case('080b 아래 줄 — 오른쪽 정렬, 더보기·미리보기·초안 �
     foreach (['gbuilder:justify-end', 'gbuilder:pl-4', 'gbuilder:pr-20', 'gbuilder:py-3', 'gbuilder:sticky', 'gbuilder:bottom-0'] as $c) {
         T::true(str_contains($cls, $c), '줄: '.$c);
     }
-    T::same(['gbuilder-admin-more-wrap', 'gbuilder-admin-preview', 'gbuilder-admin-preview-off', 'gbuilder-admin-save'], g7b_uc_ids($bar), '차례(주 단추 맨 오른쪽)');
+    // 0.8.0 step 3: the primary button is one of two by edit mode (UiEditModeTest)
+    T::same(['gbuilder-admin-more-wrap', 'gbuilder-admin-preview', 'gbuilder-admin-preview-off', 'gbuilder-admin-save', 'gbuilder-admin-save-direct'], g7b_uc_ids($bar), '차례(주 단추 맨 오른쪽 — 방식별 둘 중 하나)');
     $wrap = $bar['children'][0];
     T::true(str_contains((string) ($wrap['props']['className'] ?? ''), 'gbuilder:relative'), '더보기 감싸개 relative');
     T::same(['gbuilder-admin-more', 'gbuilder-admin-more-menu'], g7b_uc_ids($wrap), '더보기 단추 + 메뉴');

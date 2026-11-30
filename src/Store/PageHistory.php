@@ -16,7 +16,7 @@ final class PageHistory
     public const TABLE = 'builder_page_history';
 
     /** 백업 종류 => 상한 */
-    public const BACKUP_KINDS = [PageStore::KIND_PRESET_BACKUP => PageStore::BACKUP_KEEP, PageStore::KIND_IMPORT_BACKUP => PageStore::IMPORT_KEEP];
+    public const BACKUP_KINDS = [PageStore::KIND_PRESET_BACKUP => PageStore::BACKUP_KEEP, PageStore::KIND_IMPORT_BACKUP => PageStore::IMPORT_KEEP, PageStore::KIND_DIRECT_BACKUP => PageStore::BACKUP_KEEP];
 
     /**
      * @return list<array{id: int, revision: int, updated_by: int|null, published_at: string|null, archived_at: string|null, kind: string, preset: string|null}>

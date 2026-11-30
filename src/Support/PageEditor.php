@@ -68,6 +68,84 @@ final class PageEditor
     }
 
     /**
+     * 0.8.0 편집 화면 데이터 — 방식({@see EditMode})에 따라 바로 편집은 게시본(없으면 빈 구성), 초안 편집은 {@see draft()}.
+     * 덧붙임: 초안·게시본 유무, 초안이 기댄 판(`base_revision`), 게시 판, `stale`(초안이 기댄 판 ≠ 지금 게시 판 —
+     * 초안을 발행하면 그 사이 바로 고친 내용이 사라진다. 판 번호가 없는 옛 초안(0)도 참).
+     *
+     * @return array<string, mixed>
+     */
+    public function editing(string $pageKey, mixed $mode): array
+    {
+        $pair = $this->store->pair($pageKey);
+        $hasDraft = $pair['draft'] !== null;
+        $hasPublished = $pair['published'] !== null;
+        $mode = EditMode::resolve($mode, $hasDraft);
+        $view = $mode === EditMode::DIRECT ? $this->publishedView($pageKey) : $this->draft($pageKey);
+
+        return $view + [
+            'mode' => $mode,
+            'has_draft' => $hasDraft,
+            'has_published' => $hasPublished,
+            'base_revision' => $pair['draft']['revision'] ?? 0,
+            'published_revision' => $pair['published']['revision'] ?? 0,
+            'stale' => $hasDraft && $hasPublished && $pair['draft']['revision'] !== $pair['published']['revision'],
+        ];
+    }
+
+    /**
+     * @return array{source: string, config: array<string, mixed>, revision: int, updated_at: string|null, same_as_published: bool}
+     */
+    private function publishedView(string $pageKey): array
+    {
+        $row = $this->store->find($pageKey, PageStore::STATUS_PUBLISHED);
+        $config = $row === null ? null : $this->sanitizer->sanitize($row['config'])->config;
+
+        if ($row === null || $config === null) {
+            return ['source' => 'empty', 'config' => self::emptyConfig(), 'revision' => 0, 'updated_at' => null, 'same_as_published' => false];
+        }
+
+        return ['source' => PageStore::STATUS_PUBLISHED, 'config' => $config, 'revision' => $row['revision'], 'updated_at' => $row['updated_at'] ?? null, 'same_as_published' => true];
+    }
+
+    /**
+     * 0.8.0 바로 편집 저장 — 초안 저장과 같은 정제·표시 맥락 검사 뒤 게시본에 바로 쓴다(저장 직전 게시본은 이력).
+     *
+     * @return array{ok: bool, errors: list<string>, notes: list<string>, config: array<string, mixed>|null, revision: int}
+     */
+    public function saveDirect(string $pageKey, mixed $doc, ?int $userId): array
+    {
+        $result = $this->sanitizer->sanitize($doc);
+        $errors = (! $result->ok || $result->config === null) ? $result->errors : DisplayContext::fullWidthErrors($pageKey, $result->config);
+
+        if ($errors !== [] || $result->config === null) {
+            return ['ok' => false, 'errors' => $errors === [] ? ['invalid'] : $errors, 'notes' => [], 'config' => null, 'revision' => 0];
+        }
+
+        $revision = $this->store->publishDirect($pageKey, $result->config, SchemaMigrator::CURRENT, $userId);
+        $this->invalidator->published($pageKey);
+
+        return ['ok' => true, 'errors' => [], 'notes' => $result->notes, 'config' => $result->config, 'revision' => $revision];
+    }
+
+    /**
+     * 0.8.0 「템플릿 구성을 초안으로 복사」 — 게시본이 없으면 쓰지 않는다.
+     *
+     * @return array{ok: bool, error: string|null, revision: int}
+     */
+    public function copyToDraft(string $pageKey, ?int $userId): array
+    {
+        $revision = $this->store->copyToDraft($pageKey, $userId);
+
+        if ($revision === null) {
+            return ['ok' => false, 'error' => 'no_published', 'revision' => 0];
+        }
+
+        $this->invalidator->draftChanged($pageKey);
+
+        return ['ok' => true, 'error' => null, 'revision' => $revision];
+    }
+
+    /**
      * 정제한 두 구성이 같은가(직렬화 비교 — 키 순서는 정제기가 늘 같게 만든다).
      *
      * @param  array<string, mixed>  $a
@@ -188,7 +266,8 @@ final class PageEditor
         }
 
         // 0.8.0 표시 맥락: 옛 이력의 폭 「전체」는 템플릿이면 본문 폭으로 가져온다(되돌리기는 막지 않음)
-        $this->store->saveDraft($pageKey, DisplayContext::contentWidthOnly($pageKey, $result->config), SchemaMigrator::CURRENT, $userId);
+        // 0.8.0: the restored draft replaces the draft — based on the published revision now
+        $this->store->replaceDraft($pageKey, DisplayContext::contentWidthOnly($pageKey, $result->config), SchemaMigrator::CURRENT, $userId);
         $this->invalidator->draftChanged($pageKey);
 
         return ['ok' => true, 'error' => null, 'revision' => $row['revision']];

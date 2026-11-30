@@ -103,9 +103,13 @@ trait AdminEditView
                     'actions' => [['type' => 'click', 'handler' => 'setState', 'params' => ['target' => 'local', 'renameKey' => "{{{$current}?.key ?? ''}}", 'renameLabel' => "{{{$current}?.label ?? ''}}"]]],
                     'text' => self::LANG.'bundles.rename',
                 ],
+                // 0.8.0 step 3: edit mode (AdminEditMode)
+                $this->modeSwitch(),
             ]),
             $this->div(self::C_BAR.' gbuilder:ml-auto gbuilder:shrink-0', [
-                $this->button(self::C_BTN_PRIMARY.' gbuilder:whitespace-nowrap', self::LANG.'publish_template', [['type' => 'click', 'handler' => 'openModal', 'target' => 'gbuilder_publish_modal']], [
+                // 0.8.0 step 3: draft edit only — copy the published layout into the draft, publish the draft
+                ...$this->copyButtons(),
+                ['type' => 'basic', 'name' => 'Button', 'if' => '{{'.self::MODE." === 'draft'}}"] + $this->button(self::C_BTN_PRIMARY.' gbuilder:whitespace-nowrap', self::LANG.'publish_template', [['type' => 'click', 'handler' => 'openModal', 'target' => 'gbuilder_publish_modal']], [
                     'data-testid' => 'gbuilder-admin-publish',
                     'disabled' => '{{_local.dirty === true}}',
                 ]),
@@ -157,7 +161,9 @@ trait AdminEditView
                 'text' => self::LANG.'preview',
             ],
             $this->offButton(self::C_BTN_OFF_MD, 'preview', 'bundles.preview_later', 'gbuilder-admin-preview-off', '{{'.self::KEY." !== 'home'}}"),
-            $this->button(self::C_BTN_PRIMARY, self::LANG.'save', [$this->saveAction()], ['data-testid' => 'gbuilder-admin-save']),
+            // 0.8.0 step 3: the primary button follows the edit mode — "Save draft" / "Save" (dialog first)
+            ['type' => 'basic', 'name' => 'Button', 'if' => '{{'.self::MODE." === 'draft'}}"] + $this->button(self::C_BTN_PRIMARY, self::LANG.'save', [$this->saveAction()], ['data-testid' => 'gbuilder-admin-save']),
+            ['type' => 'basic', 'name' => 'Button', 'if' => '{{'.self::MODE." === 'direct'}}"] + $this->button(self::C_BTN_PRIMARY, self::LANG.'save_direct', [['type' => 'click', 'handler' => 'openModal', 'target' => 'gbuilder_direct_modal']], ['data-testid' => 'gbuilder-admin-save-direct']),
         ], ['data-testid' => 'gbuilder-admin-bottom-bar'], '{{'.self::EDITING.'}}');
     }
 
@@ -188,13 +194,13 @@ trait AdminEditView
      *
      * @return array<string, mixed>
      */
-    private function homeWidgetsNotice(): array
+    private function homeWidgetsNotice(string $testId): array
     {
         return [
             'type' => 'basic',
             'name' => 'P',
             'if' => '{{'.self::KEY." === 'home' && (_global.activePlugins?.includes('g7-home-widgets') ?? false)}}",
-            'props' => ['className' => self::C_WARN, 'role' => 'note', 'data-testid' => 'gbuilder-admin-publish-hw-notice'],
+            'props' => ['className' => self::C_WARN, 'role' => 'note', 'data-testid' => $testId],
             'text' => self::LANG.'modal.home_widgets_notice',
         ];
     }

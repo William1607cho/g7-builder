@@ -36,6 +36,16 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'permission:
         ->where('page', 'home|embed-[a-z0-9-]{1,32}')
         ->name('pages.draft.discard');
 
+    // 0.8.0: direct edit — save straight into the published layout (the one before goes to the history)
+    Route::put('pages/{page}/published', [PageAdminController::class, 'saveDirect'])
+        ->where('page', 'home|embed-[a-z0-9-]{1,32}')
+        ->name('pages.published.save');
+
+    // 0.8.0: draft edit — copy the published layout into the draft
+    Route::post('pages/{page}/draft/copy', [PageAdminController::class, 'copyToDraft'])
+        ->where('page', 'home|embed-[a-z0-9-]{1,32}')
+        ->name('pages.draft.copy');
+
     Route::post('pages/{page}/publish', [PageAdminController::class, 'publish'])
         ->where('page', 'home|embed-[a-z0-9-]{1,32}')
         ->name('pages.publish');

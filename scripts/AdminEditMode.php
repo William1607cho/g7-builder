@@ -1,0 +1,163 @@
+<?php
+
+declare(strict_types=1);
+
+namespace G7BuilderDev;
+
+/**
+ * 0.8.0 step 3: edit mode — "direct edit" (save straight into the published layout) / "draft edit" (save the draft,
+ * publish later), carried in the address as `&mode=direct|draft`.
+ *
+ * The address value is user input. It is read in two places only: the layout `computed.gbMode` and the edit data
+ * source parameter — both with the string-comparison shape check {@see MODE_SHAPE}. Anything else is the default:
+ * draft edit when a saved draft exists, direct edit otherwise (the server applies the same rule, `EditMode`).
+ * Switching mode is blocked while there are unsaved edits (same rule as "Builder home"), with a one-line notice.
+ */
+trait AdminEditMode
+{
+    public const MODE_SHAPE = "(typeof query?.mode === 'string' && (query.mode === 'direct' || query.mode === 'draft'))";
+
+    public const MODE_COMPUTED = '('.self::MODE_SHAPE." ? query.mode : (pageDraft?.data?.has_draft === true ? 'draft' : 'direct'))";
+
+    /** pageDraft parameter: the checked value, or '' (the server then applies the default) */
+    public const MODE_PARAM = '('.self::MODE_SHAPE." ? query.mode : '')";
+
+    /** The edit mode everywhere else in the layout */
+    public const MODE = "(_computed?.gbMode ?? 'draft')";
+
+    /** Address tab value of the open tab, from the checked computed value */
+    public const TAB_VALUE = "{{(_computed?.gbTab ?? -1) === -1 ? 'layout' : String((_computed?.gbTab ?? -1) + 1)}}";
+
+    /** Segmented control: pressed state through aria-pressed (static class string) */
+    private const C_MODE_BTN = 'gbuilder:inline-flex gbuilder:items-center gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-1 gbuilder:text-sm gbuilder:text-gray-700 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-50 gbuilder:aria-pressed:border-blue-600 gbuilder:aria-pressed:bg-blue-600 gbuilder:aria-pressed:font-medium gbuilder:aria-pressed:text-white gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200 gbuilder:dark:hover:bg-gray-700 gbuilder:dark:aria-pressed:border-blue-400 gbuilder:dark:aria-pressed:bg-blue-500';
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function modeSwitch(): array
+    {
+        $buttons = [];
+
+        foreach (['direct', 'draft'] as $mode) {
+            $buttons[] = $this->button(self::C_MODE_BTN, self::LANG.'mode_'.$mode, [[
+                'type' => 'click',
+                'handler' => 'sequence',
+                'actions' => [
+                    // the open tab comes from the checked computed value (never the raw address); its section id is
+                    // cleared because the other mode loads another layout — an out-of-range tab is fixed by the tab fix node
+                    ['handler' => 'setState', 'params' => ['target' => 'local', 'sections' => null, 'dirty' => false, 'saveErrors' => null, 'saveNotes' => [], 'showMore' => false, 'gbTabSec' => '']],
+                    $this->go(['template' => '{{'.self::KEY.'}}', 'view' => 'edit', 'tab' => self::TAB_VALUE, 'mode' => $mode], 'pageDraft'),
+                ],
+            ]], [
+                'aria-pressed' => '{{'.self::MODE." === '{$mode}'}}",
+                'disabled' => '{{_local.dirty === true}}',
+                'data-testid' => 'gbuilder-admin-mode-'.$mode,
+            ]);
+        }
+
+        return $this->div(self::C_INLINE, [
+            $this->text('Span', self::C_MUTED, self::LANG.'mode_label'),
+            ...$buttons,
+            ['type' => 'basic', 'name' => 'Span', 'if' => '{{_local.dirty === true}}', 'props' => ['className' => self::C_WARN, 'data-testid' => 'gbuilder-admin-mode-locked'], 'text' => self::LANG.'mode_locked'],
+        ], ['role' => 'group', 'aria-label' => self::LANG.'mode_label', 'data-testid' => 'gbuilder-admin-mode']);
+    }
+
+    /**
+     * Draft edit: "copy the template layout to the draft" — dialog when a draft would be overwritten, else direct.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function copyButtons(): array
+    {
+        $disabled = '{{pageDraft?.data?.has_published !== true || _local.dirty === true}}';
+        $draft = self::MODE." === 'draft'";
+
+        $over = $this->button(self::C_BTN.' gbuilder:whitespace-nowrap', self::LANG.'copy_to_draft', [['type' => 'click', 'handler' => 'openModal', 'target' => 'gbuilder_copy_modal']], [
+            'disabled' => $disabled,
+            'data-testid' => 'gbuilder-admin-copy-draft',
+        ]);
+        $over = ['type' => 'basic', 'name' => 'Button', 'if' => "{{{$draft} && pageDraft?.data?.has_draft === true}}"] + $over;
+
+        $plain = $this->button(self::C_BTN.' gbuilder:whitespace-nowrap', self::LANG.'copy_to_draft', [[
+            'type' => 'click',
+            'handler' => 'apiCall',
+            'auth_required' => true,
+            'target' => self::API.'/draft/copy',
+            'params' => ['method' => 'POST'],
+            'onSuccess' => [['handler' => 'sequence', 'actions' => [
+                ['handler' => 'setState', 'params' => ['target' => 'local', 'sections' => null, 'dirty' => false, 'saveErrors' => null]],
+                ['handler' => 'toast', 'params' => ['type' => 'success', 'message' => self::LANG.'messages.copied_to_draft']],
+                ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'pageDraft']],
+                ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'bundles']],
+            ]]],
+            'onError' => [['handler' => 'toast', 'params' => ['type' => 'error', 'message' => '{{error.message}}']]],
+        ]], [
+            'disabled' => $disabled,
+            'data-testid' => 'gbuilder-admin-copy-draft-new',
+        ]);
+
+        return [['type' => 'basic', 'name' => 'Button', 'if' => "{{{$draft} && pageDraft?.data?.has_draft !== true}}"] + $plain, $over];
+    }
+
+    /**
+     * Direct edit with a saved draft: the direct edits do not go into that draft.
+     *
+     * @return array<string, mixed>
+     */
+    private function directNotice(): array
+    {
+        return [
+            'type' => 'basic',
+            'name' => 'P',
+            'if' => '{{'.self::MODE." === 'direct' && pageDraft?.data?.has_draft === true}}",
+            'props' => ['className' => self::C_WARN, 'role' => 'note', 'data-testid' => 'gbuilder-admin-direct-has-draft'],
+            'text' => self::LANG.'direct_has_draft',
+        ];
+    }
+
+    /**
+     * Publish dialog extras: home widgets notice and, when the published layout moved since the draft was based on it,
+     * "the direct edits in between are lost" (server `stale`).
+     *
+     * @return array<string, mixed>
+     */
+    private function publishExtra(): array
+    {
+        return $this->div('gbuilder:flex gbuilder:flex-col gbuilder:gap-2', [
+            $this->homeWidgetsNotice('gbuilder-admin-publish-hw-notice'),
+            ['type' => 'basic', 'name' => 'P', 'if' => '{{pageDraft?.data?.stale === true}}', 'props' => ['className' => self::C_WARN, 'role' => 'note', 'data-testid' => 'gbuilder-admin-publish-stale'], 'text' => self::LANG.'modal.publish_stale'],
+        ]);
+    }
+
+    /**
+     * Direct save dialog: PUT the edited sections into the published layout.
+     *
+     * @return array<string, mixed>
+     */
+    private function directModal(): array
+    {
+        return $this->confirmModal('gbuilder_direct_modal', 'direct', 'PUT', self::API.'/published', 'direct_saved', self::C_BTN_PRIMARY,
+            ['sections' => null, 'dirty' => false, 'saveErrors' => null],
+            ['config' => ['_meta' => ['version' => 1], 'sections' => '{{'.self::PARENT_S.'}}']],
+            $this->homeWidgetsNotice('gbuilder-admin-direct-hw-notice'), ['bundles'], 'direct_named|name={{'.self::NAME.'}}');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function copyModal(): array
+    {
+        return $this->confirmModal('gbuilder_copy_modal', 'copy', 'POST', self::API.'/draft/copy', 'copied_to_draft', self::C_BTN_PRIMARY,
+            ['sections' => null, 'dirty' => false, 'saveErrors' => null], null, null, ['bundles']);
+    }
+
+    /**
+     * After a write that lands in the draft (preset, restore): switch to draft edit (same template, layout tab).
+     *
+     * @return array<string, mixed>
+     */
+    private function toDraftMode(): array
+    {
+        return $this->go(['template' => '{{'.self::KEY.'}}', 'view' => 'edit', 'tab' => 'layout', 'mode' => 'draft'], 'pageDraft');
+    }
+}
