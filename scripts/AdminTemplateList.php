@@ -81,6 +81,8 @@ trait AdminTemplateList
 
     /**
      * Hidden node: a missing or malformed address key shows the notice and clears the address (home). No writes.
+     * The engine runs a node's `lifecycle.onMount` even when that node's own `if` is false (measured on 7.2.0),
+     * so the condition sits here and the actions on the only child, which exists only when this node renders.
      *
      * @return array<string, mixed>
      */
@@ -92,9 +94,14 @@ trait AdminTemplateList
             'name' => 'Div',
             'if' => '{{'.self::MISSING.'}}',
             'props' => ['className' => 'gbuilder:hidden', 'data-testid' => 'gbuilder-admin-missing-redirect'],
-            'lifecycle' => ['onMount' => [
-                ['handler' => 'setState', 'params' => ['target' => 'local', 'gbMissing' => true]],
-                $this->go([], 'pageDraft,pageHistory'),
+            'children' => [[
+                'type' => 'basic',
+                'name' => 'Span',
+                'props' => ['className' => 'gbuilder:hidden'],
+                'lifecycle' => ['onMount' => [
+                    ['handler' => 'setState', 'params' => ['target' => 'local', 'gbMissing' => true]],
+                    $this->go([], 'pageDraft,pageHistory'),
+                ]],
             ]],
         ];
     }

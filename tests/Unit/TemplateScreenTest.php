@@ -158,7 +158,12 @@ T::case('080a 없는 키·모양 틀린 키 — 홈으로(주소 정리) + 안�
     T::true(str_contains(AdminLayoutGenerator::MISSING, '!'.AdminLayoutGenerator::SHAPE), '모양 틀림이면 곧바로');
     $redirect = g7b_ts_find(g7b_ts_layout(), 'id', 'gbuilder_missing_redirect');
     T::same(1, count($redirect), 'id');
-    $mount = $redirect[0]['lifecycle']['onMount'] ?? [];
+    // the engine runs onMount even for a node whose own "if" is false — the condition sits on the parent,
+    // the lifecycle on the only child (created only when the parent renders)
+    T::same(false, array_key_exists('lifecycle', $redirect[0]), '조건 노드에는 수명 주기 없음');
+    T::same(1, count($redirect[0]['children'] ?? []), '자식 하나');
+    T::same(false, array_key_exists('if', $redirect[0]['children'][0] ?? []), '자식에는 조건 없음');
+    $mount = $redirect[0]['children'][0]['lifecycle']['onMount'] ?? [];
     T::same(['setState', 'navigate'], array_column($mount, 'handler'), '안내 표시 → 주소 정리');
     T::same([], (array) ($mount[1]['params']['query'] ?? null), '쿼리 비움(홈)');
     T::same(0, substr_count((string) json_encode($mount), 'apiCall'), '쓰기 없음');

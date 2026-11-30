@@ -1292,26 +1292,35 @@
        "className": "gbuilder:hidden",
        "data-testid": "gbuilder-admin-missing-redirect"
       },
-      "lifecycle": {
-       "onMount": [
-        {
-         "handler": "setState",
-         "params": {
-          "target": "local",
-          "gbMissing": true
-         }
+      "children": [
+       {
+        "type": "basic",
+        "name": "Span",
+        "props": {
+         "className": "gbuilder:hidden"
         },
-        {
-         "handler": "navigate",
-         "params": {
-          "path": "/admin/plugins/g7-builder/pages",
-          "replace": true,
-          "query": {},
-          "refetch_data_sources": "pageDraft,pageHistory"
-         }
+        "lifecycle": {
+         "onMount": [
+          {
+           "handler": "setState",
+           "params": {
+            "target": "local",
+            "gbMissing": true
+           }
+          },
+          {
+           "handler": "navigate",
+           "params": {
+            "path": "/admin/plugins/g7-builder/pages",
+            "replace": true,
+            "query": {},
+            "refetch_data_sources": "pageDraft,pageHistory"
+           }
+          }
+         ]
         }
-       ]
-      }
+       }
+      ]
      },
      {
       "type": "basic",
