@@ -192,6 +192,8 @@ final class AdminLayoutGenerator
                 'newBundleLabel' => '',
                 'gbMissing' => false,
                 'showMore' => false,
+                // 0.8.0 step 2: the template list request failed (home box only + notice)
+                'gbListFailed' => false,
             ],
             'transition_overlay' => ['wait_for' => ['pageDraft']],
             'data_sources' => [
@@ -239,8 +241,11 @@ final class AdminLayoutGenerator
                 // 0.8.0: the publish dialog names the template ("‘<name>’ 템플릿을 발행합니다…") and refetches the list (status)
                 $this->confirmModal('gbuilder_publish_modal', 'publish', 'POST', self::API.'/publish', 'published', self::C_BTN_PRIMARY, ['sections' => null],
                     null, null, ['bundles'], 'publish_named|name={{'.self::NAME.'}}'),
-                $this->confirmModal('gbuilder_discard_modal', 'discard', 'DELETE', self::API.'/draft', 'discarded', self::C_BTN_DANGER, ['sections' => null, 'dirty' => false, 'saveErrors' => null, 'sel' => 0]),
-                $this->confirmModal('gbuilder_restore_modal', 'restore', 'POST', self::API.'/history/{{_global.gbuilderRestore?.id}}/restore', 'restored', self::C_BTN_PRIMARY, ['sections' => null, 'dirty' => false, 'saveErrors' => null, 'sel' => 0]),
+                // 0.8.0 step 2: draft changes refetch the list too (status pills)
+                $this->confirmModal('gbuilder_discard_modal', 'discard', 'DELETE', self::API.'/draft', 'discarded', self::C_BTN_DANGER, ['sections' => null, 'dirty' => false, 'saveErrors' => null, 'sel' => 0],
+                    null, null, ['bundles']),
+                $this->confirmModal('gbuilder_restore_modal', 'restore', 'POST', self::API.'/history/{{_global.gbuilderRestore?.id}}/restore', 'restored', self::C_BTN_PRIMARY, ['sections' => null, 'dirty' => false, 'saveErrors' => null, 'sel' => 0],
+                    null, null, ['bundles']),
                 // 1d-2: 프리셋 「초안에 적용」 — 엔진 모달로 한 번 확인(브라우저 confirm 아님)
                 // 0.8.0: target = selected template (list) or the one being edited; the dialog names both
                 $this->confirmModal('gbuilder_preset_modal', 'preset', 'POST', self::API.'/preset', 'preset_applied', self::C_BTN_PRIMARY,
@@ -303,8 +308,7 @@ final class AdminLayoutGenerator
             $cond = "(pageDraft?.data?.source ?? 'empty') === '{$source}'";
 
             if ($source === 'draft') {
-                // 게시 직후처럼 저장된 초안이 게시본과 같으면 「게시본과 같습니다」(1c 관리자 다듬기)
-                $lines[] = $this->text('P', self::C_MUTED, self::LANG.'source.same', "{{{$cond} && pageDraft?.data?.same_as_published === true}}");
+                // 0.8.0 step 2: "same as published" is the green pill in the edit header now — no text line
                 $cond .= ' && pageDraft?.data?.same_as_published !== true';
             }
 
@@ -409,7 +413,8 @@ final class AdminLayoutGenerator
             ],
             $this->text('H4', self::C_H3, '{{pc.name}}'),
             $this->text('P', self::C_MUTED, '{{pc.description}}'),
-            $this->div(self::C_INLINE, [
+            // 0.8.0 step 2: buttons at the card bottom, level across cards whatever the description length
+            $this->div(self::C_INLINE.' gbuilder:mt-auto', [
                 [
                     'type' => 'basic',
                     'name' => 'A',
@@ -431,7 +436,7 @@ final class AdminLayoutGenerator
                         ['handler' => 'openModal', 'target' => 'gbuilder_preset_modal'],
                     ],
                 ]], ['data-testid' => 'gbuilder-admin-preset-apply-{{pc.id}}', 'disabled' => '{{_local.dirty === true || !'.self::KNOWN.'}}']),
-            ]),
+            ], ['data-testid' => 'gbuilder-admin-preset-actions-{{pc.id}}']),
         ]);
         $card['iteration'] = ['source' => '{{_local.gbPresets ?? []}}', 'item_var' => 'pc'];
 
@@ -877,6 +882,8 @@ final class AdminLayoutGenerator
                     ['handler' => 'setState', 'params' => ['target' => 'local', 'sections' => '{{result.data?.config?.sections ?? null}}', 'dirty' => false, 'saveErrors' => null, 'saveNotes' => '{{result.data?.notes ?? []}}']],
                     ['handler' => 'toast', 'params' => ['type' => 'success', 'message' => self::LANG.'messages.saved']],
                     ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'pageDraft']],
+                    // status pills (draft pending) come from the list
+                    ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'bundles']],
                 ],
             ]],
             'onError' => [[

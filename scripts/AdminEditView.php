@@ -16,7 +16,10 @@ namespace G7BuilderDev;
 trait AdminEditView
 {
     /** Bottom bar: sticky inside the scroll area, background and top border, dark variant */
-    private const C_BOTTOM_BAR = 'gbuilder:sticky gbuilder:bottom-0 gbuilder:z-10 gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2 gbuilder:border-t gbuilder:border-gray-200 gbuilder:bg-white gbuilder:py-3 gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800';
+    private const C_BOTTOM_BAR = 'gbuilder:sticky gbuilder:bottom-0 gbuilder:z-10 gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:justify-end gbuilder:gap-2 gbuilder:border-t gbuilder:border-gray-200 gbuilder:bg-white gbuilder:py-3 gbuilder:pl-4 gbuilder:pr-20 gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800';
+
+    /** "More" menu: opens upward, right edge on the "More" button */
+    private const C_MORE_MENU = 'gbuilder:absolute gbuilder:bottom-full gbuilder:right-0 gbuilder:z-20 gbuilder:mb-2 gbuilder:flex gbuilder:flex-col gbuilder:items-stretch gbuilder:gap-2 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-200 gbuilder:bg-white gbuilder:p-2 gbuilder:shadow-lg gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800';
 
     private const C_H1 = 'gbuilder:text-2xl gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100';
 
@@ -76,6 +79,7 @@ trait AdminEditView
         return $this->div('gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:justify-between gbuilder:gap-3', [
             $this->div(self::C_INLINE.' gbuilder:min-w-0 gbuilder:flex-1', [
                 $this->text('H2', self::C_H2, '{{'.self::NAME.'}}'),
+                $this->statusPills(self::CURRENT, ['data-testid' => 'gbuilder-admin-edit-status']),
                 $this->text('Span', self::C_MUTED, "{{{$current}?.code ?? ''}}", $template),
                 [
                     'type' => 'basic',
@@ -112,38 +116,48 @@ trait AdminEditView
     /**
      * @return array<string, mixed>
      */
+    /**
+     * Bottom bar (step 2): right-aligned "More" · "Preview" · "Save draft" (primary at the right end, like the core
+     * settings bar). "More" opens upward above its button, so the bar never grows or pushes buttons. Fixed padding:
+     * 16px left, 12px top/bottom, 80px right — room for the core layout editor button, which stays visible.
+     *
+     * @return array<string, mixed>
+     */
     private function bottomBar(): array
     {
         return $this->div(self::C_BOTTOM_BAR, [
+            $this->div('gbuilder:relative', [
+                $this->button(self::C_BTN, self::LANG.'more', [['type' => 'click', 'handler' => 'setState', 'params' => ['target' => 'local', 'showMore' => '{{_local.showMore !== true}}']]], [
+                    'data-testid' => 'gbuilder-admin-more',
+                    'aria-expanded' => '{{_local.showMore === true}}',
+                ]),
+                $this->div(self::C_MORE_MENU, [
+                    $this->button(self::C_BTN_DANGER.' gbuilder:whitespace-nowrap', self::LANG.'discard', [['type' => 'click', 'handler' => 'openModal', 'target' => 'gbuilder_discard_modal']], [
+                        'data-testid' => 'gbuilder-admin-discard',
+                        'disabled' => "{{pageDraft?.data?.source !== 'draft'}}",
+                    ]),
+                    [
+                        'type' => 'basic',
+                        'name' => 'Button',
+                        'props' => ['type' => 'button', 'className' => self::C_BTN.' gbuilder:whitespace-nowrap', 'aria-expanded' => '{{_local.showHistory === true}}', 'data-testid' => 'gbuilder-admin-history-toggle'],
+                        'actions' => [['type' => 'click', 'handler' => 'setState', 'params' => ['target' => 'local', 'showHistory' => '{{_local.showHistory !== true}}']]],
+                        'children' => [
+                            $this->text('Span', '', self::LANG.'history', '{{_local.showHistory !== true}}'),
+                            $this->text('Span', '', self::LANG.'history_hide', '{{_local.showHistory === true}}'),
+                        ],
+                    ],
+                ], ['data-testid' => 'gbuilder-admin-more-menu'], '{{_local.showMore === true}}'),
+            ], ['data-testid' => 'gbuilder-admin-more-wrap']),
             [
                 'type' => 'basic',
                 'name' => 'A',
-                // 초안 미리보기는 홈만(템플릿은 공개 경로에서 발행본만 나온다)
+                // 초안 미리보기는 홈만(템플릿 미리보기 경로는 ④)
                 'if' => '{{'.self::KEY." === 'home'}}",
                 'props' => ['className' => self::C_BTN, 'href' => '/?draft=1', 'target' => '_blank', 'rel' => 'noopener noreferrer', 'data-testid' => 'gbuilder-admin-preview'],
                 'text' => self::LANG.'preview',
             ],
+            $this->offButton(self::C_BTN_OFF_MD, 'preview', 'bundles.preview_later', 'gbuilder-admin-preview-off', '{{'.self::KEY." !== 'home'}}"),
             $this->button(self::C_BTN_PRIMARY, self::LANG.'save', [$this->saveAction()], ['data-testid' => 'gbuilder-admin-save']),
-            $this->button(self::C_BTN, self::LANG.'more', [['type' => 'click', 'handler' => 'setState', 'params' => ['target' => 'local', 'showMore' => '{{_local.showMore !== true}}']]], [
-                'data-testid' => 'gbuilder-admin-more',
-                'aria-expanded' => '{{_local.showMore === true}}',
-            ]),
-            $this->div(self::C_INLINE, [
-                $this->button(self::C_BTN_DANGER, self::LANG.'discard', [['type' => 'click', 'handler' => 'openModal', 'target' => 'gbuilder_discard_modal']], [
-                    'data-testid' => 'gbuilder-admin-discard',
-                    'disabled' => "{{pageDraft?.data?.source !== 'draft'}}",
-                ]),
-                [
-                    'type' => 'basic',
-                    'name' => 'Button',
-                    'props' => ['type' => 'button', 'className' => self::C_BTN, 'aria-expanded' => '{{_local.showHistory === true}}', 'data-testid' => 'gbuilder-admin-history-toggle'],
-                    'actions' => [['type' => 'click', 'handler' => 'setState', 'params' => ['target' => 'local', 'showHistory' => '{{_local.showHistory !== true}}']]],
-                    'children' => [
-                        $this->text('Span', '', self::LANG.'history', '{{_local.showHistory !== true}}'),
-                        $this->text('Span', '', self::LANG.'history_hide', '{{_local.showHistory === true}}'),
-                    ],
-                ],
-            ], ['data-testid' => 'gbuilder-admin-more-menu'], '{{_local.showMore === true}}'),
         ], ['data-testid' => 'gbuilder-admin-bottom-bar'], '{{'.self::EDITING.'}}');
     }
 

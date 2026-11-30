@@ -61,7 +61,9 @@ T::case('관리자 다듬기 — 생성 화면(안내 문구·종류 선택형 �
     T::same(count(BlockRegistry::defaults()->names()), substr_count($json, '"label":"$t:g7-builder.admin.block_type.'), '선택지 = 등록 종류 수');
     // 1d-1: 랜딩 블록이 뒤에 붙는다 — 1c 7종(텍스트 + 흡수 6)은 그대로·같은 순서
     T::same(['text', 'recent', 'popular', 'ticker', 'html', 'gallery', 'webzine'], array_slice(BlockRegistry::defaults()->names(), 0, 7), '1c 블록 7종 그대로(순서)');
-    T::same(1, substr_count($json, '$t:g7-builder.admin.source.same'), '「게시본과 같습니다」 상태 문구');
+    // 0.8.0 step 2: "same as published" became the green status pill in the edit header
+    T::same(0, substr_count($json, '$t:g7-builder.admin.source.same'), '「발행본과 같습니다」 글자 없음');
+    T::same(1, substr_count($json, '"data-testid":"gbuilder-admin-edit-status"'), '편집 머리 상태 알약');
     T::same(1, substr_count($json, '{{h.updated_by_name}}'), '이력 수정자 이름');
     T::same(5, substr_count($json, '-boards-chip-{{bd.id}}'), '게시판 칩 — 게시판 블록 5종');
     T::same(1, substr_count($json, '"id":"adminBoards"'), '칩 목록 데이터 소스');

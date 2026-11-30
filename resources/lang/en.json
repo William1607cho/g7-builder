@@ -30,8 +30,11 @@
             "delete": "Delete",
             "published": "Published",
             "unpublished": "Not published",
-            "draft_pending": "Draft pending"
+            "draft_pending": "Draft pending",
+            "preview_later": "Preview becomes available once pages are linked",
+            "home_no_delete": "The home template cannot be deleted"
         },
+        "list_failed": "Could not load the template list, so only the home template is shown. Reload in a moment.",
         "title": "Page Builder",
         "by": "by William",
         "builder_home": "Builder home",
@@ -56,7 +59,6 @@
         "history_import_backup": "Backup before import",
         "source": {
             "draft": "Editing the saved draft.",
-            "same": "Same as the published layout.",
             "published": "No draft yet — loaded a copy of the published layout (not saved).",
             "empty": "No layout yet. Add a section."
         },

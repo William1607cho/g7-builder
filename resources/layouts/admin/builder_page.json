@@ -293,7 +293,8 @@
   "newBundleName": "",
   "newBundleLabel": "",
   "gbMissing": false,
-  "showMore": false
+  "showMore": false,
+  "gbListFailed": false
  },
  "transition_overlay": {
   "wait_for": [
@@ -375,6 +376,15 @@
    "loading_strategy": "progressive",
    "fallback": {
     "data": []
+   },
+   "errorHandling": {
+    "default": {
+     "handler": "setState",
+     "params": {
+      "target": "local",
+      "gbListFailed": true
+     }
+    }
    }
   }
  ],
@@ -614,6 +624,12 @@
                "params": {
                 "dataSourceId": "pageHistory"
                }
+              },
+              {
+               "handler": "refetchDataSource",
+               "params": {
+                "dataSourceId": "bundles"
+               }
               }
              ]
             }
@@ -745,6 +761,12 @@
                "handler": "refetchDataSource",
                "params": {
                 "dataSourceId": "pageHistory"
+               }
+              },
+              {
+               "handler": "refetchDataSource",
+               "params": {
+                "dataSourceId": "bundles"
                }
               }
              ]
@@ -1262,7 +1284,8 @@
             "type": "basic",
             "name": "Div",
             "props": {
-             "className": "gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2"
+             "className": "gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2 gbuilder:mt-auto",
+             "data-testid": "gbuilder-admin-preset-actions-{{pc.id}}"
             },
             "children": [
              {
@@ -1388,6 +1411,17 @@
        },
        {
         "type": "basic",
+        "name": "P",
+        "if": "{{_local.gbListFailed === true && (bundles?.data?.length ?? 0) === 0}}",
+        "props": {
+         "className": "gbuilder:text-sm gbuilder:text-amber-700 gbuilder:dark:text-amber-300",
+         "role": "status",
+         "data-testid": "gbuilder-admin-list-failed"
+        },
+        "text": "$t:g7-builder.admin.list_failed"
+       },
+       {
+        "type": "basic",
         "name": "Div",
         "props": {
          "className": "gbuilder:grid gbuilder:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gbuilder:gap-4",
@@ -1405,10 +1439,137 @@
           "children": [
            {
             "type": "basic",
-            "name": "Div",
-            "if": "{{((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home') === b.key}}",
+            "name": "Button",
             "props": {
-             "className": "gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2",
+             "type": "button",
+             "className": "gbuilder:flex gbuilder:w-full gbuilder:flex-col gbuilder:gap-2 gbuilder:text-left",
+             "aria-pressed": "{{((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home') === b.key}}",
+             "data-testid": "gbuilder-admin-box-select-{{b.key}}"
+            },
+            "actions": [
+             {
+              "type": "click",
+              "handler": "sequence",
+              "actions": [
+               {
+                "handler": "setState",
+                "params": {
+                 "target": "local",
+                 "sections": null,
+                 "dirty": false,
+                 "saveErrors": null,
+                 "saveNotes": [],
+                 "sel": 0,
+                 "gbMissing": false,
+                 "showMore": false,
+                 "showHistory": false
+                }
+               },
+               {
+                "handler": "navigate",
+                "params": {
+                 "path": "/admin/plugins/g7-builder/pages",
+                 "replace": true,
+                 "query": {
+                  "template": "{{b.key}}"
+                 },
+                 "refetch_data_sources": "pageDraft,pageHistory"
+                }
+               }
+              ]
+             }
+            ],
+            "children": [
+             {
+              "type": "basic",
+              "name": "Span",
+              "if": "{{(b.label ?? '') !== ''}}",
+              "props": {
+               "className": "gbuilder:text-lg gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
+              },
+              "text": "{{b.label}}"
+             },
+             {
+              "type": "basic",
+              "name": "Span",
+              "if": "{{(b.label ?? '') === '' && b.home === true}}",
+              "props": {
+               "className": "gbuilder:text-lg gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100",
+               "data-testid": "gbuilder-admin-box-home-label-{{b.key}}"
+              },
+              "text": "$t:g7-builder.admin.bundles.home_label"
+             },
+             {
+              "type": "basic",
+              "name": "Span",
+              "props": {
+               "className": "gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-1",
+               "data-testid": "gbuilder-admin-box-status-{{b.key}}"
+              },
+              "children": [
+               {
+                "type": "basic",
+                "name": "Span",
+                "if": "{{b.published === true && b.draft_pending !== true}}",
+                "props": {
+                 "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:rounded-full gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:font-medium gbuilder:ring-1 gbuilder:ring-inset gbuilder:dark:bg-gray-900 gbuilder:bg-green-100 gbuilder:text-green-800 gbuilder:ring-green-200 gbuilder:dark:text-green-300 gbuilder:dark:ring-green-700"
+                },
+                "text": "$t:g7-builder.admin.bundles.published"
+               },
+               {
+                "type": "basic",
+                "name": "Span",
+                "if": "{{b.published === false}}",
+                "props": {
+                 "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:rounded-full gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:font-medium gbuilder:ring-1 gbuilder:ring-inset gbuilder:dark:bg-gray-900 gbuilder:bg-gray-100 gbuilder:text-gray-700 gbuilder:ring-gray-200 gbuilder:dark:text-gray-300 gbuilder:dark:ring-gray-600"
+                },
+                "text": "$t:g7-builder.admin.bundles.unpublished"
+               },
+               {
+                "type": "basic",
+                "name": "Span",
+                "if": "{{b.published === false && b.draft_pending === true}}",
+                "props": {
+                 "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400"
+                },
+                "text": "·"
+               },
+               {
+                "type": "basic",
+                "name": "Span",
+                "if": "{{b.draft_pending === true}}",
+                "props": {
+                 "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:rounded-full gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:font-medium gbuilder:ring-1 gbuilder:ring-inset gbuilder:dark:bg-gray-900 gbuilder:bg-yellow-100 gbuilder:text-yellow-800 gbuilder:ring-yellow-200 gbuilder:dark:text-yellow-200 gbuilder:dark:ring-yellow-700"
+                },
+                "text": "$t:g7-builder.admin.bundles.draft_pending"
+               }
+              ]
+             },
+             {
+              "type": "basic",
+              "name": "Span",
+              "props": {
+               "className": "gbuilder:block gbuilder:aspect-[16/10] gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-dashed gbuilder:border-gray-300 gbuilder:bg-white gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800",
+               "aria-hidden": "true",
+               "data-testid": "gbuilder-admin-box-thumb-{{b.key}}"
+              }
+             },
+             {
+              "type": "basic",
+              "name": "Span",
+              "props": {
+               "className": "gbuilder:block gbuilder:h-5 gbuilder:w-full",
+               "aria-hidden": "true",
+               "data-testid": "gbuilder-admin-box-links-{{b.key}}"
+              }
+             }
+            ]
+           },
+           {
+            "type": "basic",
+            "name": "Div",
+            "props": {
+             "className": "gbuilder:mt-auto gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2",
              "data-testid": "gbuilder-admin-box-actions-{{b.key}}"
             },
             "children": [
@@ -1422,6 +1583,19 @@
                "target": "_blank",
                "rel": "noopener noreferrer",
                "data-testid": "gbuilder-admin-box-preview-{{b.key}}"
+              },
+              "text": "$t:g7-builder.admin.bundles.preview"
+             },
+             {
+              "type": "basic",
+              "name": "Button",
+              "if": "{{b.home !== true}}",
+              "props": {
+               "type": "button",
+               "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:rounded gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:text-gray-700 gbuilder:opacity-40 gbuilder:cursor-not-allowed gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200",
+               "aria-disabled": "true",
+               "title": "$t:g7-builder.admin.bundles.preview_later",
+               "data-testid": "gbuilder-admin-box-preview-off-{{b.key}}"
               },
               "text": "$t:g7-builder.admin.bundles.preview"
              },
@@ -1508,128 +1682,25 @@
                }
               ],
               "text": "$t:g7-builder.admin.bundles.delete"
-             }
-            ]
-           },
-           {
-            "type": "basic",
-            "name": "Button",
-            "props": {
-             "type": "button",
-             "className": "gbuilder:flex gbuilder:w-full gbuilder:flex-col gbuilder:gap-2 gbuilder:text-left",
-             "aria-pressed": "{{((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home') === b.key}}",
-             "data-testid": "gbuilder-admin-box-select-{{b.key}}"
-            },
-            "actions": [
-             {
-              "type": "click",
-              "handler": "sequence",
-              "actions": [
-               {
-                "handler": "setState",
-                "params": {
-                 "target": "local",
-                 "sections": null,
-                 "dirty": false,
-                 "saveErrors": null,
-                 "saveNotes": [],
-                 "sel": 0,
-                 "gbMissing": false,
-                 "showMore": false,
-                 "showHistory": false
-                }
-               },
-               {
-                "handler": "navigate",
-                "params": {
-                 "path": "/admin/plugins/g7-builder/pages",
-                 "replace": true,
-                 "query": {
-                  "template": "{{b.key}}"
-                 },
-                 "refetch_data_sources": "pageDraft,pageHistory"
-                }
-               }
-              ]
-             }
-            ],
-            "children": [
+             },
              {
               "type": "basic",
-              "name": "Span",
+              "name": "Button",
+              "if": "{{b.home === true}}",
               "props": {
-               "className": "gbuilder:text-lg gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
+               "type": "button",
+               "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:rounded gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:text-gray-700 gbuilder:opacity-40 gbuilder:cursor-not-allowed gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200",
+               "aria-disabled": "true",
+               "title": "$t:g7-builder.admin.bundles.home_no_delete",
+               "data-testid": "gbuilder-admin-box-delete-off-{{b.key}}"
               },
-              "text": "{{b.label}}"
-             },
-             {
-              "type": "basic",
-              "name": "Span",
-              "props": {
-               "className": "gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-1"
-              },
-              "children": [
-               {
-                "type": "basic",
-                "name": "Span",
-                "if": "{{b.published === true && b.draft_pending !== true}}",
-                "props": {
-                 "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400"
-                },
-                "text": "$t:g7-builder.admin.bundles.published"
-               },
-               {
-                "type": "basic",
-                "name": "Span",
-                "if": "{{b.published !== true}}",
-                "props": {
-                 "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:rounded-full gbuilder:bg-amber-100 gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:font-medium gbuilder:text-amber-900 gbuilder:dark:bg-amber-900 gbuilder:dark:text-amber-100"
-                },
-                "text": "$t:g7-builder.admin.bundles.unpublished"
-               },
-               {
-                "type": "basic",
-                "name": "Span",
-                "if": "{{b.published !== true && b.draft_pending === true}}",
-                "props": {
-                 "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400"
-                },
-                "text": "·"
-               },
-               {
-                "type": "basic",
-                "name": "Span",
-                "if": "{{b.draft_pending === true}}",
-                "props": {
-                 "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:rounded-full gbuilder:bg-amber-100 gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:font-medium gbuilder:text-amber-900 gbuilder:dark:bg-amber-900 gbuilder:dark:text-amber-100"
-                },
-                "text": "$t:g7-builder.admin.bundles.draft_pending"
-               }
-              ]
-             },
-             {
-              "type": "basic",
-              "name": "Span",
-              "props": {
-               "className": "gbuilder:block gbuilder:aspect-[16/10] gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-dashed gbuilder:border-gray-200 gbuilder:bg-gray-50 gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-900",
-               "aria-hidden": "true",
-               "data-testid": "gbuilder-admin-box-thumb-{{b.key}}"
-              }
-             },
-             {
-              "type": "basic",
-              "name": "Span",
-              "props": {
-               "className": "gbuilder:block gbuilder:h-5 gbuilder:w-full",
-               "aria-hidden": "true",
-               "data-testid": "gbuilder-admin-box-links-{{b.key}}"
-              }
+              "text": "$t:g7-builder.admin.bundles.delete"
              }
             ]
            }
           ],
           "iteration": {
-           "source": "{{(bundles?.data ?? [])}}",
+           "source": "{{((bundles?.data?.length ?? 0) > 0 ? bundles.data : (_local.gbListFailed === true ? [{key: 'home', home: true}] : []))}}",
            "item_var": "b"
           }
          },
@@ -1948,6 +2019,52 @@
          {
           "type": "basic",
           "name": "Span",
+          "props": {
+           "className": "gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-1",
+           "data-testid": "gbuilder-admin-edit-status"
+          },
+          "children": [
+           {
+            "type": "basic",
+            "name": "Span",
+            "if": "{{((bundles?.data ?? []).find((x) => x.key === ((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home')) ?? {}).published === true && ((bundles?.data ?? []).find((x) => x.key === ((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home')) ?? {}).draft_pending !== true}}",
+            "props": {
+             "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:rounded-full gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:font-medium gbuilder:ring-1 gbuilder:ring-inset gbuilder:dark:bg-gray-900 gbuilder:bg-green-100 gbuilder:text-green-800 gbuilder:ring-green-200 gbuilder:dark:text-green-300 gbuilder:dark:ring-green-700"
+            },
+            "text": "$t:g7-builder.admin.bundles.published"
+           },
+           {
+            "type": "basic",
+            "name": "Span",
+            "if": "{{((bundles?.data ?? []).find((x) => x.key === ((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home')) ?? {}).published === false}}",
+            "props": {
+             "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:rounded-full gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:font-medium gbuilder:ring-1 gbuilder:ring-inset gbuilder:dark:bg-gray-900 gbuilder:bg-gray-100 gbuilder:text-gray-700 gbuilder:ring-gray-200 gbuilder:dark:text-gray-300 gbuilder:dark:ring-gray-600"
+            },
+            "text": "$t:g7-builder.admin.bundles.unpublished"
+           },
+           {
+            "type": "basic",
+            "name": "Span",
+            "if": "{{((bundles?.data ?? []).find((x) => x.key === ((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home')) ?? {}).published === false && ((bundles?.data ?? []).find((x) => x.key === ((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home')) ?? {}).draft_pending === true}}",
+            "props": {
+             "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400"
+            },
+            "text": "·"
+           },
+           {
+            "type": "basic",
+            "name": "Span",
+            "if": "{{((bundles?.data ?? []).find((x) => x.key === ((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home')) ?? {}).draft_pending === true}}",
+            "props": {
+             "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:rounded-full gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:font-medium gbuilder:ring-1 gbuilder:ring-inset gbuilder:dark:bg-gray-900 gbuilder:bg-yellow-100 gbuilder:text-yellow-800 gbuilder:ring-yellow-200 gbuilder:dark:text-yellow-200 gbuilder:dark:ring-yellow-700"
+            },
+            "text": "$t:g7-builder.admin.bundles.draft_pending"
+           }
+          ]
+         },
+         {
+          "type": "basic",
+          "name": "Span",
           "if": "{{((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home') !== 'home'}}",
           "props": {
            "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400"
@@ -2054,15 +2171,6 @@
        "data-testid": "gbuilder-admin-status"
       },
       "children": [
-       {
-        "type": "basic",
-        "name": "P",
-        "if": "{{(pageDraft?.data?.source ?? 'empty') === 'draft' && pageDraft?.data?.same_as_published === true}}",
-        "props": {
-         "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400"
-        },
-        "text": "$t:g7-builder.admin.source.same"
-       },
        {
         "type": "basic",
         "name": "P",
@@ -8925,10 +9033,104 @@
       "name": "Div",
       "if": "{{(query?.view === 'edit' && (((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home') === 'home' || (bundles?.data ?? []).some((x) => x.key === ((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home'))))}}",
       "props": {
-       "className": "gbuilder:sticky gbuilder:bottom-0 gbuilder:z-10 gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2 gbuilder:border-t gbuilder:border-gray-200 gbuilder:bg-white gbuilder:py-3 gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800",
+       "className": "gbuilder:sticky gbuilder:bottom-0 gbuilder:z-10 gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:justify-end gbuilder:gap-2 gbuilder:border-t gbuilder:border-gray-200 gbuilder:bg-white gbuilder:py-3 gbuilder:pl-4 gbuilder:pr-20 gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800",
        "data-testid": "gbuilder-admin-bottom-bar"
       },
       "children": [
+       {
+        "type": "basic",
+        "name": "Div",
+        "props": {
+         "className": "gbuilder:relative",
+         "data-testid": "gbuilder-admin-more-wrap"
+        },
+        "children": [
+         {
+          "type": "basic",
+          "name": "Button",
+          "props": {
+           "type": "button",
+           "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-1.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-50 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:dark:hover:bg-gray-700",
+           "data-testid": "gbuilder-admin-more",
+           "aria-expanded": "{{_local.showMore === true}}"
+          },
+          "actions": [
+           {
+            "type": "click",
+            "handler": "setState",
+            "params": {
+             "target": "local",
+             "showMore": "{{_local.showMore !== true}}"
+            }
+           }
+          ],
+          "text": "$t:g7-builder.admin.more"
+         },
+         {
+          "type": "basic",
+          "name": "Div",
+          "if": "{{_local.showMore === true}}",
+          "props": {
+           "className": "gbuilder:absolute gbuilder:bottom-full gbuilder:right-0 gbuilder:z-20 gbuilder:mb-2 gbuilder:flex gbuilder:flex-col gbuilder:items-stretch gbuilder:gap-2 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-200 gbuilder:bg-white gbuilder:p-2 gbuilder:shadow-lg gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800",
+           "data-testid": "gbuilder-admin-more-menu"
+          },
+          "children": [
+           {
+            "type": "basic",
+            "name": "Button",
+            "props": {
+             "type": "button",
+             "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-md gbuilder:border gbuilder:border-red-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-1.5 gbuilder:text-sm gbuilder:text-red-700 gbuilder:hover:bg-red-50 gbuilder:dark:border-red-700 gbuilder:dark:bg-gray-800 gbuilder:dark:text-red-300 gbuilder:dark:hover:bg-gray-700 gbuilder:whitespace-nowrap",
+             "data-testid": "gbuilder-admin-discard",
+             "disabled": "{{pageDraft?.data?.source !== 'draft'}}"
+            },
+            "actions": [
+             {
+              "type": "click",
+              "handler": "openModal",
+              "target": "gbuilder_discard_modal"
+             }
+            ],
+            "text": "$t:g7-builder.admin.discard"
+           },
+           {
+            "type": "basic",
+            "name": "Button",
+            "props": {
+             "type": "button",
+             "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-1.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-50 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:dark:hover:bg-gray-700 gbuilder:whitespace-nowrap",
+             "aria-expanded": "{{_local.showHistory === true}}",
+             "data-testid": "gbuilder-admin-history-toggle"
+            },
+            "actions": [
+             {
+              "type": "click",
+              "handler": "setState",
+              "params": {
+               "target": "local",
+               "showHistory": "{{_local.showHistory !== true}}"
+              }
+             }
+            ],
+            "children": [
+             {
+              "type": "basic",
+              "name": "Span",
+              "if": "{{_local.showHistory !== true}}",
+              "text": "$t:g7-builder.admin.history"
+             },
+             {
+              "type": "basic",
+              "name": "Span",
+              "if": "{{_local.showHistory === true}}",
+              "text": "$t:g7-builder.admin.history_hide"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
        {
         "type": "basic",
         "name": "A",
@@ -8939,6 +9141,19 @@
          "target": "_blank",
          "rel": "noopener noreferrer",
          "data-testid": "gbuilder-admin-preview"
+        },
+        "text": "$t:g7-builder.admin.preview"
+       },
+       {
+        "type": "basic",
+        "name": "Button",
+        "if": "{{((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home') !== 'home'}}",
+        "props": {
+         "type": "button",
+         "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-1.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:opacity-40 gbuilder:cursor-not-allowed gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100",
+         "aria-disabled": "true",
+         "title": "$t:g7-builder.admin.bundles.preview_later",
+         "data-testid": "gbuilder-admin-preview-off"
         },
         "text": "$t:g7-builder.admin.preview"
        },
@@ -8993,6 +9208,12 @@
               "params": {
                "dataSourceId": "pageDraft"
               }
+             },
+             {
+              "handler": "refetchDataSource",
+              "params": {
+               "dataSourceId": "bundles"
+              }
              }
             ]
            }
@@ -9021,90 +9242,6 @@
          }
         ],
         "text": "$t:g7-builder.admin.save"
-       },
-       {
-        "type": "basic",
-        "name": "Button",
-        "props": {
-         "type": "button",
-         "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-1.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-50 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:dark:hover:bg-gray-700",
-         "data-testid": "gbuilder-admin-more",
-         "aria-expanded": "{{_local.showMore === true}}"
-        },
-        "actions": [
-         {
-          "type": "click",
-          "handler": "setState",
-          "params": {
-           "target": "local",
-           "showMore": "{{_local.showMore !== true}}"
-          }
-         }
-        ],
-        "text": "$t:g7-builder.admin.more"
-       },
-       {
-        "type": "basic",
-        "name": "Div",
-        "if": "{{_local.showMore === true}}",
-        "props": {
-         "className": "gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2",
-         "data-testid": "gbuilder-admin-more-menu"
-        },
-        "children": [
-         {
-          "type": "basic",
-          "name": "Button",
-          "props": {
-           "type": "button",
-           "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-md gbuilder:border gbuilder:border-red-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-1.5 gbuilder:text-sm gbuilder:text-red-700 gbuilder:hover:bg-red-50 gbuilder:dark:border-red-700 gbuilder:dark:bg-gray-800 gbuilder:dark:text-red-300 gbuilder:dark:hover:bg-gray-700",
-           "data-testid": "gbuilder-admin-discard",
-           "disabled": "{{pageDraft?.data?.source !== 'draft'}}"
-          },
-          "actions": [
-           {
-            "type": "click",
-            "handler": "openModal",
-            "target": "gbuilder_discard_modal"
-           }
-          ],
-          "text": "$t:g7-builder.admin.discard"
-         },
-         {
-          "type": "basic",
-          "name": "Button",
-          "props": {
-           "type": "button",
-           "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-1.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-50 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:dark:hover:bg-gray-700",
-           "aria-expanded": "{{_local.showHistory === true}}",
-           "data-testid": "gbuilder-admin-history-toggle"
-          },
-          "actions": [
-           {
-            "type": "click",
-            "handler": "setState",
-            "params": {
-             "target": "local",
-             "showHistory": "{{_local.showHistory !== true}}"
-            }
-           }
-          ],
-          "children": [
-           {
-            "type": "basic",
-            "name": "Span",
-            "if": "{{_local.showHistory !== true}}",
-            "text": "$t:g7-builder.admin.history"
-           },
-           {
-            "type": "basic",
-            "name": "Span",
-            "if": "{{_local.showHistory === true}}",
-            "text": "$t:g7-builder.admin.history_hide"
-           }
-          ]
-         }
-        ]
        }
       ]
      }

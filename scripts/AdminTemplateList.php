@@ -38,15 +38,41 @@ trait AdminTemplateList
     /** Display name of the selected template (the server gives home its language string) */
     public const NAME = '('.self::LIST.'.find((x) => x.key === '.self::KEY.")?.label ?? '')";
 
+    /**
+     * Boxes to draw (step 2): the server list; when the list request failed, one home row instead so home stays reachable.
+     * Only the boxes use it — address, edit and write checks ({@see KNOWN}, {@see MISSING}) read the real list.
+     */
+    public const BOXES = "((bundles?.data?.length ?? 0) > 0 ? bundles.data : (_local.gbListFailed === true ? [{key: 'home', home: true}] : []))";
+
+    /** Row of the template in the edit view (empty object when the list has no such row) */
+    private const CURRENT = '('.self::LIST.'.find((x) => x.key === '.self::KEY.') ?? {})';
+
     private const C_BOX_GRID = 'gbuilder:grid gbuilder:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gbuilder:gap-4';
 
-    /** Selected box is highlighted through `data-selected` (the class string stays static) */
+    /** Selected box is highlighted through `data-selected` (the class string stays static) — border and ring only */
     private const C_BOX = 'gbuilder:flex gbuilder:flex-col gbuilder:gap-2 gbuilder:rounded-lg gbuilder:border gbuilder:border-gray-200 gbuilder:bg-white gbuilder:p-3 gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800 gbuilder:data-[selected=true]:border-blue-500 gbuilder:data-[selected=true]:ring-2 gbuilder:data-[selected=true]:ring-blue-500 gbuilder:dark:data-[selected=true]:border-blue-400 gbuilder:dark:data-[selected=true]:ring-blue-400';
 
     private const C_BOX_BODY = 'gbuilder:flex gbuilder:w-full gbuilder:flex-col gbuilder:gap-2 gbuilder:text-left';
 
-    /** ⑤ thumbnail slot — 16:10, full box width (min 14rem) */
-    private const C_THUMB_SLOT = 'gbuilder:block gbuilder:aspect-[16/10] gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-dashed gbuilder:border-gray-200 gbuilder:bg-gray-50 gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-900';
+    /** Box buttons: always the same three places at the box bottom */
+    private const C_BOX_ACTIONS = 'gbuilder:mt-auto gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2';
+
+    /** ⑤ thumbnail slot — 16:10, full box width (min 14rem); same background as the box, dashed border */
+    private const C_THUMB_SLOT = 'gbuilder:block gbuilder:aspect-[16/10] gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-dashed gbuilder:border-gray-300 gbuilder:bg-white gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800';
+
+    /** A button that cannot be used here: dimmed, reason on hover (`title`), no action (step 2) */
+    private const C_BTN_OFF = 'gbuilder:inline-flex gbuilder:items-center gbuilder:rounded gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:text-gray-700 gbuilder:opacity-40 gbuilder:cursor-not-allowed gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200';
+
+    private const C_BTN_OFF_MD = 'gbuilder:inline-flex gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-1.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:opacity-40 gbuilder:cursor-not-allowed gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100';
+
+    /** Status pills (list and edit view): green published, yellow draft pending, gray not published; dark = neutral background, colored text and ring */
+    private const C_PILL = 'gbuilder:inline-flex gbuilder:items-center gbuilder:rounded-full gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:font-medium gbuilder:ring-1 gbuilder:ring-inset gbuilder:dark:bg-gray-900';
+
+    private const C_PILL_GREEN = self::C_PILL.' gbuilder:bg-green-100 gbuilder:text-green-800 gbuilder:ring-green-200 gbuilder:dark:text-green-300 gbuilder:dark:ring-green-700';
+
+    private const C_PILL_YELLOW = self::C_PILL.' gbuilder:bg-yellow-100 gbuilder:text-yellow-800 gbuilder:ring-yellow-200 gbuilder:dark:text-yellow-200 gbuilder:dark:ring-yellow-700';
+
+    private const C_PILL_GRAY = self::C_PILL.' gbuilder:bg-gray-100 gbuilder:text-gray-700 gbuilder:ring-gray-200 gbuilder:dark:text-gray-300 gbuilder:dark:ring-gray-600';
 
     /** ④ linked pages slot — one text line */
     private const C_LINKS_SLOT = 'gbuilder:block gbuilder:h-5 gbuilder:w-full';
@@ -115,14 +141,23 @@ trait AdminTemplateList
     {
         return $this->div('gbuilder:flex gbuilder:flex-col gbuilder:gap-4', [
             $this->text('P', self::C_WARN, self::LANG.'address_missing', '{{_local.gbMissing === true}}'),
+            [
+                'type' => 'basic',
+                'name' => 'P',
+                // the list request failed (engine fallback = empty list); a later successful fetch hides it
+                'if' => '{{_local.gbListFailed === true && (bundles?.data?.length ?? 0) === 0}}',
+                'props' => ['className' => self::C_WARN, 'role' => 'status', 'data-testid' => 'gbuilder-admin-list-failed'],
+                'text' => self::LANG.'list_failed',
+            ],
             $this->div(self::C_BOX_GRID, [$this->templateBox(), $this->addBox()], ['data-testid' => 'gbuilder-admin-boxes']),
             $this->bundleCreate(),
         ], ['data-testid' => 'gbuilder-admin-list'], '{{!'.self::EDITING.'}}');
     }
 
     /**
-     * One template box (repeated over the server list). Clicking selects it (address); the selected box shows
-     * "preview · edit · delete" above its body (no delete for home).
+     * One template box (repeated over {@see BOXES}). Clicking the body selects it (address); selection changes only the
+     * border. Every box shows "preview · edit · delete" at the bottom in the same places (step 2); a button that cannot
+     * be used there is dimmed with the reason on hover (home: no delete; other templates: no preview until ④).
      *
      * @return array<string, mixed>
      */
@@ -130,7 +165,31 @@ trait AdminTemplateList
     {
         $selected = self::KEY.' === b.key';
         $box = $this->div(self::C_BOX, [
-            $this->div(self::C_INLINE, [
+            [
+                'type' => 'basic',
+                'name' => 'Button',
+                'props' => ['type' => 'button', 'className' => self::C_BOX_BODY, 'aria-pressed' => "{{{$selected}}}", 'data-testid' => 'gbuilder-admin-box-select-{{b.key}}'],
+                'actions' => [[
+                    'type' => 'click',
+                    'handler' => 'sequence',
+                    'actions' => [$this->resetLocal(), $this->go(['template' => '{{b.key}}'], 'pageDraft,pageHistory')],
+                ]],
+                'children' => [
+                    $this->text('Span', self::C_H3, '{{b.label}}', "{{(b.label ?? '') !== ''}}"),
+                    // home row drawn when the list failed has no server label
+                    [
+                        'type' => 'basic',
+                        'name' => 'Span',
+                        'if' => "{{(b.label ?? '') === '' && b.home === true}}",
+                        'props' => ['className' => self::C_H3, 'data-testid' => 'gbuilder-admin-box-home-label-{{b.key}}'],
+                        'text' => self::LANG.'bundles.home_label',
+                    ],
+                    $this->statusPills('b', ['data-testid' => 'gbuilder-admin-box-status-{{b.key}}']),
+                    ['type' => 'basic', 'name' => 'Span', 'props' => ['className' => self::C_THUMB_SLOT, 'aria-hidden' => 'true', 'data-testid' => 'gbuilder-admin-box-thumb-{{b.key}}']],
+                    ['type' => 'basic', 'name' => 'Span', 'props' => ['className' => self::C_LINKS_SLOT, 'aria-hidden' => 'true', 'data-testid' => 'gbuilder-admin-box-links-{{b.key}}']],
+                ],
+            ],
+            $this->div(self::C_BOX_ACTIONS, [
                 [
                     'type' => 'basic',
                     'name' => 'A',
@@ -138,6 +197,7 @@ trait AdminTemplateList
                     'props' => ['className' => self::C_BTN_SMALL, 'href' => '/?draft=1', 'target' => '_blank', 'rel' => 'noopener noreferrer', 'data-testid' => 'gbuilder-admin-box-preview-{{b.key}}'],
                     'text' => self::LANG.'bundles.preview',
                 ],
+                $this->offButton(self::C_BTN_OFF, 'bundles.preview', 'bundles.preview_later', 'gbuilder-admin-box-preview-off-{{b.key}}', '{{b.home !== true}}'),
                 $this->button(self::C_BTN_SMALL, self::LANG.'bundles.edit', [[
                     'type' => 'click',
                     'handler' => 'sequence',
@@ -159,45 +219,50 @@ trait AdminTemplateList
                     ]],
                     'text' => self::LANG.'bundles.delete',
                 ],
-            ], ['data-testid' => 'gbuilder-admin-box-actions-{{b.key}}'], "{{{$selected}}}"),
-            [
-                'type' => 'basic',
-                'name' => 'Button',
-                'props' => ['type' => 'button', 'className' => self::C_BOX_BODY, 'aria-pressed' => "{{{$selected}}}", 'data-testid' => 'gbuilder-admin-box-select-{{b.key}}'],
-                'actions' => [[
-                    'type' => 'click',
-                    'handler' => 'sequence',
-                    'actions' => [$this->resetLocal(), $this->go(['template' => '{{b.key}}'], 'pageDraft,pageHistory')],
-                ]],
-                'children' => [
-                    $this->text('Span', self::C_H3, '{{b.label}}'),
-                    $this->statusLine(),
-                    ['type' => 'basic', 'name' => 'Span', 'props' => ['className' => self::C_THUMB_SLOT, 'aria-hidden' => 'true', 'data-testid' => 'gbuilder-admin-box-thumb-{{b.key}}']],
-                    ['type' => 'basic', 'name' => 'Span', 'props' => ['className' => self::C_LINKS_SLOT, 'aria-hidden' => 'true', 'data-testid' => 'gbuilder-admin-box-links-{{b.key}}']],
-                ],
-            ],
+                $this->offButton(self::C_BTN_OFF, 'bundles.delete', 'bundles.home_no_delete', 'gbuilder-admin-box-delete-off-{{b.key}}', '{{b.home === true}}'),
+            ], ['data-testid' => 'gbuilder-admin-box-actions-{{b.key}}']),
         ], ['data-selected' => "{{{$selected}}}", 'data-testid' => 'gbuilder-admin-box-{{b.key}}']);
-        $box['iteration'] = ['source' => '{{'.self::LIST.'}}', 'item_var' => 'b'];
+        $box['iteration'] = ['source' => '{{'.self::BOXES.'}}', 'item_var' => 'b'];
 
         return $box;
     }
 
     /**
-     * Status wording (0.8.0): published / draft pending / not published; both when there is no published layout yet.
+     * A button that cannot be used in this place: same wording and place as the real one, dimmed, `aria-disabled`,
+     * the reason as `title` (shown on hover), no action. Not `disabled`, so it still takes focus and shows the reason.
      *
      * @return array<string, mixed>
      */
-    private function statusLine(): array
+    private function offButton(string $class, string $textKey, string $reasonKey, string $testId, string $if): array
+    {
+        return [
+            'type' => 'basic',
+            'name' => 'Button',
+            'if' => $if,
+            'props' => ['type' => 'button', 'className' => $class, 'aria-disabled' => 'true', 'title' => self::LANG.$reasonKey, 'data-testid' => $testId],
+            'text' => self::LANG.$textKey,
+        ];
+    }
+
+    /**
+     * Status pills (step 2) — same look in the list and the edit view: published (green) / not published (gray) /
+     * draft pending (yellow); "not published · draft pending" together. `published` unknown (no row) shows nothing.
+     *
+     * @param  string  $row  expression of the template row (`b` in the list, the current row in the edit view)
+     * @param  array<string, mixed>  $props
+     * @return array<string, mixed>
+     */
+    private function statusPills(string $row, array $props): array
     {
         return [
             'type' => 'basic',
             'name' => 'Span',
-            'props' => ['className' => 'gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-1'],
+            'props' => ['className' => 'gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-1'] + $props,
             'children' => [
-                $this->text('Span', self::C_MUTED, self::LANG.'bundles.published', '{{b.published === true && b.draft_pending !== true}}'),
-                $this->text('Span', self::C_BADGE, self::LANG.'bundles.unpublished', '{{b.published !== true}}'),
-                $this->text('Span', self::C_MUTED, '·', '{{b.published !== true && b.draft_pending === true}}'),
-                $this->text('Span', self::C_BADGE, self::LANG.'bundles.draft_pending', '{{b.draft_pending === true}}'),
+                $this->text('Span', self::C_PILL_GREEN, self::LANG.'bundles.published', "{{{$row}.published === true && {$row}.draft_pending !== true}}"),
+                $this->text('Span', self::C_PILL_GRAY, self::LANG.'bundles.unpublished', "{{{$row}.published === false}}"),
+                $this->text('Span', self::C_MUTED, '·', "{{{$row}.published === false && {$row}.draft_pending === true}}"),
+                $this->text('Span', self::C_PILL_YELLOW, self::LANG.'bundles.draft_pending', "{{{$row}.draft_pending === true}}"),
             ],
         ];
     }

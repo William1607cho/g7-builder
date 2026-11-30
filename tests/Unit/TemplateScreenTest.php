@@ -174,8 +174,9 @@ T::case('080a 상태 문구 — 박스마다 발행됨·초안 있음·발행본
     $json = g7b_ts_json();
     T::true(str_contains($json, '"if":"{{b.published === true && b.draft_pending !== true}}","props":{"className":'), '발행됨');
     T::true(str_contains($json, '"if":"{{b.draft_pending === true}}"'), '초안 있음');
-    T::true(str_contains($json, '"if":"{{b.published !== true}}"'), '발행본 없음');
-    T::true(str_contains($json, '"if":"{{b.published !== true && b.draft_pending === true}}"'), '둘 다면 구분점');
+    // 0.8.0 step 2: "not published" needs the server's false (a row without status — failed list — shows no pill)
+    T::true(str_contains($json, '"if":"{{b.published === false}}"'), '발행본 없음');
+    T::true(str_contains($json, '"if":"{{b.published === false && b.draft_pending === true}}"'), '둘 다면 구분점');
 });
 
 T::case('080a 확인 창 — 발행·프리셋·삭제에 템플릿 이름, 삭제는 「템플릿만 지움」 하나', function (): void {
@@ -208,7 +209,8 @@ T::case('080a 박스 — 고르면 「미리보기 · 편집 · 삭제」(홈은
     $json = g7b_ts_json();
     $bar = g7b_ts_node(g7b_ts_layout(), 'gbuilder-admin-box-actions-{{b.key}}');
     T::same(1, count($bar), '동작 줄');
-    T::true(str_contains((string) ($bar[0]['if'] ?? ''), '=== b.key'), '고른 박스에만');
+    // 0.8.0 step 2: every box shows the row (selecting changes only the border — UiConsistencyTest)
+    T::same(false, array_key_exists('if', $bar[0]), '모든 박스에 늘');
     $del = g7b_ts_node($bar[0], 'gbuilder-admin-box-delete-{{b.key}}');
     T::same('{{b.home !== true}}', $del[0]['if'] ?? null, '홈에는 삭제 없음');
     foreach (['gbuilder-admin-box-thumb-{{b.key}}', 'gbuilder-admin-box-links-{{b.key}}'] as $id) {
