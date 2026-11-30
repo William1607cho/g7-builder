@@ -49,7 +49,7 @@ trait AdminTemplateList
 
     /** Edit header status: the list row, or — no row (list failed) — the edit data */
     public const EDIT_STATUS = '(typeof '.self::CURRENT.".published === 'boolean' ? ".self::CURRENT
-        .' : {published: pageDraft?.data?.has_published === true, draft_pending: pageDraft?.data?.has_draft === true && pageDraft?.data?.same_as_published !== true})';
+        .' : {published: pageDraft?.data?.has_published === true, draft_pending: pageDraft?.data?.draft_pending === true})';
 
     private const C_BOX_GRID = 'gbuilder:grid gbuilder:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gbuilder:gap-4';
 

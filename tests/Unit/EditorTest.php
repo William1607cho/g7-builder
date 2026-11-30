@@ -157,7 +157,7 @@ function g7b_config(string $title): array
     ]];
 }
 
-T::case('이력 — 최근 10개만 남긴다(HistoryPolicy)', function (): void {
+T::case('이력 — 상한 개수만 남긴다(HistoryPolicy, 예: 상한 10)', function (): void {
     T::same([], HistoryPolicy::stale(range(1, 10), 10), '10개면 지울 것 없음');
     T::same([2, 1], HistoryPolicy::stale(range(1, 12), 10), '12개면 가장 오래된 2개');
     T::same([2, 1], HistoryPolicy::stale([5, 1, 12, 3, 4, 6, 7, 8, 9, 10, 11, 2], 10), '순서 무관 — 작은 id 2개(큰 순 출력)');

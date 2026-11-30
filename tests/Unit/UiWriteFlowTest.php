@@ -71,7 +71,7 @@ T::case('바로 저장 — 서버 검사 실패는 초안 저장과 같은 오�
 
 T::case('판 대조 — 초안 저장·발행이 화면이 받은 발행 판을 보냄, 발행 409 는 창을 두고 다시 받음', function (): void {
     $save = g7b_ts_node(g7b_ts_layout(), 'gbuilder-admin-save')[0]['actions'][0] ?? [];
-    T::same('{{pageDraft?.data?.published_revision ?? 0}}', $save['params']['body']['base_revision'] ?? null, '초안 저장 본문');
+    T::same('{{'.AdminLayoutGenerator::BASE_SHOWN.'}}', $save['params']['body']['base_revision'] ?? null, '초안 저장 본문(본 초안의 기댄 판, 없으면 발행 판, 모르면 null)');
     $pub = g7b_wf_confirm('gbuilder_publish_modal');
     T::same(['expected_revision' => '{{pageDraft?.data?.published_revision ?? 0}}'], $pub['params']['body'] ?? null, '발행 본문');
     $err = $pub['onError'][0]['actions'] ?? [];

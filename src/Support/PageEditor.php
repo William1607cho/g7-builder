@@ -90,6 +90,8 @@ final class PageEditor
             'base_revision' => $pair['draft']['revision'] ?? 0,
             'published_revision' => $pair['published']['revision'] ?? 0,
             'stale' => $stale,
+            // whatever the mode: a saved draft that differs from the published layout (edit header pill fallback)
+            'draft_pending' => $hasDraft && ! $this->status()->same($pageKey, $pair),
         ];
     }
 
@@ -152,7 +154,8 @@ final class PageEditor
             $narrowed = DisplayContext::contentWidthOnly($pageKey, $result->config);
 
             if (! self::sameConfig($narrowed, $result->config)) {
-                $this->store->replaceDraft($pageKey, $narrowed, SchemaMigrator::CURRENT, $userId);
+                // keep the copied revision as the base (not "published now" — a direct save may have landed since)
+                $this->store->saveDraft($pageKey, $narrowed, SchemaMigrator::CURRENT, $userId, $revision);
             }
         }
 

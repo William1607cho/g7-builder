@@ -884,10 +884,11 @@ final class AdminLayoutGenerator
             'params' => [
                 'method' => 'PUT',
                 'body' => [
-                'config' => ['_meta' => ['version' => 1], 'sections' => '{{'.self::S.'}}'],
-                // the published revision this editor showed — the base of a first draft
-                'base_revision' => '{{pageDraft?.data?.published_revision ?? 0}}',
-            ],
+                    'config' => ['_meta' => ['version' => 1], 'sections' => '{{'.self::S.'}}'],
+                    // the revision this editor's layout is based on: the shown draft's base, else the published
+                    // revision; unknown (no edit data) → null, the server keeps its old rule
+                    'base_revision' => '{{'.self::BASE_SHOWN.'}}',
+                ],
             ],
             'onSuccess' => [[
                 'handler' => 'sequence',

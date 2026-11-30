@@ -28,6 +28,9 @@ trait AdminEditMode
     /** Address tab value of the open tab, from the checked computed value */
     public const TAB_VALUE = "{{(_computed?.gbTab ?? -1) === -1 ? 'layout' : String((_computed?.gbTab ?? -1) + 1)}}";
 
+    /** Draft save: the revision the edited layout is based on (draft shown → its base; else published; unknown → null) */
+    public const BASE_SHOWN = '(pageDraft?.data ? (pageDraft.data.has_draft === true ? (pageDraft.data.base_revision ?? 0) : (pageDraft.data.published_revision ?? 0)) : null)';
+
     /** Where a preset / restore dialog was opened: 'list', or the edit mode ('direct' | 'draft') — remembered at the click */
     public const WHERE = '{{'.self::EDITING.' ? '.self::MODE." : 'list'}}";
 

@@ -11,7 +11,7 @@ use App\Extension\Helpers\ExtensionMenuSyncHelper;
  *
  * 홈 화면 본문을 섹션·열·블록 구성(JSON)으로 그린다. 구성은 자체 테이블 `builder_pages`
  * (페이지 키 + 상태 초안·게시 한 줄씩)에 두고, 게시할 때 이전 게시본을 `builder_page_history`
- * 에 남긴다(페이지마다 최근 10개).
+ * 에 남긴다(페이지마다 종류 합 최근 5개).
  *
  * - 사람 화면: overlay(`resources/extensions/home.json`)가 `main_content` 앞쪽에 주입하고,
  *   데이터 소스가 공개 GET API(`/api/plugins/g7-builder/pages/home`)를 한 번 부른다.
