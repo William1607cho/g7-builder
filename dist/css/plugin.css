@@ -318,6 +318,9 @@
   .gbuilder\:min-w-0 {
     min-width: calc(var(--gbuilder-spacing) * 0);
   }
+  .gbuilder\:min-w-48 {
+    min-width: calc(var(--gbuilder-spacing) * 48);
+  }
   .gbuilder\:flex-1 {
     flex: 1;
   }

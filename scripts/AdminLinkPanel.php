@@ -120,7 +120,7 @@ trait AdminLinkPanel
                     'type' => 'basic',
                     'name' => 'Select',
                     'props' => [
-                        'className' => self::C_INPUT.' gbuilder:max-w-md',
+                        'className' => str_replace('gbuilder:w-full', 'gbuilder:w-auto gbuilder:min-w-48 gbuilder:max-w-md', self::C_INPUT),
                         'value' => "{{_local.gbLinkPage ?? ''}}",
                         'options' => "{{[{value: '', label: '―'}, ...{$pick}.map((p) => ({value: String(p.id), label: p.title + ' (/page/' + p.slug + ')'}))]}}",
                         'aria-label' => self::LANG.'links.pick',
@@ -133,7 +133,8 @@ trait AdminLinkPanel
                     'type' => 'basic',
                     'name' => 'Select',
                     'props' => [
-                        'className' => self::C_INPUT.' gbuilder:w-auto',
+                        // the input class is full width; the place picker keeps its own width on the same line
+                        'className' => str_replace('gbuilder:w-full', 'gbuilder:w-auto', self::C_INPUT),
                         'value' => "{{_local.gbLinkWhere === 'start' ? 'start' : 'end'}}",
                         'options' => [['value' => 'end', 'label' => self::LANG.'links.where_end'], ['value' => 'start', 'label' => self::LANG.'links.where_start']],
                         'aria-label' => self::LANG.'links.where',
