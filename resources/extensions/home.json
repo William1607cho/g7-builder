@@ -935,7 +935,10 @@
                                                             "if": "{{blk.type === 'image' && blk.has_image === true}}",
                                                             "props": {
                                                                 "className": "{{blk.figure_class}}",
-                                                                "data-testid": "gbuilder-image"
+                                                                "data-testid": "gbuilder-image",
+                                                                "style": {
+                                                                    "--gbuilder-ov": "{{blk.ov ?? ''}}"
+                                                                }
                                                             },
                                                             "children": [
                                                                 {
@@ -975,11 +978,49 @@
                                                                 {
                                                                     "type": "basic",
                                                                     "name": "P",
+                                                                    "if": "{{blk.has_caption_title === true}}",
+                                                                    "props": {
+                                                                        "className": "{{blk.caption_title_class}}"
+                                                                    },
+                                                                    "text": "{{blk.caption_title}}"
+                                                                },
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "P",
                                                                     "if": "{{blk.has_caption === true}}",
                                                                     "props": {
                                                                         "className": "{{blk.caption_class}}"
                                                                     },
                                                                     "text": "{{blk.caption}}"
+                                                                },
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "Div",
+                                                                    "if": "{{blk.overlay === true}}",
+                                                                    "props": {
+                                                                        "className": "{{blk.overlay_box_class}}",
+                                                                        "data-testid": "gbuilder-image-overlay"
+                                                                    },
+                                                                    "children": [
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "P",
+                                                                            "if": "{{blk.has_ov_title === true}}",
+                                                                            "props": {
+                                                                                "className": "{{blk.ov_title_class}}"
+                                                                            },
+                                                                            "text": "{{blk.ov_title}}"
+                                                                        },
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "P",
+                                                                            "if": "{{blk.has_ov_body === true}}",
+                                                                            "props": {
+                                                                                "className": "{{blk.ov_body_class}}"
+                                                                            },
+                                                                            "text": "{{blk.ov_body}}"
+                                                                        }
+                                                                    ]
                                                                 }
                                                             ]
                                                         },

@@ -2288,7 +2288,7 @@
                  "handler": "setState",
                  "params": {
                   "target": "$parent._local",
-                  "sections": "{{($parent._local?.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_global.gbAddCol?.s ?? -1) ? {...x, columns: x.columns.map((c, k) => k === (_global.gbAddCol?.c ?? -1) ? {...c, blocks: [...(c.blocks ?? []), {id: 'b' + Date.now(), type: 'image', props: {src: \"\", alt: \"\", decorative: false, caption: \"\", href: \"\", fit: \"contain\", radius: \"md\", align: \"center\", max_width: \"full\"}}]} : c)} : x)}}",
+                  "sections": "{{($parent._local?.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_global.gbAddCol?.s ?? -1) ? {...x, columns: x.columns.map((c, k) => k === (_global.gbAddCol?.c ?? -1) ? {...c, blocks: [...(c.blocks ?? []), {id: 'b' + Date.now(), type: 'image', props: {src: \"\", alt: \"\", decorative: false, caption_pos: \"below\", caption_title: \"\", caption: \"\", caption_v: \"bottom\", overlay: \"60\", href: \"\", fit: \"contain\", radius: \"md\", align: \"center\", max_width: \"full\"}}]} : c)} : x)}}",
                   "dirty": true
                  }
                 },
@@ -10642,6 +10642,102 @@
                  "props": {
                   "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
                  },
+                 "text": "$t:g7-builder.admin.field.image.caption_pos"
+                },
+                {
+                 "type": "basic",
+                 "name": "Select",
+                 "props": {
+                  "className": "gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100",
+                  "value": "{{blk.props?.caption_pos ?? 'below'}}",
+                  "options": [
+                   {
+                    "value": "below",
+                    "label": "$t:g7-builder.admin.option.image.caption_pos.below"
+                   },
+                   {
+                    "value": "overlay",
+                    "label": "$t:g7-builder.admin.option.image.caption_pos.overlay"
+                   }
+                  ],
+                  "data-testid": "gbuilder-admin-f-image-caption_pos"
+                 },
+                 "actions": [
+                  {
+                   "type": "change",
+                   "handler": "setState",
+                   "params": {
+                    "target": "local",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, caption_pos: $event.target.value}}) : b)}) : c)}) : x)}}",
+                    "dirty": true
+                   }
+                  }
+                 ]
+                }
+               ],
+               "if": "{{blk.type === 'image'}}"
+              },
+              {
+               "type": "basic",
+               "name": "Div",
+               "props": {
+                "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-1"
+               },
+               "children": [
+                {
+                 "type": "basic",
+                 "name": "Label",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
+                 },
+                 "text": "$t:g7-builder.admin.field.image.caption_title"
+                },
+                {
+                 "type": "basic",
+                 "name": "Input",
+                 "props": {
+                  "className": "gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100",
+                  "type": "text",
+                  "maxLength": 60,
+                  "value": "{{blk.props?.caption_title ?? ''}}",
+                  "data-testid": "gbuilder-admin-f-image-caption_title"
+                 },
+                 "actions": [
+                  {
+                   "type": "change",
+                   "handler": "setState",
+                   "params": {
+                    "target": "local",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, caption_title: $event.target.value}}) : b)}) : c)}) : x)}}",
+                    "dirty": true
+                   }
+                  }
+                 ]
+                },
+                {
+                 "type": "basic",
+                 "name": "P",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400"
+                 },
+                 "text": "$t:g7-builder.admin.text_hint"
+                }
+               ],
+               "if": "{{blk.type === 'image'}}"
+              },
+              {
+               "type": "basic",
+               "name": "Div",
+               "props": {
+                "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-1"
+               },
+               "children": [
+                {
+                 "type": "basic",
+                 "name": "Label",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
+                 },
                  "text": "$t:g7-builder.admin.field.image.caption"
                 },
                 {
@@ -10676,6 +10772,126 @@
                 }
                ],
                "if": "{{blk.type === 'image'}}"
+              },
+              {
+               "type": "basic",
+               "name": "Div",
+               "props": {
+                "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-1"
+               },
+               "children": [
+                {
+                 "type": "basic",
+                 "name": "Label",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
+                 },
+                 "text": "$t:g7-builder.admin.field.image.caption_v"
+                },
+                {
+                 "type": "basic",
+                 "name": "Select",
+                 "props": {
+                  "className": "gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100",
+                  "value": "{{blk.props?.caption_v ?? 'bottom'}}",
+                  "options": [
+                   {
+                    "value": "top",
+                    "label": "$t:g7-builder.admin.option.image.caption_v.top"
+                   },
+                   {
+                    "value": "middle",
+                    "label": "$t:g7-builder.admin.option.image.caption_v.middle"
+                   },
+                   {
+                    "value": "bottom",
+                    "label": "$t:g7-builder.admin.option.image.caption_v.bottom"
+                   }
+                  ],
+                  "data-testid": "gbuilder-admin-f-image-caption_v"
+                 },
+                 "actions": [
+                  {
+                   "type": "change",
+                   "handler": "setState",
+                   "params": {
+                    "target": "local",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, caption_v: $event.target.value}}) : b)}) : c)}) : x)}}",
+                    "dirty": true
+                   }
+                  }
+                 ]
+                }
+               ],
+               "if": "{{blk.type === 'image' && (blk.props?.caption_pos ?? 'below') === 'overlay'}}"
+              },
+              {
+               "type": "basic",
+               "name": "Div",
+               "props": {
+                "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-1"
+               },
+               "children": [
+                {
+                 "type": "basic",
+                 "name": "Label",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
+                 },
+                 "text": "$t:g7-builder.admin.field.image.overlay"
+                },
+                {
+                 "type": "basic",
+                 "name": "Select",
+                 "props": {
+                  "className": "gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100",
+                  "value": "{{blk.props?.overlay ?? '60'}}",
+                  "options": [
+                   {
+                    "value": "55",
+                    "label": "$t:g7-builder.admin.option.image.overlay.55"
+                   },
+                   {
+                    "value": "60",
+                    "label": "$t:g7-builder.admin.option.image.overlay.60"
+                   },
+                   {
+                    "value": "65",
+                    "label": "$t:g7-builder.admin.option.image.overlay.65"
+                   },
+                   {
+                    "value": "70",
+                    "label": "$t:g7-builder.admin.option.image.overlay.70"
+                   },
+                   {
+                    "value": "75",
+                    "label": "$t:g7-builder.admin.option.image.overlay.75"
+                   },
+                   {
+                    "value": "80",
+                    "label": "$t:g7-builder.admin.option.image.overlay.80"
+                   },
+                   {
+                    "value": "85",
+                    "label": "$t:g7-builder.admin.option.image.overlay.85"
+                   }
+                  ],
+                  "data-testid": "gbuilder-admin-f-image-overlay"
+                 },
+                 "actions": [
+                  {
+                   "type": "change",
+                   "handler": "setState",
+                   "params": {
+                    "target": "local",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, overlay: $event.target.value}}) : b)}) : c)}) : x)}}",
+                    "dirty": true
+                   }
+                  }
+                 ]
+                }
+               ],
+               "if": "{{blk.type === 'image' && (blk.props?.caption_pos ?? 'below') === 'overlay'}}"
               },
               {
                "type": "basic",

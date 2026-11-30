@@ -174,6 +174,10 @@ final class FieldSanitizer
         $out = [];
 
         foreach ($fields as $name => $field) {
+            // optional fields are not added when missing (stored blocks without them keep their exact form)
+            if (($field['optional'] ?? false) === true && ! array_key_exists($name, $values)) {
+                continue;
+            }
             $out[$name] = array_key_exists($name, $values)
                 ? self::sanitize($field, $values[$name])
                 : ($field['default'] ?? null);

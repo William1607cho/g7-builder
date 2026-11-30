@@ -85,6 +85,9 @@
   }
 }
 @layer utilities {
+  .gbuilder\:pointer-events-none {
+    pointer-events: none;
+  }
   .gbuilder\:absolute {
     position: absolute;
   }
@@ -682,6 +685,9 @@
   }
   .gbuilder\:bg-\[rgba\(0\,0\,0\,0\.85\)\] {
     background-color: rgba(0,0,0,0.85);
+  }
+  .gbuilder\:bg-\[rgba\(0\,0\,0\,var\(--gbuilder-ov\,0\)\)\] {
+    background-color: rgba(0,0,0,var(--gbuilder-ov,0));
   }
   .gbuilder\:bg-amber-50 {
     background-color: var(--gbuilder-color-amber-50);

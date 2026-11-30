@@ -217,7 +217,11 @@
                 "src": "Image address",
                 "alt": "Alt text (120 chars)",
                 "decorative": "Decorative (empty alt — kept when linked)",
-                "caption": "Caption (optional, 120 chars)",
+                "caption_pos": "Caption position",
+                "caption_title": "Caption title (optional, 60 chars — bold)",
+                "caption": "Caption text (optional, 120 chars)",
+                "caption_v": "Vertical position (over the image)",
+                "overlay": "Overlay strength (over the image)",
                 "href": "Link (optional)",
                 "fit": "Fit",
                 "radius": "Rounded corners",
@@ -324,6 +328,9 @@
             },
             "image": {
                 "fit": {"contain": "Original ratio", "cover": "Fill (16:9)"},
+                "caption_pos": {"below": "Below the image", "overlay": "Over the image (overlay)"},
+                "caption_v": {"top": "Top", "middle": "Middle", "bottom": "Bottom"},
+                "overlay": {"55": "55%", "60": "60% (default)", "65": "65%", "70": "70%", "75": "75%", "80": "80%", "85": "85%"},
                 "radius": {"none": "None", "sm": "Small", "md": "Medium", "lg": "Large", "full": "Round"},
                 "align": {"left": "Left", "center": "Center", "right": "Right"},
                 "max_width": {"sm": "Narrow", "md": "Medium", "lg": "Wide", "full": "Full"}

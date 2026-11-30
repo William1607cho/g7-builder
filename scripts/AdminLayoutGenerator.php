@@ -665,6 +665,12 @@ final class AdminLayoutGenerator
             foreach ($this->blocks->get($type)->fields() as $name => $field) {
                 $node = $this->field($type, $name, $field, "blk.props?.{$name}", fn (string $value): string => $this->mapBlock("{...b, props: {...b.props, {$name}: {$value}}}"), 7);
                 $node['if'] = "{{blk.type === '{$type}'}}";
+                if (is_array($field['show_when'] ?? null)) {
+                    // shown only while another field has a given value (e.g. overlay fields while the caption is over the image)
+                    [$on, $is] = $field['show_when'];
+                    $default = (string) ($this->blocks->get($type)->fields()[$on]['default'] ?? '');
+                    $node['if'] = "{{blk.type === '{$type}' && (blk.props?.{$on} ?? '{$default}') === '{$is}'}}";
+                }
                 $forms[] = $node;
 
                 if ($type === 'hero' && $name === 'heading') {
