@@ -48,14 +48,13 @@ T::case('0.8.0 용어 — 화면 문구(ko.json)에 묶음·게시(발행 뜻)·
     T::same('템플릿만 지움', $ko['admin']['modal']['delete_only'], '삭제 확인 단추 「템플릿만 지움」');
 });
 
-T::case('0.8.0 용어 — 서버 안내(messages.php)는 본문 자리 안내 한 줄 말고 0', function (): void {
+T::case('0.8.0 용어 — 서버 안내(messages.php) 0, 본문 자리 안내도 「템플릿」·「발행」', function (): void {
     $root = dirname(__DIR__, 2);
     $msg = require $root.'/lang/ko/messages.php';
-    $embed = $msg['embed_missing'];
-    unset($msg['embed_missing']);
-    T::same([0, 0, 0], g7b_terms_count(g7b_terms_values($msg)), 'messages.php(본문 자리 안내 제외)');
-    // the in-page notice travels inside gbuilder_embed, so its wording is left for a later release
-    T::same('빌더 묶음 「:name」이 없거나 게시되지 않았습니다.', $embed, '본문 자리 안내 그대로');
+    T::same([0, 0, 0], g7b_terms_count(g7b_terms_values($msg)), 'messages.php 전부(본문 자리 안내 포함)');
+    T::same('빌더 템플릿 「:name」이 없거나 발행되지 않았습니다.', $msg['embed_missing'], '본문 자리 안내(gbuilder_embed notice)');
+    $en = require $root.'/lang/en/messages.php';
+    T::same('The builder template ":name" does not exist or is not published.', $en['embed_missing'], '영어 본문 자리 안내');
 });
 
 T::case('0.8.0 용어 — 영어 화면 문구에 bundle 0', function (): void {

@@ -44,7 +44,7 @@ return [
     'bundle_write_failed' => 'Could not save. Try again in a moment.',
     // 0.8.0: home display name in the admin template list
     'home_label' => 'Home',
-    'embed_missing' => 'The builder bundle ":name" does not exist or is not published.',
+    'embed_missing' => 'The builder template ":name" does not exist or is not published.',
     // 1c blocks — default titles when the title is empty, empty-list text (same wording as g7-home-widgets 0.5.0)
     'blocks' => [
         'titles' => [
