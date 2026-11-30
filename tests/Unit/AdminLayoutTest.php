@@ -75,5 +75,6 @@ T::case('관리자 화면 생성기 — 칸 선언에서 입력 부품을 만든
     T::same(2, substr_count((string) $json, '"sortable":'), '끌어서 정렬 2곳(섹션·블록)');
     T::same(2 + $lists, substr_count((string) $json, '"text":"$t:g7-builder.admin.move_up"'), '위 버튼: 섹션·블록 + 반복 항목 칸마다(키보드 접근)');
     T::same(2 + $lists, substr_count((string) $json, '"text":"$t:g7-builder.admin.move_down"'), '아래 버튼: 섹션·블록 + 반복 항목 칸마다');
-    T::same(1, substr_count((string) $json, '"href":"/?draft=1"'), '미리보기 링크');
+    // 0.8.0: the home box in the list view and the edit view bottom bar (both home only)
+    T::same(2, substr_count((string) $json, '"href":"/?draft=1"'), '미리보기 링크');
 });

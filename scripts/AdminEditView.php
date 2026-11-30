@@ -1,0 +1,165 @@
+<?php
+
+declare(strict_types=1);
+
+namespace G7BuilderDev;
+
+/**
+ * 0.8.0 step 1: page header (both views), edit view header and the bottom button bar.
+ *
+ * - Header: title "빌더" with the "프리셋" toggle next to it — same place in list and edit views.
+ * - Edit header: template name, code / copy / rename (templates only), "목록으로", "초안을 템플릿으로 발행".
+ * - Bottom bar: sticky at the bottom of the admin scroll area — "미리보기" (home only, as before), "초안 저장",
+ *   "더보기" holding "초안 버리기" and "이력".
+ * Every edit-view node carries {@see AdminTemplateList::EDITING} itself (no extra wrapper: the form depth limit).
+ */
+trait AdminEditView
+{
+    /** Bottom bar: sticky inside the scroll area, background and top border, dark variant */
+    private const C_BOTTOM_BAR = 'gbuilder:sticky gbuilder:bottom-0 gbuilder:z-10 gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2 gbuilder:border-t gbuilder:border-gray-200 gbuilder:bg-white gbuilder:py-3 gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800';
+
+    private const C_H1 = 'gbuilder:text-2xl gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100';
+
+    private const C_H1_M = 'gbuilder:text-xl gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100';
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function header(): array
+    {
+        return $this->div('gbuilder:flex gbuilder:flex-col gbuilder:gap-1', [
+            $this->div(self::C_INLINE, [
+                [
+                    'type' => 'basic',
+                    'name' => 'H1',
+                    'props' => ['className' => self::C_H1],
+                    'responsive' => ['0-639' => ['props' => ['className' => self::C_H1_M]]],
+                    'text' => self::LANG.'title',
+                ],
+                [
+                    'type' => 'basic',
+                    'name' => 'Button',
+                    'props' => ['type' => 'button', 'className' => self::C_BTN, 'aria-expanded' => '{{_local.showPresets === true}}', 'data-testid' => 'gbuilder-admin-presets-toggle'],
+                    'actions' => [['type' => 'click', 'handler' => 'setState', 'params' => ['target' => 'local', 'showPresets' => '{{_local.showPresets !== true}}']]],
+                    'text' => self::LANG.'presets',
+                ],
+            ]),
+            $this->text('P', self::C_MUTED, self::LANG.'description'),
+        ], ['data-testid' => 'gbuilder-admin-header']);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function editHeader(): array
+    {
+        $template = '{{'.self::KEY.' !== \'home\'}}';
+        $current = self::LIST.'.find((x) => x.key === '.self::KEY.')';
+
+        return $this->div('gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:justify-between gbuilder:gap-3', [
+            $this->div(self::C_INLINE, [
+                $this->text('H2', self::C_H2, '{{'.self::NAME.'}}'),
+                $this->text('Span', self::C_MUTED, "{{{$current}?.code ?? ''}}", $template),
+                [
+                    'type' => 'basic',
+                    'name' => 'Button',
+                    'if' => $template,
+                    'props' => ['type' => 'button', 'className' => self::C_BTN_SMALL, 'data-testid' => 'gbuilder-admin-copy'],
+                    'actions' => [[
+                        'type' => 'click',
+                        'handler' => 'g7-builder.copyCode',
+                        'params' => ['text' => "{{{$current}?.code ?? ''}}"],
+                        'onSuccess' => [['handler' => 'toast', 'params' => ['type' => 'success', 'message' => self::LANG.'messages.code_copied']]],
+                        'onError' => [['handler' => 'toast', 'params' => ['type' => 'error', 'message' => self::LANG.'messages.code_copy_failed']]],
+                    ]],
+                    'text' => self::LANG.'bundles.copy',
+                ],
+                [
+                    'type' => 'basic',
+                    'name' => 'Button',
+                    'if' => $template,
+                    'props' => ['type' => 'button', 'className' => self::C_BTN_SMALL, 'data-testid' => 'gbuilder-admin-rename'],
+                    'actions' => [['type' => 'click', 'handler' => 'setState', 'params' => ['target' => 'local', 'renameKey' => "{{{$current}?.key ?? ''}}", 'renameLabel' => "{{{$current}?.label ?? ''}}"]]],
+                    'text' => self::LANG.'bundles.rename',
+                ],
+            ]),
+            $this->div(self::C_BAR, [
+                $this->button(self::C_BTN, self::LANG.'back_to_list', [[
+                    'type' => 'click',
+                    'handler' => 'sequence',
+                    'actions' => [
+                        ['handler' => 'setState', 'params' => ['target' => 'local', 'showMore' => false]],
+                        $this->go(['template' => '{{'.self::KEY.'}}'], 'bundles'),
+                    ],
+                ]], [
+                    'data-testid' => 'gbuilder-admin-back',
+                    // unsaved changes stay on this screen (save or discard first)
+                    'disabled' => '{{_local.dirty === true}}',
+                ]),
+                $this->button(self::C_BTN_PRIMARY, self::LANG.'publish_template', [['type' => 'click', 'handler' => 'openModal', 'target' => 'gbuilder_publish_modal']], [
+                    'data-testid' => 'gbuilder-admin-publish',
+                    'disabled' => '{{_local.dirty === true}}',
+                ]),
+            ]),
+        ], ['data-testid' => 'gbuilder-admin-edit-header'], '{{'.self::EDITING.'}}');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function bottomBar(): array
+    {
+        return $this->div(self::C_BOTTOM_BAR, [
+            [
+                'type' => 'basic',
+                'name' => 'A',
+                // 초안 미리보기는 홈만(템플릿은 공개 경로에서 발행본만 나온다)
+                'if' => '{{'.self::KEY." === 'home'}}",
+                'props' => ['className' => self::C_BTN, 'href' => '/?draft=1', 'target' => '_blank', 'rel' => 'noopener noreferrer', 'data-testid' => 'gbuilder-admin-preview'],
+                'text' => self::LANG.'preview',
+            ],
+            $this->button(self::C_BTN_PRIMARY, self::LANG.'save', [$this->saveAction()], ['data-testid' => 'gbuilder-admin-save']),
+            $this->button(self::C_BTN, self::LANG.'more', [['type' => 'click', 'handler' => 'setState', 'params' => ['target' => 'local', 'showMore' => '{{_local.showMore !== true}}']]], [
+                'data-testid' => 'gbuilder-admin-more',
+                'aria-expanded' => '{{_local.showMore === true}}',
+            ]),
+            $this->div(self::C_INLINE, [
+                $this->button(self::C_BTN_DANGER, self::LANG.'discard', [['type' => 'click', 'handler' => 'openModal', 'target' => 'gbuilder_discard_modal']], [
+                    'data-testid' => 'gbuilder-admin-discard',
+                    'disabled' => "{{pageDraft?.data?.source !== 'draft'}}",
+                ]),
+                [
+                    'type' => 'basic',
+                    'name' => 'Button',
+                    'props' => ['type' => 'button', 'className' => self::C_BTN, 'aria-expanded' => '{{_local.showHistory === true}}', 'data-testid' => 'gbuilder-admin-history-toggle'],
+                    'actions' => [['type' => 'click', 'handler' => 'setState', 'params' => ['target' => 'local', 'showHistory' => '{{_local.showHistory !== true}}']]],
+                    'children' => [
+                        $this->text('Span', '', self::LANG.'history', '{{_local.showHistory !== true}}'),
+                        $this->text('Span', '', self::LANG.'history_hide', '{{_local.showHistory === true}}'),
+                    ],
+                ],
+            ], ['data-testid' => 'gbuilder-admin-more-menu'], '{{_local.showMore === true}}'),
+        ], ['data-testid' => 'gbuilder-admin-bottom-bar'], '{{'.self::EDITING.'}}');
+    }
+
+    /**
+     * Adds the edit-view condition to a node built elsewhere (keeps its own condition).
+     *
+     * @param  array<string, mixed>  $node
+     * @return array<string, mixed>
+     */
+    private function inEdit(array $node): array
+    {
+        $own = $node['if'] ?? null;
+        $cond = self::EDITING;
+
+        if (is_string($own) && str_starts_with($own, '{{') && str_ends_with($own, '}}')) {
+            $cond .= ' && ('.substr($own, 2, -2).')';
+        }
+
+        // re-insert "if" first so the node reads the same way as the other generated nodes
+        unset($node['if']);
+
+        return ['type' => $node['type'], 'name' => $node['name'], 'if' => '{{'.$cond.'}}'] + $node;
+    }
+}

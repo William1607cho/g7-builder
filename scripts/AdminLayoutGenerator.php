@@ -27,15 +27,17 @@ final class AdminLayoutGenerator
 {
     use AdminBundlePanel;
     use AdminBundleRename;
+    use AdminEditView;
     use AdminFieldKinds;
     use AdminRepeatKinds;
+    use AdminTemplateList;
 
     public const LAYOUT_NAME = 'builder_page';
 
     public const LANG = '$t:g7-builder.admin.';
 
-    /** 2a: 편집 대상 페이지 키 — 서버 묶음 목록에서 고른 값(없으면 홈, {@see AdminBundlePanel}) */
-    public const PAGE = "{{_global.gbuilderPage ?? 'home'}}";
+    /** 0.8.0: page key from the address, shape-checked ({@see AdminTemplateList::KEY}) — home when absent or malformed */
+    public const PAGE = '{{'.self::KEY.'}}';
 
     public const API = '/api/plugins/g7-builder/admin/pages/'.self::PAGE;
 
@@ -44,7 +46,7 @@ final class AdminLayoutGenerator
 
     /** 이 화면이 쓰는 부품(관리자 템플릿 sirsoft-admin_basic + 빌더 확장 컴포넌트 아이콘 미리보기) */
     public const ALLOWED_COMPONENTS = [
-        'basic' => ['Div', 'Span', 'P', 'H2', 'H3', 'H4', 'Button', 'A', 'Input', 'Textarea', 'Select', 'Label', 'Img'],
+        'basic' => ['Div', 'Span', 'P', 'H1', 'H2', 'H3', 'H4', 'Button', 'A', 'Input', 'Textarea', 'Select', 'Label', 'Img'],
         'composite' => ['Toggle', 'Modal', 'g7-builder.Icon'],
     ];
 
@@ -56,7 +58,7 @@ final class AdminLayoutGenerator
     private const C_ICON_PREVIEW = 'gbuilder:size-5 gbuilder:shrink-0 gbuilder:text-gray-700 gbuilder:dark:text-gray-200';
 
     /** 이 화면이 쓰는 엔진 핸들러(코어 기본 핸들러만 — 확장 핸들러는 0) */
-    public const ALLOWED_HANDLERS = ['setState', 'apiCall', 'openModal', 'closeModal', 'refetchDataSource', 'toast', 'sequence', 'showErrorPage', 'g7-builder.copyCode'];
+    public const ALLOWED_HANDLERS = ['setState', 'apiCall', 'openModal', 'closeModal', 'refetchDataSource', 'toast', 'sequence', 'showErrorPage', 'navigate', 'g7-builder.copyCode'];
 
     private const S = '(_local.sections ?? pageDraft?.data?.config?.sections ?? [])';
 
@@ -177,10 +179,12 @@ final class AdminLayoutGenerator
                 // 1d-2: 프리셋 칸(펼침·카드 목록 — 이름·설명·썸네일만)
                 'showPresets' => false,
                 'gbPresets' => $this->presets,
-                // 2a: 묶음 칸(펼침·만들기 입력)
-                'showBundles' => false,
+                // 0.8.0: template list (create form, missing-address notice) and the edit view "more" menu
+                'showCreate' => false,
                 'newBundleName' => '',
                 'newBundleLabel' => '',
+                'gbMissing' => false,
+                'showMore' => false,
             ],
             'transition_overlay' => ['wait_for' => ['pageDraft']],
             'data_sources' => [
@@ -193,7 +197,11 @@ final class AdminLayoutGenerator
                     'auto_fetch' => true,
                     'auth_required' => true,
                     'loading_strategy' => 'progressive',
-                    'errorHandling' => ['403' => ['handler' => 'showErrorPage', 'params' => ['target' => 'content']]],
+                    'errorHandling' => [
+                        '403' => ['handler' => 'showErrorPage', 'params' => ['target' => 'content']],
+                        // 0.8.0: a well-formed address key that the server does not know — the list view sends it home
+                        '404' => ['handler' => 'setState', 'params' => ['target' => 'local', 'gbMissing' => true]],
+                    ],
                     'fallback' => ['data' => ['source' => 'empty', 'config' => ['_meta' => ['version' => 1], 'sections' => []], 'revision' => 0]],
                 ],
                 [
@@ -221,16 +229,17 @@ final class AdminLayoutGenerator
                 $this->bundleDataSource(),
             ],
             'modals' => [
-                // Publish dialog names the page being published (home or bundle) and refetches the bundle list on success
+                // 0.8.0: the publish dialog names the template ("‘<name>’ 템플릿을 발행합니다…") and refetches the list (status)
                 $this->confirmModal('gbuilder_publish_modal', 'publish', 'POST', self::API.'/publish', 'published', self::C_BTN_PRIMARY, ['sections' => null],
-                    null, $this->bundleEditing('gbuilder_publish_modal-target'), ['bundles']),
+                    null, null, ['bundles'], 'publish_named|name={{'.self::NAME.'}}'),
                 $this->confirmModal('gbuilder_discard_modal', 'discard', 'DELETE', self::API.'/draft', 'discarded', self::C_BTN_DANGER, ['sections' => null, 'dirty' => false, 'saveErrors' => null, 'sel' => 0]),
                 $this->confirmModal('gbuilder_restore_modal', 'restore', 'POST', self::API.'/history/{{_global.gbuilderRestore?.id}}/restore', 'restored', self::C_BTN_PRIMARY, ['sections' => null, 'dirty' => false, 'saveErrors' => null, 'sel' => 0]),
                 // 1d-2: 프리셋 「초안에 적용」 — 엔진 모달로 한 번 확인(브라우저 confirm 아님)
+                // 0.8.0: target = selected template (list) or the one being edited; the dialog names both
                 $this->confirmModal('gbuilder_preset_modal', 'preset', 'POST', self::API.'/preset', 'preset_applied', self::C_BTN_PRIMARY,
                     ['sections' => null, 'dirty' => false, 'saveErrors' => null, 'saveNotes' => [], 'sel' => 0, 'showHistory' => true],
                     ['preset' => '{{_global.gbuilderPreset?.id ?? \'\'}}'],
-                    $this->text('P', 'gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100', '{{_global.gbuilderPreset?.name ?? \'\'}}')),
+                    null, ['bundles'], 'preset_named|template={{'.self::NAME.'}}|preset={{_global.gbuilderPreset?.name ?? \'\'}}'),
                 $this->bundleDeleteModal(),
             ],
             'slots' => [
@@ -246,80 +255,27 @@ final class AdminLayoutGenerator
      */
     private function page(): array
     {
+        // 0.8.0: header and presets in both views; list view; edit view nodes each carry the edit condition (depth limit)
         return $this->div(self::C_PAGE, [
-            $this->toolbar(),
-            $this->bundleEditing(),
-            $this->status(),
-            $this->errors(),
-            $this->saveNotes(),
-            $this->bundlePanel(),
+            $this->header(),
             $this->presetPanel(),
-            $this->historyPanel(),
-            [
+            $this->missingRedirect(),
+            $this->listView(),
+            $this->editHeader(),
+            $this->inEdit($this->status()),
+            $this->inEdit($this->errors()),
+            $this->inEdit($this->saveNotes()),
+            $this->inEdit($this->bundleRenameForm()),
+            $this->inEdit($this->historyPanel()),
+            $this->inEdit([
                 'type' => 'basic',
                 'name' => 'Div',
                 'props' => ['className' => self::C_MAIN, 'data-testid' => 'gbuilder-admin-main'],
                 'responsive' => ['mobile' => ['props' => ['className' => self::C_MAIN_M]]],
                 'children' => [$this->sectionList(), $this->sectionEditor()],
-            ],
-        ], ['data-testid' => 'gbuilder-admin']);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function toolbar(): array
-    {
-        return $this->div('gbuilder:flex gbuilder:flex-col gbuilder:gap-3', [
-            $this->text('H2', self::C_H2, self::LANG.'title'),
-            $this->text('P', self::C_MUTED, self::LANG.'description'),
-            $this->div(self::C_BAR, [
-                $this->button(self::C_BTN_PRIMARY, self::LANG.'save', [$this->saveAction()], ['data-testid' => 'gbuilder-admin-save']),
-                $this->button(self::C_BTN, self::LANG.'publish', [['type' => 'click', 'handler' => 'openModal', 'target' => 'gbuilder_publish_modal']], [
-                    'data-testid' => 'gbuilder-admin-publish',
-                    'disabled' => '{{_local.dirty === true}}',
-                ]),
-                $this->button(self::C_BTN_DANGER, self::LANG.'discard', [['type' => 'click', 'handler' => 'openModal', 'target' => 'gbuilder_discard_modal']], [
-                    'data-testid' => 'gbuilder-admin-discard',
-                    'disabled' => "{{pageDraft?.data?.source !== 'draft'}}",
-                ]),
-                [
-                    'type' => 'basic',
-                    'name' => 'A',
-                    // 2a: 초안 미리보기는 홈만(묶음은 공개 경로에서 게시본만 나온다)
-                    'if' => "{{(_global.gbuilderPage ?? 'home') === 'home'}}",
-                    'props' => [
-                        'className' => self::C_BTN,
-                        'href' => '/?draft=1',
-                        'target' => '_blank',
-                        'rel' => 'noopener noreferrer',
-                        'data-testid' => 'gbuilder-admin-preview',
-                    ],
-                    'text' => self::LANG.'preview',
-                ],
-                $this->bundleToggle(),
-                [
-                    'type' => 'basic',
-                    'name' => 'Button',
-                    'props' => ['type' => 'button', 'className' => self::C_BTN, 'data-testid' => 'gbuilder-admin-presets-toggle'],
-                    'actions' => [['type' => 'click', 'handler' => 'setState', 'params' => ['target' => 'local', 'showPresets' => '{{_local.showPresets !== true}}']]],
-                    'children' => [
-                        $this->text('Span', '', self::LANG.'presets', '{{_local.showPresets !== true}}'),
-                        $this->text('Span', '', self::LANG.'presets_hide', '{{_local.showPresets === true}}'),
-                    ],
-                ],
-                [
-                    'type' => 'basic',
-                    'name' => 'Button',
-                    'props' => ['type' => 'button', 'className' => self::C_BTN, 'data-testid' => 'gbuilder-admin-history-toggle'],
-                    'actions' => [['type' => 'click', 'handler' => 'setState', 'params' => ['target' => 'local', 'showHistory' => '{{_local.showHistory !== true}}']]],
-                    'children' => [
-                        $this->text('Span', '', self::LANG.'history', '{{_local.showHistory !== true}}'),
-                        $this->text('Span', '', self::LANG.'history_hide', '{{_local.showHistory === true}}'),
-                    ],
-                ],
             ]),
-        ]);
+            $this->bottomBar(),
+        ], ['data-testid' => 'gbuilder-admin']);
     }
 
     /**
@@ -460,7 +416,7 @@ final class AdminLayoutGenerator
                         ['handler' => 'setState', 'params' => ['target' => 'global', 'gbuilderPreset' => ['id' => '{{pc.id}}', 'name' => '{{pc.name}}']]],
                         ['handler' => 'openModal', 'target' => 'gbuilder_preset_modal'],
                     ],
-                ]], ['data-testid' => 'gbuilder-admin-preset-apply-{{pc.id}}', 'disabled' => '{{_local.dirty === true}}']),
+                ]], ['data-testid' => 'gbuilder-admin-preset-apply-{{pc.id}}', 'disabled' => '{{_local.dirty === true || !'.self::KNOWN.'}}']),
             ]),
         ]);
         $card['iteration'] = ['source' => '{{_local.gbPresets ?? []}}', 'item_var' => 'pc'];
@@ -926,9 +882,10 @@ final class AdminLayoutGenerator
      * @param  array<string, mixed>|null  $body  요청 본문(1d-2 프리셋 적용 — `preset`)
      * @param  array<string, mixed>|null  $extra  확인 문구 위에 둘 노드(1d-2 — 고른 프리셋 이름)
      * @param  list<string>  $refetch  Extra data sources to refetch on success, after draft and history (publish: bundle list)
+     * @param  string|null  $confirmText  Translation key (with `|param={{…}}`) under `modal.` replacing `{$key}_confirm` (0.8.0: names the template)
      * @return array<string, mixed>
      */
-    private function confirmModal(string $id, string $key, string $method, string $target, string $message, string $confirmClass, array $parentState, ?array $body = null, ?array $extra = null, array $refetch = []): array
+    private function confirmModal(string $id, string $key, string $method, string $target, string $message, string $confirmClass, array $parentState, ?array $body = null, ?array $extra = null, array $refetch = [], ?string $confirmText = null): array
     {
         $onSuccess = [
             ['handler' => 'setState', 'params' => ['target' => '$parent._local'] + $parentState],
@@ -950,7 +907,7 @@ final class AdminLayoutGenerator
             'children' => [
                 $this->div('gbuilder:flex gbuilder:flex-col gbuilder:gap-4', [
                     ...($extra !== null ? [$extra] : []),
-                    $this->text('P', 'gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:text-gray-100', self::LANG."modal.{$key}_confirm"),
+                    $this->text('P', 'gbuilder:text-sm gbuilder:text-gray-800 gbuilder:dark:text-gray-100', self::LANG.'modal.'.($confirmText ?? "{$key}_confirm")),
                     $this->div('gbuilder:flex gbuilder:justify-end gbuilder:gap-2', [
                         $this->button(self::C_BTN, self::LANG.'modal.cancel', [['type' => 'click', 'handler' => 'closeModal', 'target' => $id]]),
                         $this->button($confirmClass, self::LANG.'modal.confirm', [[

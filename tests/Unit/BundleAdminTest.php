@@ -97,21 +97,24 @@ T::case('2a 5-4 라우트 — 묶음 API 가 관리자 권한 묶음 안, 바꾸
     T::same(0, substr_count($routes, 'BundleAdminController::class, \'') - 4, '묶음 API 4개뿐(다른 입구 없음)');
 });
 
-T::case('2a 5-4 관리자 화면 — 편집 대상은 서버 목록 키(_global), 주소창 값 안 씀, 코드 복사·지우기는 묶음만', function (): void {
+T::case('2a 5-4 → 0.8.0 관리자 화면 — 편집 대상은 모양 확인을 거친 주소 키, 코드 복사·지우기는 템플릿만', function (): void {
     $layout = (new AdminLayoutGenerator(BlockRegistry::defaults()))->build();
     $json = (string) json_encode($layout, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    T::same(0, substr_count($json, 'route?.') + substr_count($json, 'route.') + substr_count($json, 'query.'), '주소창 값(route·query) 0');
+    // the address is read only inside the checked expressions (key, edit flag, missing flag)
+    $rest = str_replace([AdminLayoutGenerator::MISSING, AdminLayoutGenerator::EDITING, AdminLayoutGenerator::KNOWN, AdminLayoutGenerator::KEY, AdminLayoutGenerator::SHAPE], '', $json);
+    T::same(0, substr_count($rest, 'route?.') + substr_count($rest, 'route.') + substr_count($rest, 'query.') + substr_count($rest, 'query?.'), '주소창 값은 확인 식 안에서만');
     T::same(0, substr_count($json, '/admin/pages/home'), '홈 고정 주소 0');
-    T::true(str_contains($json, "/api/plugins/g7-builder/admin/pages/{{_global.gbuilderPage ?? 'home'}}/draft"), '초안 주소 = 편집 대상 키(없으면 홈)');
-    T::same(['pageDraft', 'pageHistory', 'adminBoards', 'bundles'], array_column($layout['data_sources'], 'id'), '데이터 소스(묶음 목록 더함)');
-    T::same(1, substr_count($json, "\"gbuilderPage\":\"{{b.key}}\""), '편집 대상은 목록 줄의 key 로만 바꿈');
-    T::same(1, substr_count($json, '"handler":"g7-builder.copyCode","params":{"text":"{{b.code}}"}'), '코드 복사 — 서버가 준 코드');
-    // 2b(5-5): 표시 이름 바꾸기 단추가 더해져 3개
-    T::same(3, substr_count($json, '"if":"{{b.home !== true}}","props":{"type":"button"'), '코드 복사·표시 이름 바꾸기·지우기 단추는 홈 줄에 없음');
+    T::true(str_contains($json, '/api/plugins/g7-builder/admin/pages/{{'.AdminLayoutGenerator::KEY.'}}/draft'), '초안 주소 = 확인된 키(없거나 틀리면 홈)');
+    T::same(['pageDraft', 'pageHistory', 'adminBoards', 'bundles'], array_column($layout['data_sources'], 'id'), '데이터 소스(템플릿 목록 더함)');
+    T::same(2, substr_count($json, '"template":"{{b.key}}"'), '고르기·편집은 목록 줄의 key 로만 주소를 바꿈');
+    $current = '(bundles?.data ?? []).find((x) => x.key === '.AdminLayoutGenerator::KEY.')';
+    T::same(1, substr_count($json, '"handler":"g7-builder.copyCode","params":{"text":"{{'.$current."?.code ?? ''}}\"}"), '코드 복사 — 서버가 준 코드');
+    T::same(1, substr_count($json, '"if":"{{b.home !== true}}","props":{"type":"button"'), '지우기 단추는 홈 박스에 없음');
+    T::same(2, substr_count($json, '"if":"{{'.AdminLayoutGenerator::KEY." !== 'home'}}\",\"props\":{\"type\":\"button\""), '코드 복사·표시 이름 바꾸기는 홈 편집 화면에 없음');
     T::same(0, preg_match('/"html":"[^"]*label/', $json), '표시 이름을 HTML 칸으로 그리지 않음(글자 바인딩)');
     T::true(str_contains($json, '"text":"{{b.label}}"'), '표시 이름은 text 바인딩');
     T::true(str_contains($json, '"target":"/api/plugins/g7-builder/admin/bundles/{{_global.gbuilderDelete?.key ?? \'\'}}","params":{"method":"DELETE"}'), '지우기는 엔진 모달 확인 뒤 목록 키로');
-    T::true(str_contains($json, "\"if\":\"{{(_global.gbuilderPage ?? 'home') === 'home'}}\""), '초안 미리보기 링크는 홈만');
+    T::true(str_contains($json, '"if":"{{b.home === true}}"') && str_contains($json, '"if":"{{'.AdminLayoutGenerator::KEY." === 'home'}}\""), '초안 미리보기 링크는 홈만');
     T::same(0, substr_count($json, '스테이징'), '내부 문구 없음');
 });
 

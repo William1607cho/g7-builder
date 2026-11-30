@@ -88,15 +88,10 @@ function g7b_pub_problems(array $layout): array
             $problems[] = "{$id} not refetched";
         }
     }
+    // 0.8.0: the confirm sentence names the template ("‘<name>’ 템플릿을 발행합니다…"); the server list gives home its name
     $json = (string) json_encode($modal, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    if (substr_count($json, '"data-testid":"gbuilder_publish_modal-target"') !== 1) {
+    if (substr_count($json, '"text":"$t:g7-builder.admin.modal.publish_named|name={{'.AdminLayoutGenerator::NAME.'}}"') !== 1) {
         $problems[] = 'publish target not shown';
-    }
-    if (! str_contains($json, "(_global.gbuilderPage ?? 'home') === 'home'")) {
-        $problems[] = 'home label missing';
-    }
-    if (! str_contains($json, '{{_global.gbuilderPage}}')) {
-        $problems[] = 'bundle key missing';
     }
 
     return $problems;
@@ -106,18 +101,19 @@ T::case('admin publish — bundle list is refetched and the dialog names the tar
     T::same([], g7b_pub_problems(g7b_pub_layout()), 'no problems');
 });
 
-T::case('admin publish — the request still goes to the editing key (home when unset)', function (): void {
+T::case('admin publish — the request goes to the shape-checked address key (home when absent or malformed)', function (): void {
     $call = g7b_pub_call(g7b_pub_modal(g7b_pub_layout(), 'gbuilder_publish_modal') ?? []);
-    T::same("/api/plugins/g7-builder/admin/pages/{{_global.gbuilderPage ?? 'home'}}/publish", $call['target'] ?? null, 'publish URL unchanged');
+    T::same('/api/plugins/g7-builder/admin/pages/{{'.AdminLayoutGenerator::KEY.'}}/publish', $call['target'] ?? null, 'publish URL = checked key');
     T::same(['pageDraft', 'pageHistory', 'bundles'], g7b_pub_refetched($call), 'refetch order: draft, history, bundles');
 });
 
-T::case('admin publish — other confirm dialogs are unchanged', function (): void {
+T::case('admin publish — other confirm dialogs (preset also refreshes the list status)', function (): void {
     $layout = g7b_pub_layout();
-    foreach (['gbuilder_discard_modal', 'gbuilder_restore_modal', 'gbuilder_preset_modal'] as $id) {
+    $want = ['gbuilder_discard_modal' => ['pageDraft', 'pageHistory'], 'gbuilder_restore_modal' => ['pageDraft', 'pageHistory'], 'gbuilder_preset_modal' => ['pageDraft', 'pageHistory', 'bundles']];
+    foreach ($want as $id => $sources) {
         $m = g7b_pub_modal($layout, $id);
         T::true($m !== null, "{$id} exists");
-        T::same(['pageDraft', 'pageHistory'], g7b_pub_refetched(g7b_pub_call($m ?? [])), "{$id} refetches draft and history only");
+        T::same($sources, g7b_pub_refetched(g7b_pub_call($m ?? [])), "{$id} refetches");
         $json = (string) json_encode($m, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         T::same(0, substr_count($json, '-target"'), "{$id} has no target line");
     }
@@ -139,13 +135,13 @@ T::case('admin publish — mutation copies are caught', function (): void {
     $m1['modals'][$idx] = json_decode(str_replace('{"handler":"refetchDataSource","params":{"dataSourceId":"bundles"}}', '{"handler":"toast","params":{"type":"info","message":"x"}}', (string) $json), true);
     T::true(in_array('bundle list not refetched', g7b_pub_problems($m1), true), 'missing refetch caught');
 
-    // 2) drop the target line
+    // 2) unnamed confirm sentence
     $m2 = $base;
-    $m2['modals'][$idx] = json_decode(str_replace('gbuilder_publish_modal-target', 'gbuilder_publish_modal-other', (string) json_encode($m2['modals'][$idx])), true);
+    $m2['modals'][$idx] = json_decode(str_replace('modal.publish_named|', 'modal.publish_confirm|', (string) json_encode($m2['modals'][$idx], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)), true);
     T::true(in_array('publish target not shown', g7b_pub_problems($m2), true), 'missing target caught');
 
     // 3) publish always to home
     $m3 = $base;
-    $m3['modals'][$idx] = json_decode(str_replace("{{_global.gbuilderPage ?? 'home'}}/publish", 'home/publish', (string) json_encode($m3['modals'][$idx], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)), true);
+    $m3['modals'][$idx] = json_decode(str_replace('{{'.AdminLayoutGenerator::KEY.'}}/publish', 'home/publish', (string) json_encode($m3['modals'][$idx], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)), true);
     T::true(in_array('publish target changed', g7b_pub_problems($m3), true), 'fixed home target caught');
 });

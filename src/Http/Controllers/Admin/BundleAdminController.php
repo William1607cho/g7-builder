@@ -10,10 +10,12 @@ use Plugins\G7\Builder\Store\BundleStore;
 use Plugins\G7\Builder\Support\BundleDeleter;
 use Plugins\G7\Builder\Support\BundleLabel;
 use Plugins\G7\Builder\Support\HistoryPresenter;
+use Plugins\G7\Builder\Support\PageEditor;
 use Plugins\G7\Builder\Support\PageKeys;
 use Plugins\G7\Builder\Support\PreviewGate;
 use Plugins\G7\Builder\Support\RenameGuard;
 use Plugins\G7\Builder\Support\SafeLog;
+use Plugins\G7\Builder\Support\TemplateStatus;
 use Plugins\G7\Builder\View\PageCache;
 use Throwable;
 
@@ -36,11 +38,14 @@ class BundleAdminController extends AdminBaseController
         parent::__construct();
     }
 
-    public function index(HistoryPresenter $presenter): JsonResponse
+    public function index(HistoryPresenter $presenter, PageEditor $editor): JsonResponse
     {
         $out = [];
+        $homeLabel = (string) __('g7-builder::messages.home_label');
 
         foreach ($this->bundles->all() as $entry) {
+            // 0.8.0: status wording needs to know whether a saved draft differs from the published layout
+            $entry = TemplateStatus::decorate($entry, $editor->draft($entry['key']), $homeLabel);
             $out[] = ['code' => PageKeys::code($entry['key'])] + ['published_at' => $presenter->siteTime($entry['published_at'])] + $entry;
         }
 

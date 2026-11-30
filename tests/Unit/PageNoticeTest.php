@@ -1,5 +1,7 @@
 <?php
 
+require_once dirname(__DIR__, 2).'/scripts/admin-autoload.php';
+
 use Illuminate\Http\Request;
 use App\Seo\SeoRenderRequest;
 use Plugins\G7\Builder\Embed\PageEmbedder;
@@ -56,7 +58,8 @@ T::case('2b 5-5 관리자 화면 — 미리보기 안내·복원 안내, 표시 
     $json = (string) json_encode($layout, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     T::same(1, substr_count($json, 'g7-builder.admin.bundles.preview_note'), '미리보기 안내 1');
     T::same(1, substr_count($json, 'g7-builder.admin.bundles.restore_note'), '복원 안내 1(2a 그대로)');
-    T::same(1, substr_count($json, '"renameKey":"{{b.key}}"'), '바꿀 대상은 목록 줄의 key 로만');
+    // 0.8.0: the rename button sits in the edit header; the key is the server list row matching the checked address key
+    T::same(1, substr_count($json, '"renameKey":"{{(bundles?.data ?? []).find((x) => x.key === '.G7BuilderDev\AdminLayoutGenerator::KEY.")?.key ?? ''}}\""), '바꿀 대상은 서버 목록 줄의 key 로만');
     T::same(1, substr_count($json, '"target":"/api/plugins/g7-builder/admin/bundles/{{_local.renameKey ?? \'\'}}","params":{"method":"PATCH","body":{"label":"{{_local.renameLabel ?? \'\'}}"}}'), 'PATCH 주소·본문');
     $ko = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/resources/lang/ko.json'), true);
     $en = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/resources/lang/en.json'), true);
