@@ -154,9 +154,13 @@
      * 0.8.0 step 3: admin "show this" handler `g7-builder.reveal` — scrolls the element with `params.testid` into view
      * and, when `params.focus` is true, moves keyboard focus to it (a non-focusable card gets tabindex -1 first).
      * Only builder admin test ids are accepted. The element may appear a few frames later (state → render), so it waits
-     * up to ~30 frames; not found resolves false (nothing else happens). No network, no state writes.
+     * up to MAX_FRAMES frames; not found resolves false (nothing else happens). No network, no state writes.
+     * With focus it also waits until no dialog is open: the engine Modal gives focus back to its opener when it
+     * unmounts, which would undo a focus set while the dialog is still closing.
      */
     var REVEAL_RULE = /^gbuilder-admin-[a-z0-9-]{1,80}$/;
+    var MAX_FRAMES = 60;
+    var SETTLE_MS = 50;
 
     function reveal(action) {
         var params = action && action.params ? action.params : {};
@@ -171,9 +175,10 @@
 
             function attempt() {
                 var el = document.querySelector('[data-testid="' + id + '"]');
+                var dialogOpen = params.focus === true && document.querySelector('[aria-modal="true"]') !== null;
 
-                if (!el) {
-                    if (++frames > 30) {
+                if (!el || dialogOpen) {
+                    if (++frames > MAX_FRAMES) {
                         resolve(false);
                     } else {
                         window.requestAnimationFrame(attempt);
@@ -182,16 +187,24 @@
                     return;
                 }
 
-                el.scrollIntoView({ block: params.focus === true ? 'center' : 'nearest', inline: 'nearest' });
+                // one more frame and a short tick, then look the element up again: the dialog's focus hand-back runs
+                // in a deferred effect after it unmounts, and an address update (tab move) can redraw the tab bar
+                window.requestAnimationFrame(function () {
+                    window.setTimeout(function () {
+                        var target = document.querySelector('[data-testid="' + id + '"]') || el;
 
-                if (params.focus === true) {
-                    if (el.tabIndex < 0 && !el.hasAttribute('tabindex')) {
-                        el.setAttribute('tabindex', '-1');
-                    }
-                    el.focus({ preventScroll: true });
-                }
+                        target.scrollIntoView({ block: params.focus === true ? 'center' : 'nearest', inline: 'nearest' });
 
-                resolve(true);
+                        if (params.focus === true) {
+                            if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) {
+                                target.setAttribute('tabindex', '-1');
+                            }
+                            target.focus({ preventScroll: true });
+                        }
+
+                        resolve(true);
+                    }, SETTLE_MS);
+                });
             }
 
             attempt();

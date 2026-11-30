@@ -145,4 +145,14 @@ T::case('080c 초점·스크롤 핸들러 — 허용 목록·원본 JS 등록, t
     T::true(str_contains($js, '/^gbuilder-admin-[a-z0-9{}-]+$/') === false && str_contains($js, 'REVEAL_RULE = /^gbuilder-admin-[a-z0-9-]{1,80}$/'), 'testid 꼴 규칙');
     $dist = (string) file_get_contents(dirname(__DIR__, 2).'/dist/js/plugin.iife.js');
     T::true(str_contains($dist, "ID + '.reveal'"), '배포 JS 에도');
+    // browser: the engine Modal gives focus back to the opener when it unmounts — focus must wait until no dialog is open
+    T::true(str_contains($js, "document.querySelector('[aria-modal=\"true\"]')"), '열린 모달이 있으면 초점 옮기기를 기다림');
+    T::true(str_contains($js, 'MAX_FRAMES = 60'), '최대 60프레임');
+    // browser: after a tab move the tab bar is redrawn — scroll the element looked up again after a short settle
+    T::true(str_contains($js, 'SETTLE_MS = 50') && substr_count($js, "document.querySelector('[data-testid=\"' + id + '\"]')") === 2, '잠깐 뒤 요소를 다시 찾아 스크롤·초점');
+});
+
+T::case('080c 새 블록 카드에 초점이 갈 자리 — 카드는 testid 를 가진 Div(핸들러가 tabindex -1 을 붙임)', function (): void {
+    $card = g7b_am_one(g7b_ts_layout(), 'gbuilder-admin-blk-{{ci + 1}}-{{bi + 1}}');
+    T::same('Div', $card['name'] ?? null, '카드');
 });
