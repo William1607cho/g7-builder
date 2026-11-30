@@ -193,7 +193,8 @@ trait AdminTemplateList
                         'text' => self::LANG.'bundles.home_label',
                     ],
                     $this->statusPills('b', ['data-testid' => 'gbuilder-admin-box-status-{{b.key}}']),
-                    ['type' => 'basic', 'name' => 'Span', 'props' => ['className' => self::C_THUMB_SLOT, 'aria-hidden' => 'true', 'data-testid' => 'gbuilder-admin-box-thumb-{{b.key}}']],
+                    // layout sketch (structure only); an empty template keeps the dashed empty frame
+                    $this->sketchNode('b.sketch', 'gbuilder-admin-box-thumb-{{b.key}}'),
                     $this->boxLinks(),
                 ],
             ],

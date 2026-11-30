@@ -3,6 +3,7 @@
 namespace Plugins\G7\Builder\Presets;
 
 use Illuminate\Support\Facades\DB;
+use Plugins\G7\Builder\Support\LayoutSketch;
 
 /**
  * Preset slots 1–4 — the four presets an admin may overwrite with a template layout.
@@ -125,6 +126,8 @@ final class PresetSlots
                 'from' => $row['from'] ?? '',
                 'default_name' => (string) ($doc['name'] ?? $id),
                 'updated_at' => $row['updated_at'] ?? null,
+                // structure sketch of the slot's current content (replaces the bundled picture files on the cards)
+                'sketch' => LayoutSketch::of($row !== null ? $row['page'] : ($doc['page'] ?? null)),
             ];
         }
 

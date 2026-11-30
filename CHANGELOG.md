@@ -28,6 +28,7 @@ Upgrade note (history): each template now keeps 5 history entries in total, what
 - Admin API: `GET presets`, `PUT presets/{slot}` (`page`, `mode`), `DELETE presets/{slot}` (slot 1–4).
 - Home preview `?preset=1`–`4` (exact strings): a slot at its default answers exactly like its bundled id (`?preset=2` = `?preset=magazine`, same body and block data cache). An overwritten slot is shown only to users with the builder permission (`preset: "N"`, its own block data cache tag, `private, no-store`); guests, other members and search bots get that slot's default. The bundled ids keep working as before; bot pages with `?preset` stay `noindex`.
 - The preset cards' "Preview" opens `/?preset=<slot>`.
+- Layout sketch: template boxes (published layout, else the draft) and preset cards (the slot's current content) show a structure-only sketch drawn by the server's flat cell list — one band per section, columns on a 12-column grid, one row per block (at most 6 sections and 3 blocks per column), six block shapes (post list, cards, picture, text, button, spacer) and empty columns. Section and block styling is not drawn; an empty layout keeps the dashed empty frame. No external requests, files or screenshots. The admin layout uses CSS variables in `style` only (the layout check accepts `--gbuilder-*` keys with expression values and nothing else). The bundled preset picture files are no longer shown.
 - Tests: `tests/Feature/preset_slots.php` runs the slot API and the preview through the real application (rolled-back transaction).
 
 ### Admin screen polish

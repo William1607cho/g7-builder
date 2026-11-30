@@ -35,6 +35,7 @@ final class AdminLayoutGenerator
     use AdminIconPicker;
     use AdminLinkPanel;
     use AdminPresetSlots;
+    use AdminSketch;
     use AdminRepeatKinds;
     use AdminSectionTabs;
     use AdminTemplateList;
@@ -441,12 +442,8 @@ final class AdminLayoutGenerator
     private function presetPanel(): array
     {
         $card = $this->div(self::C_SUBCARD, [
-            [
-                'type' => 'basic',
-                'name' => 'Img',
-                'if' => "{{(pc.thumbnail ?? '') !== ''}}",
-                'props' => ['src' => '{{pc.thumbnail}}', 'alt' => '', 'className' => self::C_THUMB, 'loading' => 'lazy'],
-            ],
+            // the slot's current content as a structure sketch (the bundled picture files no longer match overwritten slots)
+            $this->sketchNode('pc.sketch', 'gbuilder-admin-preset-sketch-{{pc.slot}}'),
             ...$this->slotCardTitle(),
             $this->text('P', self::C_MUTED, '{{pc.description}}', "{{(pc.description ?? '') !== ''}}"),
             ...$this->slotCardLines(),

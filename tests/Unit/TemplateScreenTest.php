@@ -217,11 +217,12 @@ T::case('080a 박스 — 고르면 「미리보기 · 편집 · 삭제」(홈은
     T::same(false, array_key_exists('if', $bar[0]), '모든 박스에 늘');
     $del = g7b_ts_node($bar[0], 'gbuilder-admin-box-delete-{{b.key}}');
     T::same('{{b.home !== true}}', $del[0]['if'] ?? null, '홈에는 삭제 없음');
-    // the linked pages slot is filled now (page linking — PageLinksUiTest); the thumbnail slot is still empty
+    // the linked pages slot is filled now (page linking — PageLinksUiTest); the thumbnail slot holds the layout sketch
+    // (no text; one grid shown only when there are cells — UiSketchTest)
     foreach (['gbuilder-admin-box-thumb-{{b.key}}'] as $id) {
         $slot = g7b_ts_node(g7b_ts_layout(), $id);
         T::same(1, count($slot), $id);
-        T::same(false, array_key_exists('text', $slot[0]) || array_key_exists('children', $slot[0]), $id.' 글자·자식 없음');
+        T::same([false, 1], [array_key_exists('text', $slot[0]), count($slot[0]['children'] ?? [])], $id.' 글자 없음·약식 그림 격자 하나');
         T::same('true', $slot[0]['props']['aria-hidden'] ?? null, $id.' 읽기 프로그램에 숨김');
     }
     T::true(str_contains($json, '"data-testid":"gbuilder-admin-presets-toggle"'), '프리셋 단추');

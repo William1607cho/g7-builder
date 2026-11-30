@@ -102,7 +102,9 @@ final class AdminLayoutChecks
             $ids[] = $node['id'];
         }
 
-        if (array_key_exists('style', $node['props'] ?? [])) {
+        // CSS variables only (the layout sketch): an object whose every key is `--gbuilder-…` and every value an expression
+        $style = $node['props']['style'] ?? null;
+        if (array_key_exists('style', $node['props'] ?? []) && ! self::cssVarsOnly($style)) {
             $problems[] = 'style 속성: '.($node['id'] ?? $node['name']);
         }
 
@@ -184,5 +186,21 @@ final class AdminLayoutChecks
         }
 
         return $cur;
+    }
+
+    /** A non-empty `style` object of `--gbuilder-<a-z0-9->` keys whose values are `{{…}}` expressions */
+    public static function cssVarsOnly(mixed $style): bool
+    {
+        if (! is_array($style) || $style === [] || array_is_list($style)) {
+            return false;
+        }
+
+        foreach ($style as $key => $value) {
+            if (preg_match('/^--gbuilder-[a-z0-9-]+$/', (string) $key) !== 1 || ! is_string($value) || preg_match('/^\{\{[^{}]+\}\}$/', $value) !== 1) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

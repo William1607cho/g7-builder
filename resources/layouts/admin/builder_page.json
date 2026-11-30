@@ -289,7 +289,49 @@
     "modified": false,
     "from": "",
     "default_name": "커뮤니티형",
-    "updated_at": null
+    "updated_at": null,
+    "sketch": {
+     "rows": 5,
+     "cells": [
+      {
+       "r": 1,
+       "c": 1,
+       "s": 12,
+       "k": 3
+      },
+      {
+       "r": 2,
+       "c": 1,
+       "s": 12,
+       "k": 1
+      },
+      {
+       "r": 3,
+       "c": 1,
+       "s": 6,
+       "k": 1
+      },
+      {
+       "r": 3,
+       "c": 7,
+       "s": 6,
+       "k": 1
+      },
+      {
+       "r": 4,
+       "c": 1,
+       "s": 12,
+       "k": 2
+      },
+      {
+       "r": 5,
+       "c": 1,
+       "s": 12,
+       "k": 2
+      }
+     ],
+     "more": false
+    }
    },
    {
     "id": "magazine",
@@ -300,7 +342,43 @@
     "modified": false,
     "from": "",
     "default_name": "매거진형",
-    "updated_at": null
+    "updated_at": null,
+    "sketch": {
+     "rows": 4,
+     "cells": [
+      {
+       "r": 1,
+       "c": 1,
+       "s": 12,
+       "k": 3
+      },
+      {
+       "r": 2,
+       "c": 1,
+       "s": 12,
+       "k": 2
+      },
+      {
+       "r": 3,
+       "c": 1,
+       "s": 6,
+       "k": 1
+      },
+      {
+       "r": 3,
+       "c": 7,
+       "s": 6,
+       "k": 1
+      },
+      {
+       "r": 4,
+       "c": 1,
+       "s": 12,
+       "k": 2
+      }
+     ],
+     "more": false
+    }
    },
    {
     "id": "landing",
@@ -311,7 +389,61 @@
     "modified": false,
     "from": "",
     "default_name": "상업 랜딩형",
-    "updated_at": null
+    "updated_at": null,
+    "sketch": {
+     "rows": 7,
+     "cells": [
+      {
+       "r": 1,
+       "c": 1,
+       "s": 12,
+       "k": 3
+      },
+      {
+       "r": 2,
+       "c": 1,
+       "s": 12,
+       "k": 4
+      },
+      {
+       "r": 3,
+       "c": 1,
+       "s": 12,
+       "k": 2
+      },
+      {
+       "r": 4,
+       "c": 1,
+       "s": 6,
+       "k": 3
+      },
+      {
+       "r": 4,
+       "c": 7,
+       "s": 6,
+       "k": 4
+      },
+      {
+       "r": 5,
+       "c": 1,
+       "s": 12,
+       "k": 4
+      },
+      {
+       "r": 6,
+       "c": 1,
+       "s": 12,
+       "k": 5
+      },
+      {
+       "r": 7,
+       "c": 1,
+       "s": 12,
+       "k": 1
+      }
+     ],
+     "more": false
+    }
    },
    {
     "id": "portfolio",
@@ -322,7 +454,55 @@
     "modified": false,
     "from": "",
     "default_name": "포트폴리오형",
-    "updated_at": null
+    "updated_at": null,
+    "sketch": {
+     "rows": 5,
+     "cells": [
+      {
+       "r": 1,
+       "c": 1,
+       "s": 12,
+       "k": 3
+      },
+      {
+       "r": 2,
+       "c": 1,
+       "s": 12,
+       "k": 2
+      },
+      {
+       "r": 3,
+       "c": 1,
+       "s": 4,
+       "k": 3
+      },
+      {
+       "r": 3,
+       "c": 5,
+       "s": 4,
+       "k": 3
+      },
+      {
+       "r": 3,
+       "c": 9,
+       "s": 4,
+       "k": 3
+      },
+      {
+       "r": 4,
+       "c": 1,
+       "s": 12,
+       "k": 4
+      },
+      {
+       "r": 5,
+       "c": 1,
+       "s": 12,
+       "k": 5
+      }
+     ],
+     "more": false
+    }
    }
   ],
   "showCreate": false,
@@ -469,7 +649,49 @@
       "modified": false,
       "from": "",
       "default_name": "커뮤니티형",
-      "updated_at": null
+      "updated_at": null,
+      "sketch": {
+       "rows": 5,
+       "cells": [
+        {
+         "r": 1,
+         "c": 1,
+         "s": 12,
+         "k": 3
+        },
+        {
+         "r": 2,
+         "c": 1,
+         "s": 12,
+         "k": 1
+        },
+        {
+         "r": 3,
+         "c": 1,
+         "s": 6,
+         "k": 1
+        },
+        {
+         "r": 3,
+         "c": 7,
+         "s": 6,
+         "k": 1
+        },
+        {
+         "r": 4,
+         "c": 1,
+         "s": 12,
+         "k": 2
+        },
+        {
+         "r": 5,
+         "c": 1,
+         "s": 12,
+         "k": 2
+        }
+       ],
+       "more": false
+      }
      },
      {
       "id": "magazine",
@@ -480,7 +702,43 @@
       "modified": false,
       "from": "",
       "default_name": "매거진형",
-      "updated_at": null
+      "updated_at": null,
+      "sketch": {
+       "rows": 4,
+       "cells": [
+        {
+         "r": 1,
+         "c": 1,
+         "s": 12,
+         "k": 3
+        },
+        {
+         "r": 2,
+         "c": 1,
+         "s": 12,
+         "k": 2
+        },
+        {
+         "r": 3,
+         "c": 1,
+         "s": 6,
+         "k": 1
+        },
+        {
+         "r": 3,
+         "c": 7,
+         "s": 6,
+         "k": 1
+        },
+        {
+         "r": 4,
+         "c": 1,
+         "s": 12,
+         "k": 2
+        }
+       ],
+       "more": false
+      }
      },
      {
       "id": "landing",
@@ -491,7 +749,61 @@
       "modified": false,
       "from": "",
       "default_name": "상업 랜딩형",
-      "updated_at": null
+      "updated_at": null,
+      "sketch": {
+       "rows": 7,
+       "cells": [
+        {
+         "r": 1,
+         "c": 1,
+         "s": 12,
+         "k": 3
+        },
+        {
+         "r": 2,
+         "c": 1,
+         "s": 12,
+         "k": 4
+        },
+        {
+         "r": 3,
+         "c": 1,
+         "s": 12,
+         "k": 2
+        },
+        {
+         "r": 4,
+         "c": 1,
+         "s": 6,
+         "k": 3
+        },
+        {
+         "r": 4,
+         "c": 7,
+         "s": 6,
+         "k": 4
+        },
+        {
+         "r": 5,
+         "c": 1,
+         "s": 12,
+         "k": 4
+        },
+        {
+         "r": 6,
+         "c": 1,
+         "s": 12,
+         "k": 5
+        },
+        {
+         "r": 7,
+         "c": 1,
+         "s": 12,
+         "k": 1
+        }
+       ],
+       "more": false
+      }
      },
      {
       "id": "portfolio",
@@ -502,7 +814,55 @@
       "modified": false,
       "from": "",
       "default_name": "포트폴리오형",
-      "updated_at": null
+      "updated_at": null,
+      "sketch": {
+       "rows": 5,
+       "cells": [
+        {
+         "r": 1,
+         "c": 1,
+         "s": 12,
+         "k": 3
+        },
+        {
+         "r": 2,
+         "c": 1,
+         "s": 12,
+         "k": 2
+        },
+        {
+         "r": 3,
+         "c": 1,
+         "s": 4,
+         "k": 3
+        },
+        {
+         "r": 3,
+         "c": 5,
+         "s": 4,
+         "k": 3
+        },
+        {
+         "r": 3,
+         "c": 9,
+         "s": 4,
+         "k": 3
+        },
+        {
+         "r": 4,
+         "c": 1,
+         "s": 12,
+         "k": 4
+        },
+        {
+         "r": 5,
+         "c": 1,
+         "s": 12,
+         "k": 5
+        }
+       ],
+       "more": false
+      }
      }
     ]
    }
@@ -3294,14 +3654,43 @@
           "children": [
            {
             "type": "basic",
-            "name": "Img",
-            "if": "{{(pc.thumbnail ?? '') !== ''}}",
+            "name": "Div",
             "props": {
-             "src": "{{pc.thumbnail}}",
-             "alt": "",
-             "className": "gbuilder:block gbuilder:w-full gbuilder:h-auto gbuilder:rounded-md gbuilder:border gbuilder:border-gray-200 gbuilder:dark:border-gray-700",
-             "loading": "lazy"
-            }
+             "className": "{{'gbuilder:block gbuilder:aspect-[16/10] gbuilder:w-full gbuilder:overflow-hidden gbuilder:rounded-md gbuilder:border gbuilder:bg-white gbuilder:dark:bg-gray-800 ' + (((pc.sketch?.cells?.length ?? 0) > 0) ? 'gbuilder:border-gray-200 gbuilder:dark:border-gray-700' : 'gbuilder:border-dashed gbuilder:border-gray-300 gbuilder:dark:border-gray-600')}}",
+             "aria-hidden": "true",
+             "data-testid": "gbuilder-admin-preset-sketch-{{pc.slot}}"
+            },
+            "children": [
+             {
+              "type": "basic",
+              "name": "Div",
+              "if": "{{((pc.sketch?.cells?.length ?? 0) > 0)}}",
+              "props": {
+               "className": "gbuilder:grid gbuilder:h-full gbuilder:w-full gbuilder:grid-cols-12 gbuilder:gap-1 gbuilder:p-2 gbuilder:[grid-template-rows:repeat(var(--gbuilder-sk-rows),minmax(0,1fr))]",
+               "style": {
+                "--gbuilder-sk-rows": "{{pc.sketch?.rows ?? 1}}"
+               }
+              },
+              "children": [
+               {
+                "type": "basic",
+                "name": "Span",
+                "iteration": {
+                 "source": "{{pc.sketch?.cells ?? []}}",
+                 "item_var": "sk"
+                },
+                "props": {
+                 "className": "{{'gbuilder:block gbuilder:min-h-0 gbuilder:rounded-sm gbuilder:[grid-row:var(--gbuilder-sk-r)] gbuilder:[grid-column:var(--gbuilder-sk-c)/span_var(--gbuilder-sk-s)] ' + (sk.k === 1 ? 'gbuilder:border-l-4 gbuilder:border-gray-400 gbuilder:bg-gray-100 gbuilder:dark:border-gray-500 gbuilder:dark:bg-gray-800' : sk.k === 2 ? 'gbuilder:border gbuilder:border-blue-300 gbuilder:bg-blue-50 gbuilder:dark:border-blue-700 gbuilder:dark:bg-blue-950' : sk.k === 3 ? 'gbuilder:bg-gray-300 gbuilder:dark:bg-gray-600' : sk.k === 4 ? 'gbuilder:border-t-4 gbuilder:border-gray-400 gbuilder:bg-gray-50 gbuilder:dark:border-gray-500 gbuilder:dark:bg-gray-800' : sk.k === 5 ? 'gbuilder:mx-2 gbuilder:my-1 gbuilder:rounded-full gbuilder:bg-blue-300 gbuilder:dark:bg-blue-700' : sk.k === 6 ? 'gbuilder:border gbuilder:border-dashed gbuilder:border-gray-300 gbuilder:dark:border-gray-600' : sk.k === 7 ? 'gbuilder:border gbuilder:border-dotted gbuilder:border-gray-300 gbuilder:dark:border-gray-600' : '')}}",
+                 "style": {
+                  "--gbuilder-sk-r": "{{sk.r}}",
+                  "--gbuilder-sk-c": "{{sk.c}}",
+                  "--gbuilder-sk-s": "{{sk.s}}"
+                 }
+                }
+               }
+              ]
+             }
+            ]
            },
            {
             "type": "basic",
@@ -3662,12 +4051,43 @@
              },
              {
               "type": "basic",
-              "name": "Span",
+              "name": "Div",
               "props": {
-               "className": "gbuilder:block gbuilder:aspect-[16/10] gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-dashed gbuilder:border-gray-300 gbuilder:bg-white gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800",
+               "className": "{{'gbuilder:block gbuilder:aspect-[16/10] gbuilder:w-full gbuilder:overflow-hidden gbuilder:rounded-md gbuilder:border gbuilder:bg-white gbuilder:dark:bg-gray-800 ' + (((b.sketch?.cells?.length ?? 0) > 0) ? 'gbuilder:border-gray-200 gbuilder:dark:border-gray-700' : 'gbuilder:border-dashed gbuilder:border-gray-300 gbuilder:dark:border-gray-600')}}",
                "aria-hidden": "true",
                "data-testid": "gbuilder-admin-box-thumb-{{b.key}}"
-              }
+              },
+              "children": [
+               {
+                "type": "basic",
+                "name": "Div",
+                "if": "{{((b.sketch?.cells?.length ?? 0) > 0)}}",
+                "props": {
+                 "className": "gbuilder:grid gbuilder:h-full gbuilder:w-full gbuilder:grid-cols-12 gbuilder:gap-1 gbuilder:p-2 gbuilder:[grid-template-rows:repeat(var(--gbuilder-sk-rows),minmax(0,1fr))]",
+                 "style": {
+                  "--gbuilder-sk-rows": "{{b.sketch?.rows ?? 1}}"
+                 }
+                },
+                "children": [
+                 {
+                  "type": "basic",
+                  "name": "Span",
+                  "iteration": {
+                   "source": "{{b.sketch?.cells ?? []}}",
+                   "item_var": "sk"
+                  },
+                  "props": {
+                   "className": "{{'gbuilder:block gbuilder:min-h-0 gbuilder:rounded-sm gbuilder:[grid-row:var(--gbuilder-sk-r)] gbuilder:[grid-column:var(--gbuilder-sk-c)/span_var(--gbuilder-sk-s)] ' + (sk.k === 1 ? 'gbuilder:border-l-4 gbuilder:border-gray-400 gbuilder:bg-gray-100 gbuilder:dark:border-gray-500 gbuilder:dark:bg-gray-800' : sk.k === 2 ? 'gbuilder:border gbuilder:border-blue-300 gbuilder:bg-blue-50 gbuilder:dark:border-blue-700 gbuilder:dark:bg-blue-950' : sk.k === 3 ? 'gbuilder:bg-gray-300 gbuilder:dark:bg-gray-600' : sk.k === 4 ? 'gbuilder:border-t-4 gbuilder:border-gray-400 gbuilder:bg-gray-50 gbuilder:dark:border-gray-500 gbuilder:dark:bg-gray-800' : sk.k === 5 ? 'gbuilder:mx-2 gbuilder:my-1 gbuilder:rounded-full gbuilder:bg-blue-300 gbuilder:dark:bg-blue-700' : sk.k === 6 ? 'gbuilder:border gbuilder:border-dashed gbuilder:border-gray-300 gbuilder:dark:border-gray-600' : sk.k === 7 ? 'gbuilder:border gbuilder:border-dotted gbuilder:border-gray-300 gbuilder:dark:border-gray-600' : '')}}",
+                   "style": {
+                    "--gbuilder-sk-r": "{{sk.r}}",
+                    "--gbuilder-sk-c": "{{sk.c}}",
+                    "--gbuilder-sk-s": "{{sk.s}}"
+                   }
+                  }
+                 }
+                ]
+               }
+              ]
              },
              {
               "type": "basic",

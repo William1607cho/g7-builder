@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace G7BuilderDev;
 
+use Plugins\G7\Builder\Presets\PresetRegistry;
 use Plugins\G7\Builder\Presets\PresetSlots;
+use Plugins\G7\Builder\Support\LayoutSketch;
 
 /**
  * Preset slots 1–4 on the admin screen:
@@ -41,7 +43,8 @@ trait AdminPresetSlots
         $out = [];
         foreach (PresetSlots::DEFAULTS as $slot => $id) {
             $card = $byId[$id] ?? ['id' => $id, 'name' => $id, 'description' => '', 'thumbnail' => ''];
-            $out[] = $card + ['slot' => $slot, 'modified' => false, 'from' => '', 'default_name' => $card['name'], 'updated_at' => null];
+            $out[] = $card + ['slot' => $slot, 'modified' => false, 'from' => '', 'default_name' => $card['name'], 'updated_at' => null,
+                'sketch' => LayoutSketch::of((new PresetRegistry)->get($id)['page'] ?? null)];
         }
 
         return $out;

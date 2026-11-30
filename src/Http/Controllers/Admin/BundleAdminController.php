@@ -7,9 +7,11 @@ use App\Http\Controllers\Api\Base\AdminBaseController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Plugins\G7\Builder\Store\BundleStore;
+use Plugins\G7\Builder\Store\PageRepository;
 use Plugins\G7\Builder\Support\BundleDeleter;
 use Plugins\G7\Builder\Support\BundleLabel;
 use Plugins\G7\Builder\Support\HistoryPresenter;
+use Plugins\G7\Builder\Support\LayoutSketch;
 use Plugins\G7\Builder\Support\PageEditor;
 use Plugins\G7\Builder\Support\PageKeys;
 use Plugins\G7\Builder\Support\PageLinks;
@@ -39,7 +41,7 @@ class BundleAdminController extends AdminBaseController
         parent::__construct();
     }
 
-    public function index(HistoryPresenter $presenter, PageEditor $editor): JsonResponse
+    public function index(HistoryPresenter $presenter, PageEditor $editor, PageRepository $store): JsonResponse
     {
         $out = [];
         $homeLabel = (string) __('g7-builder::messages.home_label');
@@ -48,6 +50,10 @@ class BundleAdminController extends AdminBaseController
             // 0.8.0: status wording needs to know whether a saved draft differs from the published layout
             // 0.8.0 step 3: light check per template (base revision, stored strings — no sanitizing)
             $entry = TemplateStatus::decorate($entry, $editor->listStatus($entry['key']), $homeLabel);
+            // layout sketch of what visitors see (the published layout, else the draft; none: an empty frame)
+            $pair = $store->pair($entry['key']);
+            $stored = $pair['published']['config'] ?? $pair['draft']['config'] ?? null;
+            $entry['sketch'] = LayoutSketch::of(is_string($stored) ? json_decode($stored, true) : null);
             $out[] = ['code' => PageKeys::code($entry['key'])] + ['published_at' => $presenter->siteTime($entry['published_at'])] + $entry;
         }
 
