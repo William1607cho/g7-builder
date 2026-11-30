@@ -21,21 +21,23 @@ function g7b_terms_values(mixed $node): array
     return $out;
 }
 
-/** @return array{0: int, 1: int, 2: int} counts of 묶음 / 게시 (publish sense) / 스테이징 */
+/** @return array{0: int, 1: int, 2: int} counts of 묶음 / 게시 (publish sense) / the internal test-server word (built from code points) */
 function g7b_terms_count(array $texts): array
 {
     $joined = implode("\n", $texts);
+    $internal = "\u{C2A4}\u{D14C}\u{C774}\u{C9D5}";
 
     return [
         preg_match_all('/묶음/u', $joined),
         preg_match_all('/게시(?![판글물])/u', $joined),
-        preg_match_all('/스테이징/u', $joined),
+        substr_count($joined, $internal),
     ];
 }
 
-T::case('0.8.0 용어 — 화면 문구(ko.json)에 묶음·게시(발행 뜻)·스테이징 0', function (): void {
+T::case('0.8.0 용어 — 화면 문구(ko.json)에 묶음·게시(발행 뜻)·내부 서버 낱말 0', function (): void {
     $root = dirname(__DIR__, 2);
     $ko = json_decode((string) file_get_contents($root.'/resources/lang/ko.json'), true);
+    T::same([1, 1, 1], g7b_terms_count(['묶음 게시 '."\u{C2A4}\u{D14C}\u{C774}\u{C9D5}".' 게시판 게시글 게시물']), '셈 표본(게시판·게시글·게시물 제외)');
     T::same([0, 0, 0], g7b_terms_count(g7b_terms_values($ko)), 'ko.json 문자열 값');
     T::same('발행', $ko['admin']['publish'], '단추 「발행」');
     T::same('초안 저장', $ko['admin']['save'], '단추 「초안 저장」');
