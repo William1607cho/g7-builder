@@ -79,7 +79,8 @@ trait AdminEditView
         return $this->div('gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:justify-between gbuilder:gap-3', [
             $this->div(self::C_INLINE.' gbuilder:min-w-0 gbuilder:flex-1', [
                 $this->text('H2', self::C_H2, '{{'.self::NAME.'}}'),
-                $this->statusPills(self::CURRENT, ['data-testid' => 'gbuilder-admin-edit-status']),
+                // list row first; when the list could not be loaded, the edit data (no empty pills)
+                $this->statusPills(self::EDIT_STATUS, ['data-testid' => 'gbuilder-admin-edit-status']),
                 $this->text('Span', self::C_MUTED, "{{{$current}?.code ?? ''}}", $template),
                 [
                     'type' => 'basic',
@@ -119,9 +120,6 @@ trait AdminEditView
         ], ['data-testid' => 'gbuilder-admin-edit-header'], '{{'.self::EDITING.'}}');
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     /**
      * Bottom bar (step 2): right-aligned "More" · "Preview" · "Save draft" (primary at the right end, like the core
      * settings bar). "More" opens upward above its button, so the bar never grows or pushes buttons. Fixed padding:
@@ -167,7 +165,12 @@ trait AdminEditView
             $this->offButton(self::C_BTN_OFF_MD, 'preview', 'preview_direct_reason', 'gbuilder-admin-preview-direct-off', '{{'.self::MODE." === 'direct'}}"),
             // 0.8.0 step 3: the primary button follows the edit mode — "Save draft" / "Save" (dialog first)
             ['type' => 'basic', 'name' => 'Button', 'if' => '{{'.self::MODE." === 'draft'}}"] + $this->button(self::C_BTN_PRIMARY, self::LANG.'save', [$this->saveAction()], ['data-testid' => 'gbuilder-admin-save']),
-            ['type' => 'basic', 'name' => 'Button', 'if' => '{{'.self::MODE." === 'direct'}}"] + $this->button(self::C_BTN_PRIMARY, self::LANG.'save_direct', [['type' => 'click', 'handler' => 'openModal', 'target' => 'gbuilder_direct_modal']], ['data-testid' => 'gbuilder-admin-save-direct']),
+            // nothing edited, or the published layout could not be read (`invalid` — saving would replace it with the
+            // empty layout shown): "Save" is dimmed
+            ['type' => 'basic', 'name' => 'Button', 'if' => '{{'.self::MODE." === 'direct'}}"] + $this->button(self::C_BTN_PRIMARY, self::LANG.'save_direct', [['type' => 'click', 'handler' => 'openModal', 'target' => 'gbuilder_direct_modal']], [
+                'data-testid' => 'gbuilder-admin-save-direct',
+                'disabled' => "{{_local.dirty !== true || pageDraft?.data?.source === 'invalid'}}",
+            ]),
         ], ['data-testid' => 'gbuilder-admin-bottom-bar'], '{{'.self::EDITING.'}}');
     }
 

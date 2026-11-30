@@ -8,9 +8,11 @@ use Plugins\G7\Builder\Store\PageStore;
 use Plugins\G7\Builder\Support\Invalidator;
 use Plugins\G7\Builder\Support\PageEditor;
 
-/** 가짜 저장소 — 호출 기록만 남긴다. 게시는 PageStore 와 같은 규칙(이전 게시본 → 이력, 최근 10개)으로 흉내 낸다. */
+/** 가짜 저장소 — 호출 기록만 남긴다. 게시는 이전 게시본 → 이력, 자기 상한 10개(HistoryPolicy)로 흉내 낸다(실제 저장소 상한은 PageStore::HISTORY_TOTAL). */
 final class G7bFakeRepo implements PageRepository
 {
+    private const KEEP = 10;
+
     /** @var array<string, array<string, mixed>> */
     public array $rows = [];
 
@@ -46,7 +48,7 @@ final class G7bFakeRepo implements PageRepository
         }
 
         $this->rows['published'] = ['config' => $config, 'revision' => ++$this->revision, 'schema_version' => $schemaVersion, 'updated_at' => 'now'];
-        $stale = HistoryPolicy::stale(array_column($this->history, 'id'), PageStore::HISTORY_KEEP);
+        $stale = HistoryPolicy::stale(array_column($this->history, 'id'), self::KEEP);
         $this->history = array_values(array_filter($this->history, static fn (array $h): bool => ! in_array($h['id'], $stale, true)));
 
         return $this->revision;

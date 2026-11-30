@@ -172,7 +172,8 @@ T::case('080c 브라우저에서 찾은 것 — 편집 중 안내는 방식별, 
     $root = dirname(__DIR__, 2);
     $ko = json_decode((string) file_get_contents($root.'/resources/lang/ko.json'), true)['admin'] ?? [];
     T::same('저장하지 않은 변경이 있습니다. 「저장」을 누르면 방문자 화면에 바로 반영됩니다.', $ko['dirty_direct'] ?? null, 'ko 바로 편집 안내');
-    T::same('이력(최근 5개)', $ko['history_title'] ?? null, 'ko 이력 제목');
+    // the number moved out of the title (an old template may still list more until its next write) into a hint line
+    T::same(['이력', '발행·바로 편집 저장·프리셋 적용·가져오기 때 최근 5개만 남깁니다.'], [$ko['history_title'] ?? null, $ko['history_hint'] ?? null], 'ko 이력 제목·안내');
     $succ = g7b_em_one(g7b_em_modal('gbuilder_direct_modal'), 'gbuilder_direct_modal-confirm')['actions'][0]['onSuccess'][0]['actions'] ?? [];
     T::same('{{result.data?.config?.sections ?? null}}', $succ[0]['params']['sections'] ?? null, '저장 결과 구성으로 바로 채움(탭 유지 — 초안 저장과 같음)');
 });

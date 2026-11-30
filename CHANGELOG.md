@@ -16,6 +16,11 @@ Upgrade note (history): each template now keeps 5 history entries in total, what
 - Direct edit: "Preview" stays in its place, dimmed, with the reason that saving shows the change to visitors at once.
 - First draft save records the published revision the editor was showing (not the one at the moment of saving), so direct edits made in another tab in between are flagged. Publishing sends the revision the dialog was shown with; if the template was edited directly since and the draft is based on an older revision, the server refuses (409, nothing written) and the dialog reloads to show the "direct edits will be lost" warning — confirming again publishes. Requests without these values (older screens, artisan) behave as before.
 - Status pill: with the same base revision, a draft whose stored text differs from the published one (for example after a sanitizer change) is compared after sanitizing both, as old drafts are.
+- Old drafts without a recorded base revision show the "direct edits will be lost" warning only when their content differs from the published layout.
+- Direct edit: "Save" is dimmed while nothing has been changed, and when the published layout cannot be read (instead of saving the empty layout shown).
+- "Copy the template layout to the draft" turns an old "Full" section width of a template into the content width in the draft (the published layout is unchanged).
+- The edit header status pills fall back to the edit data when the template list cannot be loaded.
+- History: the title no longer shows a number; a line below says that publishing, direct saves, presets and imports keep the latest 5 entries. Unused wording keys were removed.
 
 ### Changed (step 3)
 - Block cards: a tinted head band on every block — drag handle, the block icon (same as in the add-block grid), the block name in bold, and "Up · Down · Delete" on the right; in a narrow column the buttons move to a second line and the name is never cut. Darker card border and wider gaps between blocks. Drawn in one place for all block types.

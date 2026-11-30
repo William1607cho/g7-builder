@@ -47,6 +47,10 @@ trait AdminTemplateList
     /** Row of the template in the edit view (empty object when the list has no such row) */
     private const CURRENT = '('.self::LIST.'.find((x) => x.key === '.self::KEY.') ?? {})';
 
+    /** Edit header status: the list row, or — no row (list failed) — the edit data */
+    public const EDIT_STATUS = '(typeof '.self::CURRENT.".published === 'boolean' ? ".self::CURRENT
+        .' : {published: pageDraft?.data?.has_published === true, draft_pending: pageDraft?.data?.has_draft === true && pageDraft?.data?.same_as_published !== true})';
+
     private const C_BOX_GRID = 'gbuilder:grid gbuilder:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gbuilder:gap-4';
 
     /** Selected box is highlighted through `data-selected` (the class string stays static) — border and ring only */

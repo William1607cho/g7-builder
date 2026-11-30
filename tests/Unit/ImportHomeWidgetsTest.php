@@ -314,7 +314,8 @@ T::case('4-2 이력 표시 — 「가져오기 전 백업」은 백업 줄(종�
     // 0.8.0 step 3: one kind marker per row (history_kind.*)
     T::true(str_contains($layout, 'history_kind.import_backup') && str_contains($layout, "h.kind === 'import_backup'"), '관리자 표식 「가져오기 전」');
     $ko = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/resources/lang/ko.json'), true);
-    T::same('가져오기 전 백업', $ko['admin']['history_import_backup'] ?? null, '번역 문구');
+    T::same('가져오기 전', $ko['admin']['history_kind']['import_backup'] ?? null, '번역 문구(종류 표식)');
+    T::same(false, isset($ko['admin']['history_import_backup']) || isset($ko['admin']['history_backup']), '쓰이지 않던 옛 문구 키 없음');
 });
 
 T::case('4-2 보고 비교 — 순수 함수', function (): void {

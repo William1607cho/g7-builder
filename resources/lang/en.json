@@ -62,8 +62,6 @@
         "presets_dirty": "You have unsaved changes. Save them before applying a preset.",
         "preset_preview": "Preview",
         "preset_apply": "Apply to draft",
-        "history_backup": "Backup before preset",
-        "history_import_backup": "Backup before import",
         "history_kind": {
             "publish": "Published",
             "direct_backup": "Before direct save",
@@ -333,7 +331,8 @@
                 "icon_pos": {"before": "Before label", "after": "After label"}
             }
         },
-        "history_title": "History (latest 5)",
+        "history_title": "History",
+        "history_hint": "Publishing, direct saves, presets and imports keep the latest 5 entries.",
         "history_empty": "No history.",
         "revision": "Rev.",
         "editor_id": "Editor",

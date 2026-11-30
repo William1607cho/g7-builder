@@ -119,7 +119,7 @@ final class AdminLayoutGenerator
     /** Empty colour swatch behind a transparent picker box (same size as C_COLOR) */
     private const C_COLOR_EMPTY = 'gbuilder:absolute gbuilder:inset-0 gbuilder:rounded gbuilder:border-2 gbuilder:border-dashed gbuilder:border-gray-400 gbuilder:bg-white gbuilder:dark:border-gray-500 gbuilder:dark:bg-gray-800';
 
-    private const C_INLINE ='gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2';
+    private const C_INLINE = 'gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2';
 
     private const C_GRID_FORM = 'gbuilder:grid gbuilder:grid-cols-2 gbuilder:gap-4';
 
@@ -412,7 +412,9 @@ final class AdminLayoutGenerator
         $row['iteration'] = ['source' => '{{pageHistory?.data ?? []}}', 'item_var' => 'h'];
 
         return $this->div(self::C_CARD, [
+            // no number in the title: a template not written since the upgrade may still show more than 5 rows
             $this->text('H3', self::C_H3, self::LANG.'history_title'),
+            $this->text('P', self::C_MUTED, self::LANG.'history_hint'),
             $this->text('P', self::C_MUTED, self::LANG.'history_empty', '{{(pageHistory?.data?.length ?? 0) === 0}}'),
             $this->div('gbuilder:flex gbuilder:flex-col gbuilder:gap-2', [$row]),
         ], ['data-testid' => 'gbuilder-admin-history'], '{{_local.showHistory === true}}');

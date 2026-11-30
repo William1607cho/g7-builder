@@ -65,7 +65,7 @@ final class PageEditor
     /**
      * 0.8.0 편집 화면 데이터 — 방식({@see EditMode})에 따라 바로 편집은 게시본(없으면 빈 구성), 초안 편집은 {@see draft()}.
      * 덧붙임: 초안·게시본 유무, 초안이 기댄 판(`base_revision`), 게시 판, `stale`(초안이 기댄 판 ≠ 지금 게시 판 —
-     * 초안을 발행하면 그 사이 바로 고친 내용이 사라진다. 판 번호가 없는 옛 초안(0)도 참).
+     * 초안을 발행하면 그 사이 바로 고친 내용이 사라진다). 판 번호가 없는 옛 초안(0)은 내용이 발행본과 다를 때만 참.
      *
      * @return array<string, mixed>
      */
@@ -76,6 +76,12 @@ final class PageEditor
         $hasPublished = $pair['published'] !== null;
         $mode = EditMode::resolve($mode, $hasDraft);
         $view = $mode === EditMode::DIRECT ? $this->publishedView($pageKey) : $this->draft($pageKey);
+        $stale = $hasDraft && $hasPublished && $pair['draft']['revision'] !== $pair['published']['revision'];
+
+        if ($stale && $pair['draft']['revision'] === 0) {
+            // old draft rows: no base recorded — warn only when the content differs from the published layout
+            $stale = ! $this->status()->same($pageKey, $pair);
+        }
 
         return $view + [
             'mode' => $mode,
@@ -83,7 +89,7 @@ final class PageEditor
             'has_published' => $hasPublished,
             'base_revision' => $pair['draft']['revision'] ?? 0,
             'published_revision' => $pair['published']['revision'] ?? 0,
-            'stale' => $hasDraft && $hasPublished && $pair['draft']['revision'] !== $pair['published']['revision'],
+            'stale' => $stale,
         ];
     }
 
@@ -96,7 +102,9 @@ final class PageEditor
         $config = $row === null ? null : $this->sanitizer->sanitize($row['config'])->config;
 
         if ($row === null || $config === null) {
-            return ['source' => 'empty', 'config' => self::emptyConfig(), 'revision' => 0, 'updated_at' => null, 'same_as_published' => false];
+            // a published row that cannot be sanitized: `invalid` (the editor blocks direct save instead of overwriting
+            // it with the empty layout shown here)
+            return ['source' => $row === null ? 'empty' : 'invalid', 'config' => self::emptyConfig(), 'revision' => 0, 'updated_at' => null, 'same_as_published' => false];
         }
 
         return ['source' => PageStore::STATUS_PUBLISHED, 'config' => $config, 'revision' => $row['revision'], 'updated_at' => $row['updated_at'] ?? null, 'same_as_published' => true];
@@ -133,6 +141,19 @@ final class PageEditor
 
         if ($revision === null) {
             return ['ok' => false, 'error' => 'no_published', 'revision' => 0];
+        }
+
+        // display context: an old "Full" width in a template other than home is copied as the content width
+        // (same rule as restore — the published layout itself is untouched)
+        $copied = $this->store->find($pageKey, PageStore::STATUS_DRAFT);
+        $result = $copied === null ? null : $this->sanitizer->sanitize($copied['config']);
+
+        if ($result !== null && $result->ok && $result->config !== null) {
+            $narrowed = DisplayContext::contentWidthOnly($pageKey, $result->config);
+
+            if (! self::sameConfig($narrowed, $result->config)) {
+                $this->store->replaceDraft($pageKey, $narrowed, SchemaMigrator::CURRENT, $userId);
+            }
         }
 
         $this->invalidator->draftChanged($pageKey);

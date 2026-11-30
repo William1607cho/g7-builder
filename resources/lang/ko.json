@@ -62,8 +62,6 @@
         "presets_dirty": "저장하지 않은 변경이 있습니다. 먼저 저장한 뒤 적용하세요.",
         "preset_preview": "미리보기",
         "preset_apply": "초안에 적용",
-        "history_backup": "프리셋 적용 전 백업",
-        "history_import_backup": "가져오기 전 백업",
         "history_kind": {
             "publish": "발행",
             "direct_backup": "바로 편집 저장 전",
@@ -333,7 +331,8 @@
                 "icon_pos": {"before": "글자 앞", "after": "글자 뒤"}
             }
         },
-        "history_title": "이력(최근 5개)",
+        "history_title": "이력",
+        "history_hint": "발행·바로 편집 저장·프리셋 적용·가져오기 때 최근 5개만 남깁니다.",
         "history_empty": "이력이 없습니다.",
         "revision": "판",
         "editor_id": "수정자",

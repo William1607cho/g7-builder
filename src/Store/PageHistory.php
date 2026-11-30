@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\DB;
  * 페이지 이력 표(`builder_page_history`) — 목록·한 줄·최근 백업 id·건수·줄 넣기·종류별 상한 자르기(1e-2 4-5, {@see PageStore} 에서 나눔).
  *
  * 쿼리·칸·값은 나누기 전과 같다(날것 SQL·표 별칭 없음 — 정본 3장 U). 트랜잭션은 부르는 쪽({@see PageStore})이 연다.
- * 종류: 게시 이력 `publish`(상한 {@see PageStore::HISTORY_KEEP}), 「프리셋 적용 전 백업」 `preset_backup`(상한 {@see PageStore::BACKUP_KEEP}),
- * 「가져오기 전 백업」 `import_backup`(상한 {@see PageStore::IMPORT_KEEP}). 모르는 값·옛 줄은 게시 이력으로 본다.
+ * 종류: 게시 이력 `publish`, 「프리셋 적용 전」 `preset_backup`, 「가져오기 전」 `import_backup`, 「바로 편집 저장 전」 `direct_backup`.
+ * 상한은 종류와 관계없이 페이지마다 합 {@see PageStore::HISTORY_TOTAL}. 모르는 값·옛 줄은 게시 이력으로 본다.
  */
 final class PageHistory
 {
@@ -21,8 +21,8 @@ final class PageHistory
      */
     public const LIST_LIMIT = 21;
 
-    /** 백업 종류 => 상한 */
-    public const BACKUP_KINDS = [PageStore::KIND_PRESET_BACKUP => PageStore::BACKUP_KEEP, PageStore::KIND_IMPORT_BACKUP => PageStore::IMPORT_KEEP, PageStore::KIND_DIRECT_BACKUP => PageStore::BACKUP_KEEP];
+    /** Backup kinds (the cap is one total for all kinds — {@see PageStore::HISTORY_TOTAL}) */
+    public const BACKUP_KINDS = [PageStore::KIND_PRESET_BACKUP, PageStore::KIND_IMPORT_BACKUP, PageStore::KIND_DIRECT_BACKUP];
 
     /**
      * @return list<array{id: int, revision: int, updated_by: int|null, published_at: string|null, archived_at: string|null, kind: string, preset: string|null}>
@@ -140,6 +140,6 @@ final class PageHistory
     /** 저장된 종류 값 → 아는 종류(모르는 값·옛 줄은 게시 이력) */
     public static function kindOf(mixed $kind): string
     {
-        return is_string($kind) && isset(self::BACKUP_KINDS[$kind]) ? $kind : PageStore::KIND_PUBLISH;
+        return is_string($kind) && in_array($kind, self::BACKUP_KINDS, true) ? $kind : PageStore::KIND_PUBLISH;
     }
 }

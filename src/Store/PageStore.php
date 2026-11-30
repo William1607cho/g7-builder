@@ -20,19 +20,13 @@ final class PageStore implements PageRepository
 
     public const STATUS_PUBLISHED = 'published';
 
-    public const HISTORY_KEEP = 10;
-
-    public const BACKUP_KEEP = 5;
-
     public const KIND_PUBLISH = 'publish';
 
     public const KIND_PRESET_BACKUP = 'preset_backup';
 
     public const KIND_IMPORT_BACKUP = 'import_backup';
 
-    public const IMPORT_KEEP = 5;
-
-    /** 0.8.0: the published layout just before a direct save; history per page = 5 rows in total (all kinds) */
+    /** The published layout just before a direct save; history per page = 5 rows in total (all kinds) */
     public const KIND_DIRECT_BACKUP = 'direct_backup';
     public const HISTORY_TOTAL = 5;
 
