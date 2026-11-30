@@ -173,11 +173,12 @@ T::case('080a 없는 키·모양 틀린 키 — 홈으로(주소 정리) + 안�
 
 T::case('080a 상태 문구 — 박스마다 발행됨·초안 있음·발행본 없음(둘 다면 같이)', function (): void {
     $json = g7b_ts_json();
-    T::true(str_contains($json, '"if":"{{b.published === true && b.draft_pending !== true}}","props":{"className":'), '발행됨');
+    // 080b 6-7: "published" stays when a draft is pending ("published · draft pending")
+    T::true(str_contains($json, '"if":"{{b.published === true}}","props":{"className":'), '발행됨');
     T::true(str_contains($json, '"if":"{{b.draft_pending === true}}"'), '초안 있음');
     // 0.8.0 step 2: "not published" needs the server's false (a row without status — failed list — shows no pill)
     T::true(str_contains($json, '"if":"{{b.published === false}}"'), '발행본 없음');
-    T::true(str_contains($json, '"if":"{{b.published === false && b.draft_pending === true}}"'), '둘 다면 구분점');
+    T::true(str_contains($json, '"if":"{{(b.published === true || b.published === false) && b.draft_pending === true}}"'), '둘 다면 구분점');
 });
 
 T::case('080a 확인 창 — 발행·프리셋·삭제에 템플릿 이름, 삭제는 「템플릿만 지움」 하나', function (): void {

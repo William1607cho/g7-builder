@@ -246,7 +246,8 @@ trait AdminTemplateList
 
     /**
      * Status pills (step 2) — same look in the list and the edit view: published (green) / not published (gray) /
-     * draft pending (yellow); "not published · draft pending" together. `published` unknown (no row) shows nothing.
+     * draft pending (yellow); with a pending draft both pills and "·" ("published · draft pending",
+     * "not published · draft pending"). `published` unknown (no row) shows no published/not-published pill.
      *
      * @param  string  $row  expression of the template row (`b` in the list, the current row in the edit view)
      * @param  array<string, mixed>  $props
@@ -259,9 +260,9 @@ trait AdminTemplateList
             'name' => 'Span',
             'props' => ['className' => 'gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-1'] + $props,
             'children' => [
-                $this->text('Span', self::C_PILL_GREEN, self::LANG.'bundles.published', "{{{$row}.published === true && {$row}.draft_pending !== true}}"),
+                $this->text('Span', self::C_PILL_GREEN, self::LANG.'bundles.published', "{{{$row}.published === true}}"),
                 $this->text('Span', self::C_PILL_GRAY, self::LANG.'bundles.unpublished', "{{{$row}.published === false}}"),
-                $this->text('Span', self::C_MUTED, '·', "{{{$row}.published === false && {$row}.draft_pending === true}}"),
+                $this->text('Span', self::C_MUTED, '·', "{{({$row}.published === true || {$row}.published === false) && {$row}.draft_pending === true}}"),
                 $this->text('Span', self::C_PILL_YELLOW, self::LANG.'bundles.draft_pending', "{{{$row}.draft_pending === true}}"),
             ],
         ];

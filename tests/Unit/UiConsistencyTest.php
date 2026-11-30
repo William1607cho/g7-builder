@@ -83,9 +83,10 @@ T::case('080b 상태 알약 — 목록·편집 같은 꼴, 발행됨 초록·초
     }
     $row = 'b';
     $b = $boxPills['children'];
-    T::same("{{{$row}.published === true && {$row}.draft_pending !== true}}", $b[0]['if'] ?? null, '발행됨');
+    // 080b 6-7: "published · draft pending" together too (080a showed only "draft pending" then)
+    T::same("{{{$row}.published === true}}", $b[0]['if'] ?? null, '발행됨(초안이 있어도)');
     T::same("{{{$row}.published === false}}", $b[1]['if'] ?? null, '발행본 없음(값을 모르면 안 보임)');
-    T::same("{{{$row}.published === false && {$row}.draft_pending === true}}", $b[2]['if'] ?? null, '둘 다면 「·」');
+    T::same("{{({$row}.published === true || {$row}.published === false) && {$row}.draft_pending === true}}", $b[2]['if'] ?? null, '둘 다면 「·」(발행됨·발행본 없음 모두)');
     T::same("{{{$row}.draft_pending === true}}", $b[3]['if'] ?? null, '초안 있음');
     T::same(0, substr_count($json, 'admin.source.same'), '「발행본과 같습니다」 글자 없앰(알약으로)');
 });
