@@ -11,7 +11,8 @@ use Plugins\G7\Builder\Store\PageStore;
  *
  * The draft row records the published revision it was based on ({@see \Plugins\G7\Builder\Store\PageDrafts}):
  *   base ≠ published revision → not the same (the published layout moved since, or the draft came from another base)
- *   base = published revision  → same when the stored layouts are the same string (no decode, no sanitize)
+ *   base = published revision  → same when the stored layouts are the same string (no decode, no sanitize);
+ *                                another string (sanitizer change, key order) → sanitize both and compare
  *   base 0 — old draft rows with no record → the old way: sanitize both and compare
  */
 final class DraftStatus
@@ -49,10 +50,16 @@ final class DraftStatus
         }
 
         if ($pair['draft']['revision'] > 0) {
-            return $pair['draft']['revision'] === $pair['published']['revision'] && $pair['draft']['config'] === $pair['published']['config'];
+            if ($pair['draft']['revision'] !== $pair['published']['revision']) {
+                return false;
+            }
+
+            if ($pair['draft']['config'] === $pair['published']['config']) {
+                return true;
+            }
         }
 
-        // old draft row (no base revision): sanitize both, compare
+        // old draft row (no base revision), or same revision with another stored string: sanitize both, compare
         $draft = $this->sanitized($pageKey, PageStore::STATUS_DRAFT);
         $published = $this->sanitized($pageKey, PageStore::STATUS_PUBLISHED);
 

@@ -65,6 +65,9 @@ trait AdminTemplateList
 
     private const C_BTN_OFF_MD = 'gbuilder:inline-flex gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-1.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:opacity-40 gbuilder:cursor-not-allowed gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100';
 
+    /** The primary button that cannot be used here (same place and size, dimmed, reason on hover) */
+    private const C_BTN_PRIMARY_OFF = 'gbuilder:inline-flex gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-md gbuilder:bg-blue-600 gbuilder:px-3 gbuilder:py-1.5 gbuilder:text-sm gbuilder:font-medium gbuilder:text-white gbuilder:opacity-40 gbuilder:cursor-not-allowed gbuilder:dark:bg-blue-700';
+
     /** Status pills (list and edit view): green published, yellow draft pending, gray not published; dark = neutral background, colored text and ring */
     private const C_PILL = 'gbuilder:inline-flex gbuilder:items-center gbuilder:rounded-full gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:font-medium gbuilder:ring-1 gbuilder:ring-inset gbuilder:dark:bg-gray-900';
 

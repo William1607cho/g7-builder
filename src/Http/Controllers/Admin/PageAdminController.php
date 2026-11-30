@@ -93,7 +93,7 @@ class PageAdminController extends AdminBaseController
             return $refused;
         }
 
-        $result = $this->editor->saveDraft($page, $request->input('config'), $this->userId($request));
+        $result = $this->editor->saveDraft($page, $request->input('config'), $this->userId($request), $this->revisionInput($request, 'base_revision'));
 
         if (! $result['ok']) {
             return ResponseHelper::validationError(['config' => $result['errors']], 'messages.invalid', domain: self::DOMAIN);
@@ -120,10 +120,10 @@ class PageAdminController extends AdminBaseController
             return $this->unknownPage();
         }
 
-        $result = $this->editor->publish($page, $this->userId($request));
+        $result = $this->editor->publish($page, $this->userId($request), $this->revisionInput($request, 'expected_revision'));
 
         if (! $result['ok']) {
-            return ResponseHelper::error('messages.'.$result['error'], 422, domain: self::DOMAIN);
+            return ResponseHelper::error('messages.'.$result['error'], $result['error'] === 'stale_changed' ? 409 : 422, domain: self::DOMAIN);
         }
 
         return ResponseHelper::success('messages.published', ['revision' => $result['revision']], domain: self::DOMAIN);
@@ -212,6 +212,20 @@ class PageAdminController extends AdminBaseController
     private function unknownPage(): JsonResponse
     {
         return ResponseHelper::error('messages.bundle_not_found', 404, domain: self::DOMAIN);
+    }
+
+    /** A revision number from the body: an integer 0–999999999 (or its digits as a string); anything else is null */
+    private function revisionInput(Request $request, string $field): ?int
+    {
+        $value = $request->input($field);
+
+        if (is_int($value)) {
+            return $value >= 0 && $value <= 999999999 ? $value : null;
+        }
+
+        $digits = is_string($value) && $value !== '' && strlen($value) <= 9 && ctype_digit($value) && ($value === '0' || $value[0] !== '0');
+
+        return $digits ? (int) $value : null;
     }
 
     private function userId(Request $request): ?int

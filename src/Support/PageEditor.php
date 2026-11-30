@@ -169,11 +169,11 @@ final class PageEditor
     }
 
     /**
-     * 초안 저장.
+     * 초안 저장. `$shownRevision`: the published revision the editor showed — recorded as the base of a first draft.
      *
      * @return array{ok: bool, errors: list<string>, notes: list<string>, config: array<string, mixed>|null}
      */
-    public function saveDraft(string $pageKey, mixed $doc, ?int $userId): array
+    public function saveDraft(string $pageKey, mixed $doc, ?int $userId, ?int $shownRevision = null): array
     {
         $result = $this->sanitizer->sanitize($doc);
 
@@ -188,23 +188,35 @@ final class PageEditor
             return ['ok' => false, 'errors' => $context, 'notes' => [], 'config' => null];
         }
 
-        $this->store->saveDraft($pageKey, $result->config, SchemaMigrator::CURRENT, $userId);
+        $this->store->saveDraft($pageKey, $result->config, SchemaMigrator::CURRENT, $userId, $shownRevision);
         $this->invalidator->draftChanged($pageKey);
 
         return ['ok' => true, 'errors' => [], 'notes' => $result->notes, 'config' => $result->config];
     }
 
     /**
-     * 저장된 초안을 게시한다. 이전 게시본은 저장소가 이력으로 옮긴다(최근 10개).
+     * 저장된 초안을 게시한다. 이전 게시본은 저장소가 이력으로 옮긴다(최근 5개, 종류 합).
+     * `$shownRevision` (editor): the published revision the dialog was shown with. When the draft is based on another
+     * revision than the current published one (direct edits in between would be lost) and the editor had not seen the
+     * current one, nothing is written (`stale_changed`) — the editor reloads and shows the warning. null (artisan): as before.
      *
      * @return array{ok: bool, error: string|null, revision: int}
      */
-    public function publish(string $pageKey, ?int $userId): array
+    public function publish(string $pageKey, ?int $userId, ?int $shownRevision = null): array
     {
         $row = $this->store->find($pageKey, PageStore::STATUS_DRAFT);
 
         if ($row === null) {
             return ['ok' => false, 'error' => 'no_draft', 'revision' => 0];
+        }
+
+        if ($shownRevision !== null) {
+            $pair = $this->store->pair($pageKey);
+            $now = $pair['published']['revision'] ?? null;
+
+            if ($now !== null && ($pair['draft']['revision'] ?? 0) !== $now && $shownRevision !== $now) {
+                return ['ok' => false, 'error' => 'stale_changed', 'revision' => 0];
+            }
         }
 
         $result = $this->sanitizer->sanitize($row['config']);

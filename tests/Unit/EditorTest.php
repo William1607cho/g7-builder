@@ -31,7 +31,7 @@ final class G7bFakeRepo implements PageRepository
         return $this->rows[$status] ?? null;
     }
 
-    public function saveDraft(string $pageKey, array $config, int $schemaVersion, ?int $userId): void
+    public function saveDraft(string $pageKey, array $config, int $schemaVersion, ?int $userId, ?int $baseRevision = null): void
     {
         $this->calls[] = 'saveDraft';
         $this->rows['draft'] = ['config' => $config, 'revision' => 0, 'schema_version' => $schemaVersion, 'updated_at' => 'now'];

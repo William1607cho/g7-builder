@@ -109,10 +109,12 @@ trait AdminEditView
             $this->div(self::C_BAR.' gbuilder:ml-auto gbuilder:shrink-0', [
                 // 0.8.0 step 3: draft edit only — copy the published layout into the draft, publish the draft
                 ...$this->copyButtons(),
-                ['type' => 'basic', 'name' => 'Button', 'if' => '{{'.self::MODE." === 'draft'}}"] + $this->button(self::C_BTN_PRIMARY.' gbuilder:whitespace-nowrap', self::LANG.'publish_template', [['type' => 'click', 'handler' => 'openModal', 'target' => 'gbuilder_publish_modal']], [
+                ['type' => 'basic', 'name' => 'Button', 'if' => '{{'.self::MODE." === 'draft' && pageDraft?.data?.has_draft === true}}"] + $this->button(self::C_BTN_PRIMARY.' gbuilder:whitespace-nowrap', self::LANG.'publish_template', [['type' => 'click', 'handler' => 'openModal', 'target' => 'gbuilder_publish_modal']], [
                     'data-testid' => 'gbuilder-admin-publish',
                     'disabled' => '{{_local.dirty === true}}',
                 ]),
+                // no saved draft (home included): same place, dimmed with the reason (the server still refuses `no_draft`)
+                $this->offButton(self::C_BTN_PRIMARY_OFF.' gbuilder:whitespace-nowrap', 'publish_template', 'no_draft_reason', 'gbuilder-admin-publish-off', '{{'.self::MODE." === 'draft' && pageDraft?.data?.has_draft !== true}}"),
             ]),
         ], ['data-testid' => 'gbuilder-admin-edit-header'], '{{'.self::EDITING.'}}');
     }
@@ -155,12 +157,14 @@ trait AdminEditView
             [
                 'type' => 'basic',
                 'name' => 'A',
-                // 초안 미리보기는 홈만(템플릿 미리보기 경로는 ④)
-                'if' => '{{'.self::KEY." === 'home'}}",
+                // draft preview: home only for now (other templates open through a linked page)
+                'if' => '{{'.self::KEY." === 'home' && ".self::MODE." === 'draft'}}",
                 'props' => ['className' => self::C_BTN, 'href' => '/?draft=1', 'target' => '_blank', 'rel' => 'noopener noreferrer', 'data-testid' => 'gbuilder-admin-preview'],
                 'text' => self::LANG.'preview',
             ],
-            $this->offButton(self::C_BTN_OFF_MD, 'preview', 'bundles.preview_later', 'gbuilder-admin-preview-off', '{{'.self::KEY." !== 'home'}}"),
+            $this->offButton(self::C_BTN_OFF_MD, 'preview', 'bundles.preview_later', 'gbuilder-admin-preview-off', '{{'.self::KEY." !== 'home' && ".self::MODE." === 'draft'}}"),
+            // direct edit: same place, dimmed — saving shows the change to visitors at once
+            $this->offButton(self::C_BTN_OFF_MD, 'preview', 'preview_direct_reason', 'gbuilder-admin-preview-direct-off', '{{'.self::MODE." === 'direct'}}"),
             // 0.8.0 step 3: the primary button follows the edit mode — "Save draft" / "Save" (dialog first)
             ['type' => 'basic', 'name' => 'Button', 'if' => '{{'.self::MODE." === 'draft'}}"] + $this->button(self::C_BTN_PRIMARY, self::LANG.'save', [$this->saveAction()], ['data-testid' => 'gbuilder-admin-save']),
             ['type' => 'basic', 'name' => 'Button', 'if' => '{{'.self::MODE." === 'direct'}}"] + $this->button(self::C_BTN_PRIMARY, self::LANG.'save_direct', [['type' => 'click', 'handler' => 'openModal', 'target' => 'gbuilder_direct_modal']], ['data-testid' => 'gbuilder-admin-save-direct']),

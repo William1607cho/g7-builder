@@ -114,11 +114,12 @@ T::case('2a 5-4 → 0.8.0 관리자 화면 — 편집 대상은 모양 확인을
     // 0.8.0 step 2: + the dimmed preview of a non-home box / of the non-home bottom bar (no action — UiConsistencyTest)
     T::same(2, substr_count($json, '"if":"{{b.home !== true}}","props":{"type":"button"'), '지우기 단추는 홈 박스에 없음(+ 흐린 미리보기)');
     T::same(1, substr_count($json, '"if":"{{b.home === true}}","props":{"type":"button","className":"gbuilder:inline-flex gbuilder:items-center gbuilder:rounded gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:text-gray-700 gbuilder:opacity-40'), '홈 박스의 삭제는 흐린 단추뿐');
-    T::same(3, substr_count($json, '"if":"{{'.AdminLayoutGenerator::KEY." !== 'home'}}\",\"props\":{\"type\":\"button\""), '코드 복사·표시 이름 바꾸기는 홈 편집 화면에 없음(+ 흐린 미리보기)');
+    T::same(2, substr_count($json, '"if":"{{'.AdminLayoutGenerator::KEY." !== 'home'}}\",\"props\":{\"type\":\"button\""), '코드 복사·표시 이름 바꾸기는 홈 편집 화면에 없음');
+    T::same(1, substr_count($json, '"if":"{{'.AdminLayoutGenerator::KEY." !== 'home' && ".AdminLayoutGenerator::MODE." === 'draft'}}\",\"props\":{\"type\":\"button\""), '홈 아닌 초안 편집의 흐린 미리보기');
     T::same(0, preg_match('/"html":"[^"]*label/', $json), '표시 이름을 HTML 칸으로 그리지 않음(글자 바인딩)');
     T::true(str_contains($json, '"text":"{{b.label}}"'), '표시 이름은 text 바인딩');
     T::true(str_contains($json, '"target":"/api/plugins/g7-builder/admin/bundles/{{_global.gbuilderDelete?.key ?? \'\'}}","params":{"method":"DELETE"}'), '지우기는 엔진 모달 확인 뒤 목록 키로');
-    T::true(str_contains($json, '"if":"{{b.home === true}}"') && str_contains($json, '"if":"{{'.AdminLayoutGenerator::KEY." === 'home'}}\""), '초안 미리보기 링크는 홈만');
+    T::true(str_contains($json, '"if":"{{b.home === true}}"') && str_contains($json, '"if":"{{'.AdminLayoutGenerator::KEY." === 'home' && ".AdminLayoutGenerator::MODE." === 'draft'}}\""), '초안 미리보기 링크는 홈(초안 편집)만');
     T::same(0, substr_count($json, '스테이징'), '내부 문구 없음');
 });
 

@@ -12,6 +12,7 @@ return [
     'too_large' => 'The layout is too large (limit 1 MiB).',
     'no_draft' => 'There is no saved draft. Save a draft first.',
     'invalid_draft' => 'The saved draft is invalid and was not published.',
+    'stale_changed' => 'The template was edited directly in the meantime. Check again, then publish.',
     'history_not_found' => 'History entry not found.',
     'invalid_history' => 'The history entry is invalid and was not restored.',
     // 1d-2 presets

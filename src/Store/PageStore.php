@@ -136,9 +136,9 @@ final class PageStore implements PageRepository
      *
      * @param  array<string, mixed>  $config  정제된 구성
      */
-    public function saveDraft(string $pageKey, array $config, int $schemaVersion, ?int $userId): void
+    public function saveDraft(string $pageKey, array $config, int $schemaVersion, ?int $userId, ?int $baseRevision = null): void
     {
-        $this->drafts()->write($pageKey, $this->encode($config), $schemaVersion, $userId, false);
+        $this->drafts()->write($pageKey, $this->encode($config), $schemaVersion, $userId, false, $baseRevision);
     }
 
     /** 0.8.0: 초안을 통째로 바꾼다(프리셋·되돌리기·가져오기 — 지금 게시 판 기준) */

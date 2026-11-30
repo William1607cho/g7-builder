@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\DB;
  *
  * The draft row's `revision` column (always 0 before) now records the published revision the draft was based on —
  * no migration. Old draft rows keep 0 ("unknown"). Values per path:
- *   edit save, no draft yet      → current published revision (the editor showed the published copy), 0 when none
+ *   edit save, no draft yet      → the published revision the editor showed (sent by the editor, capped at the current
+ *                                  one); without that value the current published revision, 0 when none
  *   edit save, draft exists      → kept
  *   replace (preset · restore · import) → current published revision, 0 when none
  *   copy published → draft       → published revision (same stored config)
@@ -23,14 +24,21 @@ final class PageDrafts
 
     /**
      * Writes the draft row. `$rebase` true = the draft is replaced (preset, restore, import): base = published now.
+     * `$shown` (first edit save only): the published revision the editor showed — never above the current one.
      *
      * @param  string  $config  encoded, sanitized layout
      */
-    public function write(string $pageKey, string $config, int $schemaVersion, ?int $userId, bool $rebase): void
+    public function write(string $pageKey, string $config, int $schemaVersion, ?int $userId, bool $rebase, ?int $shown = null): void
     {
         $now = now();
         $draft = $this->row($pageKey, PageStore::STATUS_DRAFT, ['revision']);
-        $base = ($draft !== null && ! $rebase) ? (int) $draft->revision : $this->publishedRevision($pageKey);
+
+        if ($draft !== null && ! $rebase) {
+            $base = (int) $draft->revision;
+        } else {
+            $published = $this->publishedRevision($pageKey);
+            $base = ($rebase || $shown === null) ? $published : max(0, min($shown, $published));
+        }
 
         DB::table(self::PAGES)->updateOrInsert(
             ['page_key' => $pageKey, 'status' => PageStore::STATUS_DRAFT],

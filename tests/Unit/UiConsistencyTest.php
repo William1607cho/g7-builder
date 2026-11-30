@@ -116,7 +116,8 @@ T::case('080b 아래 줄 — 오른쪽 정렬, 더보기·미리보기·초안 �
         T::true(str_contains($cls, $c), '줄: '.$c);
     }
     // 0.8.0 step 3: the primary button is one of two by edit mode (UiEditModeTest)
-    T::same(['gbuilder-admin-more-wrap', 'gbuilder-admin-preview', 'gbuilder-admin-preview-off', 'gbuilder-admin-save', 'gbuilder-admin-save-direct'], g7b_uc_ids($bar), '차례(주 단추 맨 오른쪽 — 방식별 둘 중 하나)');
+    // preview: one of three in the same place (home draft link / dimmed non-home draft / dimmed direct edit)
+    T::same(['gbuilder-admin-more-wrap', 'gbuilder-admin-preview', 'gbuilder-admin-preview-off', 'gbuilder-admin-preview-direct-off', 'gbuilder-admin-save', 'gbuilder-admin-save-direct'], g7b_uc_ids($bar), '차례(주 단추 맨 오른쪽 — 방식별 둘 중 하나)');
     $wrap = $bar['children'][0];
     T::true(str_contains((string) ($wrap['props']['className'] ?? ''), 'gbuilder:relative'), '더보기 감싸개 relative');
     T::same(['gbuilder-admin-more', 'gbuilder-admin-more-menu'], g7b_uc_ids($wrap), '더보기 단추 + 메뉴');
@@ -125,9 +126,9 @@ T::case('080b 아래 줄 — 오른쪽 정렬, 더보기·미리보기·초안 �
         T::true(str_contains($menu, $c), '메뉴는 단추 위로: '.$c);
     }
     T::same(['gbuilder-admin-discard', 'gbuilder-admin-history-toggle'], g7b_uc_ids($wrap['children'][1]), '메뉴 안 차례');
-    T::same("{{".AdminLayoutGenerator::KEY." === 'home'}}", $bar['children'][1]['if'] ?? null, '미리보기 링크는 홈');
+    T::same("{{".AdminLayoutGenerator::KEY." === 'home' && ".AdminLayoutGenerator::MODE." === 'draft'}}", $bar['children'][1]['if'] ?? null, '미리보기 링크는 홈(초안 편집)');
     $off = $bar['children'][2];
-    T::same("{{".AdminLayoutGenerator::KEY." !== 'home'}}", $off['if'] ?? null, '홈 아니면 흐린 미리보기');
+    T::same("{{".AdminLayoutGenerator::KEY." !== 'home' && ".AdminLayoutGenerator::MODE." === 'draft'}}", $off['if'] ?? null, '홈 아닌 초안 편집은 흐린 미리보기');
     T::same('true', $off['props']['aria-disabled'] ?? null, '흐린 미리보기 비활성 표시');
     T::same('$t:g7-builder.admin.bundles.preview_later', $off['props']['title'] ?? null, '이유');
     T::same(false, array_key_exists('actions', $off), '누름 동작 없음');

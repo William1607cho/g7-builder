@@ -90,8 +90,8 @@ T::case('080c 주소 값을 서로 잃지 않음 — 탭 이동·섹션 추가·
 T::case('080c 아래 줄 — 방식에 따라 주 단추 「저장」/「초안 저장」, 줄 모양·차례 그대로', function (): void {
     $bar = g7b_em_one(g7b_ts_layout(), 'gbuilder-admin-bottom-bar');
     $ids = array_map(static fn (array $c): string => (string) ($c['props']['data-testid'] ?? ''), $bar['children'] ?? []);
-    T::same(['gbuilder-admin-more-wrap', 'gbuilder-admin-preview', 'gbuilder-admin-preview-off', 'gbuilder-admin-save', 'gbuilder-admin-save-direct'], $ids, '차례(주 단추 둘 중 하나)');
-    [$draft, $direct] = array_slice($bar['children'], 3);
+    T::same(['gbuilder-admin-more-wrap', 'gbuilder-admin-preview', 'gbuilder-admin-preview-off', 'gbuilder-admin-preview-direct-off', 'gbuilder-admin-save', 'gbuilder-admin-save-direct'], $ids, '차례(주 단추 둘 중 하나)');
+    [$draft, $direct] = array_slice($bar['children'], 4);
     T::same(['{{'.G7B_EM_MODE." === 'draft'}}", '$t:g7-builder.admin.save'], [$draft['if'] ?? null, $draft['text'] ?? null], '초안 편집 → 초안 저장');
     T::same(['{{'.G7B_EM_MODE." === 'direct'}}", '$t:g7-builder.admin.save_direct'], [$direct['if'] ?? null, $direct['text'] ?? null], '바로 편집 → 저장');
     T::same(['openModal', 'gbuilder_direct_modal'], [$direct['actions'][0]['handler'] ?? null, $direct['actions'][0]['target'] ?? null], '저장은 확인 창 먼저');
@@ -129,7 +129,7 @@ T::case('080c 초안 편집 머리 — 복사(초안 있으면 덮어쓰기 확�
     T::same(['apiCall', AdminLayoutGenerator::API.'/draft/copy', 'POST'], [$call['handler'] ?? null, $call['target'] ?? null, $call['params']['method'] ?? null], 'POST 복사');
     T::same('{{pageDraft?.data?.has_published !== true || _local.dirty === true}}', $plain['props']['disabled'] ?? null, '발행본 없거나 편집 중이면 흐림');
     T::same('{{pageDraft?.data?.has_published !== true || _local.dirty === true}}', $over['props']['disabled'] ?? null, '같은 규칙');
-    T::same('{{'.G7B_EM_MODE." === 'draft'}}", g7b_em_one($l, 'gbuilder-admin-publish')['if'] ?? null, '발행 단추는 초안 편집에만');
+    T::same('{{'.G7B_EM_MODE." === 'draft' && pageDraft?.data?.has_draft === true}}", g7b_em_one($l, 'gbuilder-admin-publish')['if'] ?? null, '발행 단추는 초안 편집·초안 있음에만');
     $cm = g7b_em_modal('gbuilder_copy_modal');
     $cc = g7b_em_one($cm, 'gbuilder_copy_modal-confirm')['actions'][0] ?? [];
     T::same([AdminLayoutGenerator::API.'/draft/copy', 'POST'], [$cc['target'] ?? null, $cc['params']['method'] ?? null], '확인 창도 POST 복사');

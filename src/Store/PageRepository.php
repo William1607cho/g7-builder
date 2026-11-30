@@ -16,8 +16,9 @@ interface PageRepository
 
     /**
      * @param  array<string, mixed>  $config  정제된 구성
+     * @param  int|null  $baseRevision  the published revision the editor showed (first draft save only; null = published now)
      */
-    public function saveDraft(string $pageKey, array $config, int $schemaVersion, ?int $userId): void;
+    public function saveDraft(string $pageKey, array $config, int $schemaVersion, ?int $userId, ?int $baseRevision = null): void;
 
     /**
      * @param  array<string, mixed>  $config  정제된 구성

@@ -251,21 +251,24 @@ final class AdminLayoutGenerator
             'modals' => [
                 // 0.8.0: the publish dialog names the template ("‘<name>’ 템플릿을 발행합니다…") and refetches the list (status)
                 // 0.8.0 step 3: home + another plugin that draws home is active → one warning line (does not block)
+                // the published revision this dialog was shown with: the server refuses (409) when direct edits happened
+                // since and the draft would drop them — the dialog stays open, reloads, and shows the warning line
                 $this->confirmModal('gbuilder_publish_modal', 'publish', 'POST', self::API.'/publish', 'published', self::C_BTN_PRIMARY, ['sections' => null],
-                    null, $this->publishExtra(), ['bundles'], 'publish_named|name={{'.self::NAME.'}}'),
+                    ['expected_revision' => '{{pageDraft?.data?.published_revision ?? 0}}'], $this->publishExtra(), ['bundles'], 'publish_named|name={{'.self::NAME.'}}', [],
+                    $this->publishErrors()),
                 // 0.8.0 step 2: draft changes refetch the list too (status pills)
                 // the open tab keeps its section id: if the reloaded sections differ there, the computed tab is the layout tab
                 $this->confirmModal('gbuilder_discard_modal', 'discard', 'DELETE', self::API.'/draft', 'discarded', self::C_BTN_DANGER, ['sections' => null, 'dirty' => false, 'saveErrors' => null],
                     null, null, ['bundles']),
                 // 0.8.0 step 3: restoring still goes into the draft only, then the view switches to draft edit
                 $this->confirmModal('gbuilder_restore_modal', 'restore', 'POST', self::API.'/history/{{_global.gbuilderRestore?.id}}/restore', 'restored', self::C_BTN_PRIMARY, ['sections' => null, 'dirty' => false, 'saveErrors' => null],
-                    null, null, ['bundles'], null, [$this->toDraftMode()]),
+                    null, null, ['bundles'], null, [$this->toDraftMode('gbuilderRestore')]),
                 // 1d-2: 프리셋 「초안에 적용」 — 엔진 모달로 한 번 확인(브라우저 confirm 아님)
                 // 0.8.0: target = selected template (list) or the one being edited; the dialog names both
                 $this->confirmModal('gbuilder_preset_modal', 'preset', 'POST', self::API.'/preset', 'preset_applied', self::C_BTN_PRIMARY,
                     ['sections' => null, 'dirty' => false, 'saveErrors' => null, 'saveNotes' => [], 'showHistory' => true],
                     ['preset' => '{{_global.gbuilderPreset?.id ?? \'\'}}'],
-                    null, ['bundles'], 'preset_named|template={{'.self::NAME.'}}|preset={{_global.gbuilderPreset?.name ?? \'\'}}', [$this->toDraftMode()]),
+                    null, ['bundles'], 'preset_named|template={{'.self::NAME.'}}|preset={{_global.gbuilderPreset?.name ?? \'\'}}', [$this->toDraftMode('gbuilderPreset')]),
                 $this->bundleDeleteModal(),
                 $this->addBlockModal(),
                 $this->iconModal(),
@@ -401,7 +404,7 @@ final class AdminLayoutGenerator
                 'handler' => 'sequence',
                 'actions' => [
                     ['handler' => 'setState', 'params' => ['target' => 'global', 'gbuilderRestore' => null]],
-                    ['handler' => 'setState', 'params' => ['target' => 'global', 'gbuilderRestore' => ['id' => '{{h.id}}', 'revision' => '{{h.revision}}']]],
+                    ['handler' => 'setState', 'params' => ['target' => 'global', 'gbuilderRestore' => ['id' => '{{h.id}}', 'revision' => '{{h.revision}}', 'where' => self::WHERE]]],
                     ['handler' => 'openModal', 'target' => 'gbuilder_restore_modal'],
                 ],
             ]], ['data-testid' => 'gbuilder-admin-restore-{{h.id}}']),
@@ -451,7 +454,7 @@ final class AdminLayoutGenerator
                     'handler' => 'sequence',
                     'actions' => [
                         ['handler' => 'setState', 'params' => ['target' => 'global', 'gbuilderPreset' => null]],
-                        ['handler' => 'setState', 'params' => ['target' => 'global', 'gbuilderPreset' => ['id' => '{{pc.id}}', 'name' => '{{pc.name}}']]],
+                        ['handler' => 'setState', 'params' => ['target' => 'global', 'gbuilderPreset' => ['id' => '{{pc.id}}', 'name' => '{{pc.name}}', 'where' => self::WHERE]]],
                         ['handler' => 'openModal', 'target' => 'gbuilder_preset_modal'],
                     ],
                 ]], ['data-testid' => 'gbuilder-admin-preset-apply-{{pc.id}}', 'disabled' => '{{_local.dirty === true || !'.self::KNOWN.'}}']),
@@ -878,7 +881,11 @@ final class AdminLayoutGenerator
             'target' => self::API.'/draft',
             'params' => [
                 'method' => 'PUT',
-                'body' => ['config' => ['_meta' => ['version' => 1], 'sections' => '{{'.self::S.'}}']],
+                'body' => [
+                'config' => ['_meta' => ['version' => 1], 'sections' => '{{'.self::S.'}}'],
+                // the published revision this editor showed — the base of a first draft
+                'base_revision' => '{{pageDraft?.data?.published_revision ?? 0}}',
+            ],
             ],
             'onSuccess' => [[
                 'handler' => 'sequence',
@@ -908,9 +915,10 @@ final class AdminLayoutGenerator
      * @param  array<string, mixed>|null  $extra  확인 문구 위에 둘 노드(1d-2 — 고른 프리셋 이름)
      * @param  list<string>  $refetch  Extra data sources to refetch on success, after draft and history (publish: bundle list)
      * @param  string|null  $confirmText  Translation key (with `|param={{…}}`) under `modal.` replacing `{$key}_confirm` (0.8.0: names the template)
+     * @param  list<array<string, mixed>>|null  $onError  actions on failure (default: close the dialog, error toast)
      * @return array<string, mixed>
      */
-    private function confirmModal(string $id, string $key, string $method, string $target, string $message, string $confirmClass, array $parentState, ?array $body = null, ?array $extra = null, array $refetch = [], ?string $confirmText = null, array $after = []): array
+    private function confirmModal(string $id, string $key, string $method, string $target, string $message, string $confirmClass, array $parentState, ?array $body = null, ?array $extra = null, array $refetch = [], ?string $confirmText = null, array $after = [], ?array $onError = null): array
     {
         $onSuccess = [
             ['handler' => 'setState', 'params' => ['target' => '$parent._local'] + $parentState],
@@ -945,7 +953,7 @@ final class AdminLayoutGenerator
                             'target' => $target,
                             'params' => ['method' => $method] + ($body !== null ? ['body' => $body] : []),
                             'onSuccess' => [['handler' => 'sequence', 'actions' => $onSuccess]],
-                            'onError' => [['handler' => 'sequence', 'actions' => [
+                            'onError' => [['handler' => 'sequence', 'actions' => $onError ?? [
                                 ['handler' => 'closeModal', 'target' => $id],
                                 ['handler' => 'toast', 'params' => ['type' => 'error', 'message' => '{{error.message}}']],
                             ]]],

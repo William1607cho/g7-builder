@@ -339,6 +339,8 @@
         "editor_id": "Editor",
         "editor_unknown": "Unknown",
         "restore": "Restore to draft",
+        "no_draft_reason": "There is no draft",
+        "preview_direct_reason": "In direct edit, saving shows the change to visitors at once",
         "icon_pick": {
             "change": "Change",
             "none": "None",

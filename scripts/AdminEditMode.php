@@ -28,6 +28,9 @@ trait AdminEditMode
     /** Address tab value of the open tab, from the checked computed value */
     public const TAB_VALUE = "{{(_computed?.gbTab ?? -1) === -1 ? 'layout' : String((_computed?.gbTab ?? -1) + 1)}}";
 
+    /** Where a preset / restore dialog was opened: 'list', or the edit mode ('direct' | 'draft') — remembered at the click */
+    public const WHERE = '{{'.self::EDITING.' ? '.self::MODE." : 'list'}}";
+
     /** Segmented control: pressed state through aria-pressed (static class string); dark pressed = white on blue-700 (contrast ≥ 4.5) */
     private const C_MODE_BTN = 'gbuilder:inline-flex gbuilder:items-center gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-1 gbuilder:text-sm gbuilder:text-gray-700 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-50 gbuilder:aria-pressed:border-blue-600 gbuilder:aria-pressed:bg-blue-600 gbuilder:aria-pressed:font-medium gbuilder:aria-pressed:text-white gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200 gbuilder:dark:hover:bg-gray-700 gbuilder:dark:aria-pressed:border-blue-400 gbuilder:dark:aria-pressed:bg-blue-700 gbuilder:dark:aria-pressed:text-white';
 
@@ -137,10 +140,32 @@ trait AdminEditMode
     private function directModal(): array
     {
         return $this->confirmModal('gbuilder_direct_modal', 'direct', 'PUT', self::API.'/published', 'direct_saved', self::C_BTN_PRIMARY,
-            // the saved layout fills the edit state at once (like "Save draft") — the open tab stays in range
-            ['sections' => '{{result.data?.config?.sections ?? null}}', 'dirty' => false, 'saveErrors' => null],
+            // the saved layout fills the edit state at once (like "Save draft") — the open tab stays in range; notes too
+            ['sections' => '{{result.data?.config?.sections ?? null}}', 'dirty' => false, 'saveErrors' => null, 'saveNotes' => '{{result.data?.notes ?? []}}'],
             ['config' => ['_meta' => ['version' => 1], 'sections' => '{{'.self::PARENT_S.'}}']],
-            $this->homeWidgetsNotice('gbuilder-admin-direct-hw-notice'), ['bundles'], 'direct_named|name={{'.self::NAME.'}}');
+            $this->homeWidgetsNotice('gbuilder-admin-direct-hw-notice'), ['bundles'], 'direct_named|name={{'.self::NAME.'}}', [],
+            // server checks failing (e.g. full width outside home): the same error list as "Save draft", then close
+            [
+                ['handler' => 'setState', 'params' => ['target' => '$parent._local', 'saveErrors' => '{{error.errors?.config ?? [error.message]}}']],
+                ['handler' => 'closeModal', 'target' => 'gbuilder_direct_modal'],
+                ['handler' => 'toast', 'params' => ['type' => 'error', 'message' => '{{error.message}}']],
+            ]);
+    }
+
+    /**
+     * Publish refused because the published layout moved since the dialog was shown (409): keep the dialog open and
+     * reload the edit data — the "direct edits in between are lost" line appears; pressing confirm again publishes.
+     * Other errors: close, error toast.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function publishErrors(): array
+    {
+        return [
+            ['handler' => 'refetchDataSource', 'if' => '{{error.status === 409}}', 'params' => ['dataSourceId' => 'pageDraft']],
+            ['handler' => 'closeModal', 'if' => '{{error.status !== 409}}', 'target' => 'gbuilder_publish_modal'],
+            ['handler' => 'toast', 'params' => ['type' => 'error', 'message' => '{{error.message}}']],
+        ];
     }
 
     /**
@@ -169,12 +194,16 @@ trait AdminEditMode
     }
 
     /**
-     * After a write that lands in the draft (preset, restore): switch to draft edit (same template, layout tab).
+     * After a write that lands in the draft (preset, restore): switch to draft edit (same template, layout tab) only
+     * when the dialog was opened in direct edit. From the list the screen stays on the list (the pill changes);
+     * in draft edit the open tab stays.
      *
+     * @param  string  $global  the global set when the dialog opened (`gbuilderPreset` | `gbuilderRestore`, with `where`)
      * @return array<string, mixed>
      */
-    private function toDraftMode(): array
+    private function toDraftMode(string $global): array
     {
-        return $this->go(['template' => '{{'.self::KEY.'}}', 'view' => 'edit', 'tab' => 'layout', 'mode' => 'draft'], 'pageDraft');
+        return ['if' => "{{_global.{$global}?.where === 'direct'}}"]
+            + $this->go(['template' => '{{'.self::KEY.'}}', 'view' => 'edit', 'tab' => 'layout', 'mode' => 'draft'], 'pageDraft');
     }
 }

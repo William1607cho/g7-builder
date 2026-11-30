@@ -109,7 +109,7 @@ T::case('080c 판 기록이 있으면 읽기만 — 정제·디코드 없음(저
                 return null;
             }
 
-            public function saveDraft(string $pageKey, array $config, int $schemaVersion, ?int $userId): void {}
+            public function saveDraft(string $pageKey, array $config, int $schemaVersion, ?int $userId, ?int $baseRevision = null): void {}
 
             public function publish(string $pageKey, array $config, int $schemaVersion, ?int $userId): int
             {
@@ -150,7 +150,8 @@ T::case('080c 판 기록이 있으면 읽기만 — 정제·디코드 없음(저
         };
         $status = (new DraftStatus($repo, new PageSanitizer(BlockRegistry::defaults())))->forList('embed-a');
         T::same(['source' => 'draft', 'same_as_published' => $want[$name]], $status, $name);
-        T::same(0, $repo->finds, $name.' — 구성 찾기 0');
+        // same revision with another stored string is compared after sanitizing (StatusRecheckTest) — two reads there
+        T::same($name === 'edited' ? 2 : 0, $repo->finds, $name.' — 구성 찾기(같은 판·다른 문자열만 2)');
     }
 });
 

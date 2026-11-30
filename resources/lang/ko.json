@@ -339,6 +339,8 @@
         "editor_id": "수정자",
         "editor_unknown": "알 수 없음",
         "restore": "초안으로 가져오기",
+        "no_draft_reason": "초안이 없습니다",
+        "preview_direct_reason": "바로 편집은 저장하면 바로 방문자 화면에 반영됩니다",
         "icon_pick": {
             "change": "바꾸기",
             "none": "없음",
