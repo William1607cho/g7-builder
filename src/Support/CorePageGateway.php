@@ -1,0 +1,99 @@
+<?php
+
+namespace Plugins\G7\Builder\Support;
+
+use App\Enums\ExtensionStatus;
+use App\Enums\PermissionType;
+use App\Helpers\PermissionHelper;
+use App\Models\Module;
+use Illuminate\Support\Facades\Auth;
+use Modules\Sirsoft\Page\Models\Page;
+use Modules\Sirsoft\Page\Services\PageService;
+use Throwable;
+
+/**
+ * {@see PageGateway} over the core page module (sirsoft-page). No core code is changed and nothing is written to
+ * the database directly: the body is saved with `PageService::updatePage()` — the same call the core admin page
+ * screen makes — so version history, hooks (activity log, SEO cache clearing, sitemap) and scope checks run as
+ * for a core save. Edit right = the core admin route rule: `sirsoft-page.pages.update` (admin) and its scope.
+ */
+final class CorePageGateway implements PageGateway
+{
+    private const UPDATE = 'sirsoft-page.pages.update';
+
+    private ?bool $available = null;
+
+    /** The module's classes exist and its row is active (read once per request) */
+    public function available(): bool
+    {
+        if ($this->available !== null) {
+            return $this->available;
+        }
+
+        $active = false;
+        if (class_exists(Page::class) && class_exists(PageService::class)) {
+            try {
+                $active = Module::query()->where('identifier', 'sirsoft-page')->where('status', ExtensionStatus::Active->value)->exists();
+            } catch (Throwable $e) {
+                SafeLog::warning('page module check failed', $e);
+            }
+        }
+
+        return $this->available = $active;
+    }
+
+    public function pages(int $limit): array
+    {
+        if (! $this->available()) {
+            return [];
+        }
+
+        return Page::query()->orderBy('id')->limit(max(1, $limit))->get()
+            ->map(fn (Page $p): array => $this->shape($p))->values()->all();
+    }
+
+    public function find(int $id): ?array
+    {
+        if (! $this->available()) {
+            return null;
+        }
+        $page = Page::query()->find($id);
+
+        return $page === null ? null : $this->shape($page);
+    }
+
+    public function saveContent(int $id, array|string $content): int
+    {
+        $page = Page::query()->findOrFail($id);
+        $saved = app(PageService::class)->updatePage($page, ['content' => $content]);
+
+        return (int) $saved->current_version;
+    }
+
+    /**
+     * @return array{id: int, slug: string, title: string, mode: string, content: array<string, string>|string, can_update: bool}
+     */
+    private function shape(Page $page): array
+    {
+        $content = $page->content;
+
+        return [
+            'id' => (int) $page->id,
+            'slug' => (string) $page->slug,
+            'title' => $page->getLocalizedTitle(),
+            'mode' => $page->content_mode === 'text' ? 'text' : 'html',
+            'content' => is_array($content) ? $content : (string) $content,
+            'can_update' => $this->canUpdate($page),
+        ];
+    }
+
+    private function canUpdate(Page $page): bool
+    {
+        $user = Auth::user();
+
+        return $user !== null
+            && method_exists($user, 'hasPermission')
+            && $user->hasPermission(self::UPDATE, PermissionType::Admin) === true
+            && PermissionHelper::checkScopeAccess($page, self::UPDATE, $user);
+    }
+}

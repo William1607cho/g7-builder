@@ -93,7 +93,8 @@ T::case('2a 5-4 라우트 — 묶음 API 가 관리자 권한 묶음 안, 바꾸
         $at = strpos($routes, $r);
         T::true($at !== false && $at > $group, '권한 묶음 안: '.$r);
     }
-    T::same(2, substr_count($routes, "->where('page', 'embed-[a-z0-9-]{1,32}')"), '바꾸기·지우기 2곳 묶음 키만(홈 입구 없음)');
+    // + page linking (store) uses the same constraint — PageLinksTest
+    T::same(3, substr_count($routes, "->where('page', 'embed-[a-z0-9-]{1,32}')"), '바꾸기·지우기 2곳 + 페이지 연결 1곳 묶음 키만(홈 입구 없음)');
     T::same(0, substr_count($routes, 'BundleAdminController::class, \'') - 4, '묶음 API 4개뿐(다른 입구 없음)');
 });
 

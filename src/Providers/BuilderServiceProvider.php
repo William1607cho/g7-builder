@@ -20,7 +20,9 @@ use Plugins\G7\Builder\Data\GallerySource;
 use Plugins\G7\Builder\Schema\BlockRegistry;
 use Plugins\G7\Builder\Store\PageRepository;
 use Plugins\G7\Builder\Store\PageStore;
+use Plugins\G7\Builder\Support\CorePageGateway;
 use Plugins\G7\Builder\Support\Invalidator;
+use Plugins\G7\Builder\Support\PageGateway;
 use Plugins\G7\Builder\Support\PageInvalidator;
 
 /**
@@ -47,6 +49,8 @@ class BuilderServiceProvider extends BasePluginServiceProvider
         $this->app->bind(GallerySource::class, BoardGallerySource::class);
         $this->app->bind(PageRepository::class, PageStore::class);
         $this->app->bind(Invalidator::class, PageInvalidator::class);
+        // page linking: the core page module behind a contract (a fake in unit tests); module check once per request
+        $this->app->scoped(PageGateway::class, CorePageGateway::class);
 
         if ($this->app->runningInConsole()) {
             $this->commands([

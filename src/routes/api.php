@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Plugins\G7\Builder\Http\Controllers\Admin\BundleAdminController;
+use Plugins\G7\Builder\Http\Controllers\Admin\LinkAdminController;
 use Plugins\G7\Builder\Http\Controllers\Admin\PageAdminController;
 use Plugins\G7\Builder\Http\Controllers\PageController;
 
@@ -84,4 +85,17 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'permission:
     // 1c: 게시판 선택 칩 목록(활성 게시판 id·slug·이름만)
     Route::get('boards', [PageAdminController::class, 'boards'])
         ->name('boards.index');
+
+    // Page linking: pages with template codes; put a template's code into a page body / take it out
+    // (page edit right is checked per page by PageLinks; home has no code)
+    Route::get('links', [LinkAdminController::class, 'index'])
+        ->name('links.index');
+
+    Route::post('pages/{page}/links', [LinkAdminController::class, 'link'])
+        ->where('page', 'embed-[a-z0-9-]{1,32}')
+        ->name('pages.links.store');
+
+    Route::delete('pages/{page}/links/{pageId}', [LinkAdminController::class, 'unlink'])
+        ->where(['page' => 'embed-[a-z0-9-]{1,32}', 'pageId' => '[0-9]{1,9}'])
+        ->name('pages.links.destroy');
 });
