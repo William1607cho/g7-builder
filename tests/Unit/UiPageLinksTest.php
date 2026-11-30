@@ -36,6 +36,10 @@ T::case('편집 화면 「연결할 페이지」 — 고르기·자리·연결, 
     $off = g7b_ts_node($l, 'gbuilder-admin-link-unlink-off-{{lp.id}}')[0] ?? [];
     T::same(['{{lp.can_update !== true}}', '$t:g7-builder.admin.links.unlink_forbidden'], [$off['if'] ?? null, $off['props']['title'] ?? null], '못 고치면 흐림 + 이유');
     T::same('pageLinks', $call['onSuccess'][0]['actions'][2]['params']['dataSourceId'] ?? null, '성공 → 연결 목록 다시');
+    $err = $call['onError'][0]['actions'] ?? [];
+    T::same(['', 'pageLinks'], [$err[0]['params']['gbLinkPage'] ?? null, $err[2]['params']['dataSourceId'] ?? null], '거부 → 고른 페이지 비움 + 연결 목록 다시');
+    $reset = (string) json_encode(g7b_ts_node($l, 'gbuilder-admin-box-edit-{{b.key}}')[0]['actions'] ?? [], JSON_UNESCAPED_UNICODE);
+    T::true(str_contains($reset, '"gbLinkPage":""') && str_contains($reset, '"gbLinkWhere":"end"'), '템플릿 바꾸면 고른 페이지·자리 비움');
     T::true(str_contains(AdminLayoutGenerator::LINKS_BASE, '{{'.AdminLayoutGenerator::KEY.'}}'), '템플릿 키는 모양 확인한 주소 키');
 });
 

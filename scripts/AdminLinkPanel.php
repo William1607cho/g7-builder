@@ -173,7 +173,12 @@ trait AdminLinkPanel
                 ['handler' => 'toast', 'params' => ['type' => 'success', 'message' => self::LANG.'messages.'.$message]],
                 ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'pageLinks']],
             ]]],
-            'onError' => [['handler' => 'toast', 'params' => ['type' => 'error', 'message' => '{{error.message}}']]],
+            // on refusal the list may be stale (linked elsewhere, page gone): clear the pick and read it again
+            'onError' => [['handler' => 'sequence', 'actions' => [
+                ['handler' => 'setState', 'params' => ['target' => 'local', 'gbLinkPage' => '']],
+                ['handler' => 'toast', 'params' => ['type' => 'error', 'message' => '{{error.message}}']],
+                ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'pageLinks']],
+            ]]],
         ];
     }
 }

@@ -3074,7 +3074,9 @@
                  "gbTabSec": "",
                  "gbMissing": false,
                  "showMore": false,
-                 "showHistory": false
+                 "showHistory": false,
+                 "gbLinkPage": "",
+                 "gbLinkWhere": "end"
                 }
                },
                {
@@ -3263,7 +3265,9 @@
                    "gbTabSec": "",
                    "gbMissing": false,
                    "showMore": false,
-                   "showHistory": false
+                   "showHistory": false,
+                   "gbLinkPage": "",
+                   "gbLinkWhere": "end"
                   }
                  },
                  {
@@ -3596,7 +3600,9 @@
                    "gbTabSec": "",
                    "gbMissing": false,
                    "showMore": false,
-                   "showHistory": false
+                   "showHistory": false,
+                   "gbLinkPage": "",
+                   "gbLinkWhere": "end"
                   }
                  },
                  {
@@ -4195,11 +4201,29 @@
             ],
             "onError": [
              {
-              "handler": "toast",
-              "params": {
-               "type": "error",
-               "message": "{{error.message}}"
-              }
+              "handler": "sequence",
+              "actions": [
+               {
+                "handler": "setState",
+                "params": {
+                 "target": "local",
+                 "gbLinkPage": ""
+                }
+               },
+               {
+                "handler": "toast",
+                "params": {
+                 "type": "error",
+                 "message": "{{error.message}}"
+                }
+               },
+               {
+                "handler": "refetchDataSource",
+                "params": {
+                 "dataSourceId": "pageLinks"
+                }
+               }
+              ]
              }
             ]
            }
@@ -4296,11 +4320,29 @@
               ],
               "onError": [
                {
-                "handler": "toast",
-                "params": {
-                 "type": "error",
-                 "message": "{{error.message}}"
-                }
+                "handler": "sequence",
+                "actions": [
+                 {
+                  "handler": "setState",
+                  "params": {
+                   "target": "local",
+                   "gbLinkPage": ""
+                  }
+                 },
+                 {
+                  "handler": "toast",
+                  "params": {
+                   "type": "error",
+                   "message": "{{error.message}}"
+                  }
+                 },
+                 {
+                  "handler": "refetchDataSource",
+                  "params": {
+                   "dataSourceId": "pageLinks"
+                  }
+                 }
+                ]
                }
               ]
              }

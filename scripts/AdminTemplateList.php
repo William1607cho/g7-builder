@@ -109,7 +109,7 @@ trait AdminTemplateList
      */
     private function resetLocal(): array
     {
-        return ['handler' => 'setState', 'params' => ['target' => 'local', 'sections' => null, 'dirty' => false, 'saveErrors' => null, 'saveNotes' => [], 'gbTabSec' => '', 'gbMissing' => false, 'showMore' => false, 'showHistory' => false]];
+        return ['handler' => 'setState', 'params' => ['target' => 'local', 'sections' => null, 'dirty' => false, 'saveErrors' => null, 'saveNotes' => [], 'gbTabSec' => '', 'gbMissing' => false, 'showMore' => false, 'showHistory' => false, 'gbLinkPage' => '', 'gbLinkWhere' => 'end']];
     }
 
     /**
