@@ -851,7 +851,10 @@
                                                             "props": {
                                                                 "className": "{{blk.space_class}}",
                                                                 "aria-hidden": "true",
-                                                                "data-testid": "gbuilder-spacer"
+                                                                "data-testid": "gbuilder-spacer",
+                                                                "style": {
+                                                                    "--gbuilder-sp": "{{blk.sp ?? ''}}"
+                                                                }
                                                             },
                                                             "responsive": {
                                                                 "mobile": {

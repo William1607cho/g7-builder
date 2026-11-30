@@ -205,6 +205,7 @@
                 "html": "HTML"
             },
             "spacer": {
+                "height_px": "높이(px, 0~240 — 모바일도 같음)",
                 "height": "높이(데스크톱)",
                 "height_mobile": "높이(모바일)",
                 "line": "구분선",
@@ -319,7 +320,7 @@
             "spacer": {
                 "height": {"xs": "아주 작게", "sm": "작게", "md": "보통", "lg": "크게", "xl": "아주 크게"},
                 "height_mobile": {"xs": "아주 작게", "sm": "작게", "md": "보통", "lg": "크게", "xl": "아주 크게"},
-                "line": {"none": "없음", "solid": "실선", "dashed": "점선"},
+                "line": {"none": "없음", "solid": "실선", "dotted": "점선", "dashed": "파선"},
                 "thickness": {"1": "1px", "2": "2px"},
                 "tone": {"gray": "회색", "accent": "강조색"},
                 "line_width": {"full": "전체", "half": "가운데 절반"}

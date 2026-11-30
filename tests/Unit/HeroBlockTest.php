@@ -91,5 +91,5 @@ T::case('4-5 히어로 — overlay: 이미지 배경은 img 노드(빈 대체 �
     };
     $walk($doc);
     T::true(in_array('', $found, true), '배경 img 대체 글 빈 값(장식)');
-    T::same([], array_values(array_filter($found, static fn ($s) => is_string($s) && str_starts_with($s, 'style:') && ! in_array($s, ['style:--gbuilder-cols', 'style:--gbuilder-accent', 'style:--gbuilder-rows', 'style:--gbuilder-bc', 'style:--gbuilder-bw', 'style:--gbuilder-br', 'style:--gbuilder-ov'], true))), '객체 style 은 빌더 CSS 변수만');
+    T::same([], array_values(array_filter($found, static fn ($s) => is_string($s) && str_starts_with($s, 'style:') && ! in_array($s, ['style:--gbuilder-cols', 'style:--gbuilder-accent', 'style:--gbuilder-rows', 'style:--gbuilder-bc', 'style:--gbuilder-bw', 'style:--gbuilder-br', 'style:--gbuilder-ov', 'style:--gbuilder-sp'], true))), '객체 style 은 빌더 CSS 변수만');
 });

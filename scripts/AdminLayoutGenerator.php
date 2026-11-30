@@ -667,6 +667,10 @@ final class AdminLayoutGenerator
 
         foreach ($this->blocks->names() as $type) {
             foreach ($this->blocks->get($type)->fields() as $name => $field) {
+                if (($field['hidden'] ?? false) === true) {
+                    // kept in the data, not shown (e.g. spacer height steps — the pixel field reads them)
+                    continue;
+                }
                 $node = $this->field($type, $name, $field, "blk.props?.{$name}", fn (string $value): string => $this->mapBlock("{...b, props: {...b.props, {$name}: {$value}}}"), 7);
                 $node['if'] = "{{blk.type === '{$type}'}}";
                 if (is_array($field['show_when'] ?? null)) {
@@ -751,7 +755,8 @@ final class AdminLayoutGenerator
                 $this->input('Textarea', ['rows' => 4, 'maxLength' => (int) ($field['max'] ?? 5000)], "{{{$valueExpr} ?? ''}}", $update('$event.target.value'), $testid),
                 $this->text('P', self::C_MUTED, self::LANG.'text_hint'),
             ],
-            'int' => [$this->input('Input', ['type' => 'number', 'min' => (int) ($field['min'] ?? 0), 'max' => (int) ($field['max'] ?? 0)], "{{String({$valueExpr} ?? '')}}", $update('Number($event.target.value)'), $testid)],
+            // `fallback`: what to show while the value is not saved yet (e.g. the spacer step read as pixels)
+            'int' => [$this->input('Input', ['type' => 'number', 'min' => (int) ($field['min'] ?? 0), 'max' => (int) ($field['max'] ?? 0), 'step' => 1], "{{String({$valueExpr} ?? ".($field['fallback'] ?? "''").')}}', $update('Math.max('.(int) ($field['min'] ?? 0).', Math.min('.(int) ($field['max'] ?? 0).', Math.round(Number($event.target.value) || 0)))'), $testid)],
             'enum' => [$this->select($scope, $name, (array) ($field['values'] ?? []), "{{{$valueExpr} ?? '".(string) ($field['default'] ?? '')."'}}", $update('$event.target.value'), $testid)],
             'bool' => [[
                 'type' => 'composite',

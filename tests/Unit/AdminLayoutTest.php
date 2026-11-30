@@ -61,7 +61,8 @@ T::case('관리자 화면 생성기 — 칸 선언에서 입력 부품을 만든
 
                 continue;
             }
-            T::same(1, substr_count((string) $json, '"data-testid":"gbuilder-admin-f-'.$type.'-'.$name.'"'), "블록 {$type}.{$name} 입력 1개");
+            // hidden fields stay in the data but have no input (spacer height steps — read by the pixel field)
+            T::same(($field['hidden'] ?? false) === true ? 0 : 1, substr_count((string) $json, '"data-testid":"gbuilder-admin-f-'.$type.'-'.$name.'"'), "블록 {$type}.{$name} 입력 ".(($field['hidden'] ?? false) === true ? '0개(숨김 칸)' : '1개'));
         }
     }
 

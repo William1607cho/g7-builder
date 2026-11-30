@@ -205,6 +205,7 @@
                 "html": "HTML"
             },
             "spacer": {
+                "height_px": "Height (px, 0–240 — same on mobile)",
                 "height": "Height (desktop)",
                 "height_mobile": "Height (mobile)",
                 "line": "Divider",
@@ -319,7 +320,7 @@
             "spacer": {
                 "height": {"xs": "Extra small", "sm": "Small", "md": "Medium", "lg": "Large", "xl": "Extra large"},
                 "height_mobile": {"xs": "Extra small", "sm": "Small", "md": "Medium", "lg": "Large", "xl": "Extra large"},
-                "line": {"none": "None", "solid": "Solid", "dashed": "Dashed"},
+                "line": {"none": "None", "solid": "Solid", "dotted": "Dotted", "dashed": "Dashed"},
                 "thickness": {"1": "1px", "2": "2px"},
                 "tone": {"gray": "Gray", "accent": "Accent"},
                 "line_width": {"full": "Full", "half": "Center half"}

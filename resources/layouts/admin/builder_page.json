@@ -2377,7 +2377,7 @@
                  "handler": "setState",
                  "params": {
                   "target": "$parent._local",
-                  "sections": "{{($parent._local?.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_global.gbAddCol?.s ?? -1) ? {...x, columns: x.columns.map((c, k) => k === (_global.gbAddCol?.c ?? -1) ? {...c, blocks: [...(c.blocks ?? []), {id: 'b' + Date.now(), type: 'spacer', props: {height: \"md\", height_mobile: \"sm\", line: \"none\", thickness: \"1\", tone: \"gray\", line_width: \"full\"}}]} : c)} : x)}}",
+                  "sections": "{{($parent._local?.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_global.gbAddCol?.s ?? -1) ? {...x, columns: x.columns.map((c, k) => k === (_global.gbAddCol?.c ?? -1) ? {...c, blocks: [...(c.blocks ?? []), {id: 'b' + Date.now(), type: 'spacer', props: {height_px: 48, height: \"md\", height_mobile: \"sm\", line: \"none\", thickness: \"1\", tone: \"gray\", line_width: \"full\"}}]} : c)} : x)}}",
                   "dirty": true
                  }
                 },
@@ -8058,6 +8058,7 @@
                   "type": "number",
                   "min": 1,
                   "max": 20,
+                  "step": 1,
                   "value": "{{String(blk.props?.limit ?? '')}}",
                   "data-testid": "gbuilder-admin-f-recent-limit"
                  },
@@ -8067,7 +8068,7 @@
                    "handler": "setState",
                    "params": {
                     "target": "local",
-                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, limit: Number($event.target.value)}}) : b)}) : c)}) : x)}}",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, limit: Math.max(1, Math.min(20, Math.round(Number($event.target.value) || 0)))}}) : b)}) : c)}) : x)}}",
                     "dirty": true
                    }
                   }
@@ -8456,6 +8457,7 @@
                   "type": "number",
                   "min": 1,
                   "max": 20,
+                  "step": 1,
                   "value": "{{String(blk.props?.limit ?? '')}}",
                   "data-testid": "gbuilder-admin-f-popular-limit"
                  },
@@ -8465,7 +8467,7 @@
                    "handler": "setState",
                    "params": {
                     "target": "local",
-                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, limit: Number($event.target.value)}}) : b)}) : c)}) : x)}}",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, limit: Math.max(1, Math.min(20, Math.round(Number($event.target.value) || 0)))}}) : b)}) : c)}) : x)}}",
                     "dirty": true
                    }
                   }
@@ -8906,6 +8908,7 @@
                   "type": "number",
                   "min": 1,
                   "max": 20,
+                  "step": 1,
                   "value": "{{String(blk.props?.limit ?? '')}}",
                   "data-testid": "gbuilder-admin-f-ticker-limit"
                  },
@@ -8915,7 +8918,7 @@
                    "handler": "setState",
                    "params": {
                     "target": "local",
-                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, limit: Number($event.target.value)}}) : b)}) : c)}) : x)}}",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, limit: Math.max(1, Math.min(20, Math.round(Number($event.target.value) || 0)))}}) : b)}) : c)}) : x)}}",
                     "dirty": true
                    }
                   }
@@ -9526,6 +9529,7 @@
                   "type": "number",
                   "min": 1,
                   "max": 20,
+                  "step": 1,
                   "value": "{{String(blk.props?.limit ?? '')}}",
                   "data-testid": "gbuilder-admin-f-gallery-limit"
                  },
@@ -9535,7 +9539,7 @@
                    "handler": "setState",
                    "params": {
                     "target": "local",
-                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, limit: Number($event.target.value)}}) : b)}) : c)}) : x)}}",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, limit: Math.max(1, Math.min(20, Math.round(Number($event.target.value) || 0)))}}) : b)}) : c)}) : x)}}",
                     "dirty": true
                    }
                   }
@@ -9924,6 +9928,7 @@
                   "type": "number",
                   "min": 1,
                   "max": 20,
+                  "step": 1,
                   "value": "{{String(blk.props?.limit ?? '')}}",
                   "data-testid": "gbuilder-admin-f-webzine-limit"
                  },
@@ -9933,7 +9938,7 @@
                    "handler": "setState",
                    "params": {
                     "target": "local",
-                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, limit: Number($event.target.value)}}) : b)}) : c)}) : x)}}",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, limit: Math.max(1, Math.min(20, Math.round(Number($event.target.value) || 0)))}}) : b)}) : c)}) : x)}}",
                     "dirty": true
                    }
                   }
@@ -9955,37 +9960,19 @@
                  "props": {
                   "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
                  },
-                 "text": "$t:g7-builder.admin.field.spacer.height"
+                 "text": "$t:g7-builder.admin.field.spacer.height_px"
                 },
                 {
                  "type": "basic",
-                 "name": "Select",
+                 "name": "Input",
                  "props": {
                   "className": "gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100",
-                  "value": "{{blk.props?.height ?? 'md'}}",
-                  "options": [
-                   {
-                    "value": "xs",
-                    "label": "$t:g7-builder.admin.option.spacer.height.xs"
-                   },
-                   {
-                    "value": "sm",
-                    "label": "$t:g7-builder.admin.option.spacer.height.sm"
-                   },
-                   {
-                    "value": "md",
-                    "label": "$t:g7-builder.admin.option.spacer.height.md"
-                   },
-                   {
-                    "value": "lg",
-                    "label": "$t:g7-builder.admin.option.spacer.height.lg"
-                   },
-                   {
-                    "value": "xl",
-                    "label": "$t:g7-builder.admin.option.spacer.height.xl"
-                   }
-                  ],
-                  "data-testid": "gbuilder-admin-f-spacer-height"
+                  "type": "number",
+                  "min": 0,
+                  "max": 240,
+                  "step": 1,
+                  "value": "{{String(blk.props?.height_px ?? ({xs: 8, sm: 24, md: 48, lg: 80, xl: 128})[blk.props?.height ?? 'md'] ?? 48)}}",
+                  "data-testid": "gbuilder-admin-f-spacer-height_px"
                  },
                  "actions": [
                   {
@@ -9993,67 +9980,7 @@
                    "handler": "setState",
                    "params": {
                     "target": "local",
-                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, height: $event.target.value}}) : b)}) : c)}) : x)}}",
-                    "dirty": true
-                   }
-                  }
-                 ]
-                }
-               ],
-               "if": "{{blk.type === 'spacer'}}"
-              },
-              {
-               "type": "basic",
-               "name": "Div",
-               "props": {
-                "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-1"
-               },
-               "children": [
-                {
-                 "type": "basic",
-                 "name": "Label",
-                 "props": {
-                  "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
-                 },
-                 "text": "$t:g7-builder.admin.field.spacer.height_mobile"
-                },
-                {
-                 "type": "basic",
-                 "name": "Select",
-                 "props": {
-                  "className": "gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100",
-                  "value": "{{blk.props?.height_mobile ?? 'sm'}}",
-                  "options": [
-                   {
-                    "value": "xs",
-                    "label": "$t:g7-builder.admin.option.spacer.height_mobile.xs"
-                   },
-                   {
-                    "value": "sm",
-                    "label": "$t:g7-builder.admin.option.spacer.height_mobile.sm"
-                   },
-                   {
-                    "value": "md",
-                    "label": "$t:g7-builder.admin.option.spacer.height_mobile.md"
-                   },
-                   {
-                    "value": "lg",
-                    "label": "$t:g7-builder.admin.option.spacer.height_mobile.lg"
-                   },
-                   {
-                    "value": "xl",
-                    "label": "$t:g7-builder.admin.option.spacer.height_mobile.xl"
-                   }
-                  ],
-                  "data-testid": "gbuilder-admin-f-spacer-height_mobile"
-                 },
-                 "actions": [
-                  {
-                   "type": "change",
-                   "handler": "setState",
-                   "params": {
-                    "target": "local",
-                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, height_mobile: $event.target.value}}) : b)}) : c)}) : x)}}",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, height_px: Math.max(0, Math.min(240, Math.round(Number($event.target.value) || 0)))}}) : b)}) : c)}) : x)}}",
                     "dirty": true
                    }
                   }
@@ -10091,6 +10018,10 @@
                    {
                     "value": "solid",
                     "label": "$t:g7-builder.admin.option.spacer.line.solid"
+                   },
+                   {
+                    "value": "dotted",
+                    "label": "$t:g7-builder.admin.option.spacer.line.dotted"
                    },
                    {
                     "value": "dashed",

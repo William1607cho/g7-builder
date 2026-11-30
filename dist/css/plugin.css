@@ -278,6 +278,9 @@
   .gbuilder\:h-32 {
     height: calc(var(--gbuilder-spacing) * 32);
   }
+  .gbuilder\:h-\[var\(--gbuilder-sp\,3rem\)\] {
+    height: var(--gbuilder-sp,3rem);
+  }
   .gbuilder\:h-auto {
     height: auto;
   }

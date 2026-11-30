@@ -14,6 +14,9 @@ final class SpacerBlock implements BlockType
 {
     public const HEIGHTS = ['xs', 'sm', 'md', 'lg', 'xl'];
 
+    /** Line: none · solid · dotted · dashed (colour and width: the existing fields) */
+    public const LINES = ['none', 'solid', 'dotted', 'dashed'];
+
     private const HEIGHT_CLASS = [
         'xs' => 'gbuilder:h-2',
         'sm' => 'gbuilder:h-6',
@@ -21,6 +24,14 @@ final class SpacerBlock implements BlockType
         'lg' => 'gbuilder:h-20',
         'xl' => 'gbuilder:h-32',
     ];
+
+    /** The height steps read as pixels (the admin number field shows these until a pixel height is saved) */
+    public const HEIGHT_PX = ['xs' => 8, 'sm' => 24, 'md' => 48, 'lg' => 80, 'xl' => 128];
+
+    public const PX_MAX = 240;
+
+    /** Pixel height: CSS variable `--gbuilder-sp` (bots: no style objects — the 3rem fallback), same on mobile */
+    private const HEIGHT_VAR = 'gbuilder:h-[var(--gbuilder-sp,3rem)]';
 
     private const BASE = 'gbuilder:flex gbuilder:w-full gbuilder:items-center gbuilder:justify-center';
 
@@ -43,9 +54,13 @@ final class SpacerBlock implements BlockType
     public function fields(): array
     {
         return [
-            'height' => ['kind' => 'enum', 'values' => self::HEIGHTS, 'default' => 'md'],
-            'height_mobile' => ['kind' => 'enum', 'values' => self::HEIGHTS, 'default' => 'sm'],
-            'line' => ['kind' => 'enum', 'values' => ['none', 'solid', 'dashed'], 'default' => 'none'],
+            // pixel height 0–240, desktop and mobile alike (optional: older blocks keep the steps below); the admin
+            // form shows only this number, reading the step as pixels until it is set
+            'height_px' => ['kind' => 'int', 'min' => 0, 'max' => self::PX_MAX, 'default' => self::HEIGHT_PX['md'], 'optional' => true,
+                'fallback' => "({xs: 8, sm: 24, md: 48, lg: 80, xl: 128})[blk.props?.height ?? 'md'] ?? 48"],
+            'height' => ['kind' => 'enum', 'values' => self::HEIGHTS, 'default' => 'md', 'hidden' => true],
+            'height_mobile' => ['kind' => 'enum', 'values' => self::HEIGHTS, 'default' => 'sm', 'hidden' => true],
+            'line' => ['kind' => 'enum', 'values' => self::LINES, 'default' => 'none'],
             'thickness' => ['kind' => 'enum', 'values' => ['1', '2'], 'default' => '1'],
             'tone' => ['kind' => 'enum', 'values' => ['gray', 'accent'], 'default' => 'gray'],
             'line_width' => ['kind' => 'enum', 'values' => ['full', 'half'], 'default' => 'full'],
@@ -57,24 +72,33 @@ final class SpacerBlock implements BlockType
         $pick = static fn (string $key, array $allowed, string $default): string => in_array($props[$key] ?? null, $allowed, true) ? $props[$key] : $default;
         $height = $pick('height', self::HEIGHTS, 'md');
         $heightMobile = $pick('height_mobile', self::HEIGHTS, 'sm');
-        $line = $pick('line', ['none', 'solid', 'dashed'], 'none');
+        $line = $pick('line', self::LINES, 'none');
         $color = $pick('tone', ['gray', 'accent'], 'gray');
 
         $lineColor = $color === 'gray' && isset(self::LINE_ON_TONE[$tone ?? '']) ? self::LINE_ON_TONE[$tone] : self::LINE_COLOR[$color];
         $lineClass = implode(' ', [
             'gbuilder:m-0 gbuilder:h-0 gbuilder:border-0',
             $pick('thickness', ['1', '2'], '1') === '2' ? 'gbuilder:border-t-2' : 'gbuilder:border-t',
-            $line === 'dashed' ? 'gbuilder:border-dashed' : 'gbuilder:border-solid',
+            $line === 'dashed' ? 'gbuilder:border-dashed' : ($line === 'dotted' ? 'gbuilder:border-dotted' : 'gbuilder:border-solid'),
             $lineColor,
             $pick('line_width', ['full', 'half'], 'full') === 'half' ? 'gbuilder:w-1/2' : 'gbuilder:w-full',
         ]);
 
-        return [
+        $view = [
             'wrap_class' => 'gbuilder:w-full',
             'space_class' => self::BASE.' '.self::HEIGHT_CLASS[$height],
             'space_mobile_class' => self::BASE.' '.self::HEIGHT_CLASS[$heightMobile],
             'has_line' => $line !== 'none',
             'line_class' => $lineClass,
         ];
+
+        // a saved pixel height replaces both steps; blocks without one keep their exact screen data
+        $px = $props['height_px'] ?? null;
+        if (is_int($px) && $px >= 0 && $px <= self::PX_MAX) {
+            $view['space_class'] = $view['space_mobile_class'] = self::BASE.' '.self::HEIGHT_VAR;
+            $view['sp'] = $px.'px';
+        }
+
+        return $view;
     }
 }

@@ -26,6 +26,9 @@ Upgrade note (history): each template now keeps 5 history entries in total, what
 
 - Image and hero: the add-block grid has one "Image · text overlay" tile (it adds an image block). The image and hero forms start with "Shape: Image / Banner (hero)". Switching changes the stored block type (`image` ⇄ `hero`, both kept as they are) and carries the matching fields — image address ⇄ background image, caption title ⇄ title (60 characters), caption text ⇄ subtitle (120 characters), alignment (left/center), overlay strength; a banner turned into an image puts its caption over the image, in the middle. A set value that cannot be carried is listed in a dialog first ("Fields not carried over: …"); with nothing to lose the switch happens at once. Stored blocks and presets are not changed until switched.
 
+- Spacer: height as a number of pixels, 0–240 (the same height on mobile), sent as a CSS variable; the admin form shows this number only, reading the former height steps as pixels (xs 8, sm 24, md 48, lg 80, xl 128 — the heights the step classes draw) until a value is saved. Blocks saved with steps keep their exact output. Divider line: none / solid / dotted (new) / dashed; colour, thickness and width keep their fields. In Korean the dashed line is now named 「파선」 and the new dotted line 「점선」.
+- Number fields in the admin form round to whole numbers within their range.
+
 ### Preset slots
 - Four fixed preset slots. Slot 1–4 start as the bundled presets (community, magazine, commercial landing, portfolio).
 - "More" in the edit view offers "Overwrite preset N with this layout" for each slot (dimmed while there are unsaved edits or no sections). The dialog names the slot number and its current name. The saved layout shown for the edit mode is written (draft edit: the draft, else the published layout; direct edit: the published layout).
