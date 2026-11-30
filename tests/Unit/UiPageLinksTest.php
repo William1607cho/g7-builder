@@ -13,7 +13,7 @@ use G7BuilderDev\AdminLayoutGenerator;
 T::case('연결 데이터 소스 — 관리자 links API, 실패하면 빈 목록', function (): void {
     $ds = array_values(array_filter(g7b_ts_layout()['data_sources'] ?? [], static fn (array $d): bool => ($d['id'] ?? '') === 'pageLinks'))[0] ?? [];
     T::same([AdminLayoutGenerator::LINKS_API, 'GET', true], [$ds['endpoint'] ?? null, $ds['method'] ?? null, $ds['auth_required'] ?? null], '관리자 API');
-    T::same(['available' => true, 'pages' => []], $ds['fallback']['data'] ?? null, '실패 → 빈 목록');
+    T::same(['available' => true, 'truncated' => false, 'pages' => []], $ds['fallback']['data'] ?? null, '실패 → 빈 목록');
 });
 
 T::case('편집 화면 「연결할 페이지」 — 고르기·자리·연결, 연결된 페이지와 해제, 홈은 고정, 안내 둘', function (): void {
@@ -61,6 +61,12 @@ T::case('템플릿 삭제 — 「코드도 지움 / 템플릿만 지움」, 못 
     $warn = array_values(array_filter($codes['actions'][0]['onSuccess'][0]['actions'] ?? [], static fn (array $a): bool => ($a['params']['type'] ?? '') === 'warning'))[0] ?? [];
     T::same('{{(result.data?.codes_left?.length ?? 0) > 0}}', $warn['if'] ?? null, '못 지운 페이지가 있을 때만');
     T::true(str_contains((string) ($warn['params']['message'] ?? ''), 'codes_left|names='), '이름 안내');
-    $src = (string) file_get_contents(dirname(__DIR__, 2).'/src/Http/Controllers/Admin/BundleAdminController.php');
-    T::true(str_contains($src, "\$request->query('codes') === '1' ? \$links->unlinkAll(\$page)['failed'] : []"), '서버: codes=1 일 때만 먼저 해제');
+    $ifs = array_map(static fn (array $a): string => (string) ($a['if'] ?? ''), $codes['actions'][0]['onSuccess'][0]['actions'] ?? []);
+    T::true(in_array('{{result.data?.codes_module_missing === true}}', $ifs, true) && in_array('{{result.data?.codes_truncated === true}}', $ifs, true), '모듈 없음·상한 넘음 경고');
+    // the order itself is run for real in tests/Feature (template delete before unlink)
+});
+
+T::case('연결 칸 — 페이지가 상한을 넘으면 안내', function (): void {
+    $json = (string) json_encode(g7b_ts_node(g7b_ts_layout(), 'gbuilder-admin-links')[0] ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    T::true(str_contains($json, '$t:g7-builder.admin.links.truncated') && str_contains($json, 'pageLinks?.data?.truncated === true'), '상한 안내');
 });

@@ -42,13 +42,13 @@ final class CorePageGateway implements PageGateway
         return $this->available = $active;
     }
 
-    public function pages(int $limit): array
+    public function pages(int $limit, int $afterId = 0): array
     {
         if (! $this->available()) {
             return [];
         }
 
-        return Page::query()->orderBy('id')->limit(max(1, $limit))->get()
+        return Page::query()->where('id', '>', max(0, $afterId))->orderBy('id')->limit(max(1, $limit))->get()
             ->map(fn (Page $p): array => $this->shape($p))->values()->all();
     }
 
@@ -80,11 +80,19 @@ final class CorePageGateway implements PageGateway
         return [
             'id' => (int) $page->id,
             'slug' => (string) $page->slug,
-            'title' => $page->getLocalizedTitle(),
+            'title' => self::title($page),
             'mode' => $page->content_mode === 'text' ? 'text' : 'html',
             'content' => is_array($content) ? $content : (string) $content,
             'can_update' => $this->canUpdate($page),
         ];
+    }
+
+    /** The title in the current locale; the slug when there is none */
+    private static function title(Page $page): string
+    {
+        $title = trim((string) ($page->getLocalizedTitle() ?? ''));
+
+        return $title !== '' ? $title : (string) $page->slug;
     }
 
     private function canUpdate(Page $page): bool

@@ -26,9 +26,16 @@ final class G7bFakePages implements PageGateway
         return $this->up;
     }
 
-    public function pages(int $limit): array
+    /** @var list<array{0: int, 1: int}> */
+    public array $reads = [];
+
+    public function pages(int $limit, int $afterId = 0): array
     {
-        return array_slice(array_values($this->rows), 0, $limit);
+        $this->reads[] = [$limit, $afterId];
+        $rows = $this->rows;
+        ksort($rows);
+
+        return array_slice(array_values(array_filter($rows, static fn (array $r): bool => $r['id'] > $afterId)), 0, $limit);
     }
 
     public function find(int $id): ?array
@@ -95,7 +102,12 @@ T::case('연결 거부 — 저장 0: 수정 권한 없음·글자 페이지·모
     [$g, $links] = g7b_pl_kit();
     $g->up = false;
     T::same(['page_module_missing', 0], [$links->link('embed-demo', 9, 'end')['error'], count($g->saves)], '페이지 모듈 없음 — 저장 0');
-    T::same(['available' => false, 'pages' => []], $links->overview(), '목록도 끔');
+    T::same(['available' => false, 'truncated' => false, 'pages' => []], $links->overview(), '목록도 끔');
+});
+
+T::case('해제 거부 — 글자 페이지도 연결과 같은 규칙', function (): void {
+    [$g, $links] = g7b_pl_kit(['mode' => 'text', 'content' => ['ko' => '<p>[빌더페이지내용:demo]</p>']]);
+    T::same(['text_page', 0], [$links->unlink('embed-demo', 9)['error'], count($g->saves)], '글자 페이지 — 저장 0');
 });
 
 T::case('해제 — 그 코드 문단만 지운 새 판, 꼴 바뀜은 안내만(저장 0), 없음', function (): void {
@@ -111,14 +123,15 @@ T::case('해제 — 그 코드 문단만 지운 새 판, 꼴 바뀜은 안내만
     T::same(['forbidden', 0], [$links->unlink('embed-demo', 9)['error'], count($g->saves)], '수정 권한 없으면 해제도 거부');
 });
 
-T::case('목록 — 페이지마다 연결 가능 여부·이유·본문 코드 이름, 저장 실패는 save_failed', function (): void {
+T::case('목록 — 연결할 수 있는 페이지만(고칠 권한 + HTML), 본문 코드 이름, 저장 실패는 save_failed', function (): void {
     [$g, $links] = g7b_pl_kit(['content' => ['ko' => '<p>[빌더페이지내용:demo]</p><p>[g7-builder:gone]</p>']]);
     $g->rows[10] = ['id' => 10, 'slug' => 't', 'title' => 'T', 'mode' => 'text', 'can_update' => true, 'content' => ['ko' => 'x']];
-    $g->rows[11] = ['id' => 11, 'slug' => 'n', 'title' => 'N', 'mode' => 'html', 'can_update' => false, 'content' => ['ko' => '<p>x</p>']];
+    $g->rows[11] = ['id' => 11, 'slug' => 'n', 'title' => '못 고침', 'mode' => 'html', 'can_update' => false, 'content' => ['ko' => '<p>[빌더페이지내용:demo]</p>']];
     $o = $links->overview();
-    T::same(true, $o['available'], '모듈 있음');
-    T::same([[9, true, null, ['demo', 'gone']], [10, false, 'text_page', []], [11, false, 'forbidden', []]],
-        array_map(static fn (array $p): array => [$p['id'], $p['linkable'], $p['reason'], $p['codes']], $o['pages']), '연결 가능·이유·코드');
+    T::same([true, false], [$o['available'], $o['truncated']], '모듈 있음·상한 안 넘음');
+    T::same([[9, true, null, ['demo', 'gone']]],
+        array_map(static fn (array $p): array => [$p['id'], $p['linkable'], $p['reason'], $p['codes']], $o['pages']), '고칠 수 없는 페이지·글자 페이지는 목록에 없음');
+    T::same(0, substr_count((string) json_encode($o, JSON_UNESCAPED_UNICODE), '못 고침'), '고칠 수 없는 페이지 제목이 응답에 없음');
     [$g, $links] = g7b_pl_kit();
     $g->throw = true;
     T::same('save_failed', $links->link('embed-demo', 9, 'end')['error'], '코어 저장 예외 → save_failed');
@@ -133,7 +146,27 @@ T::case('템플릿 삭제 「코드도 지움」 — 코드가 든 페이지마�
     T::same(1, $r['removed'], '지운 페이지 1');
     T::same([['id' => 10, 'title' => '바뀐 코드', 'error' => 'code_changed'], ['id' => 11, 'title' => '못 고침', 'error' => 'forbidden']], $r['failed'], '못 지운 페이지와 이유');
     T::same([9], array_column($g->saves, 0), '저장은 지운 페이지만(다른 템플릿 페이지 손대지 않음)');
-    T::same(['removed' => 0, 'failed' => []], $links->unlinkAll('home'), '홈은 대상 없음');
+    T::same(['removed' => 0, 'failed' => [], 'module_missing' => false, 'truncated' => false], $links->unlinkAll('home'), '홈은 대상 없음');
+    [$g, $links] = g7b_pl_kit(['content' => ['ko' => '<p>[빌더페이지내용:demo]</p>']]);
+    $g->up = false;
+    T::same(['removed' => 0, 'failed' => [], 'module_missing' => true, 'truncated' => false], $links->unlinkAll('embed-demo'), '페이지 모듈 없음 — 알림');
+});
+
+T::case('모든 페이지를 나눠 읽음 — 상한 500 없음, 안전 상한 넘으면 truncated', function (): void {
+    [$g, $links] = g7b_pl_kit(['content' => ['ko' => '<p>x</p>']]);
+    for ($id = 10; $id <= 620; $id++) {
+        $g->rows[$id] = ['id' => $id, 'slug' => 's'.$id, 'title' => 'P'.$id, 'mode' => 'html', 'can_update' => true, 'content' => ['ko' => $id === 620 ? '<p>[빌더페이지내용:demo]</p>' : '<p>x</p>']];
+    }
+    $o = $links->overview();
+    T::same([612, false], [count($o['pages']), $o['truncated']], '612쪽 전부(501번째 이후 포함)');
+    T::same([[PageLinks::BATCH, 0], [PageLinks::BATCH, 208], [PageLinks::BATCH, 408], [PageLinks::BATCH, 608]], $g->reads, 'BATCH 씩, 마지막 id 다음부터');
+    $r = $links->unlinkAll('embed-demo');
+    T::same([1, [620]], [$r['removed'], array_column($g->saves, 0)], '맨 뒤 페이지의 코드도 지움');
+    for ($id = 621; $id <= PageLinks::MAX_PAGES + 20; $id++) {
+        $g->rows[$id] = ['id' => $id, 'slug' => 's'.$id, 'title' => 'P', 'mode' => 'html', 'can_update' => true, 'content' => ['ko' => '<p>x</p>']];
+    }
+    $o = $links->overview();
+    T::same([PageLinks::MAX_PAGES, true], [count($o['pages']), $o['truncated']], '안전 상한에서 멈추고 알림');
 });
 
 T::case('라우트 — 연결 입구 3개는 빌더 권한 관리자 묶음 안, 템플릿 키는 embed- 만, 페이지 id 는 숫자', function (): void {

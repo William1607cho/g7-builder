@@ -357,7 +357,8 @@
             "box_home": "Home screen",
             "box_none": "No linked pages",
             "more": "and {{count}} more",
-            "orphans": "{{count}} page(s) still hold the code of a deleted template — visitors see nothing there."
+            "orphans": "{{count}} page(s) still hold the code of a deleted template — visitors see nothing there.",
+            "truncated": "There are too many pages; only the first ones are shown."
         },
         "icon_pick": {
             "change": "Change",
@@ -403,6 +404,8 @@
             "page_linked": "The template code was added to the page.",
             "page_unlinked": "The template code was removed from the page.",
             "codes_left": "The code could not be removed from: {{names}} — remove it in the page editor.",
+            "codes_module_missing": "The page module is missing or turned off, so no page code was removed. Only the template was deleted.",
+            "codes_truncated": "There are too many pages; the code was removed from the first ones only. Remove the rest in the page editor.",
             "copied_to_draft": "The template layout was copied to the draft.",
             "saved": "Draft saved.",
             "published": "Published.",

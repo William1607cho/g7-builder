@@ -424,6 +424,7 @@
    "fallback": {
     "data": {
      "available": true,
+     "truncated": false,
      "pages": []
     }
    }
@@ -1157,6 +1158,22 @@
                }
               },
               {
+               "handler": "toast",
+               "if": "{{result.data?.codes_module_missing === true}}",
+               "params": {
+                "type": "warning",
+                "message": "$t:g7-builder.admin.messages.codes_module_missing"
+               }
+              },
+              {
+               "handler": "toast",
+               "if": "{{result.data?.codes_truncated === true}}",
+               "params": {
+                "type": "warning",
+                "message": "$t:g7-builder.admin.messages.codes_truncated"
+               }
+              },
+              {
                "if": "{{((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home') === (_global.gbuilderDelete?.key ?? '')}}",
                "handler": "navigate",
                "params": {
@@ -1241,6 +1258,22 @@
                "params": {
                 "type": "warning",
                 "message": "$t:g7-builder.admin.messages.codes_left|names={{(result.data?.codes_left ?? []).join(', ')}}"
+               }
+              },
+              {
+               "handler": "toast",
+               "if": "{{result.data?.codes_module_missing === true}}",
+               "params": {
+                "type": "warning",
+                "message": "$t:g7-builder.admin.messages.codes_module_missing"
+               }
+              },
+              {
+               "handler": "toast",
+               "if": "{{result.data?.codes_truncated === true}}",
+               "params": {
+                "type": "warning",
+                "message": "$t:g7-builder.admin.messages.codes_truncated"
                }
               },
               {
@@ -4073,6 +4106,15 @@
          "className": "gbuilder:text-sm gbuilder:text-amber-700 gbuilder:dark:text-amber-300"
         },
         "text": "$t:g7-builder.admin.links.no_published"
+       },
+       {
+        "type": "basic",
+        "name": "P",
+        "if": "{{((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home') !== 'home' && pageLinks?.data?.truncated === true}}",
+        "props": {
+         "className": "gbuilder:text-sm gbuilder:text-amber-700 gbuilder:dark:text-amber-300"
+        },
+        "text": "$t:g7-builder.admin.links.truncated"
        },
        {
         "type": "basic",

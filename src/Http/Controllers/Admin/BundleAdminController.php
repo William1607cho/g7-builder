@@ -127,8 +127,7 @@ class BundleAdminController extends AdminBaseController
             return ResponseHelper::error('messages.bundle_not_found', 404, domain: self::DOMAIN);
         }
 
-        $left = $request->query('codes') === '1' ? $links->unlinkAll($page)['failed'] : [];
-
+        // the template first: when deleting fails, no page code has been taken out yet
         try {
             $deleted = $deleter->delete($page);
         } catch (Throwable $e) {
@@ -139,7 +138,15 @@ class BundleAdminController extends AdminBaseController
             return ResponseHelper::error('messages.bundle_not_found', 404, domain: self::DOMAIN);
         }
 
-        return ResponseHelper::success('messages.bundle_deleted', ['key' => $page, 'deleted' => $deleted, 'codes_left' => array_column($left, 'title')], domain: self::DOMAIN);
+        $codes = $request->query('codes') === '1' ? $links->unlinkAll($page) : null;
+
+        return ResponseHelper::success('messages.bundle_deleted', [
+            'key' => $page,
+            'deleted' => $deleted,
+            'codes_left' => array_column($codes['failed'] ?? [], 'title'),
+            'codes_module_missing' => ($codes['module_missing'] ?? false) === true,
+            'codes_truncated' => ($codes['truncated'] ?? false) === true,
+        ], domain: self::DOMAIN);
     }
 
     /** DB 예외 — 로그는 클래스 이름·코드·사유 키만(SQL·바인딩 값 없음), 응답은 사유 키 문구만 */

@@ -14,11 +14,11 @@ interface PageGateway
     public function available(): bool;
 
     /**
-     * Pages for the link screens, id order (at most `$limit`).
+     * Pages for the link screens, id order: at most `$limit` pages with an id above `$afterId` (callers page through).
      *
      * @return list<array{id: int, slug: string, title: string, mode: string, content: array<string, string>|string, can_update: bool}>
      */
-    public function pages(int $limit): array;
+    public function pages(int $limit, int $afterId = 0): array;
 
     /**
      * @return array{id: int, slug: string, title: string, mode: string, content: array<string, string>|string, can_update: bool}|null

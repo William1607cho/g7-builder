@@ -44,7 +44,7 @@ trait AdminLinkPanel
             'auto_fetch' => true,
             'auth_required' => true,
             'loading_strategy' => 'progressive',
-            'fallback' => ['data' => ['available' => true, 'pages' => []]],
+            'fallback' => ['data' => ['available' => true, 'truncated' => false, 'pages' => []]],
         ];
     }
 
@@ -115,6 +115,7 @@ trait AdminLinkPanel
             $this->text('P', self::C_MUTED, self::LANG.'links.home_fixed', '{{'.self::KEY." === 'home'}}"),
             $this->text('P', self::C_WARN, self::LANG.'links.module_missing', "{{{$embed} && pageLinks?.data?.available === false}}"),
             $this->text('P', self::C_WARN, self::LANG.'links.no_published', "{{{$embed} && pageDraft?.data?.has_published !== true}}"),
+            $this->text('P', self::C_WARN, self::LANG.'links.truncated', "{{{$embed} && pageLinks?.data?.truncated === true}}"),
             $this->div(self::C_INLINE, [
                 $this->text('Label', self::C_LABEL, self::LANG.'links.pick'),
                 [

@@ -16,43 +16,50 @@ use Throwable;
  */
 final class PageLinks
 {
-    /** Pages read for the link screens */
-    public const LIST_LIMIT = 500;
+    /** Pages read per query when walking all pages */
+    public const BATCH = 200;
+
+    /** Safety stop when walking all pages (`truncated` is reported past it) */
+    public const MAX_PAGES = 5000;
 
     public function __construct(private readonly PageGateway $pages) {}
 
     /**
-     * Pages for the link screens with the template codes in their bodies.
+     * Pages for the link screens with the template codes in their bodies — only the pages the caller could link
+     * (edit right and an HTML page), so titles and addresses of other pages are not handed out.
      *
-     * @return array{available: bool, pages: list<array{id: int, slug: string, title: string, linkable: bool, reason: string|null, can_update: bool, codes: list<string>}>}
+     * @return array{available: bool, truncated: bool, pages: list<array{id: int, slug: string, title: string, linkable: bool, reason: string|null, can_update: bool, codes: list<string>}>}
      */
     public function overview(): array
     {
         if (! $this->pages->available()) {
-            return ['available' => false, 'pages' => []];
+            return ['available' => false, 'truncated' => false, 'pages' => []];
         }
 
         $out = [];
-        foreach ($this->pages->pages(self::LIST_LIMIT) as $p) {
+        $truncated = false;
+        foreach ($this->walk($truncated) as $p) {
+            if (self::refusal($p) !== null) {
+                continue;
+            }
             $codes = [];
             foreach (self::bodies($p['content']) as $html) {
                 foreach (PageLinker::names($html) ?? [] as $name) {
                     $codes[$name] = true;
                 }
             }
-            $reason = self::refusal($p);
             $out[] = [
                 'id' => $p['id'],
                 'slug' => $p['slug'],
                 'title' => $p['title'],
-                'linkable' => $reason === null,
-                'reason' => $reason,
-                'can_update' => $p['can_update'],
+                'linkable' => true,
+                'reason' => null,
+                'can_update' => true,
                 'codes' => array_keys($codes),
             ];
         }
 
-        return ['available' => true, 'pages' => $out];
+        return ['available' => true, 'truncated' => $truncated, 'pages' => $out];
     }
 
     /**
@@ -110,8 +117,10 @@ final class PageLinks
         if ($page === null) {
             return self::fail($error);
         }
-        if (! $page['can_update']) {
-            return self::fail('forbidden');
+        // the same rule as linking: edit right, HTML page
+        $error = self::refusal($page);
+        if ($error !== null) {
+            return self::fail($error);
         }
 
         $new = [];
@@ -137,21 +146,25 @@ final class PageLinks
 
     /**
      * Template delete with "remove the codes too": unlink every page whose body has this template's code
-     * (recognised or not). Pages that could not be unlinked are returned by title — the template is deleted anyway
-     * by the caller, and their leftover code shows nothing on the visitor page.
+     * (recognised or not). Pages that could not be unlinked are returned by title; the caller deletes the template
+     * first, and leftover code shows nothing on the visitor page. Every page is read (in batches) up to MAX_PAGES.
      *
-     * @return array{removed: int, failed: list<array{id: int, title: string, error: string}>}
+     * @return array{removed: int, failed: list<array{id: int, title: string, error: string}>, module_missing: bool, truncated: bool}
      */
     public function unlinkAll(string $templateKey): array
     {
         $name = PageKeys::name($templateKey);
-        if ($name === null || ! $this->pages->available()) {
-            return ['removed' => 0, 'failed' => []];
+        if ($name === null) {
+            return ['removed' => 0, 'failed' => [], 'module_missing' => false, 'truncated' => false];
+        }
+        if (! $this->pages->available()) {
+            return ['removed' => 0, 'failed' => [], 'module_missing' => true, 'truncated' => false];
         }
 
         $removed = 0;
         $failed = [];
-        foreach ($this->pages->pages(self::LIST_LIMIT) as $p) {
+        $truncated = false;
+        foreach ($this->walk($truncated) as $p) {
             $has = false;
             foreach (self::bodies($p['content']) as $html) {
                 $has = $has || PageLinker::hasRawCode($html, $name);
@@ -167,7 +180,37 @@ final class PageLinks
             }
         }
 
-        return ['removed' => $removed, 'failed' => $failed];
+        return ['removed' => $removed, 'failed' => $failed, 'module_missing' => false, 'truncated' => $truncated];
+    }
+
+    /**
+     * All pages in id order, BATCH at a time; stops after MAX_PAGES and sets `$truncated` when more were left.
+     *
+     * @return \Generator<int, array<string, mixed>>
+     */
+    private function walk(bool &$truncated): \Generator
+    {
+        $truncated = false;
+        $after = 0;
+        $seen = 0;
+        while (true) {
+            $before = $after;
+            $batch = $this->pages->pages(self::BATCH, $after);
+            foreach ($batch as $p) {
+                if ($seen >= self::MAX_PAGES) {
+                    $truncated = true;
+
+                    return;
+                }
+                $seen++;
+                $after = max($after, (int) $p['id']);
+                yield $p;
+            }
+            // a short batch is the end; ids that do not move forward would loop forever
+            if (count($batch) < self::BATCH || $after <= $before) {
+                return;
+            }
+        }
     }
 
     /**

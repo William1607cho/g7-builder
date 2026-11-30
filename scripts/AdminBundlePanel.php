@@ -149,6 +149,8 @@ trait AdminBundlePanel
                     'if' => '{{(result.data?.codes_left?.length ?? 0) > 0}}',
                     'params' => ['type' => 'warning', 'message' => self::LANG."messages.codes_left|names={{(result.data?.codes_left ?? []).join(', ')}}"],
                 ],
+                ['handler' => 'toast', 'if' => '{{result.data?.codes_module_missing === true}}', 'params' => ['type' => 'warning', 'message' => self::LANG.'messages.codes_module_missing']],
+                ['handler' => 'toast', 'if' => '{{result.data?.codes_truncated === true}}', 'params' => ['type' => 'warning', 'message' => self::LANG.'messages.codes_truncated']],
                 ['if' => $wasSelected] + $this->go([], 'bundles,pageDraft,pageHistory'),
                 ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'bundles']],
                 ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'pageLinks']],
