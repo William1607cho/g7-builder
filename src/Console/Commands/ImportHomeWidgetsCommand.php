@@ -28,7 +28,7 @@ class ImportHomeWidgetsCommand extends Command
         {--from-file= : home_layout JSON 파일 절대경로(없으면 설치된 home-widgets 저장 구성)}
         {--report= : 보고서를 쓸 새 파일 절대경로(없으면 표준출력). 구성 원문은 싣지 않는다}
         {--result= : 변환 결과(정제된 구성)를 쓸 새 파일 절대경로(주지 않으면 결과를 어디에도 내지 않는다)}
-        {--apply : 페이지 home 의 초안에 쓴다(게시하지 않음). 지금 초안과 같으면 건너뛴다}
+        {--apply : 페이지 home 의 초안에 쓴다(발행하지 않음). 지금 초안과 같으면 건너뛴다}
         {--allow-defaults : 저장 구성이 없거나 형식이 틀려 기본 구성이 되었어도 --apply 를 받는다(일부러 넣을 때만)}';
 
     protected $description = 'home-widgets 홈 섹션 설정을 빌더 구성으로 가져옵니다(기본은 쓰기 없음, --apply 는 초안만).';
@@ -116,7 +116,7 @@ class ImportHomeWidgetsCommand extends Command
         }
         $backup = is_int($report['backup_id'] ?? null)
             ? '이력 id '.$report['backup_id'].'(php artisan g7-builder:page-export --history='.$report['backup_id'].' 로 확인)'
-            : '없음(가져오기 전 초안·게시본 없음)';
+            : '없음(가져오기 전 초안·발행본 없음)';
 
         return '초안은 적용됨, 보고서 쓰기 실패 — 적용 전 백업: '.$backup.'. 되돌리려면 그 백업을 초안으로 가져온다.';
     }

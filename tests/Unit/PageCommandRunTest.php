@@ -114,7 +114,7 @@ T::case('4-6 page-publish — 초안 게시(판 1, 이력 0), 허용 밖 키 INV
     [$rc, $cmd] = g7b_cmd_exec(new PagePublishCommand, ['page' => 'home'], $editor, g7b_cmd_access());
     T::same(0, $rc, '게시 → 종료 코드 0');
     T::same(1, $store->find('home', PageStore::STATUS_PUBLISHED)['revision'] ?? null, '게시본 판 1');
-    T::true(in_array('line: 게시함: 판 1', $cmd->g7bMessages, true), '안내 「게시함: 판 1」');
+    T::true(in_array('line: 발행함: 판 1', $cmd->g7bMessages, true), '안내 「발행함: 판 1」');
     T::true(in_array('published', $inv->calls, true), '게시 무효화');
     [$rc] = g7b_cmd_exec(new PagePublishCommand, ['page' => 'nope'], $editor, g7b_cmd_access());
     T::same(PagePublishCommand::INVALID, $rc, '허용 밖 페이지 키 → INVALID');

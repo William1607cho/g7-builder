@@ -77,7 +77,7 @@ T::case('2a 5-5 page-import --page=embed-<이름> — 없으면 정제 뒤 묶�
     $f = g7b_c5_file(g7b_c5_doc());
     [$rc, $cmd] = g7b_c5_import($e, $f, ['page' => 'embed-probe']);
     T::same(0, $rc, '종료 코드 0');
-    T::true(in_array('line: 새 묶음: embed-probe', $cmd->g7bMessages, true), '안내 「새 묶음」');
+    T::true(in_array('line: 새 빌더 템플릿: embed-probe', $cmd->g7bMessages, true), '안내 「새 빌더 템플릿」');
     T::same('probe', $e['bundles']->label('embed-probe'), '표시 이름 기본 = 이름');
     T::true($e['store']->find('embed-probe', PageStore::STATUS_DRAFT) !== null, '초안');
     T::same(null, $e['store']->find('embed-probe', PageStore::STATUS_PUBLISHED), '게시본 없음(--publish 없음)');
@@ -86,8 +86,8 @@ T::case('2a 5-5 page-import --page=embed-<이름> — 없으면 정제 뒤 묶�
     [$rc, $cmd] = g7b_c5_import($e, $f, ['page' => 'embed-probe', 'label' => '바꾸려는 이름']);
     T::same(0, $rc, '있는 묶음에 다시 넣기');
     T::same('probe', $e['bundles']->label('embed-probe'), '있는 묶음의 표시 이름은 바꾸지 않음');
-    T::true(in_array('line: 경고: --label 은 새 묶음을 만들 때만 씁니다(지금 표시 이름은 바꾸지 않음).', $cmd->g7bMessages, true), '경고 안내');
-    T::same(false, in_array('line: 새 묶음: embed-probe', $cmd->g7bMessages, true), '다시 만들지 않음');
+    T::true(in_array('line: 경고: --label 은 새 빌더 템플릿을 만들 때만 씁니다(지금 표시 이름은 바꾸지 않음).', $cmd->g7bMessages, true), '경고 안내');
+    T::same(false, in_array('line: 새 빌더 템플릿: embed-probe', $cmd->g7bMessages, true), '다시 만들지 않음');
     unlink($f);
 });
 
@@ -124,7 +124,7 @@ T::case('2a 5-5 page-import — 상한 50 이면 만들지 않음, 쓰기 예외
     [$rc, $cmd] = g7b_c5_import($e, $f, ['page' => 'embed-n51']);
     T::same(PageImportCommand::FAILURE, $rc, '상한 → 실패');
     T::same([false, null], [$e['bundles']->exists('embed-n51'), $e['store']->find('embed-n51', PageStore::STATUS_DRAFT)], '묶음·초안 없음');
-    T::true(in_array('error: 묶음 상한(50개)에 닿아 만들지 않았습니다.', $cmd->g7bMessages, true), '상한 안내');
+    T::true(in_array('error: 빌더 템플릿 상한(50개)에 닿아 만들지 않았습니다.', $cmd->g7bMessages, true), '상한 안내');
 
     $e = g7b_c5();
     G7bDb::$failInsert = 'builder_pages';
@@ -189,7 +189,7 @@ T::case('2a 5-5 page-delete — 묶음만, 기본은 보고만(쓰기 0), --appl
     T::same(PageDeleteCommand::FAILURE, $rc, '없는 묶음 → 실패');
     [$rc, $cmd] = $run(['page' => 'embed-a']);
     T::same(0, $rc, '보고만 → 0');
-    T::true(in_array('line: 지울 것: 묶음 embed-a / 초안 1 / 게시본 1 / 이력 0', $cmd->g7bMessages, true), '보고 줄');
+    T::true(in_array('line: 지울 것: 빌더 템플릿 embed-a / 초안 1 / 발행본 1 / 이력 0', $cmd->g7bMessages, true), '보고 줄');
     T::true(in_array('line: 결과: 쓰지 않음(--apply 를 주면 지웁니다)', $cmd->g7bMessages, true), '쓰지 않음 안내');
     T::same($before, G7bDb::$tables, '거부·보고만 — 쓰기 0');
     [$rc, $cmd] = $run(['page' => 'embed-a', 'apply' => true]);

@@ -1,0 +1,73 @@
+<?php
+
+/*
+ * 0.8.0 wording: inside the builder screen "묶음" became "템플릿" and "게시" (publish) became "발행".
+ * Screen strings must not bring the old words back; identifiers (API paths, segment type, page key prefix) stay.
+ */
+
+/** @return list<string> every string value of a decoded JSON tree, skipping translation-key references */
+function g7b_terms_values(mixed $node): array
+{
+    if (is_string($node)) {
+        return str_starts_with($node, '$t:') ? [] : [$node];
+    }
+    $out = [];
+    if (is_array($node)) {
+        foreach ($node as $v) {
+            array_push($out, ...g7b_terms_values($v));
+        }
+    }
+
+    return $out;
+}
+
+/** @return array{0: int, 1: int, 2: int} counts of 묶음 / 게시 (publish sense) / 스테이징 */
+function g7b_terms_count(array $texts): array
+{
+    $joined = implode("\n", $texts);
+
+    return [
+        preg_match_all('/묶음/u', $joined),
+        preg_match_all('/게시(?![판글물])/u', $joined),
+        preg_match_all('/스테이징/u', $joined),
+    ];
+}
+
+T::case('0.8.0 용어 — 화면 문구(ko.json)에 묶음·게시(발행 뜻)·스테이징 0', function (): void {
+    $root = dirname(__DIR__, 2);
+    $ko = json_decode((string) file_get_contents($root.'/resources/lang/ko.json'), true);
+    T::same([0, 0, 0], g7b_terms_count(g7b_terms_values($ko)), 'ko.json 문자열 값');
+    T::same('발행', $ko['admin']['publish'], '단추 「발행」');
+    T::same('초안 저장', $ko['admin']['save'], '단추 「초안 저장」');
+    T::same('발행됨', $ko['admin']['bundles']['published'], '상태 「발행됨」');
+    T::same('발행본 없음', $ko['admin']['bundles']['unpublished'], '상태 「발행본 없음」');
+});
+
+T::case('0.8.0 용어 — 서버 안내(messages.php)는 본문 자리 안내 한 줄 말고 0', function (): void {
+    $root = dirname(__DIR__, 2);
+    $msg = require $root.'/lang/ko/messages.php';
+    $embed = $msg['embed_missing'];
+    unset($msg['embed_missing']);
+    T::same([0, 0, 0], g7b_terms_count(g7b_terms_values($msg)), 'messages.php(본문 자리 안내 제외)');
+    // the in-page notice travels inside gbuilder_embed, so its wording is left for a later release
+    T::same('빌더 묶음 「:name」이 없거나 게시되지 않았습니다.', $embed, '본문 자리 안내 그대로');
+});
+
+T::case('0.8.0 용어 — 영어 화면 문구에 bundle 0', function (): void {
+    $root = dirname(__DIR__, 2);
+    $en = json_decode((string) file_get_contents($root.'/resources/lang/en.json'), true);
+    T::same(0, preg_match_all('/\bbundles?\b/i', implode("\n", g7b_terms_values($en))), 'en.json 문자열 값');
+});
+
+T::case('0.8.0 용어 — 바꾸지 않는 이름 그대로', function (): void {
+    $root = dirname(__DIR__, 2);
+    $routes = (string) file_get_contents($root.'/src/routes/api.php');
+    T::same(4, preg_match_all("/Route::(get|post|patch|delete)\\('bundles/", $routes), '관리자 응답 경로 admin/bundles 4개');
+    $splitter = (string) file_get_contents($root.'/src/Embed/BodySplitter.php');
+    T::true(str_contains($splitter, "'bundle'"), '조각 종류 값 bundle');
+    T::true(str_contains($splitter, '빌더페이지내용'), '본문 코드 [빌더페이지내용:이름]');
+    $publish = (string) file_get_contents($root.'/src/Console/Commands/PagePublishCommand.php');
+    T::true(str_contains($publish, "'g7-builder:page-publish"), 'artisan 명령 이름');
+    $plugin = (string) file_get_contents($root.'/plugin.php');
+    T::true(str_contains($plugin, 'g7-builder.pages.manage'), '권한 식별자');
+});

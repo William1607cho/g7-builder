@@ -121,7 +121,7 @@ T::case('2a 5-4 언어 파일 — 묶음 문구 ko·en, 「스테이징」 같�
     $en = json_decode((string) file_get_contents($root.'/resources/lang/en.json'), true);
     T::same(array_keys($ko['admin']['bundles']), array_keys($en['admin']['bundles']), '묶음 문구 키 ko = en');
     T::same('홈', $ko['admin']['bundles']['home_label'], '홈 표시 이름 고정');
-    T::same('일반 페이지를 옛 버전으로 복원해도 블록은 현재 게시본으로 나옵니다.', $ko['admin']['bundles']['restore_note'], '복원 안내');
+    T::same('일반 페이지를 옛 버전으로 복원해도 블록은 현재 발행본으로 나옵니다.', $ko['admin']['bundles']['restore_note'], '복원 안내');
     T::same(0, substr_count(json_encode($ko['admin']['bundles'], JSON_UNESCAPED_UNICODE), '스테이징'), '묶음 문구에 내부 문구 없음');
 });
 

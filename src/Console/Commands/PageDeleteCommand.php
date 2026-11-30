@@ -21,30 +21,30 @@ use Throwable;
 class PageDeleteCommand extends Command
 {
     protected $signature = 'g7-builder:page-delete
-        {--page= : 묶음 키(embed-<이름>)}
+        {--page= : 빌더 템플릿 키(embed-<이름>)}
         {--apply : 실제로 지운다(없으면 보고만)}';
 
-    protected $description = '빌더 블록 묶음을 지웁니다(기본은 보고만, --apply 일 때 지움).';
+    protected $description = '빌더 템플릿을 지웁니다(기본은 보고만, --apply 일 때 지움).';
 
     public function handle(BundleStore $bundles, PageStore $store, BundleDeleter $deleter): int
     {
         $page = (string) $this->option('page');
 
         if (! PageKeys::isEmbed($page)) {
-            $this->error('지울 수 있는 것은 묶음 키(embed-<이름>)뿐입니다. 홈은 지울 수 없습니다: '.$page);
+            $this->error('지울 수 있는 것은 빌더 템플릿 키(embed-<이름>)뿐입니다. 홈은 지울 수 없습니다: '.$page);
 
             return self::INVALID;
         }
 
         if (! $bundles->exists($page)) {
-            $this->error('묶음이 없습니다: '.$page);
+            $this->error('빌더 템플릿이 없습니다: '.$page);
 
             return self::FAILURE;
         }
 
         $draft = $store->find($page, PageStore::STATUS_DRAFT) !== null ? 1 : 0;
         $published = $store->find($page, PageStore::STATUS_PUBLISHED) !== null ? 1 : 0;
-        $this->line('지울 것: 묶음 '.$page.' / 초안 '.$draft.' / 게시본 '.$published.' / 이력 '.$store->historyCount($page));
+        $this->line('지울 것: 빌더 템플릿 '.$page.' / 초안 '.$draft.' / 발행본 '.$published.' / 이력 '.$store->historyCount($page));
 
         if (! (bool) $this->option('apply')) {
             $this->line('결과: 쓰지 않음(--apply 를 주면 지웁니다)');
@@ -62,7 +62,7 @@ class PageDeleteCommand extends Command
         }
 
         if ($deleted === null) {
-            $this->error('묶음이 없습니다: '.$page);
+            $this->error('빌더 템플릿이 없습니다: '.$page);
 
             return self::FAILURE;
         }

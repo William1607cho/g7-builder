@@ -19,7 +19,7 @@ class PageClearCommand extends Command
     protected $signature = 'g7-builder:page-clear
         {--page=home : 페이지 키(home 또는 embed-<이름>)}
         {--status= : published 또는 draft (--published-only 가 없으면 반드시 지정)}
-        {--published-only : 게시본만 지운다(초안·이력은 그대로, --status=published 와 같음)}';
+        {--published-only : 발행본만 지운다(초안·이력은 그대로, --status=published 와 같음)}';
 
     protected $description = '빌더 구성의 그 상태 한 줄을 지웁니다(이력은 남김).';
 
@@ -30,7 +30,7 @@ class PageClearCommand extends Command
 
         // 홈 또는 있는 묶음(embed-<이름>) — 묶음 자체를 지우는 것은 page-delete
         if (! $access->known($page)) {
-            $this->error('허용되지 않은 페이지 키이거나 없는 묶음입니다: '.$page);
+            $this->error('허용되지 않은 페이지 키이거나 없는 빌더 템플릿입니다: '.$page);
 
             return self::INVALID;
         }

@@ -33,7 +33,7 @@ class PageExportCommand extends Command
 
         // 홈 또는 있는 묶음(embed-<이름>)
         if (! $access->known($page)) {
-            $this->error('허용되지 않은 페이지 키이거나 없는 묶음입니다: '.$page);
+            $this->error('허용되지 않은 페이지 키이거나 없는 빌더 템플릿입니다: '.$page);
 
             return self::INVALID;
         }

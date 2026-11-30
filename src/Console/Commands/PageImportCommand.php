@@ -30,10 +30,10 @@ class PageImportCommand extends Command
     protected $signature = 'g7-builder:page-import
         {file : 구성 JSON 파일 절대경로}
         {--page=home : 페이지 키(home 또는 embed-<이름>)}
-        {--label= : 묶음을 새로 만들 때의 표시 이름(없으면 이름)}
-        {--publish : 초안을 넣은 뒤 게시까지 한다}';
+        {--label= : 빌더 템플릿을 새로 만들 때의 표시 이름(없으면 이름)}
+        {--publish : 초안을 넣은 뒤 발행까지 한다}';
 
-    protected $description = '빌더 구성 JSON 을 검증·정제해 초안으로 넣습니다(--publish 면 게시까지).';
+    protected $description = '빌더 구성 JSON 을 검증·정제해 초안으로 넣습니다(--publish 면 발행까지).';
 
     public function handle(PageSanitizer $sanitizer, PageWriter $writer, BundleStore $bundles): int
     {
@@ -57,7 +57,7 @@ class PageImportCommand extends Command
                 return self::INVALID;
             }
         } elseif ($this->option('label') !== null) {
-            $this->line('경고: --label 은 새 묶음을 만들 때만 씁니다(지금 표시 이름은 바꾸지 않음).');
+            $this->line('경고: --label 은 새 빌더 템플릿을 만들 때만 씁니다(지금 표시 이름은 바꾸지 않음).');
         }
 
         $result = $this->readConfig($file, $sanitizer);
@@ -143,18 +143,18 @@ class PageImportCommand extends Command
         }
 
         if ($revision === false) {
-            $this->error($created === 'limit' ? '묶음 상한('.BundleStore::MAX_BUNDLES.'개)에 닿아 만들지 않았습니다.' : '허용되지 않은 페이지 키입니다: '.$page);
+            $this->error($created === 'limit' ? '빌더 템플릿 상한('.BundleStore::MAX_BUNDLES.'개)에 닿아 만들지 않았습니다.' : '허용되지 않은 페이지 키입니다: '.$page);
             $this->line('결과: 쓰지 않음');
 
             return self::FAILURE;
         }
 
         if ($created === 'created') {
-            $this->line('새 묶음: '.$page);
+            $this->line('새 빌더 템플릿: '.$page);
         }
 
         $this->line('섹션: '.count($result->config['sections']).' / 블록: '.$result->blockCount().' / 경고: '.count($result->notes));
-        $this->line($publish ? '결과: 초안 저장 + 게시(판 '.$revision.')' : '결과: 초안 저장');
+        $this->line($publish ? '결과: 초안 저장 + 발행(판 '.$revision.')' : '결과: 초안 저장');
 
         return self::SUCCESS;
     }
