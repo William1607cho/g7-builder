@@ -66,6 +66,7 @@ Upgrade note (name): the plugin list shows "William Page Builder" (Korean "윌�
 - "Pages to link": each linked page address (`/page/<slug>`) is a link that opens in a new tab.
 - Template list: a short text guide under the boxes (always open) — home, other templates, direct and draft edit with the history, presets, preview, and why "Builder home" is dimmed. The line under the page title describes direct and draft edit.
 - Section settings: the padding field is labelled "Vertical padding" (it sets top and bottom padding; behaviour unchanged).
+- Banner (hero) form: "Background colour" shows only when the background is "Builder colour", and "Background image address" and "Dark overlay" only when it is "Image" (admin form only; stored values are kept).
 
 ### Changed — block cards and edit modes
 - Block cards: a tinted head band on every block — drag handle, the block icon (same as in the add-block grid), the block name in bold, and "Up · Down · Delete" on the right; in a narrow column the buttons move to a second line and the name is never cut. Darker card border and wider gaps between blocks. Drawn in one place for all block types.
