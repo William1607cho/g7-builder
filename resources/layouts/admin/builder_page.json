@@ -4765,6 +4765,63 @@
           ]
          }
         ]
+       },
+       {
+        "type": "basic",
+        "name": "Div",
+        "props": {
+         "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-2 gbuilder:rounded-lg gbuilder:border gbuilder:border-gray-200 gbuilder:bg-white gbuilder:p-4 gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800",
+         "data-testid": "gbuilder-admin-guide"
+        },
+        "children": [
+         {
+          "type": "basic",
+          "name": "H3",
+          "props": {
+           "className": "gbuilder:text-base gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
+          },
+          "text": "$t:g7-builder.admin.guide.title"
+         },
+         {
+          "name": "Ol",
+          "type": "basic",
+          "props": {
+           "className": "gbuilder:m-0 gbuilder:flex gbuilder:list-decimal gbuilder:flex-col gbuilder:gap-1 gbuilder:ps-5 gbuilder:text-sm gbuilder:leading-relaxed gbuilder:text-gray-700 gbuilder:dark:text-gray-300"
+          },
+          "children": [
+           {
+            "type": "basic",
+            "name": "Li",
+            "text": "$t:g7-builder.admin.guide.item1"
+           },
+           {
+            "type": "basic",
+            "name": "Li",
+            "text": "$t:g7-builder.admin.guide.item2"
+           },
+           {
+            "type": "basic",
+            "name": "Li",
+            "text": "$t:g7-builder.admin.guide.item3"
+           },
+           {
+            "type": "basic",
+            "name": "Li",
+            "text": "$t:g7-builder.admin.guide.item4"
+           },
+           {
+            "type": "basic",
+            "name": "Li",
+            "text": "$t:g7-builder.admin.guide.item5"
+           },
+           {
+            "type": "basic",
+            "name": "Li",
+            "text": "$t:g7-builder.admin.guide.item6"
+           }
+          ]
+         }
+        ]
        }
       ]
      },
@@ -5407,9 +5464,13 @@
            },
            {
             "type": "basic",
-            "name": "Span",
+            "name": "A",
             "props": {
-             "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400"
+             "className": "gbuilder:break-all gbuilder:text-sm gbuilder:text-blue-700 gbuilder:underline gbuilder:underline-offset-2 gbuilder:hover:text-blue-800 gbuilder:dark:text-blue-300 gbuilder:dark:hover:text-blue-200",
+             "href": "{{'/page/' + encodeURIComponent(String(lp.slug ?? ''))}}",
+             "target": "_blank",
+             "rel": "noopener noreferrer",
+             "data-testid": "gbuilder-admin-link-open-{{lp.id}}"
             },
             "text": "{{'/page/' + lp.slug}}"
            },

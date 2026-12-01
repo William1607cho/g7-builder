@@ -28,7 +28,10 @@ trait AdminLinkPanel
     /** Pages linked to the template being edited */
     private const LINKED = '('.self::LPAGES.'.filter((p) => p.codes.includes('.self::LNAME.')))';
 
-    private const C_LINK_ROW = 'gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-200 gbuilder:px-3 gbuilder:py-2 gbuilder:dark:border-gray-700';
+    /** Linked page address: a text link (blue-700 / dark blue-300 — 4.5:1 or more on the card in both modes) */
+    private const C_PAGE_LINK = 'gbuilder:break-all gbuilder:text-sm gbuilder:text-blue-700 gbuilder:underline gbuilder:underline-offset-2 gbuilder:hover:text-blue-800 gbuilder:dark:text-blue-300 gbuilder:dark:hover:text-blue-200';
+
+    private const C_LINK_ROW ='gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-200 gbuilder:px-3 gbuilder:py-2 gbuilder:dark:border-gray-700';
 
     /**
      * @return array<string, mixed>
@@ -102,7 +105,19 @@ trait AdminLinkPanel
 
         $row = $this->div(self::C_LINK_ROW, [
             $this->text('Span', self::C_H3.' gbuilder:text-sm', '{{lp.title}}'),
-            $this->text('Span', self::C_MUTED, "{{'/page/' + lp.slug}}"),
+            // the page address opens in a new tab — a site path made from the slug only (a private page may answer 404)
+            [
+                'type' => 'basic',
+                'name' => 'A',
+                'props' => [
+                    'className' => self::C_PAGE_LINK,
+                    'href' => "{{'/page/' + encodeURIComponent(String(lp.slug ?? ''))}}",
+                    'target' => '_blank',
+                    'rel' => 'noopener noreferrer',
+                    'data-testid' => 'gbuilder-admin-link-open-{{lp.id}}',
+                ],
+                'text' => "{{'/page/' + lp.slug}}",
+            ],
             $this->button(self::C_BTN_SMALL, self::LANG.'links.unlink', [$this->linkCall('DELETE', self::LINKS_BASE.'/{{lp.id}}', null, 'page_unlinked')], [
                 'data-testid' => 'gbuilder-admin-link-unlink-{{lp.id}}',
             ]) + ['if' => '{{lp.can_update === true}}'],

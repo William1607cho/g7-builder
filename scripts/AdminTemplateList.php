@@ -51,7 +51,12 @@ trait AdminTemplateList
     public const EDIT_STATUS = '(typeof '.self::CURRENT.".published === 'boolean' ? ".self::CURRENT
         .' : {published: pageDraft?.data?.has_published === true, draft_pending: pageDraft?.data?.draft_pending === true})';
 
-    private const C_BOX_GRID = 'gbuilder:grid gbuilder:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gbuilder:gap-4';
+    /** List guide: a plain card under the boxes (gray-700 / dark gray-300 words — well above 4.5:1 on white / gray-800) */
+    private const C_GUIDE = 'gbuilder:flex gbuilder:flex-col gbuilder:gap-2 gbuilder:rounded-lg gbuilder:border gbuilder:border-gray-200 gbuilder:bg-white gbuilder:p-4 gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800';
+
+    private const C_GUIDE_LIST = 'gbuilder:m-0 gbuilder:flex gbuilder:list-decimal gbuilder:flex-col gbuilder:gap-1 gbuilder:ps-5 gbuilder:text-sm gbuilder:leading-relaxed gbuilder:text-gray-700 gbuilder:dark:text-gray-300';
+
+    private const C_BOX_GRID ='gbuilder:grid gbuilder:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gbuilder:gap-4';
 
     /** Selected box is highlighted through `data-selected` (the class string stays static) — border and ring only */
     private const C_BOX = 'gbuilder:flex gbuilder:flex-col gbuilder:gap-2 gbuilder:rounded-lg gbuilder:border gbuilder:border-gray-200 gbuilder:bg-white gbuilder:p-3 gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800 gbuilder:data-[selected=true]:border-blue-500 gbuilder:data-[selected=true]:ring-2 gbuilder:data-[selected=true]:ring-blue-500 gbuilder:dark:data-[selected=true]:border-blue-400 gbuilder:dark:data-[selected=true]:ring-blue-400';
@@ -159,7 +164,28 @@ trait AdminTemplateList
             $this->orphanNotice(),
             $this->div(self::C_BOX_GRID, [$this->templateBox(), $this->addBox()], ['data-testid' => 'gbuilder-admin-boxes']),
             $this->bundleCreate(),
+            $this->listGuide(),
         ], ['data-testid' => 'gbuilder-admin-list'], '{{!'.self::EDITING.'}}');
+    }
+
+    /**
+     * Short text guide under the boxes (always open, words only): home, other templates, the two edit modes and the
+     * history, presets, preview, and why "Builder home" is dimmed. Line 6 uses the same words as the dimmed-state line
+     * next to the mode buttons ("unsaved changes" — `mode_locked`).
+     *
+     * @return array<string, mixed>
+     */
+    private function listGuide(): array
+    {
+        $items = [];
+        foreach (range(1, 6) as $n) {
+            $items[] = $this->text('Li', '', self::LANG.'guide.item'.$n);
+        }
+
+        return $this->div(self::C_GUIDE, [
+            $this->text('H3', 'gbuilder:text-base gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100', self::LANG.'guide.title'),
+            ['name' => 'Ol'] + $this->div(self::C_GUIDE_LIST, $items),
+        ], ['data-testid' => 'gbuilder-admin-guide']);
     }
 
     /**
