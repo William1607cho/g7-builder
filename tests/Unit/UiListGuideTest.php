@@ -27,6 +27,7 @@ T::case('목록 설명서 — 상자 목록·템플릿 추가 뒤 맨 끝, 늘 �
     T::true(! isset($last['if']), '접지 않음(조건 없음)');
     $ol = $last['children'][1] ?? [];
     T::same('Ol', $ol['name'] ?? null, '번호 목록');
+    T::true(str_contains((string) ($ol['props']['className'] ?? ''), 'gbuilder:break-keep'), '한글은 낱말 단위로 줄바꿈(375폭)');
     T::same(array_map(static fn (int $n): string => '$t:g7-builder.admin.guide.item'.$n, range(1, 6)), array_column($ol['children'] ?? [], 'text'), '6줄');
     $json = (string) json_encode($last, JSON_UNESCAPED_UNICODE);
     T::true(! str_contains($json, '"Img"') && ! str_contains($json, '"Svg"'), '그림 없음');

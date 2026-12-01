@@ -54,7 +54,7 @@ trait AdminTemplateList
     /** List guide: a plain card under the boxes (gray-700 / dark gray-300 words — well above 4.5:1 on white / gray-800) */
     private const C_GUIDE = 'gbuilder:flex gbuilder:flex-col gbuilder:gap-2 gbuilder:rounded-lg gbuilder:border gbuilder:border-gray-200 gbuilder:bg-white gbuilder:p-4 gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800';
 
-    private const C_GUIDE_LIST = 'gbuilder:m-0 gbuilder:flex gbuilder:list-decimal gbuilder:flex-col gbuilder:gap-1 gbuilder:ps-5 gbuilder:text-sm gbuilder:leading-relaxed gbuilder:text-gray-700 gbuilder:dark:text-gray-300';
+    private const C_GUIDE_LIST = 'gbuilder:m-0 gbuilder:flex gbuilder:list-decimal gbuilder:flex-col gbuilder:gap-1 gbuilder:ps-5 gbuilder:break-keep gbuilder:text-sm gbuilder:leading-relaxed gbuilder:text-gray-700 gbuilder:dark:text-gray-300';
 
     private const C_BOX_GRID = 'gbuilder:grid gbuilder:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gbuilder:gap-4';
 

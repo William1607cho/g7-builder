@@ -4786,7 +4786,7 @@
           "name": "Ol",
           "type": "basic",
           "props": {
-           "className": "gbuilder:m-0 gbuilder:flex gbuilder:list-decimal gbuilder:flex-col gbuilder:gap-1 gbuilder:ps-5 gbuilder:text-sm gbuilder:leading-relaxed gbuilder:text-gray-700 gbuilder:dark:text-gray-300"
+           "className": "gbuilder:m-0 gbuilder:flex gbuilder:list-decimal gbuilder:flex-col gbuilder:gap-1 gbuilder:ps-5 gbuilder:break-keep gbuilder:text-sm gbuilder:leading-relaxed gbuilder:text-gray-700 gbuilder:dark:text-gray-300"
           },
           "children": [
            {
