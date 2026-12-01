@@ -12908,7 +12908,7 @@
                  ]
                 }
                ],
-               "if": "{{blk.type === 'hero'}}"
+               "if": "{{blk.type === 'hero' && (blk.props?.background ?? 'none') === 'color'}}"
               },
               {
                "type": "basic",
@@ -12977,7 +12977,7 @@
                  "text": "$t:g7-builder.admin.link_rejected"
                 }
                ],
-               "if": "{{blk.type === 'hero'}}"
+               "if": "{{blk.type === 'hero' && (blk.props?.background ?? 'none') === 'image'}}"
               },
               {
                "type": "basic",
@@ -13045,7 +13045,7 @@
                  ]
                 }
                ],
-               "if": "{{blk.type === 'hero'}}"
+               "if": "{{blk.type === 'hero' && (blk.props?.background ?? 'none') === 'image'}}"
               }
              ]
             },

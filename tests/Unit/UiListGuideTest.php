@@ -32,6 +32,22 @@ T::case('목록 설명서 — 상자 목록·템플릿 추가 뒤 맨 끝, 늘 �
     T::true(! str_contains($json, '"Img"') && ! str_contains($json, '"Svg"'), '그림 없음');
 });
 
+T::case('배너 배경 칸 — 배경 종류에 맞는 칸만 보임(빌더 색 → 배경색, 이미지 → 주소·덮개), 저장 칸 선언은 그대로', function (): void {
+    $l = g7b_ts_layout();
+    $want = [
+        'gbuilder-admin-f-hero-bg_color' => "{{blk.type === 'hero' && (blk.props?.background ?? 'none') === 'color'}}",
+        'gbuilder-admin-f-hero-bg_image' => "{{blk.type === 'hero' && (blk.props?.background ?? 'none') === 'image'}}",
+        'gbuilder-admin-f-hero-overlay' => "{{blk.type === 'hero' && (blk.props?.background ?? 'none') === 'image'}}",
+    ];
+    $json = (string) json_encode($l, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    foreach ($want as $testid => $if) {
+        T::true(str_contains($json, json_encode($if, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) && str_contains($json, '"'.$testid.'"'), $testid.' 조건');
+    }
+    $fields = (new Plugins\G7\Builder\Schema\Blocks\HeroBlock())->fields();
+    T::same(['image', ''], [$fields['bg_image']['kind'], $fields['bg_image']['default']], '주소 칸 종류·기본값 그대로');
+    T::same(['none', 'color', 'image'], $fields['background']['values'], '배경 종류 그대로');
+});
+
 T::case('설명서·맨 위 안내·여백 문구 — 한국어·영어', function (): void {
     $root = dirname(__DIR__, 2);
     foreach (['ko', 'en'] as $lang) {

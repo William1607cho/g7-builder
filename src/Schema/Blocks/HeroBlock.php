@@ -62,9 +62,10 @@ final class HeroBlock implements BlockType
             'align' => ['kind' => 'enum', 'values' => array_keys(self::ALIGN), 'default' => 'center'],
             'height' => ['kind' => 'enum', 'values' => array_keys(self::HEIGHT), 'default' => 'md'],
             'background' => ['kind' => 'enum', 'values' => ['none', 'color', 'image'], 'default' => 'none'],
-            'bg_color' => ['kind' => 'color', 'default' => ''],
-            'bg_image' => ['kind' => 'image', 'default' => ''],
-            'overlay' => ['kind' => 'enum', 'values' => self::OVERLAYS, 'default' => '60'],
+            // show_when: admin form only (the field shows while the background kind matches) — stored data unchanged
+            'bg_color' => ['kind' => 'color', 'default' => '', 'show_when' => ['background', 'color']],
+            'bg_image' => ['kind' => 'image', 'default' => '', 'show_when' => ['background', 'image']],
+            'overlay' => ['kind' => 'enum', 'values' => self::OVERLAYS, 'default' => '60', 'show_when' => ['background', 'image']],
         ];
     }
 
