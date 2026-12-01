@@ -21,6 +21,18 @@ trait AdminShapeSwitch
 {
     public const SHAPE_MODAL = 'gbuilder_shape_modal';
 
+    /**
+     * Image address `u` that the server checker (`LinkUrl::clean`, IMAGE) surely keeps — a narrower test, never a wider
+     * one: not empty, at most 2048 units, no space · control · backslash · `&` (entities) · zero-width or other blank
+     * character, then a site path (`/`, not `//`) or `https://` with a host and no `@`. An address it doubts only adds
+     * the "Background" line to the dialog; an address it passes is one the image block can draw.
+     */
+    private const SHAPE_IMAGE_OK = "u.length > 0 && u.length <= 2048"
+        ." && u.split('').every((ch) => [ch.charCodeAt(0)].some((c) => c > 32 && c !== 38 && c !== 92 && c !== 127 && (c < 128 || c > 160)"
+        .' && c !== 5760 && (c < 8192 || c > 8205) && c !== 8232 && c !== 8233 && c !== 8239 && c !== 8287 && c !== 12288 && c !== 65279))'
+        ." && ((u.startsWith('/') && !u.startsWith('//'))"
+        ." || (u.toLowerCase().startsWith('https://') && [u.slice(8).split('/')[0].split('?')[0].split('#')[0]].some((h) => h !== '' && !h.includes('@'))))";
+
     /** Field (from-type.name) → test of a value that would be lost, on the block expression `B` */
     private const SHAPE_LOST = [
         'image' => [
@@ -38,8 +50,10 @@ trait AdminShapeSwitch
             'title' => "String(B.props?.title ?? '').length > 60",
             // the caption is one line: line breaks of the subtitle are lost too
             'subtitle' => "String(B.props?.subtitle ?? '').length > 120 || String(B.props?.subtitle ?? '').includes('\\n')",
-            // no background image: the image block draws nothing without an address, so its words would vanish
-            'background' => "B.props?.background !== 'image' && ((B.props?.title ?? '') !== '' || (B.props?.subtitle ?? '') !== '')",
+            // no usable background image (other background kind, empty address, or an address the checker drops):
+            // the image block draws nothing without an address, so its words would vanish
+            'background' => "((B.props?.title ?? '') !== '' || (B.props?.subtitle ?? '') !== '')"
+                ." && !(B.props?.background === 'image' && [String(B.props?.bg_image ?? '')].some((u) => ".self::SHAPE_IMAGE_OK.'))',
             'buttons' => '(B.props?.buttons?.length ?? 0) > 0',
             'heading' => "(B.props?.heading ?? 'h1') !== 'h1'",
             'height' => "(B.props?.height ?? 'md') !== 'md'",

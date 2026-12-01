@@ -45,6 +45,15 @@ T::case('확인 창 — 잃는 칸 이름(칸 이름 문구), 확인은 부모 �
     T::true(str_contains((string) ($acts[0]['params']['sections'] ?? ''), '(_global.gbShape?.b ?? -1)'), '기억한 블록만');
 });
 
+T::case('배너 → 이미지 「배경」 — 이미지 배경이어도 주소가 비었거나 검사에서 떨어지면 잃는 칸(글자가 사라지므로)', function (): void {
+    $b = g7b_ts_node(g7b_ts_layout(), 'gbuilder-admin-shape-image')[0] ?? [];
+    $lost = (string) ($b['actions'][0]['actions'][1]['params']['gbShape']['lost'] ?? '');
+    T::true(str_contains($lost, "!(blk.props?.background === 'image' && [String(blk.props?.bg_image ?? '')].some((u) => u.length > 0"), '배경 판정이 주소까지 본다');
+    T::true(str_contains($lost, "u.startsWith('/') && !u.startsWith('//')") && str_contains($lost, "u.toLowerCase().startsWith('https://')"), '사이트 경로·https 만 남는 주소로 본다(서버 검사기 IMAGE 와 같은 형태)');
+    T::true(str_contains($lost, 'c !== 38 && c !== 92'), '엔티티(&)·역슬래시가 든 주소는 의심');
+    T::true(! str_contains($lost, 'http://'),'http 는 이미지 주소로 받지 않음');
+});
+
 T::case('블록 추가 — 「이미지·텍스트 오버레이」 타일 하나(히어로 타일 없음), 이미지 블록으로', function (): void {
     $l = g7b_ts_layout();
     T::same([], g7b_ts_node($l, 'gbuilder-admin-add-hero'), '히어로 타일 없음');
