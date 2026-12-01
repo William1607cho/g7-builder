@@ -45,10 +45,10 @@
             "title": "How it works",
             "item1": "Home: the first screen of the site. Publishing (or saving in direct edit) shows it to visitors at once.",
             "item2": "Other templates: pieces placed inside a regular page body. Add one with \"Pages to link\" in the editor, or paste the code [빌더페이지내용:name] into the body yourself.",
-            "item3": "Direct edit and draft edit: direct edit shows the change as soon as you Save; draft edit shows it only after Publish. The layout from before can be brought back from \"History\" (last 5).",
+            "item3": "Direct edit and draft edit: direct edit shows the change as soon as you Save; draft edit shows it only after Publish. An earlier layout can be brought back from \"History\" (last 5) into the draft and then published.",
             "item4": "Presets: keep a layout in one of 4 slots and apply it again later.",
             "item5": "Preview: draft preview works for home only. Check other templates on a linked page.",
-            "item6": "While there are unsaved changes, \"Builder home\" and the edit mode buttons are dimmed. Save, or in draft edit use \"Discard draft\" (it also removes the saved draft), then move on."
+            "item6": "While there are unsaved changes, \"Builder home\" and the edit mode buttons are dimmed. Save, or in draft edit with a saved draft use \"Discard draft\" (it also removes that draft), then move on."
         },
         "address_missing": "The template in the address was not found, so the home template is shown.",
         "publish_template": "Publish draft to template",

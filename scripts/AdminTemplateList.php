@@ -39,7 +39,7 @@ trait AdminTemplateList
     public const NAME = '('.self::LIST.'.find((x) => x.key === '.self::KEY.")?.label ?? '')";
 
     /**
-     * Boxes to draw:the server list; when the list request failed, one home row instead so home stays reachable.
+     * Boxes to draw: the server list; when the list request failed, one home row instead so home stays reachable.
      * Only the boxes use it — address, edit and write checks ({@see KNOWN}, {@see MISSING}) read the real list.
      */
     public const BOXES = "((bundles?.data?.length ?? 0) > 0 ? bundles.data : (_local.gbListFailed === true ? [{key: 'home', home: true}] : []))";
@@ -56,7 +56,7 @@ trait AdminTemplateList
 
     private const C_GUIDE_LIST = 'gbuilder:m-0 gbuilder:flex gbuilder:list-decimal gbuilder:flex-col gbuilder:gap-1 gbuilder:ps-5 gbuilder:text-sm gbuilder:leading-relaxed gbuilder:text-gray-700 gbuilder:dark:text-gray-300';
 
-    private const C_BOX_GRID ='gbuilder:grid gbuilder:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gbuilder:gap-4';
+    private const C_BOX_GRID = 'gbuilder:grid gbuilder:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gbuilder:gap-4';
 
     /** Selected box is highlighted through `data-selected` (the class string stays static) — border and ring only */
     private const C_BOX = 'gbuilder:flex gbuilder:flex-col gbuilder:gap-2 gbuilder:rounded-lg gbuilder:border gbuilder:border-gray-200 gbuilder:bg-white gbuilder:p-3 gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800 gbuilder:data-[selected=true]:border-blue-500 gbuilder:data-[selected=true]:ring-2 gbuilder:data-[selected=true]:ring-blue-500 gbuilder:dark:data-[selected=true]:border-blue-400 gbuilder:dark:data-[selected=true]:ring-blue-400';
@@ -190,7 +190,7 @@ trait AdminTemplateList
 
     /**
      * One template box (repeated over {@see BOXES}). Clicking the body selects it (address); selection changes only the
-     * border. Every box shows "preview · edit · delete" at the bottom in the same places;a button that cannot
+     * border. Every box shows "preview · edit · delete" at the bottom in the same places; a button that cannot
      * be used there is dimmed with the reason on hover (home: no delete; other templates: no preview until ④).
      *
      * @return array<string, mixed>
@@ -280,7 +280,7 @@ trait AdminTemplateList
     }
 
     /**
-     * Status pills —same look in the list and the edit view: published (green) / not published (gray) /
+     * Status pills — same look in the list and the edit view: published (green) / not published (gray) /
      * draft pending (yellow); with a pending draft both pills and "·" ("published · draft pending",
      * "not published · draft pending"). `published` unknown (no row) shows no published/not-published pill.
      *

@@ -18,7 +18,7 @@ use Plugins\G7\Builder\Support\BuilderPermission;
  *
  * 화면 상태(`_local`)
  *   sections  편집 중인 섹션 배열(null 이면 초안 데이터 소스 값) — 배열은 setState 가 통째로 교체한다
- *   gbTabSec  이 화면에서 연 섹션 탭의 섹션 id(0.8.0 —연 탭 자체는 주소 `tab` 과 계산 값 `_computed.gbTab`)
+ *   gbTabSec  이 화면에서 연 섹션 탭의 섹션 id(0.8.0 — 연 탭 자체는 주소 `tab` 과 계산 값 `_computed.gbTab`)
  *   dirty     저장하지 않은 변경 여부(참이면 게시 버튼을 막는다)
  *   saveErrors 저장 실패 위치 목록, showHistory 이력 펼침
  * 모달은 부모 `_local` 을 `$parent._local` 로 고친다(closeModal 보다 먼저 — 엔진 modal-usage 규칙).
@@ -885,7 +885,7 @@ final class AdminLayoutGenerator
 
     // ------------------------------------------------------------------ 상태 식
 
-    /** 열린 섹션 탭의 자리(0.8.0 —레이아웃 계산 값, -1 이면 섹션 레이아웃 탭이라 섹션 폼이 그려지지 않는다) */
+    /** 열린 섹션 탭의 자리(0.8.0 — 레이아웃 계산 값, -1 이면 섹션 레이아웃 탭이라 섹션 폼이 그려지지 않는다) */
     private function sel(): string
     {
         return self::TAB;

@@ -53,7 +53,7 @@ trait AdminShapeSwitch
             // no usable background image (other background kind, empty address, or an address the checker drops):
             // the image block draws nothing without an address, so its words would vanish
             'background' => "((B.props?.title ?? '') !== '' || (B.props?.subtitle ?? '') !== '')"
-                ." && !(B.props?.background === 'image' && [String(B.props?.bg_image ?? '')].some((u) => ".self::SHAPE_IMAGE_OK.'))',
+                ." && !(B.props?.background === 'image' && typeof B.props?.bg_image === 'string' && [B.props.bg_image].some((u) => ".self::SHAPE_IMAGE_OK.'))',
             'buttons' => '(B.props?.buttons?.length ?? 0) > 0',
             'heading' => "(B.props?.heading ?? 'h1') !== 'h1'",
             'height' => "(B.props?.height ?? 'md') !== 'md'",

@@ -26,7 +26,7 @@ trait AdminEditView
     private const C_H1_M = 'gbuilder:text-xl gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100';
 
     /**
-     * Header row (0.8.0):"Page builder" · small "by William" · "Builder home" · "Presets" — one node for every view.
+     * Header row (0.8.0): "Page builder" · small "by William" · "Builder home" · "Presets" — one node for every view.
      * "Builder home" goes to the list with the template in view still selected and folds the presets; like the old
      * "Back to list" it is blocked while the edit view has unsaved changes (no warning dialog).
      *
@@ -121,7 +121,7 @@ trait AdminEditView
     }
 
     /**
-     * Bottom bar:right-aligned "More" · "Preview" · "Save draft" (primary at the right end, like the core
+     * Bottom bar: right-aligned "More" · "Preview" · "Save draft" (primary at the right end, like the core
      * settings bar). "More" opens upward above its button, so the bar never grows or pushes buttons. Fixed padding:
      * 16px left, 12px top/bottom, 80px right — room for the core layout editor button, which stays visible.
      *

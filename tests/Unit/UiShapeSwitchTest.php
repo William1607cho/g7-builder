@@ -48,7 +48,7 @@ T::case('확인 창 — 잃는 칸 이름(칸 이름 문구), 확인은 부모 �
 T::case('배너 → 이미지 「배경」 — 이미지 배경이어도 주소가 비었거나 검사에서 떨어지면 잃는 칸(글자가 사라지므로)', function (): void {
     $b = g7b_ts_node(g7b_ts_layout(), 'gbuilder-admin-shape-image')[0] ?? [];
     $lost = (string) ($b['actions'][0]['actions'][1]['params']['gbShape']['lost'] ?? '');
-    T::true(str_contains($lost, "!(blk.props?.background === 'image' && [String(blk.props?.bg_image ?? '')].some((u) => u.length > 0"), '배경 판정이 주소까지 본다');
+    T::true(str_contains($lost, "!(blk.props?.background === 'image' && typeof blk.props?.bg_image === 'string' && [blk.props.bg_image].some((u) => u.length > 0"), '배경 판정이 주소까지 본다(문자열만 — 서버도 문자열 아닌 값은 버림)');
     T::true(str_contains($lost, "u.startsWith('/') && !u.startsWith('//')") && str_contains($lost, "u.toLowerCase().startsWith('https://')"), '사이트 경로·https 만 남는 주소로 본다(서버 검사기 IMAGE 와 같은 형태)');
     T::true(str_contains($lost, 'c !== 38 && c !== 92'), '엔티티(&)·역슬래시가 든 주소는 의심');
     T::true(! str_contains($lost, 'http://'),'http 는 이미지 주소로 받지 않음');
