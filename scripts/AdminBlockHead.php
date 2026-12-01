@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace G7BuilderDev;
 
 /**
- * 0.8.0 step 3: the block card and its head band, drawn in one place for every block type.
+ * 0.8.0: the block card and its head band, drawn in one place for every block type.
  *
  * Head band (first child of the card): drag handle · block icon (same icon as the add-block grid) · bold block
  * name · "up · down · delete" on the right. The band is pulled to the card edges with negative margins, so the

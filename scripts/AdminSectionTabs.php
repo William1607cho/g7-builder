@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace G7BuilderDev;
 
 /**
- * 0.8.0 step 2: edit view tabs — "Section layout" (list, order, add, delete) and one tab per section (settings,
+ * 0.8.0: edit view tabs — "Section layout" (list, order, add, delete) and one tab per section (settings,
  * columns and blocks of that section). The open tab is in the address: `&tab=layout` or `&tab=<section number from 1>`.
  *
  * The address value is user input. It is read only in the layout `computed` value {@see TAB_COMPUTED} (string-method
@@ -50,7 +50,7 @@ trait AdminSectionTabs
             'handler' => 'sequence',
             'actions' => [
                 ['handler' => 'setState', 'params' => ['target' => 'local', 'gbTabSec' => $sectionId]],
-                // 0.8.0 step 3: the edit mode travels with the tab
+                // 0.8.0: the edit mode travels with the tab
                 $this->go(['template' => '{{'.self::KEY.'}}', 'view' => 'edit', 'tab' => $tab, 'mode' => '{{'.self::MODE.'}}'], self::NO_REFETCH),
             ],
         ];

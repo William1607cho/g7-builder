@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2).'/scripts/admin-autoload.php';
 use G7BuilderDev\AdminLayoutGenerator;
 
 /*
- * 0.8.0 step 2 (part A): names and branding, header row ("Page builder" · "by William" · "Builder home" · "Presets"),
+ * 0.8.0: names and branding, header row ("Page builder" · "by William" · "Builder home" · "Presets"),
  * no "Back to list", the publish button never clipped. Display wording only — identifiers stay.
  */
 
@@ -15,7 +15,7 @@ function g7b_ub_json_file(string $path): array
     return (array) json_decode((string) file_get_contents(dirname(__DIR__, 2).'/'.$path), true);
 }
 
-T::case('080b 이름 — 플러그인 목록 표시 이름·메뉴·화면 제목, 식별자 그대로', function (): void {
+T::case('이름 — 플러그인 목록 표시 이름·메뉴·화면 제목, 식별자 그대로', function (): void {
     $meta = g7b_ub_json_file('plugin.json');
     T::same('g7-builder', $meta['identifier'] ?? null, '식별자 그대로');
     T::same(['ko' => '윌리엄 페이지 빌더', 'en' => 'William Page Builder'], $meta['name'] ?? null, '플러그인 목록 표시 이름');
@@ -36,7 +36,7 @@ T::case('080b 이름 — 플러그인 목록 표시 이름·메뉴·화면 제�
     T::same(false, array_key_exists('back_to_list', $ko['admin']) || array_key_exists('back_to_list', $en['admin']), '「목록으로」 문구 없앰');
 });
 
-T::case('080b 머리 줄 — 제목 · by William · 빌더 홈 · 프리셋 순서, 목록·편집 모두 같은 노드', function (): void {
+T::case('머리 줄 — 제목 · by William · 빌더 홈 · 프리셋 순서, 목록·편집 모두 같은 노드', function (): void {
     $header = g7b_ts_node(g7b_ts_layout(), 'gbuilder-admin-header');
     T::same(1, count($header), '머리 1');
     T::same(false, array_key_exists('if', $header[0]), '머리는 조건 없이 모든 화면에');
@@ -51,7 +51,7 @@ T::case('080b 머리 줄 — 제목 · by William · 빌더 홈 · 프리셋 순
     T::same('gbuilder-admin-presets-toggle', $row[3]['props']['data-testid'] ?? null, '프리셋은 빌더 홈 오른쪽');
 });
 
-T::case('080b 빌더 홈 — 목록으로(보던 템플릿 선택), 프리셋 접기, 저장 안 한 편집이면 막힘(옛 「목록으로」와 같음)', function (): void {
+T::case('빌더 홈 — 목록으로(보던 템플릿 선택), 프리셋 접기, 저장 안 한 편집이면 막힘(옛 「목록으로」와 같음)', function (): void {
     $home = g7b_ts_node(g7b_ts_layout(), 'gbuilder-admin-home')[0] ?? [];
     $act = $home['actions'][0] ?? [];
     T::same('click', $act['type'] ?? null, '누르기');
@@ -67,7 +67,7 @@ T::case('080b 빌더 홈 — 목록으로(보던 템플릿 선택), 프리셋 �
     T::same('{{'.AdminLayoutGenerator::EDITING.' && _local.dirty === true}}', $home['props']['disabled'] ?? null, '편집 중 저장 안 한 변경이면 막힘');
 });
 
-T::case('080b 편집 머리 — 「목록으로」 없음, 발행 단추는 줄어들지 않고 오른쪽 끝(좁으면 다음 줄)', function (): void {
+T::case('편집 머리 — 「목록으로」 없음, 발행 단추는 줄어들지 않고 오른쪽 끝(좁으면 다음 줄)', function (): void {
     $json = g7b_ts_json();
     T::same(0, substr_count($json, 'gbuilder-admin-back"'), '목록으로 단추 없음');
     T::same(0, substr_count($json, 'admin.back_to_list'), '목록으로 문구 없음');
@@ -83,7 +83,7 @@ T::case('080b 편집 머리 — 「목록으로」 없음, 발행 단추는 줄�
     T::same('{{_local.dirty === true}}', $pub['props']['disabled'] ?? null, '발행 막힘 조건 그대로');
 });
 
-T::case('080b README 머리 — 윌리엄 페이지 빌더 / William Page Builder', function (): void {
+T::case('README 머리 — 윌리엄 페이지 빌더 / William Page Builder', function (): void {
     $readme = (string) file_get_contents(dirname(__DIR__, 2).'/README.md');
     T::true(str_starts_with($readme, "# 윌리엄 페이지 빌더 (g7-builder)\n"), '한국어 머리');
     T::true(str_contains($readme, "## English summary\nWilliam Page Builder "), '영어 요약 머리');

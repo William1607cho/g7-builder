@@ -94,7 +94,7 @@ final class G7bFakeRepo implements PageRepository
         return null;
     }
 
-    // 0.8.0 step 3: contract methods — behaviour is tested on the real store (EditModeStoreTest); here they record the call
+    // 0.8.0: contract methods — behaviour is tested on the real store (EditModeStoreTest); here they record the call
     public function publishDirect(string $pageKey, array $config, int $schemaVersion, ?int $userId): int
     {
         $this->calls[] = 'publishDirect';
@@ -195,7 +195,7 @@ T::case('되돌리기 — 초안으로만 가져오고 게시하지 않는다', 
     T::same(true, $r['ok'], '성공');
     T::same(1, $r['revision'], '가져온 판 번호');
     T::same(false, in_array('publish', $repo->calls, true), '게시 호출 없음');
-    // 0.8.0 step 3: the restored layout replaces the draft (based on the published revision now — EditModeStoreTest)
+    // 0.8.0: the restored layout replaces the draft (based on the published revision now — EditModeStoreTest)
     T::same(['replaceDraft'], array_values(array_filter($repo->calls, static fn (string $c): bool => $c !== 'find:draft' && $c !== 'find:published')), '쓰기는 초안 바꾸기 하나');
     T::same('첫 판', $repo->rows['draft']['config']['sections'][0]['columns'][0]['blocks'][0]['props']['title'], '초안 = 이력 구성');
     T::same('둘째 판', $repo->rows['published']['config']['sections'][0]['columns'][0]['blocks'][0]['props']['title'], '게시본 그대로');

@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2).'/scripts/admin-autoload.php';
 use G7BuilderDev\AdminLayoutGenerator;
 
 /*
- * 0.8.0 step 3 (part A):
+ * 0.8.0:
  * - "add block": one dashed "+ add block" box at the end of each column opens an in-layout dialog titled
  *   "섹션 N · 열 M에 블록 추가" with the icon grid (four groups). Picking a tile appends the block at the end of
  *   that column, closes the dialog and moves focus/scroll to the new block card. The dialog closes with its
@@ -38,7 +38,7 @@ function g7b_am_one(mixed $tree, string $testId): array
     return $nodes[0] ?? [];
 }
 
-T::case('080c 열 — 블록 목록 끝에 「+ 블록 추가」 박스 하나, 열 아래 아이콘 격자 없음', function (): void {
+T::case('열 — 블록 목록 끝에 「+ 블록 추가」 박스 하나, 열 아래 아이콘 격자 없음', function (): void {
     $layout = g7b_ts_layout();
     T::same(0, count(g7b_ts_node($layout, 'gbuilder-admin-add-block-{{ci + 1}}')), '열마다 펼친 격자 없음');
     T::same(0, count(g7b_ts_node($layout['slots'] ?? [], 'gbuilder-admin-add-text-{{ci + 1}}')), '열 안 타일 없음');
@@ -55,7 +55,7 @@ T::case('080c 열 — 블록 목록 끝에 「+ 블록 추가」 박스 하나, 
     T::same(['+', '$t:g7-builder.admin.add_block'], array_column($box['children'] ?? [], 'text'), '「+ 블록 추가」');
 });
 
-T::case('080c 박스 누름 — 고른 섹션·열·새 블록 번호를 전역에, 편집 중 섹션 고정, 모달 열기', function (): void {
+T::case('박스 누름 — 고른 섹션·열·새 블록 번호를 전역에, 편집 중 섹션 고정, 모달 열기', function (): void {
     $seq = g7b_am_one(g7b_ts_layout(), 'gbuilder-admin-add-box-{{ci + 1}}')['actions'][0] ?? [];
     T::same(['click', 'sequence'], [$seq['type'] ?? null, $seq['handler'] ?? null], '누르면 차례 실행');
     $a = $seq['actions'] ?? [];
@@ -68,7 +68,7 @@ T::case('080c 박스 누름 — 고른 섹션·열·새 블록 번호를 전역�
     T::same(G7B_AM_MODAL, $a[2]['target'] ?? null, '모달 id');
 });
 
-T::case('080c 블록 추가 모달 — 제목 「섹션 N · 열 M」, 격자 4묶음·12타일, 닫기 단추, Esc·바깥 누르기 기본값', function (): void {
+T::case('블록 추가 모달 — 제목 「섹션 N · 열 M」, 격자 4묶음·12타일, 닫기 단추, Esc·바깥 누르기 기본값', function (): void {
     $m = g7b_am_modal();
     T::same('Modal', $m['name'] ?? null, '엔진 모달(레이아웃 안)');
     T::same('$t:g7-builder.admin.modal.add_block_title|section={{(_global.gbAddCol?.s ?? 0) + 1}}|column={{(_global.gbAddCol?.c ?? 0) + 1}}', $m['props']['title'] ?? null, '제목에 섹션·열');
@@ -85,7 +85,7 @@ T::case('080c 블록 추가 모달 — 제목 「섹션 N · 열 M」, 격자 4�
     T::same(['closeModal', G7B_AM_MODAL], [$close['actions'][0]['handler'] ?? null, $close['actions'][0]['target'] ?? null], '닫기 → 모달 닫기');
 });
 
-T::case('080c 타일 — 부모 지역 섹션의 그 열 끝에 더하고 편집 표시, 모달 닫고, 새 블록 카드로 초점·스크롤', function (): void {
+T::case('타일 — 부모 지역 섹션의 그 열 끝에 더하고 편집 표시, 모달 닫고, 새 블록 카드로 초점·스크롤', function (): void {
     $m = g7b_am_modal();
     // hero has no tile of its own — "Image · text overlay" adds an image block (UiShapeSwitchTest)
     foreach (array_diff_key(AdminLayoutGenerator::BLOCK_ICONS, ['hero' => true]) as $type => $icon) {
@@ -106,14 +106,14 @@ T::case('080c 타일 — 부모 지역 섹션의 그 열 끝에 더하고 편집
     }
 });
 
-T::case('080c 섹션 추가 — 새 탭이 보이는 자리로(탭 줄 가로 스크롤, 초점은 옮기지 않음)', function (): void {
+T::case('섹션 추가 — 새 탭이 보이는 자리로(탭 줄 가로 스크롤, 초점은 옮기지 않음)', function (): void {
     $seq = g7b_am_one(g7b_ts_layout(), 'gbuilder-admin-add-section')['actions'][0] ?? [];
     $a = $seq['actions'] ?? [];
     T::same(['setState', 'navigate', 'g7-builder.reveal'], array_column($a, 'handler'), '섹션 더하기 → 주소 → 탭 보이기');
     T::same(['testid' => 'gbuilder-admin-tab-{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).length}}', 'focus' => false], $a[2]['params'] ?? null, '새 탭(마지막 번호)');
 });
 
-T::case('080c 홈 발행 안내 — 홈 화면을 그리는 다른 플러그인이 켜져 있으면 한 줄(막지 않음), 목록 모르면 없음', function (): void {
+T::case('홈 발행 안내 — 홈 화면을 그리는 다른 플러그인이 켜져 있으면 한 줄(막지 않음), 목록 모르면 없음', function (): void {
     $m = [];
     foreach (g7b_ts_layout()['modals'] ?? [] as $x) {
         if (($x['id'] ?? null) === 'gbuilder_publish_modal') {
@@ -127,7 +127,7 @@ T::case('080c 홈 발행 안내 — 홈 화면을 그리는 다른 플러그인�
     T::same('apiCall', $confirm['actions'][0]['handler'] ?? null, '확인 단추는 그대로(막지 않음)');
 });
 
-T::case('080c 문구 — ko·en', function (): void {
+T::case('문구 — ko·en', function (): void {
     $root = dirname(__DIR__, 2);
     $ko = json_decode((string) file_get_contents($root.'/resources/lang/ko.json'), true)['admin']['modal'] ?? [];
     $en = json_decode((string) file_get_contents($root.'/resources/lang/en.json'), true)['admin']['modal'] ?? [];
@@ -139,7 +139,7 @@ T::case('080c 문구 — ko·en', function (): void {
     }
 });
 
-T::case('080c 초점·스크롤 핸들러 — 허용 목록·원본 JS 등록, testid 꼴만 받음', function (): void {
+T::case('초점·스크롤 핸들러 — 허용 목록·원본 JS 등록, testid 꼴만 받음', function (): void {
     T::true(in_array('g7-builder.reveal', AdminLayoutGenerator::ALLOWED_HANDLERS, true), '허용 핸들러');
     $js = (string) file_get_contents(dirname(__DIR__, 2).'/resources/js/main.js');
     T::true(str_contains($js, "ID + '.reveal'"), '원본 등록');
@@ -153,7 +153,7 @@ T::case('080c 초점·스크롤 핸들러 — 허용 목록·원본 JS 등록, t
     T::true(str_contains($js, 'SETTLE_MS = 50') && substr_count($js, "document.querySelector('[data-testid=\"' + id + '\"]')") === 2, '잠깐 뒤 요소를 다시 찾아 스크롤·초점');
 });
 
-T::case('080c 새 블록 카드에 초점이 갈 자리 — 카드는 testid 를 가진 Div(핸들러가 tabindex -1 을 붙임)', function (): void {
+T::case('새 블록 카드에 초점이 갈 자리 — 카드는 testid 를 가진 Div(핸들러가 tabindex -1 을 붙임)', function (): void {
     $card = g7b_am_one(g7b_ts_layout(), 'gbuilder-admin-blk-{{ci + 1}}-{{bi + 1}}');
     T::same('Div', $card['name'] ?? null, '카드');
 });

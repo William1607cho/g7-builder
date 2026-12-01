@@ -52,7 +52,7 @@ final class PageEditor
                     'config' => $result->config,
                     'revision' => $status === PageStore::STATUS_PUBLISHED ? $row['revision'] : 0,
                     'updated_at' => $row['updated_at'] ?? null,
-                    // 0.8.0 step 3: base revision first, old drafts the old way ({@see DraftStatus})
+                    // 0.8.0: base revision first, old drafts the old way ({@see DraftStatus})
                     'same_as_published' => $status === PageStore::STATUS_PUBLISHED
                         || $this->status()->same($pageKey, $this->store->pair($pageKey)),
                 ];
@@ -178,7 +178,7 @@ final class PageEditor
     }
 
     /**
-     * 0.8.0 step 3: template list status — no full edit data per template ({@see DraftStatus::forList()}).
+     * 0.8.0: template list status — no full edit data per template ({@see DraftStatus::forList()}).
      *
      * @return array{source: string, same_as_published: bool}
      */

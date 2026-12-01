@@ -36,7 +36,7 @@ function g7b_sp_tokens(?array $node, ?string $range = null): array
     return preg_split('/\s+/', trim((string) $class)) ?: [];
 }
 
-T::case('080a 여백 — 감싸개 32·24·16px(1024 이상·640~1023·640 미만), 바탕 gray-50·다크 gray-900', function (): void {
+T::case('여백 — 감싸개 32·24·16px(1024 이상·640~1023·640 미만), 바탕 gray-50·다크 gray-900', function (): void {
     $layout = (new AdminLayoutGenerator(BlockRegistry::defaults()))->build();
     $page = $layout['slots']['content'][0];
     T::same('gbuilder-admin', $page['props']['data-testid'] ?? null, '맨 바깥 감싸개');
@@ -49,7 +49,7 @@ T::case('080a 여백 — 감싸개 32·24·16px(1024 이상·640~1023·640 미�
     T::same(['0-639', '640-1023'], array_keys($page['responsive'] ?? []), '엔진 폭 구간만(Tailwind 폭 접두 없음)');
 });
 
-T::case('080a 여백 — 제목 h1 24px(640 미만 20px)·설명 14px·제목 아래 4px, 카드 안쪽·칸 사이 16px·제목 18px·다크 gray-800', function (): void {
+T::case('여백 — 제목 h1 24px(640 미만 20px)·설명 14px·제목 아래 4px, 카드 안쪽·칸 사이 16px·제목 18px·다크 gray-800', function (): void {
     $layout = (new AdminLayoutGenerator(BlockRegistry::defaults()))->build();
     $json = (string) json_encode($layout, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     $header = g7b_sp_node($layout, 'gbuilder-admin-header');
@@ -71,7 +71,7 @@ T::case('080a 여백 — 제목 h1 24px(640 미만 20px)·설명 14px·제목 �
     }
 });
 
-T::case('080a 아래 단추 줄 — 스크롤 칸 안 sticky 아래 0, 바탕·위 테두리·다크, 코어 편집기 단추 선택자 안 씀', function (): void {
+T::case('아래 단추 줄 — 스크롤 칸 안 sticky 아래 0, 바탕·위 테두리·다크, 코어 편집기 단추 선택자 안 씀', function (): void {
     $layout = (new AdminLayoutGenerator(BlockRegistry::defaults()))->build();
     $json = (string) json_encode($layout, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     $bar = g7b_sp_node($layout, 'gbuilder-admin-bottom-bar');

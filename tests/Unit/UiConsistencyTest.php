@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2).'/scripts/admin-autoload.php';
 use G7BuilderDev\AdminLayoutGenerator;
 
 /*
- * 0.8.0 step 2 (part A): pressing or selecting never moves things inside a box; one status pill style in the list and
+ * 0.8.0: pressing or selecting never moves things inside a box; one status pill style in the list and
  * the edit view; preset card buttons at the card bottom; bottom bar right-aligned with fixed padding; a failed template
  * list keeps the home box (with a notice) without changing what the address, edit and write rules accept.
  */
@@ -25,7 +25,7 @@ function g7b_uc_ids(array $node): array
     return array_map(static fn (array $c): string => (string) ($c['props']['data-testid'] ?? ''), $node['children'] ?? []);
 }
 
-T::case('080b 박스 — 단추 셋(미리보기·편집·삭제)이 늘 같은 자리, 못 쓰는 단추는 흐리게 + 이유', function (): void {
+T::case('박스 — 단추 셋(미리보기·편집·삭제)이 늘 같은 자리, 못 쓰는 단추는 흐리게 + 이유', function (): void {
     $row = g7b_uc_one('gbuilder-admin-box-actions-{{b.key}}');
     T::same(false, array_key_exists('if', $row), '동작 줄은 고르지 않아도 보임');
     T::same([
@@ -48,7 +48,7 @@ T::case('080b 박스 — 단추 셋(미리보기·편집·삭제)이 늘 같은 
     T::same(false, array_key_exists('if', $c[2]), '편집은 늘');
 });
 
-T::case('080b 박스 — 고르면 테두리만 바뀜(박스 안 조건에 선택 식 없음), 빈 틀은 박스와 같은 바탕 + 점선', function (): void {
+T::case('박스 — 고르면 테두리만 바뀜(박스 안 조건에 선택 식 없음), 빈 틀은 박스와 같은 바탕 + 점선', function (): void {
     $box = g7b_uc_one('gbuilder-admin-box-{{b.key}}');
     $sel = AdminLayoutGenerator::KEY.' === b.key';
     $json = (string) json_encode($box, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -66,7 +66,7 @@ T::case('080b 박스 — 고르면 테두리만 바뀜(박스 안 조건에 선�
     }
 });
 
-T::case('080b 상태 알약 — 목록·편집 같은 꼴, 발행됨 초록·초안 있음 노랑·발행본 없음 회색, 둘이면 「·」', function (): void {
+T::case('상태 알약 — 목록·편집 같은 꼴, 발행됨 초록·초안 있음 노랑·발행본 없음 회색, 둘이면 「·」', function (): void {
     $json = g7b_ts_json();
     $boxPills = g7b_uc_one('gbuilder-admin-box-status-{{b.key}}');
     $editPills = g7b_uc_one('gbuilder-admin-edit-status');
@@ -83,7 +83,7 @@ T::case('080b 상태 알약 — 목록·편집 같은 꼴, 발행됨 초록·초
     }
     $row = 'b';
     $b = $boxPills['children'];
-    // 0.8.0 step 2: "published · draft pending" together too (step 1 showed only "draft pending" then)
+    // 0.8.0: "published · draft pending" together too
     T::same("{{{$row}.published === true}}", $b[0]['if'] ?? null, '발행됨(초안이 있어도)');
     T::same("{{{$row}.published === false}}", $b[1]['if'] ?? null, '발행본 없음(값을 모르면 안 보임)');
     T::same("{{({$row}.published === true || {$row}.published === false) && {$row}.draft_pending === true}}", $b[2]['if'] ?? null, '둘 다면 「·」(발행됨·발행본 없음 모두)');
@@ -91,7 +91,7 @@ T::case('080b 상태 알약 — 목록·편집 같은 꼴, 발행됨 초록·초
     T::same(0, substr_count($json, 'admin.source.same'), '「발행본과 같습니다」 글자 없앰(알약으로)');
 });
 
-T::case('080b 상태 새로 읽기 — 저장·버리기·되돌리기·발행·프리셋 뒤 목록(알약)도 새로', function (): void {
+T::case('상태 새로 읽기 — 저장·버리기·되돌리기·발행·프리셋 뒤 목록(알약)도 새로', function (): void {
     $layout = g7b_ts_layout();
     $save = g7b_uc_one('gbuilder-admin-save');
     T::true(str_contains((string) json_encode($save), '"dataSourceId":"bundles"'), '저장 뒤');
@@ -101,7 +101,7 @@ T::case('080b 상태 새로 읽기 — 저장·버리기·되돌리기·발행·
     }
 });
 
-T::case('080b 프리셋 카드 — 단추 줄은 카드 맨 아래(설명 길이와 관계없이 가로 맞춤)', function (): void {
+T::case('프리셋 카드 — 단추 줄은 카드 맨 아래(설명 길이와 관계없이 가로 맞춤)', function (): void {
     $grid = g7b_uc_one('gbuilder-admin-presets-grid');
     $card = $grid['children'][0] ?? [];
     $last = end($card['children']);
@@ -109,13 +109,13 @@ T::case('080b 프리셋 카드 — 단추 줄은 카드 맨 아래(설명 길이
     T::true(str_contains((string) ($last['props']['className'] ?? ''), 'gbuilder:mt-auto'), '아래에 붙음');
 });
 
-T::case('080b 아래 줄 — 오른쪽 정렬, 더보기·미리보기·초안 저장 차례, 더보기는 위로 펼침, 안쪽 여백(코어 단추 자리 80px)', function (): void {
+T::case('아래 줄 — 오른쪽 정렬, 더보기·미리보기·초안 저장 차례, 더보기는 위로 펼침, 안쪽 여백(코어 단추 자리 80px)', function (): void {
     $bar = g7b_uc_one('gbuilder-admin-bottom-bar');
     $cls = (string) ($bar['props']['className'] ?? '');
     foreach (['gbuilder:justify-end', 'gbuilder:pl-4', 'gbuilder:pr-20', 'gbuilder:py-3', 'gbuilder:sticky', 'gbuilder:bottom-0'] as $c) {
         T::true(str_contains($cls, $c), '줄: '.$c);
     }
-    // 0.8.0 step 3: the primary button is one of two by edit mode (UiEditModeTest)
+    // 0.8.0: the primary button is one of two by edit mode (UiEditModeTest)
     // preview: one of three in the same place (home draft link / dimmed non-home draft / dimmed direct edit)
     T::same(['gbuilder-admin-more-wrap', 'gbuilder-admin-preview', 'gbuilder-admin-preview-off', 'gbuilder-admin-preview-direct-off', 'gbuilder-admin-save', 'gbuilder-admin-save-direct'], g7b_uc_ids($bar), '차례(주 단추 맨 오른쪽 — 방식별 둘 중 하나)');
     $wrap = $bar['children'][0];
@@ -134,7 +134,7 @@ T::case('080b 아래 줄 — 오른쪽 정렬, 더보기·미리보기·초안 �
     T::same(false, array_key_exists('actions', $off), '누름 동작 없음');
 });
 
-T::case('080b 목록 실패 — 홈 박스는 남고 안내 한 줄, 주소·편집·쓰기 판정은 실제 목록만', function (): void {
+T::case('목록 실패 — 홈 박스는 남고 안내 한 줄, 주소·편집·쓰기 판정은 실제 목록만', function (): void {
     $layout = g7b_ts_layout();
     $src = g7b_ts_find($layout['data_sources'], 'id', 'bundles')[0] ?? [];
     T::same(['data' => []], $src['fallback'] ?? null, '실패 때 빈 목록(엔진 기본)');
@@ -154,7 +154,7 @@ T::case('080b 목록 실패 — 홈 박스는 남고 안내 한 줄, 주소·편
     T::same('$t:g7-builder.admin.bundles.home_label', $label['text'] ?? null, '이름 없는 홈 줄은 언어 문구');
 });
 
-T::case('080b 문구 — 새 키 ko·en 모두', function (): void {
+T::case('문구 — 새 키 ko·en 모두', function (): void {
     $ko = g7b_ub_json_file('resources/lang/ko.json')['admin'];
     $en = g7b_ub_json_file('resources/lang/en.json')['admin'];
     foreach (['list_failed'] as $k) {

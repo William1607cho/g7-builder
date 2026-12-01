@@ -12,7 +12,7 @@ use Plugins\G7\Builder\Support\Invalidator;
 use Plugins\G7\Builder\Support\PageEditor;
 
 /*
- * 0.8.0 step 3: history per template = 5 rows in total, whatever the kind (publish, direct save, preset backup,
+ * 0.8.0: history per template = 5 rows in total, whatever the kind (publish, direct save, preset backup,
  * import backup). A new row cuts the oldest. Rows beyond 5 from before the upgrade are not deleted on upgrade or on
  * read: they go at the key's next write. Other keys are never touched. The list marks each row's kind; restoring
  * still goes into the draft only, then the edit view switches to draft edit.
@@ -79,7 +79,7 @@ function g7b_ht_seed(string $key, int $n): void
     }
 }
 
-T::case('080c 이력 합 5 — 종류 무관, 새 줄이 들어갈 때 가장 오래된 것부터', function (): void {
+T::case('이력 합 5 — 종류 무관, 새 줄이 들어갈 때 가장 오래된 것부터', function (): void {
     G7bDb::reset();
     $store = new PageStore;
     $editor = new PageEditor($store, new PageSanitizer(BlockRegistry::defaults()), new G7bHtInvalidator);
@@ -97,7 +97,7 @@ T::case('080c 이력 합 5 — 종류 무관, 새 줄이 들어갈 때 가장 �
     T::same(5, count($store->historyList('embed-a')), '목록 5');
 });
 
-T::case('080c 기존 6번째 뒤 줄 — 읽기로는 지우지 않고 그 키의 다음 쓰기 때 잘림, 다른 키는 그대로', function (): void {
+T::case('기존 6번째 뒤 줄 — 읽기로는 지우지 않고 그 키의 다음 쓰기 때 잘림, 다른 키는 그대로', function (): void {
     G7bDb::reset();
     g7b_ht_seed('home', 8);
     g7b_ht_seed('embed-b', 7);
@@ -122,7 +122,7 @@ T::case('080c 기존 6번째 뒤 줄 — 읽기로는 지우지 않고 그 키�
     T::same(array_slice($before, 4), array_slice($after, 0, 4), '남은 것 = 가장 최근 옛 줄 4 + 새 줄 1');
 });
 
-T::case('080c 이력 종류 — 넷 모두 아는 값, 모르는 값은 발행, 표시기도 같은 판정', function (): void {
+T::case('이력 종류 — 넷 모두 아는 값, 모르는 값은 발행, 표시기도 같은 판정', function (): void {
     foreach (['publish', 'direct_backup', 'preset_backup', 'import_backup'] as $k) {
         T::same($k, PageHistory::kindOf($k), $k);
     }
@@ -132,7 +132,7 @@ T::case('080c 이력 종류 — 넷 모두 아는 값, 모르는 값은 발행, 
     T::same(['direct_backup', true], [$rows[0]['kind'], $rows[0]['is_backup']], '표시기: 바로 편집 저장 전');
 });
 
-T::case('080c 이력 목록 — 종류 표식 넷(발행·바로 편집 저장 전·프리셋 적용 전·가져오기 전)', function (): void {
+T::case('이력 목록 — 종류 표식 넷(발행·바로 편집 저장 전·프리셋 적용 전·가져오기 전)', function (): void {
     $l = g7b_ht_layout();
     foreach (['publish', 'direct_backup', 'preset_backup', 'import_backup'] as $k) {
         $n = g7b_ht_find($l, 'text', '$t:g7-builder.admin.history_kind.'.$k);
@@ -145,7 +145,7 @@ T::case('080c 이력 목록 — 종류 표식 넷(발행·바로 편집 저장 �
     T::same(['publish', 'direct_backup', 'preset_backup', 'import_backup'], array_keys($en), 'en 키');
 });
 
-T::case('080c 이력 되돌리기 — 초안으로만(그대로), 성공 뒤 초안 편집으로 전환', function (): void {
+T::case('이력 되돌리기 — 초안으로만(그대로), 성공 뒤 초안 편집으로 전환', function (): void {
     $seen = 0;
     foreach (g7b_ht_layout()['modals'] ?? [] as $m) {
         if (($m['id'] ?? null) !== 'gbuilder_restore_modal') {

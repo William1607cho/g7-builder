@@ -48,7 +48,7 @@ class BundleAdminController extends AdminBaseController
 
         foreach ($this->bundles->all() as $entry) {
             // 0.8.0: status wording needs to know whether a saved draft differs from the published layout
-            // 0.8.0 step 3: light check per template (base revision, stored strings — no sanitizing)
+            // 0.8.0: light check per template (base revision, stored strings — no sanitizing)
             $entry = TemplateStatus::decorate($entry, $editor->listStatus($entry['key']), $homeLabel);
             // layout sketch of what visitors see (the published layout, else the draft; none: an empty frame)
             $pair = $store->pair($entry['key']);

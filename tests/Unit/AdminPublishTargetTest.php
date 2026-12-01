@@ -109,7 +109,7 @@ T::case('admin publish — the request goes to the shape-checked address key (ho
 
 T::case('admin publish — other confirm dialogs (preset also refreshes the list status)', function (): void {
     $layout = g7b_pub_layout();
-    // 0.8.0 step 2: discard and restore change the draft, so the list status pills are refreshed too
+    // 0.8.0: discard and restore change the draft, so the list status pills are refreshed too
     $want = ['gbuilder_discard_modal' => ['pageDraft', 'pageHistory', 'bundles'], 'gbuilder_restore_modal' => ['pageDraft', 'pageHistory', 'bundles'], 'gbuilder_preset_modal' => ['pageDraft', 'pageHistory', 'bundles']];
     foreach ($want as $id => $sources) {
         $m = g7b_pub_modal($layout, $id);

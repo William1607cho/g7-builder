@@ -10,7 +10,7 @@ use Plugins\G7\Builder\Support\PageEditor;
 use Plugins\G7\Builder\Support\TemplateStatus;
 
 /*
- * 0.8.0 step 3: lighter list status (080a review). "Same as published" no longer sanitizes the draft and the
+ * 0.8.0: lighter list status."Same as published" no longer sanitizes the draft and the
  * published layout for every template: the draft's base revision decides first —
  *   base ≠ published revision → not the same (the published layout moved, or the draft was edited from another base)
  *   base = published revision  → same when the stored layouts are the same string (no decode, no sanitize)
@@ -49,7 +49,7 @@ function g7b_sl_pending(PageEditor $e): bool
     return TemplateStatus::draftPending($e->listStatus('embed-a'));
 }
 
-T::case('080c 가벼운 판정 — 경로별 알약(초안 있음 여부)', function (): void {
+T::case('가벼운 판정 — 경로별 알약(초안 있음 여부)', function (): void {
     [$store, $e] = g7b_sl_kit();
     T::same(['source' => 'empty', 'same_as_published' => false], $e->listStatus('embed-a'), '둘 다 없음');
     $store->publish('embed-a', g7b_sl_cfg('판1'), 1, 1);
@@ -71,7 +71,7 @@ T::case('080c 가벼운 판정 — 경로별 알약(초안 있음 여부)', func
     T::same(['source' => 'draft', 'same_as_published' => false], $e->listStatus('embed-a'), '초안만(발행본 없음)');
 });
 
-T::case('080c 옛 초안(판 0) — 지금 방식(정제 뒤 비교)으로 같음·다름', function (): void {
+T::case('옛 초안(판 0) — 지금 방식(정제 뒤 비교)으로 같음·다름', function (): void {
     [$store, $e] = g7b_sl_kit();
     $store->publish('embed-a', g7b_sl_cfg('같은'), 1, 1);
     G7bDb::insert('builder_pages', ['page_key' => 'embed-a', 'status' => 'draft', 'schema_version' => 1, 'revision' => 0, 'config' => json_encode(g7b_sl_cfg('같은'), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), 'updated_by' => 1, 'updated_at' => 'x', 'created_at' => 'x']);
@@ -84,7 +84,7 @@ T::case('080c 옛 초안(판 0) — 지금 방식(정제 뒤 비교)으로 같�
     T::same(true, g7b_sl_pending($e), '옛 초안·다른 내용 → 초안 있음');
 });
 
-T::case('080c 판 기록이 있으면 읽기만 — 정제·디코드 없음(저장소의 구성 찾기 호출 0)', function (): void {
+T::case('판 기록이 있으면 읽기만 — 정제·디코드 없음(저장소의 구성 찾기 호출 0)', function (): void {
     $pairs = [
         'same' => ['draft' => ['revision' => 3, 'config' => '{"a":1}'], 'published' => ['revision' => 3, 'config' => '{"a":1}']],
         'edited' => ['draft' => ['revision' => 3, 'config' => '{"a":2}'], 'published' => ['revision' => 3, 'config' => '{"a":1}']],
@@ -155,7 +155,7 @@ T::case('080c 판 기록이 있으면 읽기만 — 정제·디코드 없음(저
     }
 });
 
-T::case('080c 목록 응답 — 템플릿마다 가벼운 판정(편집 데이터 전체 읽기 아님)', function (): void {
+T::case('목록 응답 — 템플릿마다 가벼운 판정(편집 데이터 전체 읽기 아님)', function (): void {
     $src = (string) file_get_contents(dirname(__DIR__, 2).'/src/Http/Controllers/Admin/BundleAdminController.php');
     T::true(str_contains($src, 'TemplateStatus::decorate($entry, $editor->listStatus($entry[\'key\'])'), '목록은 listStatus');
     T::same(0, substr_count($src, '$editor->draft('), '목록에서 draft() 안 부름');

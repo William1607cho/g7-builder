@@ -5,7 +5,7 @@ namespace Plugins\G7\Builder\Store;
 use Illuminate\Support\Facades\DB;
 
 /**
- * 0.8.0 step 3: draft rows of `builder_pages` and the published revision they are based on (split from {@see PageStore}).
+ * 0.8.0: draft rows of `builder_pages` and the published revision they are based on (split from {@see PageStore}).
  *
  * The draft row's `revision` column (always 0 before) now records the published revision the draft was based on —
  * no migration. Old draft rows keep 0 ("unknown"). Values per path:

@@ -18,7 +18,7 @@ use Plugins\G7\Builder\View\PageCache;
 use Plugins\G7\Builder\View\PageViewBuilder;
 
 /*
- * 0.8.0 step 2 (part B): display context — the only public output change of this step. In a template that is not
+ * 0.8.0: display context — the only public output change of the admin redesign. In a template that is not
  * home: (1) section width "full" cannot be chosen (editor option dimmed, the save check rejects it, automatic paths turn
  * it into the content width) and a stored "full" is drawn at the content width; (2) the hero title is drawn as h2.
  * Home output stays byte-identical.
@@ -42,7 +42,7 @@ function g7b_dc_view(array $doc, ?bool $embed): array
     return $embed === null ? $builder->build($config, 3) : $builder->build($config, 3, $embed);
 }
 
-T::case('080b 표시 맥락 — 순수 판정: 홈 아닌 템플릿의 폭 「전체」는 저장 거부·자동 경로는 본문 폭으로', function (): void {
+T::case('표시 맥락 — 순수 판정: 홈 아닌 템플릿의 폭 「전체」는 저장 거부·자동 경로는 본문 폭으로', function (): void {
     $cfg = g7b_dc_doc('full');
     T::same(['s2: '.DisplayContext::FULL_WIDTH_ERROR], DisplayContext::fullWidthErrors('embed-a', $cfg), '템플릿: s2 거부');
     T::same([], DisplayContext::fullWidthErrors('home', $cfg), '홈: 그대로');
@@ -54,7 +54,7 @@ T::case('080b 표시 맥락 — 순수 판정: 홈 아닌 템플릿의 폭 「�
     T::true(str_contains(DisplayContext::FULL_WIDTH_ERROR, '「전체」'), '거부 문구');
 });
 
-T::case('080b 표시 맥락 — 화면 데이터: 템플릿은 전체 폭 → 본문 폭, 히어로 제목 h2 / 홈은 바이트까지 그대로', function (): void {
+T::case('표시 맥락 — 화면 데이터: 템플릿은 전체 폭 → 본문 폭, 히어로 제목 h2 / 홈은 바이트까지 그대로', function (): void {
     foreach ([['full', 'h1'], ['content', 'h2'], ['full', 'h2']] as [$w, $h]) {
         $doc = g7b_dc_doc($w, $h);
         T::same(json_encode(g7b_dc_view($doc, null)), json_encode(g7b_dc_view($doc, false)), "홈(기본) = 홈(명시) {$w}/{$h}");
@@ -80,7 +80,7 @@ T::case('080b 표시 맥락 — 화면 데이터: 템플릿은 전체 폭 → �
     T::same(json_encode($a), json_encode($b), '달라지는 칸은 폭 클래스 3·제목 단계 2 뿐');
 });
 
-T::case('080b 표시 맥락 — 저장: 템플릿 폭 「전체」 거부(저장 안 함), 홈은 저장', function (): void {
+T::case('표시 맥락 — 저장: 템플릿 폭 「전체」 거부(저장 안 함), 홈은 저장', function (): void {
     G7bDb::reset();
     Cache::$store = [];
     (new BundleStore)->create('embed-a', '가', 1);
@@ -93,7 +93,7 @@ T::case('080b 표시 맥락 — 저장: 템플릿 폭 「전체」 거부(저장
     T::same(true, $editor->saveDraft('home', g7b_dc_doc('full'), 1)['ok'], '홈 전체 폭은 저장');
 });
 
-T::case('080b 표시 맥락 — 연결: 공개 화면 데이터·프리셋 적용·이력 되돌리기', function (): void {
+T::case('표시 맥락 — 연결: 공개 화면 데이터·프리셋 적용·이력 되돌리기', function (): void {
     $root = dirname(__DIR__, 2);
     $pub = (string) file_get_contents($root.'/src/View/PublishedPageService.php');
     T::true(str_contains($pub, "\$this->builder->build(\$result->config, \$row['revision'], PageKeys::isEmbed(\$pageKey))"), '공개 화면 데이터는 페이지 키로 맥락');
@@ -104,7 +104,7 @@ T::case('080b 표시 맥락 — 연결: 공개 화면 데이터·프리셋 적�
     T::true(str_contains($editor, 'DisplayContext::contentWidthOnly($pageKey, $result->config)'), '이력 되돌리기는 본문 폭으로');
 });
 
-T::case('080b 표시 맥락 — 편집 화면: 홈 아닌 템플릿은 폭 「전체」 흐림 + 안내, 히어로 제목 단계 안내', function (): void {
+T::case('표시 맥락 — 편집 화면: 홈 아닌 템플릿은 폭 「전체」 흐림 + 안내, 히어로 제목 단계 안내', function (): void {
     $width = g7b_uc_one('gbuilder-admin-f-section-width');
     $opts = $width['props']['options'] ?? [];
     T::same(['content', 'full'], array_column($opts, 'value'), '선택지');

@@ -85,7 +85,7 @@
     }
 
     /*
-     * 0.8.0 step 3: admin "show this" handler `g7-builder.reveal` — scrolls the element with `params.testid` into view
+     * 0.8.0: admin "show this" handler `g7-builder.reveal` — scrolls the element with `params.testid` into view
      * and, when `params.focus` is true, moves keyboard focus to it (a non-focusable card gets tabindex -1 first).
      * Only builder admin test ids are accepted. The element may appear a few frames later (state → render), so it waits
      * up to MAX_FRAMES frames; not found resolves false (nothing else happens). No network, no state writes.

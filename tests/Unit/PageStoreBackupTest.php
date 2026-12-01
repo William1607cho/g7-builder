@@ -168,7 +168,7 @@ T::case('4-6 백업 → 되돌리기 왕복 — 원래 초안과 같다', functi
     T::same(false, array_key_exists('config', $list[0]), '목록에 구성 본문 없음');
 });
 
-// 0.8.0 step 3: history is 5 rows in total per page, whatever the kind (was: publish 10 + backups 5 each)
+// 0.8.0: history is 5 rows in total per page, whatever the kind (was: publish 10 + backups 5 each)
 T::case('4-6 → 0.8.0 이력 상한 — 종류 무관 합 5, 가장 오래된 것부터', function (): void {
     G7bDb::reset();
     [$applier, $store] = g7b_applier();

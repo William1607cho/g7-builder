@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace G7BuilderDev;
 
 /**
- * 0.8.0 step 1: template list view and address-driven selection.
+ * 0.8.0: template list view and address-driven selection.
  *
  * The address is the state: `?template=<key>` selects a box, `&view=edit` opens the edit view. The address value is
  * user input, so it is read only through {@see KEY} (shape check by string methods — the 7.2.0 expression evaluator
@@ -39,7 +39,7 @@ trait AdminTemplateList
     public const NAME = '('.self::LIST.'.find((x) => x.key === '.self::KEY.")?.label ?? '')";
 
     /**
-     * Boxes to draw (step 2): the server list; when the list request failed, one home row instead so home stays reachable.
+     * Boxes to draw:the server list; when the list request failed, one home row instead so home stays reachable.
      * Only the boxes use it — address, edit and write checks ({@see KNOWN}, {@see MISSING}) read the real list.
      */
     public const BOXES = "((bundles?.data?.length ?? 0) > 0 ? bundles.data : (_local.gbListFailed === true ? [{key: 'home', home: true}] : []))";
@@ -69,7 +69,7 @@ trait AdminTemplateList
     /** ⑤ thumbnail slot — 16:10, full box width (min 14rem); same background as the box, dashed border */
     private const C_THUMB_SLOT = 'gbuilder:block gbuilder:aspect-[16/10] gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-dashed gbuilder:border-gray-300 gbuilder:bg-white gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800';
 
-    /** A button that cannot be used here: dimmed, reason on hover (`title`), no action (step 2) */
+    /** A button that cannot be used here: dimmed, reason on hover (`title`), no action */
     private const C_BTN_OFF = 'gbuilder:inline-flex gbuilder:items-center gbuilder:rounded gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:text-gray-700 gbuilder:opacity-40 gbuilder:cursor-not-allowed gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200';
 
     private const C_BTN_OFF_MD = 'gbuilder:inline-flex gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-1.5 gbuilder:text-sm gbuilder:text-gray-800 gbuilder:opacity-40 gbuilder:cursor-not-allowed gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100';
@@ -190,7 +190,7 @@ trait AdminTemplateList
 
     /**
      * One template box (repeated over {@see BOXES}). Clicking the body selects it (address); selection changes only the
-     * border. Every box shows "preview · edit · delete" at the bottom in the same places (step 2); a button that cannot
+     * border. Every box shows "preview · edit · delete" at the bottom in the same places;a button that cannot
      * be used there is dimmed with the reason on hover (home: no delete; other templates: no preview until ④).
      *
      * @return array<string, mixed>
@@ -280,7 +280,7 @@ trait AdminTemplateList
     }
 
     /**
-     * Status pills (step 2) — same look in the list and the edit view: published (green) / not published (gray) /
+     * Status pills —same look in the list and the edit view: published (green) / not published (gray) /
      * draft pending (yellow); with a pending draft both pills and "·" ("published · draft pending",
      * "not published · draft pending"). `published` unknown (no row) shows no published/not-published pill.
      *

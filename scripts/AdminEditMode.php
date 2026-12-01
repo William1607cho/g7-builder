@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace G7BuilderDev;
 
 /**
- * 0.8.0 step 3: edit mode — "direct edit" (save straight into the published layout) / "draft edit" (save the draft,
+ * 0.8.0: edit mode — "direct edit" (save straight into the published layout) / "draft edit" (save the draft,
  * publish later), carried in the address as `&mode=direct|draft`.
  *
  * The address value is user input. It is read in two places only: the layout `computed.gbMode` and the edit data

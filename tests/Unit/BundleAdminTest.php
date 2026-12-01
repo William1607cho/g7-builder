@@ -102,8 +102,8 @@ T::case('2a 5-4 → 0.8.0 관리자 화면 — 편집 대상은 모양 확인을
     $layout = (new AdminLayoutGenerator(BlockRegistry::defaults()))->build();
     $json = (string) json_encode($layout, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     // the address is read only inside the checked expressions (key, edit flag, missing flag)
-    // 0.8.0 step 2: + the edit tab check (computed value) and the tab fix condition (UiTabsTest)
-    // 0.8.0 step 3: + the edit mode check (computed value and the pageDraft parameter, UiEditModeTest)
+    // 0.8.0: + the edit tab check (computed value) and the tab fix condition (UiTabsTest)
+    // 0.8.0: + the edit mode check (computed value and the pageDraft parameter, UiEditModeTest)
     $rest = str_replace([AdminLayoutGenerator::MODE_COMPUTED, AdminLayoutGenerator::MODE_PARAM, AdminLayoutGenerator::TAB_COMPUTED, AdminLayoutGenerator::TAB_SHAPE, "(query?.tab ?? '') !== '' && query.tab !== 'layout'", AdminLayoutGenerator::MISSING, AdminLayoutGenerator::EDITING, AdminLayoutGenerator::KNOWN, AdminLayoutGenerator::KEY, AdminLayoutGenerator::SHAPE], '', $json);
     T::same(0, substr_count($rest, 'route?.') + substr_count($rest, 'route.') + substr_count($rest, 'query.') + substr_count($rest, 'query?.'), '주소창 값은 확인 식 안에서만');
     T::same(0, substr_count($json, '/admin/pages/home'), '홈 고정 주소 0');
@@ -112,7 +112,7 @@ T::case('2a 5-4 → 0.8.0 관리자 화면 — 편집 대상은 모양 확인을
     T::same(2, substr_count($json, '"template":"{{b.key}}"'), '고르기·편집은 목록 줄의 key 로만 주소를 바꿈');
     $current = '(bundles?.data ?? []).find((x) => x.key === '.AdminLayoutGenerator::KEY.')';
     T::same(1, substr_count($json, '"handler":"g7-builder.copyCode","params":{"text":"{{'.$current."?.code ?? ''}}\"}"), '코드 복사 — 서버가 준 코드');
-    // 0.8.0 step 2: + the dimmed preview of a non-home box / of the non-home bottom bar (no action — UiConsistencyTest)
+    // 0.8.0: + the dimmed preview of a non-home box / of the non-home bottom bar (no action — UiConsistencyTest)
     T::same(2, substr_count($json, '"if":"{{b.home !== true}}","props":{"type":"button"'), '지우기 단추는 홈 박스에 없음(+ 흐린 미리보기)');
     T::same(1, substr_count($json, '"if":"{{b.home === true}}","props":{"type":"button","className":"gbuilder:inline-flex gbuilder:items-center gbuilder:rounded gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:text-gray-700 gbuilder:opacity-40'), '홈 박스의 삭제는 흐린 단추뿐');
     T::same(2, substr_count($json, '"if":"{{'.AdminLayoutGenerator::KEY." !== 'home'}}\",\"props\":{\"type\":\"button\""), '코드 복사·표시 이름 바꾸기는 홈 편집 화면에 없음');

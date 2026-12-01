@@ -7,12 +7,12 @@ use Plugins\G7\Builder\Schema\BlockRegistry;
 use Plugins\G7\Builder\Schema\IconSet;
 
 /*
- * 0.8.0 step 2 (part B): "add block" is an icon grid — bundled Font Awesome Free 6.4.0 Solid icon above the block
+ * 0.8.0: "add block" is an icon grid — bundled Font Awesome Free 6.4.0 Solid icon above the block
  * name, grouped (text · boards · media · layout). One icon list file (`resources/icons/icons.json`) stays the source;
  * four icons were added from the 6.4.0 package (spacer, button, grid, hero). Keyboard: every tile is a button.
  */
 
-T::case('080b 아이콘 원본 — 목록 65종(4종 더함), 사본·표시·라이선스 그대로', function (): void {
+T::case('아이콘 원본 — 목록 65종(4종 더함), 사본·표시·라이선스 그대로', function (): void {
     $root = dirname(__DIR__, 2);
     $list = g7b_ub_json_file('resources/icons/icons.json');
     T::same(['package' => '@fortawesome/fontawesome-free', 'version' => '6.4.0', 'set' => 'solid'], $list['source'] ?? null, '원본 판');
@@ -29,7 +29,7 @@ T::case('080b 아이콘 원본 — 목록 65종(4종 더함), 사본·표시·�
     T::true(str_contains($notice, 'CC BY 4.0') && str_contains($notice, '65종'), 'NOTICE: CC BY 4.0·65종');
 });
 
-T::case('080b 블록 아이콘·묶음 — 12종 모두 아이콘 하나·묶음 하나, 아이콘은 동봉 목록 안', function (): void {
+T::case('블록 아이콘·묶음 — 12종 모두 아이콘 하나·묶음 하나, 아이콘은 동봉 목록 안', function (): void {
     $types = BlockRegistry::defaults()->names();
     $icons = AdminLayoutGenerator::BLOCK_ICONS;
     T::same($types, array_keys($icons), '블록 차례 = 등록부');
@@ -47,8 +47,8 @@ T::case('080b 블록 아이콘·묶음 — 12종 모두 아이콘 하나·묶음
     T::same($sorted, $all, '모든 블록이 정확히 한 묶음에(히어로는 이미지 타일로)');
 });
 
-// 0.8.0 step 3: the grid moved into the add-block dialog (one grid; tile test ids no longer carry the column)
-T::case('080b 블록 추가 격자 — 묶음별 아이콘 단추(아이콘 위·이름 아래), 옛 선택 상자 없음', function (): void {
+// 0.8.0: the grid moved into the add-block dialog (one grid; tile test ids no longer carry the column)
+T::case('블록 추가 격자 — 묶음별 아이콘 단추(아이콘 위·이름 아래), 옛 선택 상자 없음', function (): void {
     $json = g7b_ts_json();
     T::same(0, substr_count($json, 'admin.add_block_placeholder'), '옛 선택 상자 자리표시 없음');
     $area = g7b_uc_one('gbuilder-admin-add-block-grid');
@@ -71,14 +71,14 @@ T::case('080b 블록 추가 격자 — 묶음별 아이콘 단추(아이콘 위�
         T::same($type === 'image' ? '$t:g7-builder.admin.add_media_tile' : '$t:g7-builder.admin.block_type.'.$type, $tile['children'][1]['text'] ?? null, $type.' 블록 이름(이미지는 「이미지·텍스트 오버레이」)');
         // browser: "HTML 직접 입력" broke inside a word — Korean names wrap between words
         T::true(str_contains((string) ($tile['children'][1]['props']['className'] ?? ''), 'gbuilder:break-keep'), $type.' 이름은 낱말 단위 줄바꿈');
-        // 0.8.0 step 3: a sequence (add → close dialog → focus) — the add step is checked in UiAddBlockModalTest
+        // 0.8.0: a sequence (add → close dialog → focus) — the add step is checked in UiAddBlockModalTest
         $act = $tile['actions'][0]['actions'][0] ?? [];
         T::same(['setState', true], [$act['handler'] ?? null, $act['params']['dirty'] ?? null], $type.' 누르면 열 끝에 더함·편집 표시');
         T::true(str_contains((string) ($act['params']['sections'] ?? ''), "type: '{$type}'"), $type.' 종류');
     }
 });
 
-T::case('080b 블록 묶음 문구 — ko·en', function (): void {
+T::case('블록 묶음 문구 — ko·en', function (): void {
     $ko = g7b_ub_json_file('resources/lang/ko.json')['admin']['block_group'] ?? [];
     $en = g7b_ub_json_file('resources/lang/en.json')['admin']['block_group'] ?? [];
     T::same(['text' => '글', 'board' => '게시판', 'media' => '미디어', 'layout' => '배치'], $ko, 'ko');

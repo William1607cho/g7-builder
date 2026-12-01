@@ -3,7 +3,7 @@
 그누보드7 홈 화면 본문을 **섹션 → 열 → 블록** 구성(JSON)으로 그리는 플러그인입니다.
 발행한 구성만 방문자 화면과 검색 봇 화면에 나옵니다.
 
-> 지금 판은 **0.7.1** 입니다. 같은 블록 구성을 **빌더 템플릿**으로 만들어 일반 페이지 본문에 코드 한 줄로 넣을 수 있습니다(아래 「일반 페이지 본문에 넣기」). 블록은 12종입니다 — 텍스트(`text`), home-widgets 0.5.0 위젯을 옮긴
+> 지금 판은 **0.8.0** 입니다. 같은 블록 구성을 **빌더 템플릿**으로 만들어 일반 페이지 본문에 코드 한 줄로 넣을 수 있습니다(아래 「일반 페이지 본문에 넣기」). 블록은 12종입니다 — 텍스트(`text`), home-widgets 0.5.0 위젯을 옮긴
 > 최근 게시물(`recent`)·인기글(`popular`)·뉴스 티커(`ticker`)·HTML 직접 입력(`html`)·갤러리 최근글(`gallery`)·웹진 최근글(`webzine`),
 > 랜딩 블록 간격·구분선(`spacer`)·버튼(`button`)·이미지(`image`)·기능 소개 격자(`grid`)·히어로(`hero`).
 
@@ -13,15 +13,20 @@
 - 선택: g7-image-delivery(썸네일 변환본, 공개 계약 `ThumbnailVariants::lookup`), g7-webzine-addon(웹진 카드, 공개 계약 `WebzineCards` — 없으면 웹진 블록은 최근 게시물로 그린다), g7-light-wiki(위키 게시판 글은 분류를 뺀다)
 
 ## 설치
-1. [Releases](https://github.com/William1607cho/g7-builder/releases)에서 `v0.7.1` 소스 zip(`https://github.com/William1607cho/g7-builder/archive/refs/tags/v0.7.1.zip`)을 받습니다.
-2. 압축을 풀면 최상위 폴더가 `g7-builder-0.7.1/` 입니다. 그 안의 내용을 그누보드7 앱 루트의 `plugins/_pending/g7-builder/` 에 둡니다.
+1. [Releases](https://github.com/William1607cho/g7-builder/releases)에서 `v0.8.0` 소스 zip(`https://github.com/William1607cho/g7-builder/archive/refs/tags/v0.8.0.zip`)을 받습니다.
+2. 압축을 풀면 최상위 폴더가 `g7-builder-0.8.0/` 입니다. 그 안의 내용을 그누보드7 앱 루트의 `plugins/_pending/g7-builder/` 에 둡니다.
 3. 앱 루트에서 설치하고 켭니다.
    ```bash
    php artisan plugin:install g7-builder
    php artisan plugin:activate g7-builder
    ```
 4. 설치만으로는 홈 화면이 바뀌지 않습니다(발행본이 없으면 빌더는 아무것도 그리지 않습니다). 관리자 메뉴 「페이지 빌더」에서 초안을 만들고 발행합니다.
-- **0.6.3·0.7.0 에서 올리기:** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.7.1.zip --force --allow-unsigned` 를 **같은 zip 으로 두 번** 실행합니다(0.7.0 에서 늘어난 리스너·라우트 미들웨어는 두 번째 실행에서 훅 캐시에 들어갑니다. 0.7.0 에서 올릴 때도 `plugin.php` 가 바뀌어 두 번입니다).
+- **0.6.3·0.7.x 에서 올리기:** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.8.0.zip --force --allow-unsigned` 를 **같은 zip 으로 두 번** 실행합니다(0.8.0 도 `plugin.php`·리스너·관리자 라우트가 바뀌어, 새 리스너·라우트는 두 번째 실행에서 훅 캐시에 들어갑니다). 마이그레이션은 없습니다.
+- **0.7.x 에서 올릴 때 주의(0.8.0):**
+  - 이력은 템플릿마다 종류와 관계없이 합쳐 최근 5개입니다(전에는 발행 10개 + 백업 종류마다 5개). 올리는 것만으로는 아무것도 지우지 않고, 그 템플릿에 다음 이력 줄이 생길 때 오래된 것부터 5개까지 줄어듭니다.
+  - 프리셋이 슬롯 4개가 되었습니다(처음에는 기본 프리셋 4종).
+  - 올린 직후 화면 데이터 캐시(최대 24시간)에 옛 판이 만든 데이터가 남을 수 있습니다. 화면이 이상하면 그 템플릿을 다시 발행하세요.
+  - 플러그인 목록의 표시 이름이 「윌리엄 페이지 빌더」로 바뀝니다(식별자·메뉴 주소·권한 이름은 그대로).
 - **0.7.0 에서 올릴 때 주의:** 코드 앞뒤에 속성 없는 빈 줄바꿈(`<br>`)이나 `&#160;`·`&#xA0;`(16진 숫자 대소문자 무관)만 있는 문단은 이제 코드로 인식됩니다. 0.7.0 에서 글자로 보이던 그런 문단이 올린 뒤에는 빌더 템플릿 내용으로 바뀝니다(빌더 템플릿이 없거나 발행본이 없으면 손님·다른 회원·봇에게는 빈 자리, 빌더 권한이나 그 페이지 수정 권한이 있는 사람에게는 안내). 공백·탭·줄바꿈·U+00A0·`&nbsp;` 은 0.7.0 에서도 받았습니다.
 - 설치 방법은 그누보드7 판·운영 환경에 따라 다를 수 있습니다. 대부분은 위 순서로 되지만, 먼저 시험 사이트에서 확인하세요.
 
@@ -92,15 +97,16 @@ g7-home-widgets 0.5.0 홈 섹션을 쓰던 사이트는 아래 순서로 옮깁�
 - 권한 `g7-builder.pages.manage` 하나(편집·발행·초안 미리보기 공통). 기본 부여 역할은 **admin 하나**입니다. 다른 역할에 주려면 역할 관리 화면에서 직접 줍니다.
 - 머리 줄은 모든 화면에서 같습니다: 제목 「페이지 빌더」 · 작은 글씨 「by William」 · 「빌더 홈」 · 「프리셋」(누르면 프리셋 카드가 펼쳐지고 다시 누르면 접힘). 「빌더 홈」은 보던 템플릿을 고른 채 목록으로 돌아가고 펼친 프리셋 칸을 접습니다. 편집 중 저장하지 않은 변경이 있으면 막힙니다.
 - 화면은 두 단계입니다.
-  - **목록**: 머리 줄 아래 빌더 템플릿 박스(홈이 맨 앞, 끝에 「+」 박스 — 새 템플릿 만들기). 박스를 누르면 그 템플릿이 골라지고 테두리만 바뀝니다. 모든 박스 아래쪽 같은 자리에 「미리보기 · 편집 · 삭제」가 늘 있고, 그 자리에서 쓸 수 없는 단추는 흐리게 두며 마우스를 올리면 이유가 나옵니다(홈은 삭제 불가, 미리보기는 지금 홈만 `/?draft=1`). 박스에는 이름과 상태 알약(「발행됨」 초록·「초안 있음」 노랑·「발행본 없음」 회색, 발행본과 다른 초안이 있으면 「발행됨 · 초안 있음」·「발행본 없음 · 초안 있음」처럼 둘 다)이 보입니다. 목록을 불러오지 못하면 홈 박스만 남기고 안내 한 줄을 냅니다.
+  - **목록**: 머리 줄 아래 빌더 템플릿 박스(홈이 맨 앞, 끝에 「+」 박스 — 새 템플릿 만들기). 박스를 누르면 그 템플릿이 골라지고 테두리만 바뀝니다. 모든 박스 아래쪽 같은 자리에 「미리보기 · 편집 · 삭제」가 늘 있고, 그 자리에서 쓸 수 없는 단추는 흐리게 두며 마우스를 올리면 이유가 나옵니다(홈은 삭제 불가, 미리보기는 지금 홈만 `/?draft=1`). 박스에는 이름과 상태 알약(「발행됨」 초록·「초안 있음」 노랑·「발행본 없음」 회색, 발행본과 다른 초안이 있으면 「발행됨 · 초안 있음」·「발행본 없음 · 초안 있음」처럼 둘 다)이 보입니다. 목록을 불러오지 못하면 홈 박스만 남기고 안내 한 줄을 냅니다. 박스 아래(푸터 위)에는 글로만 된 「사용 안내」 6줄이 늘 펼쳐져 있습니다.
   - **편집**: 템플릿 이름과 같은 상태 알약(템플릿이면 코드·「코드 복사」·「표시 이름 바꾸기」), 오른쪽 끝에 「초안을 템플릿으로 발행」(좁은 화면에서는 다음 줄). 맨 아래 고정 줄은 오른쪽 정렬로 「더보기」(위로 펼침 — 「초안 버리기」·「이력」)·「미리보기」(지금은 홈만, 템플릿에서는 흐림)·「초안 저장」. 오른쪽 80px은 코어 레이아웃 편집 단추 자리로 비워 둡니다.
 - 주소: 목록은 `/admin/plugins/g7-builder/pages`(또는 `?template=<키>` — 고른 박스), 편집은 `?template=<키>&view=edit`. 새로 고쳐도 고른 템플릿과 화면이 유지됩니다. 주소의 키는 화면에서 모양(`home` 또는 `embed-` + 영문 소문자·숫자·하이픈 1~32자)을 먼저 확인하고, 모양이 틀리거나 서버 목록에 없는 키면 홈으로 돌아가며 안내 한 줄을 냅니다. 편집 화면(쓰기 단추)은 서버 목록에 있는 키일 때만 열립니다.
 - 편집 화면은 탭으로 나뉩니다. 첫 탭 「섹션 레이아웃」, 그다음 섹션마다 탭 하나(이름은 「섹션 N」과 첫 블록 제목 — 길면 뒤를 줄임, 탭이 넘치면 가로로 스크롤).
   - 「섹션 레이아웃」: 섹션 추가·삭제·순서 바꾸기(끌어서, 또는 위·아래 버튼 — 키보드로도 됩니다). 줄을 누르면 그 섹션 탭으로, 섹션을 추가하면 새 섹션 탭으로 옮겨 갑니다.
-  - 섹션 탭: 섹션 설정(배경색 — 색 고르기·「색 없음」은 점선 빈 칸으로 보임, 여백, 폭, 모바일 숨김, 열 수 1~4)과 열마다 블록 추가·삭제·순서 바꾸기, 블록 입력 폼. 블록 추가는 아이콘 격자입니다 — 묶음(글·게시판·미디어·배치)마다 아이콘 아래 블록 이름이 붙은 단추이고, 키보드로도 고릅니다(Tab 으로 옮기고 Enter).
+  - 섹션 탭: 섹션 설정(배경색 — 색 고르기·「색 없음」은 점선 빈 칸으로 보임, 상하 여백, 폭, 모바일 숨김, 열 수 1~4)과 열마다 블록 추가·삭제·순서 바꾸기, 블록 입력 폼. 블록 추가는 아이콘 격자입니다 — 묶음(글·게시판·미디어·배치)마다 아이콘 아래 블록 이름이 붙은 단추이고, 키보드로도 고릅니다(Tab 으로 옮기고 Enter).
   - 연 탭은 주소에 실립니다(`&tab=layout` 또는 `&tab=<섹션 번호>`). 새로 고쳐도 그 탭이 열립니다. 모양이 틀린 값·섹션 수보다 큰 번호, 그 사이 섹션이 지워지거나 순서가 바뀌어 다른 섹션을 가리키게 된 번호는 「섹션 레이아웃」 탭으로 돌아갑니다. 탭을 옮겨도 저장하지 않은 편집은 그대로입니다.
 - 발행·초안 버리기·이력 되돌리기·프리셋 적용·템플릿 지우기는 확인 창(엔진 모달)을 거칩니다. 발행·프리셋·지우기 확인 창에는 템플릿 이름이 나옵니다. 되돌리기는 이력을 **초안**으로만 가져오고 발행하지 않습니다. 프리셋은 목록에서는 고른 템플릿, 편집 화면에서는 편집 중인 템플릿의 초안에 적용합니다.
-- 저장하지 않은 변경이 있으면 발행 버튼과 「빌더 홈」이 막힙니다(발행은 저장된 초안을 올립니다).
+- 저장하지 않은 변경이 있으면 발행 버튼·「빌더 홈」·편집 방식 단추가 막힙니다(발행은 저장된 초안을 올립니다). 저장(바로 편집 「저장」·「초안 저장」)하거나, 저장해 둔 초안이 있으면 「초안 버리기」(그 초안도 지움)를 한 뒤 다시 켜집니다.
+- 편집 화면 「연결할 페이지」의 연결된 페이지 주소(`/page/<슬러그>`)는 새 창 링크입니다(비공개 페이지면 404 가 날 수 있습니다).
 - 입력 폼은 블록 등록부의 칸 선언(`fields()`)과 섹션 설정 칸 선언에서 생성기가 만듭니다(`scripts/build-admin.php`).
 
 ## 프리셋
@@ -275,15 +281,17 @@ MIT. 동봉 아이콘은 Font Awesome Free 6.4.0(CC BY 4.0) — `resources/icons
 
 ## English summary
 William Page Builder draws the Gnuboard7 home page body from a published section/column/block layout (JSON).
-Only the published layout reaches visitors and search bots. This is version 0.7.1: the same blocks can also be built as
+Only the published layout reaches visitors and search bots. This is version 0.8.0: the same blocks can also be built as
 **builder templates** and placed into a regular page body with one line of code (`[빌더페이지내용:<name>]`).
-Upgrading from 0.6.3 or 0.7.0 needs core 7.2.0 or later and `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` run twice with the same zip.
+Upgrading from 0.6.3 or 0.7.x needs core 7.2.0 or later and `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` run twice with the same zip (no migration).
+In 0.8.0 the history keeps 5 entries per template in total (nothing is deleted by the upgrade itself), presets are four slots,
+the plugin list shows "William Page Builder", and screen data cached by the old version may stay up to 24 hours — publish the template again if a screen looks wrong.
 From 0.7.1 a code paragraph with bare empty line breaks (`<br>`) or `&#160;` / `&#xA0;` around the code is recognised,
 so such a paragraph that showed as text in 0.7.0 shows the template after the upgrade.
 
 - 12 block types: text, recent, popular (period tabs), news ticker, gallery, webzine, HTML (core sanitiser), hero,
   buttons, image (by address), feature grid and spacer/divider.
-- Admin editor (menu "Builder", permission `g7-builder.pages.manage`, admin role by default): sections, columns and
+- Admin editor (menu "Page Builder", permission `g7-builder.pages.manage`, admin role by default): sections, columns and
   blocks with drag or up/down reordering, section settings, draft save, publish, discard and history restore (into the
   draft only). Draft preview at `/?draft=1` for permitted users; everyone else gets the published layout.
 - Four presets (community, magazine, landing, portfolio) with a public preview at `/?preset=<id>` and "Apply to draft",

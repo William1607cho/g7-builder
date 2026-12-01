@@ -7,7 +7,7 @@ use Plugins\G7\Builder\Support\Invalidator;
 use Plugins\G7\Builder\Support\PageEditor;
 
 /*
- * 0.8.0 step 3: edit modes. "Direct edit" saves straight into the published layout (the published layout before the
+ * 0.8.0: edit modes. "Direct edit" saves straight into the published layout (the published layout before the
  * save goes to the history as `direct_backup`); "draft edit" keeps the draft. The draft row's `revision` records the
  * published revision it was based on (no migration):
  *   copy published → draft        = published revision
@@ -59,7 +59,7 @@ function g7b_mode_rev(PageStore $s, string $status): ?int
     return $s->find('embed-a', $status)['revision'] ?? null;
 }
 
-T::case('080c revision — 복사는 발행 판, 첫 초안 저장도 발행 판(없으면 0), 이어 저장은 그대로', function (): void {
+T::case('revision — 복사는 발행 판, 첫 초안 저장도 발행 판(없으면 0), 이어 저장은 그대로', function (): void {
     [$store, $editor] = g7b_mode_kit();
     $editor->saveDraft('embed-a', g7b_mode_cfg('초안만'), 1);
     T::same(0, g7b_mode_rev($store, 'draft'), '발행본 없을 때 첫 초안 0');
@@ -78,14 +78,14 @@ T::case('080c revision — 복사는 발행 판, 첫 초안 저장도 발행 판
     T::same(2, g7b_mode_rev($store, 'draft'), '이어 저장 → 그대로 2(그 사이 판 3)');
 });
 
-T::case('080c 복사 — 발행본이 없으면 쓰지 않음', function (): void {
+T::case('복사 — 발행본이 없으면 쓰지 않음', function (): void {
     [$store, $editor, $inv] = g7b_mode_kit();
     T::same(['ok' => false, 'error' => 'no_published', 'revision' => 0], $editor->copyToDraft('embed-a', 1), '없음');
     T::same(null, $store->find('embed-a', 'draft'), '초안 없음');
     T::same([], $inv->calls, '무효화 없음');
 });
 
-T::case('080c 바로 편집 저장 — 발행본 즉시, 저장 직전 발행본은 이력(direct_backup), 초안 그대로', function (): void {
+T::case('바로 편집 저장 — 발행본 즉시, 저장 직전 발행본은 이력(direct_backup), 초안 그대로', function (): void {
     [$store, $editor, $inv] = g7b_mode_kit();
     $store->publish('embed-a', g7b_mode_cfg('판1'), 1, 1);
     $editor->copyToDraft('embed-a', 1);
@@ -104,7 +104,7 @@ T::case('080c 바로 편집 저장 — 발행본 즉시, 저장 직전 발행본
     T::same(true, $editor->editing('embed-a', 'draft')['stale'], '초안 발행 때 「그 사이 바로 고친 내용」 경고 대상');
 });
 
-T::case('080c 바로 편집 저장 — 정제 실패·홈 아닌 전체 폭은 쓰지 않음', function (): void {
+T::case('바로 편집 저장 — 정제 실패·홈 아닌 전체 폭은 쓰지 않음', function (): void {
     [$store, $editor] = g7b_mode_kit();
     $store->publish('embed-a', g7b_mode_cfg('판1'), 1, 1);
     $before = G7bDb::$tables;
@@ -115,7 +115,7 @@ T::case('080c 바로 편집 저장 — 정제 실패·홈 아닌 전체 폭은 �
     T::same($before, G7bDb::$tables, 'DB 변화 0');
 });
 
-T::case('080c 초안 발행 — 초안 revision 이 새 판으로, 경고 대상 아님', function (): void {
+T::case('초안 발행 — 초안 revision 이 새 판으로, 경고 대상 아님', function (): void {
     [$store, $editor] = g7b_mode_kit();
     $store->publish('embed-a', g7b_mode_cfg('판1'), 1, 1);
     $editor->saveDraft('embed-a', g7b_mode_cfg('초안'), 1);
@@ -127,7 +127,7 @@ T::case('080c 초안 발행 — 초안 revision 이 새 판으로, 경고 대상
     T::same('publish', end($h)['kind'], '이력 종류 = 발행');
 });
 
-T::case('080c 프리셋·되돌리기·가져오기(artisan) — 초안을 그때 발행 판 기준으로 바꿈', function (): void {
+T::case('프리셋·되돌리기·가져오기(artisan) — 초안을 그때 발행 판 기준으로 바꿈', function (): void {
     [$store, $editor] = g7b_mode_kit();
     $store->publish('embed-a', g7b_mode_cfg('판1'), 1, 1);
     $editor->copyToDraft('embed-a', 1);
@@ -144,7 +144,7 @@ T::case('080c 프리셋·되돌리기·가져오기(artisan) — 초안을 그�
     T::same(4, g7b_mode_rev($store, 'draft'), '가져오기 → 판 4 기준');
 });
 
-T::case('080c 편집 구성 응답 — 방식별 구성·초안 유무·기본 방식', function (): void {
+T::case('편집 구성 응답 — 방식별 구성·초안 유무·기본 방식', function (): void {
     [$store, $editor] = g7b_mode_kit();
     $store->publish('embed-a', g7b_mode_cfg('발행'), 1, 1);
     $d = $editor->editing('embed-a', '');

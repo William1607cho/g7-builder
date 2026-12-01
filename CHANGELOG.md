@@ -1,10 +1,16 @@
 # Changelog
 
-## [0.8.0] - Unreleased
+## [0.8.0] - 2026-12-01
 
-Admin screen redesign, steps 1–3. No migration. Visitor pages, search-bot pages and the page API (`gbuilder_embed`) are unchanged except two display-context rules for templates other than home (below); home output is unchanged.
+Upgrade from 0.7.x: run `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` twice with the same zip (`plugin.php`, a listener and the admin routes changed).
+
+Admin screen redesign. No migration. Visitor pages, search-bot pages and the page API (`gbuilder_embed`) are unchanged except two display-context rules for templates other than home (below); home output is unchanged.
 
 Upgrade note (history): each template now keeps 5 history entries in total, whatever the kind (was: 10 publish entries plus 5 backups of each kind). Nothing is deleted by the upgrade itself; a template that holds more than 5 entries keeps them until its next save, publish, preset apply or import, which trims the oldest down to 5.
+
+Upgrade note (cache): screen data cached by the old version (keyed by page and published revision) may stay for up to 24 hours after the upgrade. Existing layouts produce the same screen data in 0.8.0; if a screen looks wrong anyway, publish that template again.
+
+Upgrade note (name): the plugin list shows "William Page Builder" (Korean "윌리엄 페이지 빌더"); identifiers, the menu address and the permission name are unchanged.
 
 ### Page linking
 - Templates can be linked to general pages: the builder puts the template code (`<p>[빌더페이지내용:name]</p>`, the form the page body recognises) at the start or the end of the page body in every locale that has a body, and takes it out again. Writes go through the page module's own save service (version history, hooks, SEO cache clearing and sitemap as a core save); nothing is written to the database directly.
@@ -56,8 +62,12 @@ Upgrade note (history): each template now keeps 5 history entries in total, what
 - "Copy the template layout to the draft" turns an old "Full" section width of a template into the content width in the draft (the published layout is unchanged).
 - The edit header status pills fall back to the edit data when the template list cannot be loaded (the edit data now carries a "draft pending" flag in both edit modes).
 - History: the title no longer shows a number; a line below says that publishing, direct saves, presets and imports keep the latest 5 entries. Unused wording keys were removed.
+- Shape switch banner → image: a banner whose background kind is "image" but whose address is empty or would be dropped by the address check now lists "Background" in the dialog too (the image block draws nothing without an address, so the title and subtitle would have vanished).
+- "Pages to link": each linked page address (`/page/<slug>`) is a link that opens in a new tab.
+- Template list: a short text guide under the boxes (always open) — home, other templates, direct and draft edit with the history, presets, preview, and why "Builder home" is dimmed. The line under the page title describes direct and draft edit.
+- Section settings: the padding field is labelled "Vertical padding" (it sets top and bottom padding; behaviour unchanged).
 
-### Changed (step 3)
+### Changed — block cards and edit modes
 - Block cards: a tinted head band on every block — drag handle, the block icon (same as in the add-block grid), the block name in bold, and "Up · Down · Delete" on the right; in a narrow column the buttons move to a second line and the name is never cut. Darker card border and wider gaps between blocks. Drawn in one place for all block types.
 - "Add block": one dashed "+ Add block" box at the end of each column (the icon grid under every column is gone) opens a dialog titled with the section and column. Picking a block appends it to that column, closes the dialog and moves keyboard focus and scrolling to the new block card. The dialog closes with "Close", Esc or a click outside and keeps keyboard focus inside.
 - Adding a section scrolls the tab bar so the new tab is visible.
@@ -69,7 +79,7 @@ Upgrade note (history): each template now keeps 5 history entries in total, what
 - The draft row's `revision` now records the published revision the draft was based on (no migration; old drafts keep 0). The template list uses it to tell "same as published" without sanitizing both layouts for every template; old drafts are still compared the old way.
 - Admin API: `GET pages/{page}/draft?mode=direct|draft`, `PUT pages/{page}/published` (direct save), `POST pages/{page}/draft/copy`.
 
-### Changed (step 2)
+### Changed — names, list boxes and edit tabs
 - Names: the plugin list shows "William Page Builder" (Korean "윌리엄 페이지 빌더"), the admin menu "Page Builder" ("페이지 빌더"). Identifiers, the menu slug and address, and the permission wording are unchanged.
 - Header row on every builder screen: "Page Builder" with a small "by William", then "Builder home" and "Presets". "Builder home" returns to the list with the template in view still selected and folds the presets; like the old "Back to list" (now removed) it is blocked while the edit view has unsaved changes. "Publish draft to template" keeps its width at the right end and wraps to its own line on narrow screens.
 - Template boxes always show "Preview · Edit · Delete" in the same places at the bottom; a button that cannot be used there is dimmed with the reason on hover (home cannot be deleted; preview is home only for now). Selecting a box changes only its border. The thumbnail slot uses the box background with a dashed border.
@@ -81,7 +91,7 @@ Upgrade note (history): each template now keeps 5 history entries in total, what
 - "Add block" is an icon grid in four groups (text, boards, media, layout): each tile is a button with the icon above the block name, usable with the keyboard. Four Font Awesome Free 6.4.0 Solid icons were added from the same package (`arrows-up-down`, `hand-pointer`, `table-cells-large`, `panorama`); `resources/icons/icons.json` stays the single list (65 icons, also the block title icon list). Licence notice unchanged (CC BY 4.0).
 - Display context for templates other than home (they sit inside a page body): section width "Full" is not available — dimmed in the editor, rejected when saving a draft (with the section position), turned into the content width by preset apply and history restore, and a stored "Full" is drawn at the content width; the hero title is always drawn as `h2`. Home is unchanged.
 
-### Changed (step 1)
+### Changed — two-step admin screen
 - Wording: inside the builder screen a "bundle" is now a "template" (outside it, a "builder template"), and "publish" in Korean is "발행". Status words are "Published", "Draft pending" and "Not published". Codes, the `bundle` segment type, the `embed-` key prefix, artisan command names and options, admin API paths and the permission identifier are unchanged. The in-page notice for a missing code keeps its old wording for now.
 - Admin screen in two steps. List: the title with a "Presets" toggle next to it, then one box per template (home first, a "+" box at the end to create one). Selecting a box shows "Preview · Edit · Delete" above it (no delete for home; preview for home only). Each box shows the name, the status and empty places reserved for a thumbnail and linked pages. Edit: template name (code, copy and rename for templates), "Back to list", "Publish draft to template", and a bottom bar with "Preview" (home), "Save draft" and "More" ("Discard draft", "History"). The "Editing:" line, the list toggle and the home-only description are gone.
 - Address: the list is `/admin/plugins/g7-builder/pages` (optionally `?template=<key>`), the edit view adds `&view=edit`; selecting, editing and going back replace the address, so reload keeps the template and the view. The address key is shape-checked on the screen (`home` or `embed-` + 1–32 of `a-z0-9-`); a malformed key or one the server does not list falls back to home with a notice. The edit view (all write buttons) opens only for a key in the server list.

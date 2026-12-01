@@ -6,7 +6,7 @@ use G7BuilderDev\AdminLayoutGenerator;
 use Plugins\G7\Builder\Schema\BlockRegistry;
 
 /*
- * 0.8.0 step 3 (part A): every block card starts with a tinted head band — drag handle, the block icon (same as the
+ * 0.8.0: every block card starts with a tinted head band — drag handle, the block icon (same as the
  * add-block grid), the block name in bold, and "up · down · delete" on the right. The card border is darker and the
  * gap between cards wider, so one block's extent is visible. The head is drawn in one place for all block types.
  */
@@ -23,7 +23,7 @@ function g7b_bh_one(string $testId): array
     return $nodes[0] ?? [];
 }
 
-T::case('080c 블록 카드 — 테두리 진하게(밝음 gray-400·어두움 gray-500), 첫 자식이 머리 띠', function (): void {
+T::case('블록 카드 — 테두리 진하게(밝음 gray-400·어두움 gray-500), 첫 자식이 머리 띠', function (): void {
     $card = g7b_bh_one(G7B_BH_CARD);
     $cls = (string) ($card['props']['className'] ?? '');
     T::true(str_contains($cls, 'gbuilder:border-gray-400'), '밝음 테두리 gray-400(전 gray-200)');
@@ -32,7 +32,7 @@ T::case('080c 블록 카드 — 테두리 진하게(밝음 gray-400·어두움 g
     T::same(G7B_BH_HEAD, $card['children'][0]['props']['data-testid'] ?? null, '첫 자식 = 머리 띠');
 });
 
-T::case('080c 블록 머리 띠 — 카드 가장자리까지 옅은 바탕, 어두움은 카드보다 한 단계 밝게', function (): void {
+T::case('블록 머리 띠 — 카드 가장자리까지 옅은 바탕, 어두움은 카드보다 한 단계 밝게', function (): void {
     $head = g7b_bh_one(G7B_BH_HEAD);
     $cls = (string) ($head['props']['className'] ?? '');
     foreach (['gbuilder:-mx-3', 'gbuilder:-mt-3', 'gbuilder:px-3', 'gbuilder:py-2', 'gbuilder:bg-gray-100', 'gbuilder:dark:bg-gray-800', 'gbuilder:border-b', 'gbuilder:items-center', 'gbuilder:flex-wrap'] as $c) {
@@ -42,7 +42,7 @@ T::case('080c 블록 머리 띠 — 카드 가장자리까지 옅은 바탕, 어
     T::true(str_contains($card, 'gbuilder:dark:bg-gray-900'), '어두움 카드 gray-900 → 띠 gray-800(한 단계 밝음)');
 });
 
-T::case('080c 블록 머리 차례 — 손잡이 · 아이콘 · 굵은 이름(12종) · 위로 · 아래로 · 삭제', function (): void {
+T::case('블록 머리 차례 — 손잡이 · 아이콘 · 굵은 이름(12종) · 위로 · 아래로 · 삭제', function (): void {
     $c = g7b_bh_one(G7B_BH_HEAD)['children'] ?? [];
     $types = BlockRegistry::defaults()->names();
     T::same(2 + count($types) + 3, count($c), '자식 수(손잡이·아이콘 + 이름 + 단추 셋)');
@@ -69,7 +69,7 @@ T::case('080c 블록 머리 차례 — 손잡이 · 아이콘 · 굵은 이름(1
     T::same(['Button', 'Button', 'Button'], array_column($tail, 'name'), '단추');
 });
 
-T::case('080c 블록 머리는 한 곳에서 — 생성물에 머리 틀 하나, 블록 사이 간격 넓게', function (): void {
+T::case('블록 머리는 한 곳에서 — 생성물에 머리 틀 하나, 블록 사이 간격 넓게', function (): void {
     $json = g7b_ts_json();
     T::same(1, substr_count($json, '"gbuilder-admin-blk-head-'), '머리 노드 하나(모든 종류가 같은 틀)');
     T::true(method_exists(AdminLayoutGenerator::class, 'blockHead'), '공통 함수 blockHead');

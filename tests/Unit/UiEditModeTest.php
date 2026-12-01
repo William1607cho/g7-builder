@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2).'/scripts/admin-autoload.php';
 use G7BuilderDev\AdminLayoutGenerator;
 
 /*
- * 0.8.0 step 3 (part C): edit mode "direct edit / draft edit" in the edit header, carried in the address (`&mode=`).
+ * 0.8.0: edit mode "direct edit / draft edit" in the edit header, carried in the address (`&mode=`).
  * The address value is checked with string comparisons only (like the key and tab); anything else is the default —
  * draft edit when a saved draft exists, direct edit otherwise. The edit data source asks the server for that mode.
  * Direct edit: the published layout, bottom bar "More · Preview · Save", a dialog naming the template, the home
@@ -37,7 +37,7 @@ function g7b_em_modal(string $id): array
 
 const G7B_EM_MODE = "(_computed?.gbMode ?? 'draft')";
 
-T::case('080c 주소 mode — 계산 값 gbMode 하나(문자열 비교만), 데이터 소스는 모양이 맞을 때만 그 값', function (): void {
+T::case('주소 mode — 계산 값 gbMode 하나(문자열 비교만), 데이터 소스는 모양이 맞을 때만 그 값', function (): void {
     $l = g7b_ts_layout();
     $shape = "(typeof query?.mode === 'string' && (query.mode === 'direct' || query.mode === 'draft'))";
     T::same($shape, AdminLayoutGenerator::MODE_SHAPE, '모양 식');
@@ -51,7 +51,7 @@ T::case('080c 주소 mode — 계산 값 gbMode 하나(문자열 비교만), 데
     T::same(1, substr_count($json, AdminLayoutGenerator::MODE_PARAM), '데이터 소스 매개변수 하나');
 });
 
-T::case('080c 방식 고르기 — 머리에 두 단추(눌림 표시), 편집 중이면 흐림·안내, 누르면 지역 편집 비우고 주소 mode 로 다시 받기', function (): void {
+T::case('방식 고르기 — 머리에 두 단추(눌림 표시), 편집 중이면 흐림·안내, 누르면 지역 편집 비우고 주소 mode 로 다시 받기', function (): void {
     $l = g7b_ts_layout();
     $group = g7b_em_one($l, 'gbuilder-admin-mode');
     T::same('group', $group['props']['role'] ?? null, '묶음 역할');
@@ -73,7 +73,7 @@ T::case('080c 방식 고르기 — 머리에 두 단추(눌림 표시), 편집 �
     T::same('{{_local.dirty === true}}', g7b_em_one($l, 'gbuilder-admin-mode-locked')['if'] ?? null, '편집 중일 때만');
 });
 
-T::case('080c 주소 값을 서로 잃지 않음 — 탭 이동·섹션 추가·탭 되돌림이 mode 를 싣고 간다', function (): void {
+T::case('주소 값을 서로 잃지 않음 — 탭 이동·섹션 추가·탭 되돌림이 mode 를 싣고 간다', function (): void {
     $json = g7b_ts_json();
     $l = g7b_ts_layout();
     $navs = g7b_ts_find($l, 'handler', 'navigate');
@@ -87,7 +87,7 @@ T::case('080c 주소 값을 서로 잃지 않음 — 탭 이동·섹션 추가·
     T::same(0, substr_count($json, '"view":"edit","tab":"layout"}'), 'mode 없는 탭 되돌림 없음');
 });
 
-T::case('080c 아래 줄 — 방식에 따라 주 단추 「저장」/「초안 저장」, 줄 모양·차례 그대로', function (): void {
+T::case('아래 줄 — 방식에 따라 주 단추 「저장」/「초안 저장」, 줄 모양·차례 그대로', function (): void {
     $bar = g7b_em_one(g7b_ts_layout(), 'gbuilder-admin-bottom-bar');
     $ids = array_map(static fn (array $c): string => (string) ($c['props']['data-testid'] ?? ''), $bar['children'] ?? []);
     T::same(['gbuilder-admin-more-wrap', 'gbuilder-admin-preview', 'gbuilder-admin-preview-off', 'gbuilder-admin-preview-direct-off', 'gbuilder-admin-save', 'gbuilder-admin-save-direct'], $ids, '차례(주 단추 둘 중 하나)');
@@ -96,10 +96,10 @@ T::case('080c 아래 줄 — 방식에 따라 주 단추 「저장」/「초안 
     T::same(['{{'.G7B_EM_MODE." === 'direct'}}", '$t:g7-builder.admin.save_direct'], [$direct['if'] ?? null, $direct['text'] ?? null], '바로 편집 → 저장');
     T::same(['openModal', 'gbuilder_direct_modal'], [$direct['actions'][0]['handler'] ?? null, $direct['actions'][0]['target'] ?? null], '저장은 확인 창 먼저');
     T::same($draft['props']['className'] ?? null, $direct['props']['className'] ?? null, '같은 꼴');
-    T::true(str_contains((string) ($bar['props']['className'] ?? ''), 'gbuilder:pr-20'), '여백 그대로(080b)');
+    T::true(str_contains((string) ($bar['props']['className'] ?? ''), 'gbuilder:pr-20'), '여백 그대로');
 });
 
-T::case('080c 바로 편집 저장 창 — 템플릿 이름·「방문자 화면이 바로 바뀝니다」, PUT 발행본(부모 편집 섹션), 홈 위젯 안내', function (): void {
+T::case('바로 편집 저장 창 — 템플릿 이름·「방문자 화면이 바로 바뀝니다」, PUT 발행본(부모 편집 섹션), 홈 위젯 안내', function (): void {
     $m = g7b_em_modal('gbuilder_direct_modal');
     T::same('Modal', $m['name'] ?? null, '엔진 모달');
     $json = (string) json_encode($m, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -118,7 +118,7 @@ T::case('080c 바로 편집 저장 창 — 템플릿 이름·「방문자 화면
     T::true(str_contains((string) ($hw['if'] ?? ''), "includes('g7-home-widgets')"), '홈 위젯 안내(5-1 4)');
 });
 
-T::case('080c 초안 편집 머리 — 복사(초안 있으면 덮어쓰기 확인, 없으면 바로)·발행, 바로 편집 머리에는 없음', function (): void {
+T::case('초안 편집 머리 — 복사(초안 있으면 덮어쓰기 확인, 없으면 바로)·발행, 바로 편집 머리에는 없음', function (): void {
     $l = g7b_ts_layout();
     $over = g7b_em_one($l, 'gbuilder-admin-copy-draft');
     $plain = g7b_em_one($l, 'gbuilder-admin-copy-draft-new');
@@ -136,14 +136,14 @@ T::case('080c 초안 편집 머리 — 복사(초안 있으면 덮어쓰기 확�
     T::true(str_contains((string) json_encode($cm, JSON_UNESCAPED_UNICODE), '$t:g7-builder.admin.modal.copy_confirm'), '덮어쓰기 문구');
 });
 
-T::case('080c 초안 발행 경고 — 초안이 기댄 판 ≠ 지금 판이면 「그 사이 바로 고친 내용이 사라집니다」', function (): void {
+T::case('초안 발행 경고 — 초안이 기댄 판 ≠ 지금 판이면 「그 사이 바로 고친 내용이 사라집니다」', function (): void {
     $p = g7b_em_one(g7b_em_modal('gbuilder_publish_modal'), 'gbuilder-admin-publish-stale');
     T::same('{{pageDraft?.data?.stale === true}}', $p['if'] ?? null, '서버 판정(stale)');
     T::same('$t:g7-builder.admin.modal.publish_stale', $p['text'] ?? null, '문구');
     g7b_em_one(g7b_em_modal('gbuilder_publish_modal'), 'gbuilder-admin-publish-hw-notice');
 });
 
-T::case('080c 바로 편집 안내 — 초안이 있으면 「바로 고친 내용은 초안에 들어가지 않습니다」, 출처 문구는 초안 편집에만', function (): void {
+T::case('바로 편집 안내 — 초안이 있으면 「바로 고친 내용은 초안에 들어가지 않습니다」, 출처 문구는 초안 편집에만', function (): void {
     $l = g7b_ts_layout();
     $n = g7b_em_one($l, 'gbuilder-admin-direct-has-draft');
     T::same('$t:g7-builder.admin.direct_has_draft', $n['text'] ?? null, '문구');
@@ -154,7 +154,7 @@ T::case('080c 바로 편집 안내 — 초안이 있으면 「바로 고친 내�
     }
 });
 
-T::case('080c 프리셋 적용 — 초안으로(그대로) 뒤 초안 편집으로 전환', function (): void {
+T::case('프리셋 적용 — 초안으로(그대로) 뒤 초안 편집으로 전환', function (): void {
     $m = g7b_em_modal('gbuilder_preset_modal');
     $succ = g7b_em_one($m, 'gbuilder_preset_modal-confirm')['actions'][0]['onSuccess'][0]['actions'] ?? [];
     $last = end($succ);
@@ -163,7 +163,7 @@ T::case('080c 프리셋 적용 — 초안으로(그대로) 뒤 초안 편집으�
     T::same(AdminLayoutGenerator::PAGE, $last['params']['query']['template'] ?? null, '같은 템플릿');
 });
 
-T::case('080c 브라우저에서 찾은 것 — 편집 중 안내는 방식별, 이력 제목 5개, 바로 저장 뒤 저장 결과로 편집 섹션', function (): void {
+T::case('브라우저에서 찾은 것 — 편집 중 안내는 방식별, 이력 제목 5개, 바로 저장 뒤 저장 결과로 편집 섹션', function (): void {
     $l = g7b_ts_layout();
     $draft = g7b_ts_find($l, 'text', '$t:g7-builder.admin.dirty')[0] ?? [];
     $direct = g7b_ts_find($l, 'text', '$t:g7-builder.admin.dirty_direct')[0] ?? [];
@@ -178,7 +178,7 @@ T::case('080c 브라우저에서 찾은 것 — 편집 중 안내는 방식별, 
     T::same('{{result.data?.config?.sections ?? null}}', $succ[0]['params']['sections'] ?? null, '저장 결과 구성으로 바로 채움(탭 유지 — 초안 저장과 같음)');
 });
 
-T::case('080c 문구 — ko·en', function (): void {
+T::case('문구 — ko·en', function (): void {
     $root = dirname(__DIR__, 2);
     $ko = json_decode((string) file_get_contents($root.'/resources/lang/ko.json'), true)['admin'] ?? [];
     $en = json_decode((string) file_get_contents($root.'/resources/lang/en.json'), true)['admin'] ?? [];

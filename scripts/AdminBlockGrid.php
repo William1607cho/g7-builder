@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace G7BuilderDev;
 
 /**
- * 0.8.0 step 2: "add block" as an icon grid (was a select box): the block types in four groups
+ * 0.8.0: "add block" as an icon grid (was a select box): the block types in four groups
  * (text · boards · media · layout); each tile is a button with the bundled Font Awesome icon above the block name.
  * Pressing a tile appends a block of that type with its default props at the end of the column (same values as before).
  * Keyboard: tiles are buttons (Tab moves focus, Enter/Space presses), groups carry `role=group` and a name.
- * 0.8.0 step 3: the grid moved into one dialog opened by a "+ add block" box per column; after a pick the new block
+ * 0.8.0: the grid moved into one dialog opened by a "+ add block" box per column; after a pick the new block
  * card gets focus and scrolls into view (`g7-builder.reveal`).
  */
 trait AdminBlockGrid
@@ -50,7 +50,7 @@ trait AdminBlockGrid
 
     private const C_TILE_ICON = 'gbuilder:size-6 gbuilder:text-gray-700 gbuilder:dark:text-gray-200';
 
-    /** 0.8.0 step 3: the add-block dialog */
+    /** 0.8.0: the add-block dialog */
     public const ADD_BLOCK_MODAL = 'gbuilder_add_block_modal';
 
     /** "+ add block" box at the end of a column — the same dashed look as the list's "+ add template" box, lower */
@@ -60,7 +60,7 @@ trait AdminBlockGrid
     private const PARENT_S = '($parent._local?.sections ?? pageDraft?.data?.config?.sections ?? [])';
 
     /**
-     * 0.8.0 step 3: "+ add block" box — remembers section · column · new block number, pins the edited sections in
+     * 0.8.0: "+ add block" box — remembers section · column · new block number, pins the edited sections in
      * `_local` (the dialog reads them through `$parent`), then opens the dialog. No edit mark until a tile is picked.
      *
      * @return array<string, mixed>
@@ -88,7 +88,7 @@ trait AdminBlockGrid
     }
 
     /**
-     * 0.8.0 step 3: the add-block dialog (engine Modal — Esc, click outside and focus trap are its defaults).
+     * 0.8.0: the add-block dialog (engine Modal — Esc, click outside and focus trap are its defaults).
      *
      * @return array<string, mixed>
      */
@@ -144,7 +144,7 @@ trait AdminBlockGrid
     {
         $props = $this->defaultsLiteral($this->blocks->get($type)->fields());
         $new = "{id: 'b' + Date.now(), type: '{$type}', props: {$props}}";
-        // 0.8.0 step 3: inside the dialog — the parent's sections, the column remembered by the "+" box
+        // 0.8.0: inside the dialog — the parent's sections, the column remembered by the "+" box
         $sections = self::PARENT_S.'.map((x, i) => i === (_global.gbAddCol?.s ?? -1) ? {...x, columns: x.columns.map((c, k) => k === (_global.gbAddCol?.c ?? -1) ? '
             ."{...c, blocks: [...(c.blocks ?? []), {$new}]} : c)} : x)";
 

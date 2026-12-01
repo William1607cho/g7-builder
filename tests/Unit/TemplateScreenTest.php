@@ -7,7 +7,7 @@ use Plugins\G7\Builder\Schema\BlockRegistry;
 use Plugins\G7\Builder\Support\TemplateStatus;
 
 /*
- * 0.8.0 step 1: two-step admin screen (template list -> edit), address-driven selection, status wording.
+ * 0.8.0: two-step admin screen (template list -> edit), address-driven selection, status wording.
  * The address value is user input: every data/write address goes through the shape-checked key expression,
  * and the edit view (all write buttons) only renders for a key the server list confirms.
  */
@@ -70,7 +70,7 @@ function g7b_ts_strings(mixed $tree): array
     return $out;
 }
 
-T::case('080a 상태 — 발행본 없음·발행됨·초안 있음(초안이 발행본과 다를 때만), 빈 값은 없음', function (): void {
+T::case('상태 — 발행본 없음·발행됨·초안 있음(초안이 발행본과 다를 때만), 빈 값은 없음', function (): void {
     T::same(false, TemplateStatus::draftPending(['source' => 'empty', 'same_as_published' => false]), '초안·발행본 없음');
     T::same(false, TemplateStatus::draftPending(['source' => 'published', 'same_as_published' => true]), '발행본만');
     T::same(false, TemplateStatus::draftPending(['source' => 'draft', 'same_as_published' => true]), '초안 = 발행본');
@@ -81,7 +81,7 @@ T::case('080a 상태 — 발행본 없음·발행됨·초안 있음(초안이 �
     T::same(true, TemplateStatus::draftPending(['source' => 'draft']), '초안 있고 같음 판정 없음 → 다름으로 봄');
 });
 
-T::case('080a 목록 줄 꾸미기 — draft_pending 더함, 홈 표시 이름은 언어 문구, 다른 칸 그대로', function (): void {
+T::case('목록 줄 꾸미기 — draft_pending 더함, 홈 표시 이름은 언어 문구, 다른 칸 그대로', function (): void {
     $home = ['key' => 'home', 'name' => null, 'label' => null, 'home' => true, 'published' => false, 'published_at' => null, 'revision' => 0];
     $out = TemplateStatus::decorate($home, ['source' => 'draft', 'same_as_published' => false], '홈');
     T::same(['key' => 'home', 'name' => null, 'label' => '홈', 'home' => true, 'published' => false, 'published_at' => null, 'revision' => 0, 'draft_pending' => true], $out, '홈');
@@ -92,7 +92,7 @@ T::case('080a 목록 줄 꾸미기 — draft_pending 더함, 홈 표시 이름�
     T::true(str_contains($src, "__('g7-builder::messages.home_label')"), '홈 표시 이름 = 서버 언어 문구');
 });
 
-T::case('080a 주소 — 데이터·쓰기 주소의 페이지 키는 모양 확인을 거친 식 하나뿐, 전역 편집 대상·주소 원문 없음', function (): void {
+T::case('주소 — 데이터·쓰기 주소의 페이지 키는 모양 확인을 거친 식 하나뿐, 전역 편집 대상·주소 원문 없음', function (): void {
     $json = g7b_ts_json();
     T::same(0, substr_count($json, 'gbuilderPage'), '옛 전역 편집 대상 0');
     $key = AdminLayoutGenerator::KEY;
@@ -113,15 +113,15 @@ T::case('080a 주소 — 데이터·쓰기 주소의 페이지 키는 모양 확
     T::same(0, preg_match('#/\{\{query#', $json), '주소 원문을 경로에 직접 넣지 않음');
 });
 
-T::case('080a 주소 — 박스 고르기·편집·목록으로는 navigate replace, 값은 서버 목록 key', function (): void {
+T::case('주소 — 박스 고르기·편집·목록으로는 navigate replace, 값은 서버 목록 key', function (): void {
     $navs = g7b_ts_find(g7b_ts_layout(), 'handler', 'navigate');
     T::true(count($navs) >= 4, 'navigate 4곳 이상');
     foreach ($navs as $n) {
         T::same('/admin/plugins/g7-builder/pages', $n['params']['path'] ?? null, '빌더 주소 하나');
         T::same(true, $n['params']['replace'] ?? null, 'replace');
-        // 0.8.0 step 2: + the edit tab (`layout`, a section number from the list index or the new section count)
+        // 0.8.0: + the edit tab (`layout`, a section number from the list index or the new section count)
         foreach (($n['params']['query'] ?? []) as $name => $value) {
-            // 0.8.0 step 3: + the edit mode (the two words or the checked computed value) and the tab from the computed value
+            // 0.8.0: + the edit mode (the two words or the checked computed value) and the tab from the computed value
             T::true(in_array($name, ['template', 'view', 'tab', 'mode'], true), '쿼리 칸: '.$name);
             T::true(in_array($value, ['{{b.key}}', '{{'.AdminLayoutGenerator::KEY.'}}', '{{result.data?.key}}', 'edit', 'layout', '{{String(si + 1)}}', '{{String((_local.sections ?? pageDraft?.data?.config?.sections ?? []).length)}}',
                 'direct', 'draft', '{{'.AdminLayoutGenerator::MODE.'}}', AdminLayoutGenerator::TAB_VALUE], true), '쿼리 값 출처: '.substr((string) $value, 0, 40));
@@ -130,7 +130,7 @@ T::case('080a 주소 — 박스 고르기·편집·목록으로는 navigate repl
     T::true(in_array('navigate', AdminLayoutGenerator::ALLOWED_HANDLERS, true), '허용 핸들러에 navigate');
 });
 
-T::case('080a 화면 — 처음엔 목록(홈 선택), 편집 화면은 view=edit 이고 서버 목록에 있는 키일 때만', function (): void {
+T::case('화면 — 처음엔 목록(홈 선택), 편집 화면은 view=edit 이고 서버 목록에 있는 키일 때만', function (): void {
     $json = g7b_ts_json();
     $edit = AdminLayoutGenerator::EDITING;
     T::true(str_contains($edit, "query?.view === 'edit'"), '편집 = view=edit');
@@ -153,7 +153,7 @@ T::case('080a 화면 — 처음엔 목록(홈 선택), 편집 화면은 view=edi
     T::true(str_contains($json, '"data-testid":"gbuilder-admin-box-add"'), '「+」 박스');
 });
 
-T::case('080a 없는 키·모양 틀린 키 — 홈으로(주소 정리) + 안내 한 줄, 쓰기 요청 없음', function (): void {
+T::case('없는 키·모양 틀린 키 — 홈으로(주소 정리) + 안내 한 줄, 쓰기 요청 없음', function (): void {
     $nodes = g7b_ts_node(g7b_ts_layout(), 'gbuilder-admin-missing-redirect');
     T::same(1, count($nodes), '되돌림 노드 1');
     $json = g7b_ts_json();
@@ -173,17 +173,17 @@ T::case('080a 없는 키·모양 틀린 키 — 홈으로(주소 정리) + 안�
     T::true(str_contains($json, '"text":"$t:g7-builder.admin.address_missing"'), '안내 문구');
 });
 
-T::case('080a 상태 문구 — 박스마다 발행됨·초안 있음·발행본 없음(둘 다면 같이)', function (): void {
+T::case('상태 문구 — 박스마다 발행됨·초안 있음·발행본 없음(둘 다면 같이)', function (): void {
     $json = g7b_ts_json();
-    // 0.8.0 step 2: "published" stays when a draft is pending ("published · draft pending")
+    // 0.8.0: "published" stays when a draft is pending ("published · draft pending")
     T::true(str_contains($json, '"if":"{{b.published === true}}","props":{"className":'), '발행됨');
     T::true(str_contains($json, '"if":"{{b.draft_pending === true}}"'), '초안 있음');
-    // 0.8.0 step 2: "not published" needs the server's false (a row without status — failed list — shows no pill)
+    // 0.8.0: "not published" needs the server's false (a row without status — failed list — shows no pill)
     T::true(str_contains($json, '"if":"{{b.published === false}}"'), '발행본 없음');
     T::true(str_contains($json, '"if":"{{(b.published === true || b.published === false) && b.draft_pending === true}}"'), '둘 다면 구분점');
 });
 
-T::case('080a 확인 창 — 발행·프리셋·삭제에 템플릿 이름, 삭제는 「템플릿만 지움」 하나', function (): void {
+T::case('확인 창 — 발행·프리셋·삭제에 템플릿 이름, 삭제는 「템플릿만 지움」 하나', function (): void {
     $json = g7b_ts_json();
     T::true(str_contains($json, '$t:g7-builder.admin.modal.publish_named|name={{'.AdminLayoutGenerator::NAME.'}}'), '발행');
     T::true(str_contains($json, '$t:g7-builder.admin.modal.preset_named|template={{'.AdminLayoutGenerator::NAME.'}}|preset={{_global.gbuilderPreset?.name ?? \'\'}}'), '프리셋');
@@ -193,7 +193,7 @@ T::case('080a 확인 창 — 발행·프리셋·삭제에 템플릿 이름, 삭�
     T::same(0, preg_match('/\b(window\.)?(confirm|alert)\(/', $json), '브라우저 confirm·alert 0');
 });
 
-T::case('080a 편집 화면 — 목록으로·발행, 아래 줄 미리보기·초안 저장·더보기(초안 버리기·이력), 옛 줄 없음', function (): void {
+T::case('편집 화면 — 목록으로·발행, 아래 줄 미리보기·초안 저장·더보기(초안 버리기·이력), 옛 줄 없음', function (): void {
     $json = g7b_ts_json();
     foreach (['builder_home', 'publish_template', 'more', 'preview', 'save', 'discard', 'history'] as $k) {
         T::true(str_contains($json, '$t:g7-builder.admin.'.$k.'"'), '문구 '.$k);
@@ -209,11 +209,11 @@ T::case('080a 편집 화면 — 목록으로·발행, 아래 줄 미리보기·�
     }
 });
 
-T::case('080a 박스 — 고르면 「미리보기 · 편집 · 삭제」(홈은 삭제 없음), 그림·연결 자리는 글자 없는 빈 틀', function (): void {
+T::case('박스 — 고르면 「미리보기 · 편집 · 삭제」(홈은 삭제 없음), 그림·연결 자리는 글자 없는 빈 틀', function (): void {
     $json = g7b_ts_json();
     $bar = g7b_ts_node(g7b_ts_layout(), 'gbuilder-admin-box-actions-{{b.key}}');
     T::same(1, count($bar), '동작 줄');
-    // 0.8.0 step 2: every box shows the row (selecting changes only the border — UiConsistencyTest)
+    // 0.8.0: every box shows the row (selecting changes only the border — UiConsistencyTest)
     T::same(false, array_key_exists('if', $bar[0]), '모든 박스에 늘');
     $del = g7b_ts_node($bar[0], 'gbuilder-admin-box-delete-{{b.key}}');
     T::same('{{b.home !== true}}', $del[0]['if'] ?? null, '홈에는 삭제 없음');

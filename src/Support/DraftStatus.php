@@ -7,7 +7,7 @@ use Plugins\G7\Builder\Store\PageRepository;
 use Plugins\G7\Builder\Store\PageStore;
 
 /**
- * 0.8.0 step 3: "is the saved draft the same as the published layout?" without sanitizing both for every template.
+ * 0.8.0: "is the saved draft the same as the published layout?" without sanitizing both for every template.
  *
  * The draft row records the published revision it was based on ({@see \Plugins\G7\Builder\Store\PageDrafts}):
  *   base ≠ published revision → not the same (the published layout moved since, or the draft came from another base)

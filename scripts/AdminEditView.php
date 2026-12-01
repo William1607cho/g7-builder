@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace G7BuilderDev;
 
 /**
- * 0.8.0 step 1: page header (both views), edit view header and the bottom button bar.
+ * 0.8.0: page header (both views), edit view header and the bottom button bar.
  *
- * - Header: title "페이지 빌더", small "by William", "빌더 홈", the "프리셋" toggle — same place in every view (step 2).
+ * - Header: title "페이지 빌더", small "by William", "빌더 홈", the "프리셋" toggle — same place in every view.
  * - Edit header: template name, code / copy / rename (templates only), "초안을 템플릿으로 발행" at the right end.
  * - Bottom bar: sticky at the bottom of the admin scroll area — "미리보기" (home only, as before), "초안 저장",
  *   "더보기" holding "초안 버리기" and "이력".
@@ -26,7 +26,7 @@ trait AdminEditView
     private const C_H1_M = 'gbuilder:text-xl gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100';
 
     /**
-     * Header row (0.8.0 step 2): "Page builder" · small "by William" · "Builder home" · "Presets" — one node for every view.
+     * Header row (0.8.0):"Page builder" · small "by William" · "Builder home" · "Presets" — one node for every view.
      * "Builder home" goes to the list with the template in view still selected and folds the presets; like the old
      * "Back to list" it is blocked while the edit view has unsaved changes (no warning dialog).
      *
@@ -104,11 +104,11 @@ trait AdminEditView
                     'actions' => [['type' => 'click', 'handler' => 'setState', 'params' => ['target' => 'local', 'renameKey' => "{{{$current}?.key ?? ''}}", 'renameLabel' => "{{{$current}?.label ?? ''}}"]]],
                     'text' => self::LANG.'bundles.rename',
                 ],
-                // 0.8.0 step 3: edit mode (AdminEditMode)
+                // 0.8.0: edit mode (AdminEditMode)
                 $this->modeSwitch(),
             ]),
             $this->div(self::C_BAR.' gbuilder:ml-auto gbuilder:shrink-0', [
-                // 0.8.0 step 3: draft edit only — copy the published layout into the draft, publish the draft
+                // 0.8.0: draft edit only — copy the published layout into the draft, publish the draft
                 ...$this->copyButtons(),
                 ['type' => 'basic', 'name' => 'Button', 'if' => '{{'.self::MODE." === 'draft' && pageDraft?.data?.has_draft === true}}"] + $this->button(self::C_BTN_PRIMARY.' gbuilder:whitespace-nowrap', self::LANG.'publish_template', [['type' => 'click', 'handler' => 'openModal', 'target' => 'gbuilder_publish_modal']], [
                     'data-testid' => 'gbuilder-admin-publish',
@@ -121,7 +121,7 @@ trait AdminEditView
     }
 
     /**
-     * Bottom bar (step 2): right-aligned "More" · "Preview" · "Save draft" (primary at the right end, like the core
+     * Bottom bar:right-aligned "More" · "Preview" · "Save draft" (primary at the right end, like the core
      * settings bar). "More" opens upward above its button, so the bar never grows or pushes buttons. Fixed padding:
      * 16px left, 12px top/bottom, 80px right — room for the core layout editor button, which stays visible.
      *
@@ -180,7 +180,7 @@ trait AdminEditView
             $this->offButton(self::C_BTN_OFF_MD, 'preview', 'bundles.preview_later', 'gbuilder-admin-preview-off', '{{'.self::KEY." !== 'home' && ".self::MODE." === 'draft'}}"),
             // direct edit: same place, dimmed — saving shows the change to visitors at once
             $this->offButton(self::C_BTN_OFF_MD, 'preview', 'preview_direct_reason', 'gbuilder-admin-preview-direct-off', '{{'.self::MODE." === 'direct'}}"),
-            // 0.8.0 step 3: the primary button follows the edit mode — "Save draft" / "Save" (dialog first)
+            // 0.8.0: the primary button follows the edit mode — "Save draft" / "Save" (dialog first)
             ['type' => 'basic', 'name' => 'Button', 'if' => '{{'.self::MODE." === 'draft'}}"] + $this->button(self::C_BTN_PRIMARY, self::LANG.'save', [$this->saveAction()], ['data-testid' => 'gbuilder-admin-save']),
             // nothing edited, or the published layout could not be read (`invalid` — saving would replace it with the
             // empty layout shown): "Save" is dimmed
@@ -213,7 +213,7 @@ trait AdminEditView
     }
 
     /**
-     * 0.8.0 step 3: publishing home while another plugin that draws home (g7-home-widgets) is active — one warning
+     * 0.8.0: publishing home while another plugin that draws home (g7-home-widgets) is active — one warning
      * line in the dialog; it does not block. Judged only from the active plugin list; an unknown list shows nothing.
      *
      * @return array<string, mixed>

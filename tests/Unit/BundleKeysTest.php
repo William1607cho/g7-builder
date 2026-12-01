@@ -51,7 +51,7 @@ T::case('2a 5-1 키 검사기 — 0.6.x 판정(isAllowed = 홈만)·이름 ↔ �
 
 T::case('2a 5-1 라우트 제약 — 페이지 라우트 8곳(공개 1·관리자 7, C3 부터 공개 포함)은 PageKeys::ROUTE_PATTERN, 모양만 거른다', function (): void {
     $routes = (string) file_get_contents(dirname(__DIR__, 2).'/src/routes/api.php');
-    // 0.8.0 step 3: + direct save (PUT published) and copy to draft
+    // 0.8.0: + direct save (PUT published) and copy to draft
     T::same(10, substr_count($routes, "->where('page', '".PageKeys::ROUTE_PATTERN."')"), '페이지 라우트 10곳');
     T::same(0, substr_count($routes, "->where('page', 'home')"), '홈만 받는 제약 없음');
     $re = '#^(?:'.PageKeys::ROUTE_PATTERN.')$#';
@@ -126,7 +126,7 @@ T::case('2a 5-1 이력·판 번호는 키마다 따로(상한 10 도 키마다)'
     }
     $editor->saveDraft('home', $doc('h'), 1);
     T::same(1, $editor->publish('home', 1)['revision'], '홈 판 번호는 1부터(묶음과 섞이지 않음)');
-    // 0.8.0 step 3: the cap is 5 rows in total per key (HistoryTotalTest)
+    // 0.8.0: the cap is 5 rows in total per key (HistoryTotalTest)
     T::same(PageStore::HISTORY_TOTAL, $store->historyCount('embed-a'), '묶음 이력 5(상한, 키마다)');
     T::same(0, $store->historyCount('home'), '홈 이력 0');
     T::same(12, $store->find('embed-a', PageStore::STATUS_PUBLISHED)['revision'], '묶음 판 12');
@@ -134,7 +134,7 @@ T::case('2a 5-1 이력·판 번호는 키마다 따로(상한 10 도 키마다)'
 
 T::case('2a 5-1 관리자 컨트롤러 — 모든 페이지 동작이 접근 판정을 먼저(같은 404)', function (): void {
     $src = (string) file_get_contents(dirname(__DIR__, 2).'/src/Http/Controllers/Admin/PageAdminController.php');
-    // 0.8.0 step 3: + copy to draft; the two layout writes (draft save, direct save) share refuseWrite(), which checks first
+    // 0.8.0: + copy to draft; the two layout writes (draft save, direct save) share refuseWrite(), which checks first
     T::same(8, substr_count($src, 'if (! $this->access->known($page)) {'), '접근 판정 8곳(동작 7 + 쓰기 공통 1)');
     T::same(2, substr_count($src, '$refused = $this->refuseWrite($request, $page);'), '초안 저장·바로 편집 저장은 공통 판정 먼저');
     T::true(strpos($src, 'private function refuseWrite') < strpos($src, 'messages.too_large') && strpos($src, 'messages.too_large') < strpos($src, 'rename_not_allowed'), '공통 판정 차례: 접근 → 크기 → 이름 바꾸기');

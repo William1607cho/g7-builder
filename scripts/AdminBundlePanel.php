@@ -34,7 +34,7 @@ trait AdminBundlePanel
             'auth_required' => true,
             'loading_strategy' => 'progressive',
             'fallback' => ['data' => []],
-            // 0.8.0 step 2: a failed list keeps the home box (AdminTemplateList::BOXES) and shows a notice
+            // 0.8.0: a failed list keeps the home box (AdminTemplateList::BOXES) and shows a notice
             'errorHandling' => [
                 'default' => ['handler' => 'setState', 'params' => ['target' => 'local', 'gbListFailed' => true]],
             ],

@@ -18,7 +18,7 @@ use Plugins\G7\Builder\Support\BuilderPermission;
  *
  * 화면 상태(`_local`)
  *   sections  편집 중인 섹션 배열(null 이면 초안 데이터 소스 값) — 배열은 setState 가 통째로 교체한다
- *   gbTabSec  이 화면에서 연 섹션 탭의 섹션 id(0.8.0 step 2 — 연 탭 자체는 주소 `tab` 과 계산 값 `_computed.gbTab`)
+ *   gbTabSec  이 화면에서 연 섹션 탭의 섹션 id(0.8.0 —연 탭 자체는 주소 `tab` 과 계산 값 `_computed.gbTab`)
  *   dirty     저장하지 않은 변경 여부(참이면 게시 버튼을 막는다)
  *   saveErrors 저장 실패 위치 목록, showHistory 이력 펼침
  * 모달은 부모 `_local` 을 `$parent._local` 로 고친다(closeModal 보다 먼저 — 엔진 modal-usage 규칙).
@@ -186,7 +186,7 @@ final class AdminLayoutGenerator
             'permissions' => [BuilderPermission::MANAGE],
             'state' => [
                 'sections' => null,
-                // 0.8.0 step 2: id of the section whose tab was opened on this screen ('' = trust the address number)
+                // 0.8.0: id of the section whose tab was opened on this screen ('' = trust the address number)
                 'gbTabSec' => '',
                 'dirty' => false,
                 'saveErrors' => null,
@@ -204,14 +204,14 @@ final class AdminLayoutGenerator
                 'newBundleLabel' => '',
                 'gbMissing' => false,
                 'showMore' => false,
-                // 0.8.0 step 2: the template list request failed (home box only + notice)
+                // 0.8.0: the template list request failed (home box only + notice)
                 'gbListFailed' => false,
                 // page linking: picked page id (string, '' = none) and where (end | start)
                 'gbLinkPage' => '',
                 'gbLinkWhere' => 'end',
             ],
-            // 0.8.0 step 2: the open edit tab (-1 = "Section layout") — the only reader of the address tab value
-            // 0.8.0 step 3: + the edit mode (the only other reader of the address mode value is the pageDraft parameter)
+            // 0.8.0: the open edit tab (-1 = "Section layout") — the only reader of the address tab value
+            // 0.8.0: + the edit mode (the only other reader of the address mode value is the pageDraft parameter)
             'computed' => ['gbTab' => '{{'.self::TAB_COMPUTED.'}}', 'gbMode' => '{{'.self::MODE_COMPUTED.'}}'],
             'transition_overlay' => ['wait_for' => ['pageDraft']],
             'data_sources' => [
@@ -221,7 +221,7 @@ final class AdminLayoutGenerator
                     'type' => 'api',
                     'endpoint' => self::API.'/draft',
                     'method' => 'GET',
-                    // 0.8.0 step 3: the server answers for the edit mode (published layout for direct edit)
+                    // 0.8.0: the server answers for the edit mode (published layout for direct edit)
                     'params' => ['mode' => '{{'.self::MODE_PARAM.'}}'],
                     'auto_fetch' => true,
                     'auth_required' => true,
@@ -261,17 +261,17 @@ final class AdminLayoutGenerator
             ],
             'modals' => [
                 // 0.8.0: the publish dialog names the template ("‘<name>’ 템플릿을 발행합니다…") and refetches the list (status)
-                // 0.8.0 step 3: home + another plugin that draws home is active → one warning line (does not block)
+                // 0.8.0: home + another plugin that draws home is active → one warning line (does not block)
                 // the published revision this dialog was shown with: the server refuses (409) when direct edits happened
                 // since and the draft would drop them — the dialog stays open, reloads, and shows the warning line
                 $this->confirmModal('gbuilder_publish_modal', 'publish', 'POST', self::API.'/publish', 'published', self::C_BTN_PRIMARY, ['sections' => null],
                     ['expected_revision' => '{{pageDraft?.data?.published_revision ?? 0}}'], $this->publishExtra(), ['bundles'], 'publish_named|name={{'.self::NAME.'}}', [],
                     $this->publishErrors()),
-                // 0.8.0 step 2: draft changes refetch the list too (status pills)
+                // 0.8.0: draft changes refetch the list too (status pills)
                 // the open tab keeps its section id: if the reloaded sections differ there, the computed tab is the layout tab
                 $this->confirmModal('gbuilder_discard_modal', 'discard', 'DELETE', self::API.'/draft', 'discarded', self::C_BTN_DANGER, ['sections' => null, 'dirty' => false, 'saveErrors' => null],
                     null, null, ['bundles']),
-                // 0.8.0 step 3: restoring still goes into the draft only, then the view switches to draft edit
+                // 0.8.0: restoring still goes into the draft only, then the view switches to draft edit
                 $this->confirmModal('gbuilder_restore_modal', 'restore', 'POST', self::API.'/history/{{_global.gbuilderRestore?.id}}/restore', 'restored', self::C_BTN_PRIMARY, ['sections' => null, 'dirty' => false, 'saveErrors' => null],
                     null, null, ['bundles'], null, [$this->toDraftMode('gbuilderRestore')]),
                 // 1d-2: 프리셋 「초안에 적용」 — 엔진 모달로 한 번 확인(브라우저 confirm 아님)
@@ -283,7 +283,7 @@ final class AdminLayoutGenerator
                 $this->bundleDeleteModal(),
                 $this->addBlockModal(),
                 $this->iconModal(),
-                // 0.8.0 step 3: direct save, copy to draft (AdminEditMode)
+                // 0.8.0: direct save, copy to draft (AdminEditMode)
                 $this->directModal(),
                 $this->copyModal(),
                 // preset slots: overwrite with this layout / back to default (AdminPresetSlots)
@@ -318,7 +318,7 @@ final class AdminLayoutGenerator
             $this->inEdit($this->saveNotes()),
             $this->inEdit($this->bundleRenameForm()),
             $this->inEdit($this->historyPanel()),
-            // 0.8.0 step 2: tabs — "Section layout" (section list) / one tab per section (that section's form)
+            // 0.8.0: tabs — "Section layout" (section list) / one tab per section (that section's form)
             $this->inEdit($this->tabBar()),
             $this->tabFix(),
             $this->inEdit($this->sectionList()),
@@ -342,11 +342,11 @@ final class AdminLayoutGenerator
         $lines = [];
 
         foreach (['draft', 'published'] as $source) {
-            // 0.8.0 step 3: where the draft came from — draft edit only (direct edit always shows the published layout)
+            // 0.8.0: where the draft came from — draft edit only (direct edit always shows the published layout)
             $cond = self::MODE." === 'draft' && (pageDraft?.data?.source ?? 'empty') === '{$source}'";
 
             if ($source === 'draft') {
-                // 0.8.0 step 2: "same as published" is the green pill in the edit header now — no text line
+                // 0.8.0: "same as published" is the green pill in the edit header now — no text line
                 $cond .= ' && pageDraft?.data?.same_as_published !== true';
             }
 
@@ -357,7 +357,7 @@ final class AdminLayoutGenerator
         // missing, null and empty lists all count as zero sections.
         $lines[] = $this->text('P', self::C_MUTED, self::LANG.'source.empty', '{{('.self::S.'?.length ?? 0) === 0}}');
 
-        // 0.8.0 step 3: the unsaved-changes line follows the edit mode
+        // 0.8.0: the unsaved-changes line follows the edit mode
         $lines[] = $this->text('P', self::C_WARN, self::LANG.'dirty', '{{_local.dirty === true && '.self::MODE." === 'draft'}}");
         $lines[] = $this->text('P', self::C_WARN, self::LANG.'dirty_direct', '{{_local.dirty === true && '.self::MODE." === 'direct'}}");
         $lines[] = $this->directNotice();
@@ -407,7 +407,7 @@ final class AdminLayoutGenerator
     private function historyPanel(): array
     {
         $row = $this->div(self::C_ROW.' '.self::C_ROW_OFF, [
-            // 0.8.0 step 3: one kind marker per row — publish · before direct save · before preset · before import
+            // 0.8.0: one kind marker per row — publish · before direct save · before preset · before import
             ...$this->historyKinds(),
             $this->text('Span', self::C_MUTED, '{{h.preset ?? \'\'}}', '{{h.is_backup === true && (h.preset ?? \'\') !== \'\'}}'),
             $this->text('Span', self::C_MUTED, self::LANG.'revision'),
@@ -451,7 +451,7 @@ final class AdminLayoutGenerator
             ...$this->slotCardTitle(),
             $this->text('P', self::C_MUTED, '{{pc.description}}', "{{(pc.description ?? '') !== ''}}"),
             ...$this->slotCardLines(),
-            // 0.8.0 step 2: buttons at the card bottom, level across cards whatever the description length
+            // 0.8.0: buttons at the card bottom, level across cards whatever the description length
             $this->div(self::C_INLINE.' gbuilder:mt-auto', [
                 [
                     'type' => 'basic',
@@ -497,7 +497,7 @@ final class AdminLayoutGenerator
 
     /**
      * "Section layout" tab: section list — drag to reorder (engine sortable) + up/down/delete buttons (keyboard),
-     * a row opens that section's tab, "add section" opens the new section's tab (0.8.0 step 2).
+     * a row opens that section's tab, "add section" opens the new section's tab (0.8.0).
      *
      * @return array<string, mixed>
      */
@@ -573,7 +573,7 @@ final class AdminLayoutGenerator
                     // a sequence step reads the state the previous step set: the new length = the new section's number
                     ['handler' => 'setState', 'params' => ['target' => 'local', 'sections' => "{{[...{$s}, {$newSection}]}}", 'dirty' => true, 'gbTabSec' => '']],
                     $this->go(['template' => '{{'.self::KEY.'}}', 'view' => 'edit', 'tab' => "{{String({$s}.length)}}", 'mode' => '{{'.self::MODE.'}}'], self::NO_REFETCH),
-                    // 0.8.0 step 3: the new tab scrolls into view in the tab bar (focus stays)
+                    // 0.8.0: the new tab scrolls into view in the tab bar (focus stays)
                     ['handler' => 'g7-builder.reveal', 'params' => ['testid' => "gbuilder-admin-tab-{{{$s}.length}}", 'focus' => false]],
                 ],
             ]], ['data-testid' => 'gbuilder-admin-add-section', 'disabled' => "{{{$s}.length >= ".PageSanitizer::MAX_SECTIONS.'}}']),
@@ -640,12 +640,12 @@ final class AdminLayoutGenerator
             ]),
             $this->blockList(),
             $this->text('P', self::C_MUTED, self::LANG.'no_blocks', '{{(col.blocks?.length ?? 0) === 0}}'),
-            // 0.8.0 step 3: one "+ add block" box opens the icon grid dialog (AdminBlockGrid)
+            // 0.8.0: one "+ add block" box opens the icon grid dialog (AdminBlockGrid)
             $this->addBlockBox(),
         ], ['data-testid' => 'gbuilder-admin-col-{{ci + 1}}']);
         $column['iteration'] = ['source' => "{{{$sect}.columns ?? []}}", 'item_var' => 'col', 'index_var' => 'ci'];
 
-        // 0.8.0 step 2: one section tab — shown only when the computed tab opens a section (so the section exists)
+        // 0.8.0: one section tab — shown only when the computed tab opens a section (so the section exists)
         return $this->div(self::C_CARD, [
             $this->div(self::C_INLINE, [
                 $this->text('H3', self::C_H3, self::LANG.'section_settings'),
@@ -690,7 +690,7 @@ final class AdminLayoutGenerator
             }
         }
 
-        // 0.8.0 step 3: head band drawn in one place (AdminBlockHead)
+        // 0.8.0: head band drawn in one place (AdminBlockHead)
         $card = $this->div(self::C_BLK_CARD, [
             $this->blockHead([
                 $this->button(self::C_BTN_SMALL, self::LANG.'move_up', [$this->edit($this->mapColumn(
@@ -801,8 +801,8 @@ final class AdminLayoutGenerator
      */
     private function colorControls(string $valueExpr, callable $update, string $testid): array
     {
-        // 0.8.0 step 2: no colour → the picker box turns transparent over a dashed empty swatch (it still opens the picker)
-        // input() puts the text-input class first (`+` keeps it), so the picker box class is set here — before step 2
+        // 0.8.0: no colour → the picker box turns transparent over a dashed empty swatch (it still opens the picker)
+        // input() puts the text-input class first (`+` keeps it), so the picker box class is set here — before 0.8.0
         // the picker box had the full-width text-input class and showed as a long white bar
         $input = $this->input('Input', ['type' => 'color'], "{{{$valueExpr} || '#ffffff'}}", $update('$event.target.value'), $testid);
         $input['props']['className'] = self::C_COLOR.' gbuilder:relative gbuilder:block gbuilder:data-[empty=true]:opacity-0';
@@ -885,7 +885,7 @@ final class AdminLayoutGenerator
 
     // ------------------------------------------------------------------ 상태 식
 
-    /** 열린 섹션 탭의 자리(0.8.0 step 2 — 레이아웃 계산 값, -1 이면 섹션 레이아웃 탭이라 섹션 폼이 그려지지 않는다) */
+    /** 열린 섹션 탭의 자리(0.8.0 —레이아웃 계산 값, -1 이면 섹션 레이아웃 탭이라 섹션 폼이 그려지지 않는다) */
     private function sel(): string
     {
         return self::TAB;
@@ -994,7 +994,7 @@ final class AdminLayoutGenerator
             $onSuccess[] = ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => $source]];
         }
 
-        // 0.8.0 step 3: e.g. switch to draft edit after a write that lands in the draft
+        // 0.8.0: e.g. switch to draft edit after a write that lands in the draft
         array_push($onSuccess, ...$after);
 
         return [

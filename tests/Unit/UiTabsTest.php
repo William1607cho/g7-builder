@@ -5,15 +5,15 @@ require_once dirname(__DIR__, 2).'/scripts/admin-autoload.php';
 use G7BuilderDev\AdminLayoutGenerator;
 
 /*
- * 0.8.0 step 2 (part B): edit view tabs. "Section layout" + one tab per section, the open tab in the address
+ * 0.8.0: edit view tabs. "Section layout" + one tab per section, the open tab in the address
  * (`&tab=layout` / `&tab=<n>`). The address value is user input: read only in the layout computed value (shape, range,
  * same section), tab moves replace the address without refetching, a tab that opens nothing goes back to the layout tab.
  * Expression behaviour (accepted / dropped values, mutations) is checked against the 7.2.0 evaluator outside this runner.
  */
 
-T::case('080b 탭 — 주소 값은 계산 값 한 곳에서만(모양·범위·같은 섹션), 그 밖에는 확인 식과 되돌림 노드뿐', function (): void {
+T::case('탭 — 주소 값은 계산 값 한 곳에서만(모양·범위·같은 섹션), 그 밖에는 확인 식과 되돌림 노드뿐', function (): void {
     $layout = g7b_ts_layout();
-    // 0.8.0 step 3: + gbMode (UiEditModeTest)
+    // 0.8.0: + gbMode (UiEditModeTest)
     T::same(['gbTab' => '{{'.AdminLayoutGenerator::TAB_COMPUTED.'}}', 'gbMode' => '{{'.AdminLayoutGenerator::MODE_COMPUTED.'}}'], $layout['computed'] ?? null, '레이아웃 계산 값 gbTab·gbMode');
     $shape = AdminLayoutGenerator::TAB_SHAPE;
     T::true(str_contains($shape, "typeof query?.tab === 'string'"), '문자열만');
@@ -33,7 +33,7 @@ T::case('080b 탭 — 주소 값은 계산 값 한 곳에서만(모양·범위·
     T::same('', $layout['state']['gbTabSec'] ?? null, '연 섹션 id 기본값');
 });
 
-T::case('080b 탭 — 탭 줄(섹션 레이아웃 + 섹션마다), 넘치면 가로 스크롤, 이름은 「섹션 N」을 남기고 뒤를 말줄임', function (): void {
+T::case('탭 — 탭 줄(섹션 레이아웃 + 섹션마다), 넘치면 가로 스크롤, 이름은 「섹션 N」을 남기고 뒤를 말줄임', function (): void {
     $tabs = g7b_uc_one('gbuilder-admin-tabs');
     T::true(str_contains((string) ($tabs['if'] ?? ''), AdminLayoutGenerator::EDITING), '편집 화면에만');
     T::same('tablist', $tabs['props']['role'] ?? null, '탭 목록');
@@ -54,7 +54,7 @@ T::case('080b 탭 — 탭 줄(섹션 레이아웃 + 섹션마다), 넘치면 가
     T::true(str_contains((string) ($sec['props']['className'] ?? ''), 'gbuilder:max-w-'), '탭 폭 상한');
 });
 
-T::case('080b 탭 — 화면 나눔: 섹션 레이아웃 탭 = 섹션 목록, 섹션 탭 = 그 섹션 설정·열·블록', function (): void {
+T::case('탭 — 화면 나눔: 섹션 레이아웃 탭 = 섹션 목록, 섹션 탭 = 그 섹션 설정·열·블록', function (): void {
     $json = g7b_ts_json();
     T::same(0, substr_count($json, '"data-testid":"gbuilder-admin-main"'), '옛 두 칸 감싸개 없음');
     $list = g7b_uc_one('gbuilder-admin-section-list');
@@ -68,11 +68,11 @@ T::case('080b 탭 — 화면 나눔: 섹션 레이아웃 탭 = 섹션 목록, �
     T::same(0, substr_count($json, 'admin.select_section'), '「왼쪽에서 섹션을 고르세요」 없음');
 });
 
-T::case('080b 탭 — 옮겨 가기: 탭·목록 줄 누르기, 섹션 추가는 새 탭으로, 모두 replace·다시 받기 없음', function (): void {
+T::case('탭 — 옮겨 가기: 탭·목록 줄 누르기, 섹션 추가는 새 탭으로, 모두 replace·다시 받기 없음', function (): void {
     $layout = g7b_ts_layout();
     $navs = [];
     foreach (g7b_ts_find($layout, 'handler', 'navigate') as $n) {
-        // 0.8.0 step 3: a mode change (mode written as a word) loads the other layout on purpose — not a tab move
+        // 0.8.0: a mode change (mode written as a word) loads the other layout on purpose — not a tab move
         $q = (array) ($n['params']['query'] ?? []);
         if (array_key_exists('tab', $q) && ! in_array($q['mode'] ?? null, ['direct', 'draft'], true)) {
             $navs[] = $n;
@@ -95,14 +95,14 @@ T::case('080b 탭 — 옮겨 가기: 탭·목록 줄 누르기, 섹션 추가는
     $add = g7b_uc_one('gbuilder-admin-add-section');
     $seq = $add['actions'][0] ?? [];
     T::same('sequence', $seq['handler'] ?? null, '추가 = 차례 실행');
-    // 0.8.0 step 3: + scroll the new tab into view (UiAddBlockModalTest)
+    // 0.8.0: + scroll the new tab into view (UiAddBlockModalTest)
     T::same(['setState', 'navigate', 'g7-builder.reveal'], array_column($seq['actions'] ?? [], 'handler'), '섹션 더함 → 새 탭 → 보이게');
     T::same(true, $seq['actions'][0]['params']['dirty'] ?? null, '편집 표시');
     T::same('', $seq['actions'][0]['params']['gbTabSec'] ?? null, '새 섹션은 번호로');
     T::same('{{String((_local.sections ?? pageDraft?.data?.config?.sections ?? []).length)}}', $seq['actions'][1]['params']['query']['tab'] ?? null, '새 탭 = 늘어난 섹션 수(차례 실행은 바뀐 상태를 읽음)');
 });
 
-T::case('080b 탭 — 열 수 없는 탭 주소는 섹션 레이아웃으로(초안을 받은 뒤, 쓰기 없음)', function (): void {
+T::case('탭 — 열 수 없는 탭 주소는 섹션 레이아웃으로(초안을 받은 뒤, 쓰기 없음)', function (): void {
     $fix = g7b_ts_find(g7b_ts_layout(), 'id', 'gbuilder_tab_fix')[0] ?? [];
     $if = (string) ($fix['if'] ?? '');
     foreach ([AdminLayoutGenerator::EDITING, 'pageDraft?.data !== undefined', "query.tab !== 'layout'", AdminLayoutGenerator::TAB.' === -1'] as $part) {
@@ -115,7 +115,7 @@ T::case('080b 탭 — 열 수 없는 탭 주소는 섹션 레이아웃으로(초
     T::same(0, substr_count((string) json_encode($fix), 'apiCall'), '쓰기 없음');
 });
 
-T::case('080b 탭 — 템플릿 바꾸기·확인 창 뒤 상태: 연 섹션 id 지움 / 그대로(다른 섹션이면 레이아웃으로)', function (): void {
+T::case('탭 — 템플릿 바꾸기·확인 창 뒤 상태: 연 섹션 id 지움 / 그대로(다른 섹션이면 레이아웃으로)', function (): void {
     $layout = g7b_ts_layout();
     $reset = g7b_ts_find($layout, 'gbMissing', false);
     $found = false;
@@ -133,7 +133,7 @@ T::case('080b 탭 — 템플릿 바꾸기·확인 창 뒤 상태: 연 섹션 id 
     }
 });
 
-T::case('080b 배경색 「색 없음」 — 흰 막대 대신 점선 빈 칸(색 고르기는 그대로 열림)', function (): void {
+T::case('배경색 「색 없음」 — 흰 막대 대신 점선 빈 칸(색 고르기는 그대로 열림)', function (): void {
     $input = g7b_uc_one('gbuilder-admin-f-section-background');
     $cls = (string) ($input['props']['className'] ?? '');
     T::true(str_contains($cls, 'gbuilder:data-[empty=true]:opacity-0'), '색이 없으면 입력 상자를 투명하게');
@@ -144,7 +144,7 @@ T::case('080b 배경색 「색 없음」 — 흰 막대 대신 점선 빈 칸(�
     T::same('true', $swatch['props']['aria-hidden'] ?? null, '빈 칸은 읽지 않음(칸 이름·「없음」 글자가 있음)');
 });
 
-T::case('080b 탭 문구 — ko·en', function (): void {
+T::case('탭 문구 — ko·en', function (): void {
     $ko = g7b_ub_json_file('resources/lang/ko.json')['admin'];
     $en = g7b_ub_json_file('resources/lang/en.json')['admin'];
     T::same('섹션 레이아웃', $ko['tab_layout'] ?? null, 'ko 탭');

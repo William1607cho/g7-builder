@@ -41,7 +41,7 @@ function g7b_empty_problems(array $layout): array
     if (($nodes[0]['if'] ?? null) !== G7B_EMPTY_COND) {
         $problems[] = 'notice condition: '.json_encode($nodes[0]['if'] ?? null);
     }
-    // 0.8.0 step 2: "same as published" is the status pill in the edit header, not a source line
+    // 0.8.0: "same as published" is the status pill in the edit header, not a source line
     foreach (['draft', 'published'] as $source) {
         if (count(g7b_empty_nodes($root, '$t:g7-builder.admin.source.'.$source)) !== 1) {
             $problems[] = "source line {$source} missing";
