@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace G7BuilderDev;
 
+use Plugins\G7\Builder\Schema\SchemaMigrator;
+
 /**
  * 0.8.0: edit mode — "direct edit" (save straight into the published layout) / "draft edit" (save the draft,
  * publish later), carried in the address as `&mode=direct|draft`.
@@ -145,7 +147,7 @@ trait AdminEditMode
         return $this->confirmModal('gbuilder_direct_modal', 'direct', 'PUT', self::API.'/published', 'direct_saved', self::C_BTN_PRIMARY,
             // the saved layout fills the edit state at once (like "Save draft") — the open tab stays in range; notes too
             ['sections' => '{{result.data?.config?.sections ?? null}}', 'dirty' => false, 'saveErrors' => null, 'saveNotes' => '{{result.data?.notes ?? []}}'],
-            ['config' => ['_meta' => ['version' => 1], 'sections' => '{{'.self::PARENT_S.'}}']],
+            ['config' => ['_meta' => ['version' => SchemaMigrator::CURRENT], 'sections' => '{{'.self::PARENT_S.'}}']],
             $this->homeWidgetsNotice('gbuilder-admin-direct-hw-notice'), ['bundles'], 'direct_named|name={{'.self::NAME.'}}', [],
             // server checks failing (e.g. full width outside home): the same error list as "Save draft", then close
             [

@@ -7,6 +7,7 @@ namespace G7BuilderDev;
 use Plugins\G7\Builder\Presets\PresetRegistry;
 use Plugins\G7\Builder\Schema\BlockRegistry;
 use Plugins\G7\Builder\Schema\PageSanitizer;
+use Plugins\G7\Builder\Schema\SchemaMigrator;
 use Plugins\G7\Builder\Schema\SectionSettings;
 use Plugins\G7\Builder\Support\BuilderPermission;
 
@@ -231,7 +232,7 @@ final class AdminLayoutGenerator
                         // 0.8.0: a well-formed address key that the server does not know — the list view sends it home
                         '404' => ['handler' => 'setState', 'params' => ['target' => 'local', 'gbMissing' => true]],
                     ],
-                    'fallback' => ['data' => ['source' => 'empty', 'config' => ['_meta' => ['version' => 1], 'sections' => []], 'revision' => 0]],
+                    'fallback' => ['data' => ['source' => 'empty', 'config' => ['_meta' => ['version' => SchemaMigrator::CURRENT], 'sections' => []], 'revision' => 0]],
                 ],
                 [
                     'id' => 'pageHistory',
@@ -943,7 +944,7 @@ final class AdminLayoutGenerator
             'params' => [
                 'method' => 'PUT',
                 'body' => [
-                    'config' => ['_meta' => ['version' => 1], 'sections' => '{{'.self::S.'}}'],
+                    'config' => ['_meta' => ['version' => SchemaMigrator::CURRENT], 'sections' => '{{'.self::S.'}}'],
                     // the revision this editor's layout is based on: the shown draft's base, else the published
                     // revision; unknown (no edit data) → null, the server keeps its old rule
                     'base_revision' => '{{'.self::BASE_SHOWN.'}}',

@@ -159,14 +159,25 @@ T::case('읽기 경로 — 화면 데이터·초안 미리보기·상태·가져
         T::same(false, str_contains((string) file_get_contents($root.'/'.$file), 'DisplayContext'), $file.' — 0.8.0 전체 폭 막힘 없음');
     }
     T::same(false, is_file($root.'/src/Schema/DisplayContext.php'), '막힘 클래스 지움');
-    // every sanitize() call of a stored or imported layout passes a context (the bundled preset files are schema 2)
-    $calls = 0;
+    // every one-argument sanitize() call is listed here with its reason; any other one is a read path without context
+    $allowed = [
+        'src/Import/HomeWidgetsImporter.php' => 1, // converter output, already the current schema
+        'src/Import/ImportDefaults.php' => 1,      // same
+        'src/Schema/HtmlCleaner.php' => 1,         // another sanitizer (HTML), not a layout
+    ];
+    $found = [];
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root.'/src')) as $f) {
         if ($f->isFile() && str_ends_with($f->getFilename(), '.php')) {
-            $calls += preg_match_all('/->sanitize\(\$(row|saved|copied)\[\'config\'\]\)/', (string) file_get_contents($f->getPathname()));
+            $text = (string) file_get_contents($f->getPathname());
+            // one argument: no comma outside nested (balanced) parentheses
+            $n = preg_match_all('/->sanitize\((?:[^(),]|(\((?:[^()]|(?1))*\)))*\)/', $text);
+            if ($n > 0) {
+                $found[substr($f->getPathname(), strlen($root) + 1)] = $n;
+            }
         }
     }
-    T::same(0, $calls, '저장 줄을 맥락 없이 정제하는 곳 0');
+    ksort($found);
+    T::same($allowed, $found, '맥락 없이(인자 하나로) 정제하는 곳 = 허용 목록뿐');
 });
 
 T::case('프리셋 — 기본 4종은 판 2(와이드), 판 1 슬롯은 출처 맥락으로 변환', function (): void {
@@ -191,6 +202,42 @@ T::case('프리셋 — 기본 4종은 판 2(와이드), 판 1 슬롯은 출처 �
     T::same(['content'], g7b_ws_widths($store->find('home', PageStore::STATUS_DRAFT)['config']), '템플릿에서 온 판 1 슬롯 → 그대로');
     $applier->apply('embed-a', 'landing', 1);
     T::same('full', $store->find('embed-a', PageStore::STATUS_DRAFT)['config']['sections'][0]['settings']['width'] ?? null, '템플릿에 랜딩형 적용 — 전체 폭 그대로');
+});
+
+T::case('편집 화면 — 저장 본문은 지금 판(2): 홈에서 새로 고른 본문 폭은 본문 폭으로 저장', function (): void {
+    $layout = (string) file_get_contents(dirname(__DIR__, 2).'/resources/layouts/admin/builder_page.json');
+    T::same(0, preg_match_all('/"_meta":\s*\{\s*"version":\s*1\s*\}/', $layout), '판 1 을 보내는 곳 0');
+    T::true(preg_match_all('/"_meta":\s*\{\s*"version":\s*2\s*\}/', $layout) >= 3, '바로 저장·초안 저장·빈 구성 기본값 = 판 2');
+    G7bDb::reset();
+    $store = new PageStore;
+    $editor = new PageEditor($store, g7b_ws_sanitizer(), new G7bBackupInvalidator);
+    T::true($editor->saveDraft('home', g7b_ws_doc(['content', 'outer', 'full'], 2), 1)['ok'], '홈 판 2 저장');
+    T::same(['content', 'outer', 'full'], g7b_ws_widths($store->find('home', PageStore::STATUS_DRAFT)['config']), '홈 판 2 본문 폭은 그대로');
+    T::true($editor->saveDirect('home', g7b_ws_doc(['content'], 2), 1)['ok'], '홈 판 2 바로 저장');
+    T::same(['content'], g7b_ws_widths($store->find('home', PageStore::STATUS_PUBLISHED)['config']), '바로 저장도 본문 폭 그대로');
+});
+
+T::case('덮어쓴 슬롯 미리보기·초안 상태 — 판 1 슬롯은 출처 맥락, 판 1 게시본과 같은 판 2 초안은 같음', function (): void {
+    G7bDb::reset();
+    $reg = BlockRegistry::defaults();
+    (new PresetSlots)->save(1, g7b_ws_doc(['content']), '', 'home', 1, 1);
+    (new PresetSlots)->save(2, g7b_ws_doc(['content']), '소개', 'embed-b', 1, 1);
+    $svc = new \Plugins\G7\Builder\View\PresetPageService(new PresetRegistry(dirname(__DIR__, 2)), g7b_ws_sanitizer(), new \Plugins\G7\Builder\View\PageViewBuilder($reg), new PresetSlots);
+    $home = $svc->view('1', true);
+    $emb = $svc->view('2', true);
+    T::true($home !== null && $emb !== null, '미리보기 둘');
+    T::same(\Plugins\G7\Builder\Schema\SectionSettings::WIDTH_DESKTOP['outer'].' '.\Plugins\G7\Builder\Schema\SectionSettings::PADDING['sm'], $home['sections'][0]['row_desktop_class'] ?? null, '홈에서 온 판 1 슬롯 미리보기 = 와이드');
+    T::same(\Plugins\G7\Builder\Schema\SectionSettings::WIDTH_DESKTOP['content'].' '.\Plugins\G7\Builder\Schema\SectionSettings::PADDING['sm'], $emb['sections'][0]['row_desktop_class'] ?? null, '템플릿에서 온 판 1 슬롯 미리보기 = 본문 폭');
+
+    G7bDb::reset();
+    $store = new PageStore;
+    $editor = new PageEditor($store, g7b_ws_sanitizer(), new G7bBackupInvalidator);
+    $store->publish('home', g7b_ws_doc(['content']), 1, 1);
+    $rev = $store->find('home', PageStore::STATUS_PUBLISHED)['revision'];
+    // the editor saves what it was shown (schema 2, outer) based on the published revision
+    T::true($editor->saveDraft('home', g7b_ws_sanitizer()->sanitize(g7b_ws_doc(['content']), 'home')->config, 1, $rev)['ok'], '보인 그대로 초안 저장');
+    T::same(false, $editor->editing('home', 'draft')['draft_pending'], '판 1 게시본 = 판 2 초안(내용 같음) → 같음');
+    T::same(['source' => 'draft', 'same_as_published' => true], $editor->listStatus('home'), '목록 상태도 같음');
 });
 
 T::case('홈 위젯 가져오기 — 홈 기본 폭은 와이드(옛 홈 본문 폭 1216 그대로)', function (): void {

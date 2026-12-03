@@ -560,7 +560,7 @@
      "source": "empty",
      "config": {
       "_meta": {
-       "version": 1
+       "version": 2
       },
       "sections": []
      },
@@ -2878,7 +2878,7 @@
             "body": {
              "config": {
               "_meta": {
-               "version": 1
+               "version": 2
               },
               "sections": "{{($parent._local?.sections ?? pageDraft?.data?.config?.sections ?? [])}}"
              }
@@ -13552,7 +13552,7 @@
            "body": {
             "config": {
              "_meta": {
-              "version": 1
+              "version": 2
              },
              "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? [])}}"
             },
