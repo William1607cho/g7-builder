@@ -3,11 +3,11 @@
 namespace Plugins\G7\Builder\Schema;
 
 /**
- * 페이지 구성(스키마 판 1) 검증·정제 — 순수 함수(HTTP·DB 없음).
+ * 페이지 구성(스키마 판 2) 검증·정제 — 순수 함수(HTTP·DB 없음). 판 1 구성은 먼저 판 변환기를 지난다.
  *
  * 형태:
- *   { "_meta": {"version": 1},
- *     "sections": [ { "id", "settings": {background, padding, width, hide_mobile},
+ *   { "_meta": {"version": 2},
+ *     "sections": [ { "id", "settings": {background, padding, width, hide_mobile, [inner_width], [border_*]},
  *                     "columns": [ { "id", "width", "blocks": [ { "id", "type", "props": {…} } ] } ] } ] }
  *
  * 규칙
@@ -49,8 +49,9 @@ final class PageSanitizer
 
     /**
      * @param  mixed  $doc  JSON 을 연관 배열로 디코드한 값
+     * @param  string|null  $pageKey  구성이 속한 페이지(옛 판 변환의 맥락, {@see WidthScheme}) — 저장된 줄·가져올 파일은 반드시 준다
      */
-    public function sanitize(mixed $doc): SanitizeResult
+    public function sanitize(mixed $doc, ?string $pageKey = null): SanitizeResult
     {
         $this->usedIds = [];
         $this->notes = [];
@@ -59,7 +60,7 @@ final class PageSanitizer
             return SanitizeResult::fail(['최상위가 객체가 아닙니다.']);
         }
 
-        $migrated = $this->migrator->migrate($doc);
+        $migrated = $this->migrator->migrate($doc, $pageKey);
 
         if (! $migrated['ok']) {
             return SanitizeResult::fail([(string) $migrated['error']]);

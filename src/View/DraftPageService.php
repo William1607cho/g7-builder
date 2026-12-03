@@ -32,7 +32,7 @@ final class DraftPageService
             return $this->published->view($pageKey) + ['is_draft' => false];
         }
 
-        $result = $this->sanitizer->sanitize($row['config']);
+        $result = $this->sanitizer->sanitize($row['config'], $pageKey);
 
         if (! $result->ok || $result->config === null) {
             return $this->published->view($pageKey) + ['is_draft' => false];

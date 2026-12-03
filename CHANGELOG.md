@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased] — 0.9.0
+
+Section widths are redone in three steps — full width (the window), wide (new) and content width. No migration: layouts are converted when they are read (schema 2), and saving stores the new schema.
+
+### Width scheme (screen changes on update alone)
+- Three widths: "Full width" (stored value `full`, now the whole window width), "Wide" (new stored value `outer`, up to 1216px) and "Content width" (stored value `content`, up to 896px). The stored name `wide` is not used, because 1b layouts may still hold an old `wide` that is drawn as the content width.
+- Layouts of schema 1 are converted when read, never rewritten in the database: in home, the content width (drawn 1216px wide there until now) becomes wide, so home looks the same; templates other than home keep the content width (their sections grow from the page body width to 896px); full keeps its stored value and now spans the window. Saving again stores schema 2. This applies to the published layout, drafts, history entries, overwritten preset slots (read as a layout of the template they came from) and imported files (read as a layout of the page they go into).
+- Templates other than home may use full width again: the 0.8.0 block (dimmed choice, refused save, conversion to the content width when copying, restoring or applying a preset, and drawing a stored full width as the content width) is removed.
+- New section setting "Inner content width" for full-width sections: wide (default), content width or "Full (edge to edge)". Background and border span the window; the blocks stay within the chosen width. The field is optional — layouts without it read it as wide and are stored as before.
+- Bundled presets use the new scheme (schema 2): their content widths are now wide, and the landing preset's first section is full width with a wide inner content width.
+- Importing home-widgets sections uses the wide width (the home-widgets area).
+
 ## [0.8.0] - 2026-12-01
 
 Upgrade from 0.7.x: run `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` twice with the same zip (`plugin.php`, a listener and the admin routes changed).

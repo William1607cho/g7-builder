@@ -169,6 +169,7 @@
                 "border_radius": "Corner radius",
                 "padding": "Vertical padding",
                 "width": "Width",
+                "inner_width": "Inner content width",
                 "hide_mobile": "Hide on mobile"
             },
             "text": {
@@ -304,7 +305,13 @@
                 },
                 "width": {
                     "content": "Content width",
+                    "outer": "Wide",
                     "full": "Full width"
+                },
+                "inner_width": {
+                    "outer": "Wide",
+                    "content": "Content width",
+                    "full": "Full (edge to edge)"
                 }
             },
             "text": {

@@ -5,7 +5,7 @@
     "thumbnail": "/api/plugins/assets/g7-builder/resources/presets/img/thumb-community.svg",
     "page": {
         "_meta": {
-            "version": 1
+            "version": 2
         },
         "sections": [
             {
@@ -13,7 +13,7 @@
                 "settings": {
                     "background": "",
                     "padding": "sm",
-                    "width": "content",
+                    "width": "outer",
                     "hide_mobile": false
                 },
                 "columns": [
@@ -61,7 +61,7 @@
                 "settings": {
                     "background": "",
                     "padding": "md",
-                    "width": "content",
+                    "width": "outer",
                     "hide_mobile": false
                 },
                 "columns": [
@@ -111,7 +111,7 @@
                 "settings": {
                     "background": "",
                     "padding": "md",
-                    "width": "content",
+                    "width": "outer",
                     "hide_mobile": false
                 },
                 "columns": [
@@ -141,7 +141,7 @@
                 "settings": {
                     "background": "",
                     "padding": "md",
-                    "width": "content",
+                    "width": "outer",
                     "hide_mobile": false
                 },
                 "columns": [

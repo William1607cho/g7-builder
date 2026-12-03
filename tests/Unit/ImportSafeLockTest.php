@@ -45,7 +45,8 @@ T::case('4-2 같은 구성 → 건너뜀·이력 그대로, 비교는 페이지 
 });
 
 T::case('4-2 schema_version 만 다름·없음 → 적용, 가져오기 전 백업 1줄 추가', function (): void {
-    foreach (['0(옛 판)' => 0, '2(다른 판)' => 2, 'null' => null, '칸 없음' => '__unset__', '실수 1.0' => 1.0, '문자열 "x"' => 'x', '빈 문자열' => ''] as $why => $value) {
+    // 0.9.0: the current schema is 2 — 1 is now an older schema
+    foreach (['0(옛 판)' => 0, '1(옛 판)' => 1, '3(다른 판)' => 3, 'null' => null, '칸 없음' => '__unset__', '실수 2.0' => 2.0, '문자열 "x"' => 'x', '빈 문자열' => ''] as $why => $value) {
         [$imp, $store] = g7b_import_once();
         $i = g7b_draft_index();
         if ($value === '__unset__') {
@@ -57,16 +58,16 @@ T::case('4-2 schema_version 만 다름·없음 → 적용, 가져오기 전 백�
         $out = $imp->run(g7b_hw_fake(), 'stored', null, true, null);
         T::same([true, true, '초안에 씀'], [$out['ok'], $out['report']['written'], $out['report']['apply']], "schema_version {$why} → 적용");
         T::same($backups + 1, g7b_import_backups(), "schema_version {$why} → 백업 1줄 추가");
-        T::same(1, $store->find('home', PageStore::STATUS_DRAFT)['schema_version'], "schema_version {$why} → 초안은 지금 판(1)");
+        T::same(2, $store->find('home', PageStore::STATUS_DRAFT)['schema_version'], "schema_version {$why} → 초안은 지금 판(2)");
     }
 });
 
-T::case('4-2 schema_version 이 숫자 문자열 "1"(DB 드라이버 표기) → 같은 판으로 보고 건너뜀', function (): void {
+T::case('4-2 schema_version 이 숫자 문자열 "2"(DB 드라이버 표기) → 같은 판으로 보고 건너뜀', function (): void {
     [$imp] = g7b_import_once();
-    G7bDb::$tables['builder_pages'][g7b_draft_index()]['schema_version'] = '1';
+    G7bDb::$tables['builder_pages'][g7b_draft_index()]['schema_version'] = '2';
     $tables = G7bDb::$tables;
     $out = $imp->run(g7b_hw_fake(), 'stored', null, true, null);
-    T::same('변화 없음', $out['report']['apply'], '"1" → 변화 없음');
+    T::same('변화 없음', $out['report']['apply'], '"2" → 변화 없음');
     T::same($tables, G7bDb::$tables, 'DB 변화 0');
 });
 

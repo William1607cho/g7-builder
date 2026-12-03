@@ -48,7 +48,7 @@ final class PublishedPageService
             return PageViewBuilder::empty();
         }
 
-        $result = $this->sanitizer->sanitize($row['config']);
+        $result = $this->sanitizer->sanitize($row['config'], $pageKey);
         $view = $result->ok && $result->config !== null
             ? $this->builder->build($result->config, $row['revision'], PageKeys::isEmbed($pageKey))
             : PageViewBuilder::empty();

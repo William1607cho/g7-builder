@@ -60,7 +60,7 @@ class PageImportCommand extends Command
             $this->line('경고: --label 은 새 빌더 템플릿을 만들 때만 씁니다(지금 표시 이름은 바꾸지 않음).');
         }
 
-        $result = $this->readConfig($file, $sanitizer);
+        $result = $this->readConfig($file, $sanitizer, $page);
 
         if (is_int($result)) {
             return $result;
@@ -72,7 +72,7 @@ class PageImportCommand extends Command
     /**
      * 파일 확인 → JSON 읽기 → 정제. 실패면 종료 코드(안내는 이미 냈다).
      */
-    private function readConfig(string $file, PageSanitizer $sanitizer): SanitizeResult|int
+    private function readConfig(string $file, PageSanitizer $sanitizer, string $page): SanitizeResult|int
     {
         if (! str_starts_with($file, '/') || ! is_file($file) || ! is_readable($file)) {
             $this->error('읽을 수 있는 절대경로 파일이 아닙니다.');
@@ -98,7 +98,8 @@ class PageImportCommand extends Command
             return self::FAILURE;
         }
 
-        $result = $sanitizer->sanitize($doc);
+        // an old (schema 1) file is read as a layout of the page it goes into
+        $result = $sanitizer->sanitize($doc, $page);
 
         foreach ($result->notes as $note) {
             $this->line('경고: '.$note);

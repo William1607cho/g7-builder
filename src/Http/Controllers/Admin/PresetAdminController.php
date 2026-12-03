@@ -56,7 +56,7 @@ class PresetAdminController extends AdminBaseController
 
         $saved = $mode === 'draft' ? $store->find($page, PageStore::STATUS_DRAFT) : null;
         $saved ??= $store->find($page, PageStore::STATUS_PUBLISHED);
-        $result = $saved === null ? null : $sanitizer->sanitize($saved['config']);
+        $result = $saved === null ? null : $sanitizer->sanitize($saved['config'], $page);
 
         if ($result === null || ! $result->ok || $result->config === null || ($result->config['sections'] ?? []) === []) {
             return ResponseHelper::error('messages.slot_empty', 422, domain: self::DOMAIN);

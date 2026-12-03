@@ -27,7 +27,7 @@ T::case('정제 — 정상 구성은 그대로(기본값 채움)', function (): 
     ]));
 
     T::true($r->ok, '성공');
-    T::same(['version' => 1], $r->config['_meta'], '판 1');
+    T::same(['version' => 2], $r->config['_meta'], '판 1 → 지금 판 2');
     $s = $r->config['sections'][0];
     T::same('hero', $s['id'], '섹션 id 유지');
     T::same(['background' => '', 'padding' => 'lg', 'width' => 'content', 'hide_mobile' => false], $s['settings'], '설정 기본값 채움');
@@ -49,7 +49,7 @@ T::case('정제 — 모르는 키는 버린다', function (): void {
     ]);
 
     T::true($r->ok, '성공');
-    T::same(['version' => 1], $r->config['_meta'], '_meta 는 판만');
+    T::same(['version' => 2], $r->config['_meta'], '_meta 는 판만');
     T::same(['_meta', 'sections'], array_keys($r->config), '최상위 키 둘');
     T::same(['id', 'settings', 'columns'], array_keys($r->config['sections'][0]), '섹션 키 셋');
     T::same(['background', 'padding', 'width', 'hide_mobile'], array_keys($r->config['sections'][0]['settings']), '설정 키 넷');
@@ -154,13 +154,14 @@ T::case('구조 오류 — 거부', function (): void {
     T::true(g7b_sanitizer()->sanitize(g7b_doc([]))->ok, '빈 섹션 목록은 통과');
 });
 
-T::case('판 변환 — 판 1 통과, 그 밖 거부, 변환 단계 자리', function (): void {
+T::case('판 변환 — 판 1·2 통과, 그 밖 거부, 변환 단계 자리', function (): void {
     $m = new SchemaMigrator;
-    T::same(true, $m->migrate(['_meta' => ['version' => 1]])['ok'], '판 1 통과');
+    T::same(true, $m->migrate(['_meta' => ['version' => 1]])['ok'], '판 1 통과(2 로 변환)');
     T::same(true, $m->migrate(['_meta' => ['version' => '1']])['ok'], '판 "1" 통과');
+    T::same(true, $m->migrate(['_meta' => ['version' => 2]])['ok'], '판 2 통과');
     T::same(false, $m->migrate([])['ok'], '판 없음 거부');
     T::same(false, $m->migrate(['_meta' => ['version' => 0]])['ok'], '판 0 거부');
-    T::same(false, $m->migrate(['_meta' => ['version' => 2]])['ok'], '새 판 거부');
+    T::same(false, $m->migrate(['_meta' => ['version' => 3]])['ok'], '새 판 거부');
     T::same(false, $m->migrate(['_meta' => ['version' => 1.5]])['ok'], '실수 판 거부');
 
     // 변환 단계 자리: 판 1 → 2 단계를 주입하면 차례로 적용된다(지금 판을 2로 가정).

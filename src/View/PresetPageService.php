@@ -51,7 +51,7 @@ final class PresetPageService
         if ($slot !== null && $privileged && $this->slots !== null) {
             $row = $this->slots->find($slot);
 
-            $view = $row === null ? null : $this->draw($row['page'], (string) $slot);
+            $view = $row === null ? null : $this->draw($row['page'], (string) $slot, $row['from']);
 
             // a stored slot that no longer sanitises (e.g. a block type removed later) falls back to the default
             if ($view !== null) {
@@ -70,9 +70,10 @@ final class PresetPageService
     /**
      * @return array<string, mixed>|null
      */
-    private function draw(mixed $page, string $id): ?array
+    private function draw(mixed $page, string $id, ?string $from = null): ?array
     {
-        $result = $this->sanitizer->sanitize($page);
+        // an overwritten slot of an older schema: read as a layout of the template it came from (0.9.0 widths)
+        $result = $this->sanitizer->sanitize($page, $from);
 
         if (! $result->ok || $result->config === null) {
             return null;

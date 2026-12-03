@@ -169,6 +169,7 @@
                 "border_radius": "모서리 둥글기",
                 "padding": "상하 여백",
                 "width": "폭",
+                "inner_width": "안쪽 내용 폭",
                 "hide_mobile": "모바일에서 숨김"
             },
             "text": {
@@ -304,7 +305,13 @@
                 },
                 "width": {
                     "content": "본문 폭",
+                    "outer": "와이드",
                     "full": "전체 폭"
+                },
+                "inner_width": {
+                    "outer": "와이드",
+                    "content": "본문 폭",
+                    "full": "전체(끝까지)"
                 }
             },
             "text": {

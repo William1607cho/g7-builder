@@ -3,14 +3,32 @@
 /*
  * 2a 명령서 5-6 — 홈 골든: 0.6.3 코드로 뽑은 `tests/golden/home.json` 과 지금 코드의 결과가 같은 바이트인지.
  * 다르면 어느 칸이 다른지(최상위 키) 함께 적는다. 고정 자료는 고치지 않는다(정본 3장 M).
+ *
+ * 0.9.0 폭 체계: 허용 변화는 「스키마 판 1 → 2」와 「홈의 본문 폭 → 와이드(outer)」 둘뿐이다. 지금 결과에서 이 둘만
+ * 옛 표기로 되돌린 뒤 고정 자료와 바이트 비교한다(그 밖의 차이는 그대로 실패).
  */
 
 require_once dirname(__DIR__).'/golden/HomeGolden.php';
 
-T::case('2a 5-6 홈 골든 — 공개·관리자 서비스 결과와 캐시 키가 0.6.3 과 같은 바이트', function (): void {
+/** 0.9.0 허용 변화만 옛 표기로 — 판 번호(구성 _meta·schema_version 칸, 저장 문자열 안 포함)와 홈 폭 값 */
+function g7b_golden_090_back(string $json): string
+{
+    return strtr($json, [
+        '"version": 2' => '"version": 1',
+        '\\"version\\":2' => '\\"version\\":1',
+        '"schema_version": 2' => '"schema_version": 1',
+        '"width": "outer"' => '"width": "content"',
+        '\\"width\\":\\"outer\\"' => '\\"width\\":\\"content\\"',
+    ]);
+}
+
+T::case('2a 5-6 홈 골든 — 공개·관리자 서비스 결과와 캐시 키가 0.6.3 과 같은 바이트(0.9.0 허용 변화 빼고)', function (): void {
     $want = (string) file_get_contents(dirname(__DIR__).'/golden/home.json');
-    $got = g7b_home_golden_json();
+    $now = g7b_home_golden_json();
+    $got = g7b_golden_090_back($now);
     T::same(hash('sha256', $want), hash('sha256', $got), '홈 골든 sha256');
+    T::true($now !== $got, '허용 변화가 실제로 있음(판 2·와이드)');
+    T::true(str_contains($now, '"width": "outer"') && ! str_contains($now, '"width": "content"'), '홈 구성의 본문 폭은 모두 와이드로');
 
     if ($want !== $got) {
         $w = json_decode($want, true) ?? [];

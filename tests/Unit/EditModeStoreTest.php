@@ -104,15 +104,16 @@ T::case('바로 편집 저장 — 발행본 즉시, 저장 직전 발행본은 �
     T::same(true, $editor->editing('embed-a', 'draft')['stale'], '초안 발행 때 「그 사이 바로 고친 내용」 경고 대상');
 });
 
-T::case('바로 편집 저장 — 정제 실패·홈 아닌 전체 폭은 쓰지 않음', function (): void {
+T::case('바로 편집 저장 — 정제 실패는 쓰지 않음, 홈 아닌 전체 폭은 씀(0.9.0)', function (): void {
     [$store, $editor] = g7b_mode_kit();
     $store->publish('embed-a', g7b_mode_cfg('판1'), 1, 1);
     $before = G7bDb::$tables;
     T::same(false, $editor->saveDirect('embed-a', 'not-a-config', 1)['ok'], '형식 오류');
+    T::same($before, G7bDb::$tables, 'DB 변화 0');
     $full = g7b_mode_cfg('전체');
     $full['sections'][0]['settings']['width'] = 'full';
-    T::same(false, $editor->saveDirect('embed-a', $full, 1)['ok'], '전체 폭 거부(표시 맥락)');
-    T::same($before, G7bDb::$tables, 'DB 변화 0');
+    T::same(true, $editor->saveDirect('embed-a', $full, 1)['ok'], '전체 폭 저장');
+    T::same('full', $store->find('embed-a', 'published')['config']['sections'][0]['settings']['width'] ?? null, '발행본 전체 폭');
 });
 
 T::case('초안 발행 — 초안 revision 이 새 판으로, 경고 대상 아님', function (): void {

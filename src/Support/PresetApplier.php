@@ -6,7 +6,6 @@ use Plugins\G7\Builder\Data\Audience;
 use Plugins\G7\Builder\Data\BoardSource;
 use Plugins\G7\Builder\Presets\PresetRegistry;
 use Plugins\G7\Builder\Presets\PresetSlots;
-use Plugins\G7\Builder\Schema\DisplayContext;
 use Plugins\G7\Builder\Schema\PageSanitizer;
 use Plugins\G7\Builder\Schema\SchemaMigrator;
 use Plugins\G7\Builder\Store\PageRepository;
@@ -45,7 +44,9 @@ final class PresetApplier
             return ['ok' => false, 'error' => 'invalid_preset', 'backup_id' => null, 'preset' => null];
         }
 
-        $result = $this->sanitizer->sanitize($page);
+        // 0.9.0: an overwritten slot of an older schema is read as a layout of the template it came from (home content
+        // → outer); the bundled files are already of the current schema
+        $result = $this->sanitizer->sanitize($page, $row !== null ? $row['from'] : null);
 
         if (! $result->ok || $result->config === null) {
             return ['ok' => false, 'error' => 'invalid_preset', 'backup_id' => null, 'preset' => null];
@@ -56,8 +57,7 @@ final class PresetApplier
             $slugs[$board['slug']] ??= (int) $board['id'];
         }
 
-        // 0.8.0 표시 맥락: 템플릿에 적용하면 프리셋의 폭 「전체」는 본문 폭으로(상업 랜딩형 1섹션)
-        $config = self::resolveSlugs(DisplayContext::contentWidthOnly($pageKey, $result->config), $slugs);
+        $config = self::resolveSlugs($result->config, $slugs);
         $backupId = $this->store->applyPreset($pageKey, $config, SchemaMigrator::CURRENT, $userId, $id);
         $this->invalidator->draftChanged($pageKey);
 

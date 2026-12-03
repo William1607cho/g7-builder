@@ -72,7 +72,7 @@ final class DraftStatus
     private function sanitized(string $pageKey, string $status): ?array
     {
         $row = $this->store->find($pageKey, $status);
-        $result = $row === null ? null : $this->sanitizer->sanitize($row['config']);
+        $result = $row === null ? null : $this->sanitizer->sanitize($row['config'], $pageKey);
 
         return ($result !== null && $result->ok) ? $result->config : null;
     }

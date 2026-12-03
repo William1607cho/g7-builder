@@ -13,7 +13,7 @@ function g7b_settings(mixed $in): array
 }
 
 T::case('섹션 설정 — 칸 넷과 기본값', function (): void {
-    T::same(['background', 'border_color', 'border_width', 'border_style', 'border_radius', 'padding', 'width', 'hide_mobile'], array_keys(SectionSettings::fields()), '칸 이름·순서(블록 테두리 묶음은 배경색 아래)');
+    T::same(['background', 'border_color', 'border_width', 'border_style', 'border_radius', 'padding', 'width', 'inner_width', 'hide_mobile'], array_keys(SectionSettings::fields()), '칸 이름·순서(블록 테두리 묶음은 배경색 아래, 안쪽 내용 폭은 폭 바로 아래)');
     T::same(['background' => '', 'padding' => 'md', 'width' => 'content', 'hide_mobile' => false], g7b_settings([]), '빈 입력은 기본값');
     T::same(['background' => '', 'padding' => 'md', 'width' => 'content', 'hide_mobile' => false], g7b_settings('x'), '객체가 아니면 기본값');
 });
@@ -41,7 +41,7 @@ T::case('섹션 설정 — 여백 none·sm·md·lg, 폭 content·full, 모바일
     T::same(false, g7b_settings(['hide_mobile' => 1])['hide_mobile'], '정수 1 은 bool 아님 → false');
 });
 
-T::case('1b-1 데이터 호환 — 판 1 유지, 옛 폭 값은 content, 없는 키는 기본값', function (): void {
+T::case('1b-1 데이터 호환 — 맥락 없는 판 1 은 판 2 로(폭 그대로), 옛 폭 값은 content, 없는 키는 기본값', function (): void {
     // 1b-1 시험 구성(단계 E 게시본)과 같은 모양
     $old = [
         '_meta' => ['version' => 1],
@@ -62,7 +62,7 @@ T::case('1b-1 데이터 호환 — 판 1 유지, 옛 폭 값은 content, 없는 
     $r = (new PageSanitizer(BlockRegistry::defaults()))->sanitize($old);
 
     T::true($r->ok, '정제 성공(거부 아님)');
-    T::same(['version' => 1], $r->config['_meta'], '판 번호 1 유지');
+    T::same(['version' => 2], $r->config['_meta'], '판 번호 2(맥락 없음 — 폭 값은 바꾸지 않음)');
     T::same([], $r->notes, '경고 없음(옛 폭 값도 허용 목록 밖 값으로 조용히 기본값)');
     $s = $r->config['sections'];
     T::same(['background' => '', 'padding' => 'md', 'width' => 'content', 'hide_mobile' => false], $s[0]['settings'], 'normal → content, 없는 키 기본값');

@@ -57,7 +57,8 @@ function g7b_hw_fake(): array
 
 function g7b_hw_settings(): array
 {
-    return ['background' => '', 'padding' => 'sm', 'width' => 'content', 'hide_mobile' => false];
+    // 0.9.0: the home-widgets area width is the wide width (outer)
+    return ['background' => '', 'padding' => 'sm', 'width' => 'outer', 'hide_mobile' => false];
 }
 
 /** @return array{0: HomeWidgetsImporter, 1: PageStore, 2: G7bImportInvalidator} */
@@ -75,7 +76,7 @@ T::case('4-2 황금 결과 — 흡수 6종·모든 칸·행·열 구조', functi
     T::same(true, $out['ok'], '성공');
     $html = HtmlCleaner::available() ? '<p>안녕</p>' : '';
     $col = static fn (string $id, array $blocks): array => ['id' => $id, 'width' => 1, 'blocks' => $blocks];
-    $expected = ['_meta' => ['version' => 1], 'sections' => [
+    $expected = ['_meta' => ['version' => 2], 'sections' => [
         ['id' => 's1', 'settings' => g7b_hw_settings(), 'columns' => [
             $col('s1-c1', [['id' => 's1-c1-b1', 'type' => 'recent', 'props' => ['title' => '새 글', 'icon' => 'clock', 'boards' => ['mode' => 'exclude', 'ids' => [4, 9]], 'limit' => 7]]]),
             $col('s1-c2', [['id' => 's1-c2-b1', 'type' => 'popular', 'props' => ['title' => '', 'icon' => 'house', 'boards' => ['mode' => 'only', 'ids' => [5]], 'limit' => 20, 'period' => 'month']]]),

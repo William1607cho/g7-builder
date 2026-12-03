@@ -38,13 +38,14 @@ T::case('발행본 정제 실패 — 바로 편집 데이터는 invalid(빈 구�
     T::same('empty', $editor->editing('embed-a', 'direct')['source'], '발행본 없음은 empty 그대로');
 });
 
-T::case('발행본 → 초안 복사 — 템플릿의 옛 「전체」 폭은 본문 폭으로(발행본은 그대로), 폭이 맞으면 그대로', function (): void {
+T::case('발행본 → 초안 복사 — 저장 문자열 그대로(0.9.0: 템플릿 「전체」 폭도 그대로)', function (): void {
     [$store, $editor] = g7b_mode_kit();
     $cfg = g7b_mode_cfg('폭');
     $cfg['sections'][0]['settings']['width'] = 'full';
     g7b_td_raw('published', $cfg, 3);
     T::same(true, $editor->copyToDraft('embed-a', 1)['ok'], '복사');
-    T::same('content', $store->find('embed-a', 'draft')['config']['sections'][0]['settings']['width'] ?? null, '초안은 본문 폭');
+    T::same('full', $store->find('embed-a', 'draft')['config']['sections'][0]['settings']['width'] ?? null, '초안도 전체 폭');
+    T::same(true, $store->pair('embed-a')['draft']['config'] === $store->pair('embed-a')['published']['config'], '저장 문자열 그대로');
     T::same('full', $store->find('embed-a', 'published')['config']['sections'][0]['settings']['width'] ?? null, '발행본 그대로');
     T::same(3, $store->find('embed-a', 'draft')['revision'] ?? null, '기댄 판 = 발행 판');
     [$store, $editor] = g7b_mode_kit();

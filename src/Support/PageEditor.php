@@ -2,7 +2,6 @@
 
 namespace Plugins\G7\Builder\Support;
 
-use Plugins\G7\Builder\Schema\DisplayContext;
 use Plugins\G7\Builder\Schema\PageSanitizer;
 use Plugins\G7\Builder\Schema\SchemaMigrator;
 use Plugins\G7\Builder\Store\PageRepository;
@@ -12,6 +11,7 @@ use Plugins\G7\Builder\Store\PageStore;
  * 관리자 편집 서비스 — 초안 조회·저장, 게시, 초안 버리기, 이력 목록·되돌리기.
  *
  * - 모든 쓰기는 정제기({@see PageSanitizer})를 지난 값만 저장한다. 정제에 실패하면 아무것도 쓰지 않는다.
+ * - 정제는 늘 그 페이지 키를 맥락으로 한다(옛 판 구성은 읽을 때 새 판으로 — 0.9.0 폭). 다시 저장하면 새 판으로 기록된다.
  * - 되돌리기는 이력을 **초안**으로만 가져온다(게시하지 않는다).
  * - 권한 판정은 라우트 미들웨어(`permission:admin,g7-builder.pages.manage`)가 하고, 여기서는 다시 판정하지 않는다.
  * - HTTP·프레임워크에 기대지 않는다(저장소·무효화는 계약으로 받는다) — 단위 테스트에서 가짜로 바꾼다.
@@ -44,7 +44,7 @@ final class PageEditor
                 continue;
             }
 
-            $result = $this->sanitizer->sanitize($row['config']);
+            $result = $this->sanitizer->sanitize($row['config'], $pageKey);
 
             if ($result->ok && $result->config !== null) {
                 return [
@@ -101,7 +101,7 @@ final class PageEditor
     private function publishedView(string $pageKey): array
     {
         $row = $this->store->find($pageKey, PageStore::STATUS_PUBLISHED);
-        $config = $row === null ? null : $this->sanitizer->sanitize($row['config'])->config;
+        $config = $row === null ? null : $this->sanitizer->sanitize($row['config'], $pageKey)->config;
 
         if ($row === null || $config === null) {
             // a published row that cannot be sanitized: `invalid` (the editor blocks direct save instead of overwriting
@@ -113,17 +113,16 @@ final class PageEditor
     }
 
     /**
-     * 0.8.0 바로 편집 저장 — 초안 저장과 같은 정제·표시 맥락 검사 뒤 게시본에 바로 쓴다(저장 직전 게시본은 이력).
+     * 0.8.0 바로 편집 저장 — 초안 저장과 같은 정제 뒤 게시본에 바로 쓴다(저장 직전 게시본은 이력).
      *
      * @return array{ok: bool, errors: list<string>, notes: list<string>, config: array<string, mixed>|null, revision: int}
      */
     public function saveDirect(string $pageKey, mixed $doc, ?int $userId): array
     {
-        $result = $this->sanitizer->sanitize($doc);
-        $errors = (! $result->ok || $result->config === null) ? $result->errors : DisplayContext::fullWidthErrors($pageKey, $result->config);
+        $result = $this->sanitizer->sanitize($doc, $pageKey);
 
-        if ($errors !== [] || $result->config === null) {
-            return ['ok' => false, 'errors' => $errors === [] ? ['invalid'] : $errors, 'notes' => [], 'config' => null, 'revision' => 0];
+        if (! $result->ok || $result->config === null) {
+            return ['ok' => false, 'errors' => $result->errors === [] ? ['invalid'] : $result->errors, 'notes' => [], 'config' => null, 'revision' => 0];
         }
 
         $revision = $this->store->publishDirect($pageKey, $result->config, SchemaMigrator::CURRENT, $userId);
@@ -145,20 +144,7 @@ final class PageEditor
             return ['ok' => false, 'error' => 'no_published', 'revision' => 0];
         }
 
-        // display context: an old "Full" width in a template other than home is copied as the content width
-        // (same rule as restore — the published layout itself is untouched)
-        $copied = $this->store->find($pageKey, PageStore::STATUS_DRAFT);
-        $result = $copied === null ? null : $this->sanitizer->sanitize($copied['config']);
-
-        if ($result !== null && $result->ok && $result->config !== null) {
-            $narrowed = DisplayContext::contentWidthOnly($pageKey, $result->config);
-
-            if (! self::sameConfig($narrowed, $result->config)) {
-                // keep the copied revision as the base (not "published now" — a direct save may have landed since)
-                $this->store->saveDraft($pageKey, $narrowed, SchemaMigrator::CURRENT, $userId, $revision);
-            }
-        }
-
+        // 0.9.0: the copy is the stored text as it is (an old schema is converted when read, like the published layout)
         $this->invalidator->draftChanged($pageKey);
 
         return ['ok' => true, 'error' => null, 'revision' => $revision];
@@ -199,17 +185,10 @@ final class PageEditor
      */
     public function saveDraft(string $pageKey, mixed $doc, ?int $userId, ?int $shownRevision = null): array
     {
-        $result = $this->sanitizer->sanitize($doc);
+        $result = $this->sanitizer->sanitize($doc, $pageKey);
 
         if (! $result->ok || $result->config === null) {
             return ['ok' => false, 'errors' => $result->errors, 'notes' => [], 'config' => null];
-        }
-
-        // 0.8.0 표시 맥락: 홈이 아닌 템플릿은 폭 「전체」를 저장하지 않는다
-        $context = DisplayContext::fullWidthErrors($pageKey, $result->config);
-
-        if ($context !== []) {
-            return ['ok' => false, 'errors' => $context, 'notes' => [], 'config' => null];
         }
 
         $this->store->saveDraft($pageKey, $result->config, SchemaMigrator::CURRENT, $userId, $shownRevision);
@@ -243,7 +222,7 @@ final class PageEditor
             }
         }
 
-        $result = $this->sanitizer->sanitize($row['config']);
+        $result = $this->sanitizer->sanitize($row['config'], $pageKey);
 
         if (! $result->ok || $result->config === null) {
             return ['ok' => false, 'error' => 'invalid_draft', 'revision' => 0];
@@ -289,15 +268,14 @@ final class PageEditor
             return ['ok' => false, 'error' => 'history_not_found', 'revision' => 0];
         }
 
-        $result = $this->sanitizer->sanitize($row['config']);
+        $result = $this->sanitizer->sanitize($row['config'], $pageKey);
 
         if (! $result->ok || $result->config === null) {
             return ['ok' => false, 'error' => 'invalid_history', 'revision' => 0];
         }
 
-        // 0.8.0 표시 맥락: 옛 이력의 폭 「전체」는 템플릿이면 본문 폭으로 가져온다(되돌리기는 막지 않음)
         // 0.8.0: the restored draft replaces the draft — based on the published revision now
-        $this->store->replaceDraft($pageKey, DisplayContext::contentWidthOnly($pageKey, $result->config), SchemaMigrator::CURRENT, $userId);
+        $this->store->replaceDraft($pageKey, $result->config, SchemaMigrator::CURRENT, $userId);
         $this->invalidator->draftChanged($pageKey);
 
         return ['ok' => true, 'error' => null, 'revision' => $row['revision']];
