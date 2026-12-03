@@ -12,6 +12,13 @@ Section widths are redone in three steps — full width (the window), wide (new)
 - Bundled presets use the new scheme (schema 2): their content widths are now wide, and the landing preset's first section is full width with a wide inner content width.
 - Importing home-widgets sections uses the wide width (the home-widgets area).
 
+### Visitor pages
+- Sections are sized by the builder's own CSS: width = min(maximum, window width − scrollbar − side gutters of the page frame: 1rem each side, 2rem on desktop), centred on the parent. On a general page the builder sections leave the page body (688px) and are centred on it; paragraphs before and after the template code keep the body width. Home: wide = the inner width of the page frame, as before.
+- Full width spans the window, also in templates other than home. Its column grid keeps the blocks within the inner content width; with a background colour the background runs edge to edge (no rounded corners) and the blocks keep at least 1rem from the edges.
+- The scrollbar width comes from a small script (`--gbuilder-sbw` on the document root, recalculated on resize; no requests). Without the script (or on search-bot pages, which are not drawn) full width is 100vw, so a desktop browser with a visible scrollbar may scroll sideways by the scrollbar width.
+- Feature grid blocks choose their column count from their own width (container query): 4 columns from 768px of block width, 3 from 576px, 2 from 384px, else 1 — a 4-column grid in a content-width section or a narrow column no longer squeezes its text. The mobile column choice is unchanged.
+- Screen data cache keys carry the width scheme (`…:w2:rev:N`), so screen data cached by an older version is not reused after the update.
+
 ## [0.8.0] - 2026-12-01
 
 Upgrade from 0.7.x: run `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` twice with the same zip (`plugin.php`, a listener and the admin routes changed).

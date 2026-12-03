@@ -1,9 +1,65 @@
 /* g7-builder CSS — 접두 gbuilder(namespace gbuilder). 번들 확장(sirsoft-daum_postcode)과 같은 진입 형태다.
-   다크는 중립 표식 data-g7-color-scheme 만 본다(.dark 선택자를 쓰지 않는다). 폭 분기는 엔진 responsive 가 맡는다.
+   다크는 중립 표식 data-g7-color-scheme 만 본다(.dark 선택자를 쓰지 않는다). 폭 분기는 엔진 responsive 가 맡는다
+   (격자 블록의 열 수만 블록 너비 기준 컨테이너 질의).
    빌드: scripts/build-css.mjs(tailwindcss 4.1.18, 후보 클래스는 src·resources/extensions·resources/layouts 에서 모은다). */
 @import "tailwindcss/theme.css" layer(theme) prefix(gbuilder);
 @import "tailwindcss/utilities.css" layer(utilities) prefix(gbuilder) source(none);
 @custom-variant dark (&:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])));
+
+/* 섹션 폭(0.9.0) — 본문 폭(최대 896px)·와이드(최대 1216px)·전체 폭(창 너비).
+   실제 폭 = min(최대 너비, 창 너비 − 스크롤바 − 양옆 여백). 양옆 여백은 템플릿 바깥 틀과 같게 기본 1rem·데스크톱 2rem 씩
+   (데스크톱은 섹션 줄의 데스크톱 클래스가 gbuilder-w-desk 를 단다). 섹션은 부모의 가운데에 놓는다 — 부모가 화면 가운데
+   정렬이면(홈 바깥 틀, 일반 페이지 본문 칸) 섹션도 화면 가운데에 오고, 일반 페이지에서는 본문 칸 밖으로 나온다.
+   --gbuilder-sbw 는 스크롤바 폭(빌더 스크립트가 문서 루트에 둔다). 스크립트가 없거나 봇 화면이면 0 —
+   그때 전체 폭은 100vw 라 스크롤바가 보이는 데스크톱에서 그 폭만큼 넘칠 수 있다.
+   층(layer) 밖 규칙이라 같은 칸의 빌더 유틸리티보다 앞선다. */
+.gbuilder-w {
+  --gbuilder-vw: calc(100vw - var(--gbuilder-sbw, 0px));
+  --gbuilder-gut: 2rem;
+  box-sizing: border-box;
+  max-width: none;
+  width: var(--gbuilder-w);
+  margin-inline: calc((100% - var(--gbuilder-w)) / 2);
+}
+
+.gbuilder-w-desk {
+  --gbuilder-gut: 4rem;
+}
+
+.gbuilder-w-content {
+  --gbuilder-w: min(896px, calc(var(--gbuilder-vw) - var(--gbuilder-gut)));
+}
+
+.gbuilder-w-outer {
+  --gbuilder-w: min(1216px, calc(var(--gbuilder-vw) - var(--gbuilder-gut)));
+}
+
+.gbuilder-w-full {
+  --gbuilder-w: var(--gbuilder-vw);
+}
+
+/* 전체 폭 섹션의 안쪽 내용 폭 — 열 격자(배경을 칠하는 상자)는 창 너비 그대로 두고, 양옆 안쪽 여백으로 블록을 고른 폭 안에
+   둔다(와이드·본문 폭은 위와 같은 식, 전체(끝까지)는 여백 0). 배경이 있으면 최소 1rem(gbuilder-in-pad). */
+.gbuilder-in {
+  --gbuilder-inpad: 0px;
+  padding-inline: max(var(--gbuilder-inpad), calc((100% - var(--gbuilder-iw)) / 2));
+}
+
+.gbuilder-in-pad {
+  --gbuilder-inpad: 1rem;
+}
+
+.gbuilder-in-outer {
+  --gbuilder-iw: min(1216px, calc(100% - var(--gbuilder-gut, 2rem)));
+}
+
+.gbuilder-in-content {
+  --gbuilder-iw: min(896px, calc(100% - var(--gbuilder-gut, 2rem)));
+}
+
+.gbuilder-in-full {
+  --gbuilder-iw: 100%;
+}
 
 /* 뉴스 티커(1c) — home-widgets 티커와 같은 주기(한 줄 4초, 줄 높이 1.5rem)로 한 줄씩 넘긴다. JS 핸들러 없이 CSS 만 쓴다.
    줄 수는 track 노드의 CSS 변수 --gbuilder-rows(서버가 정한 값, 객체 style)로 받는다. steps(줄 수)라 줄마다 멈춰 있다가

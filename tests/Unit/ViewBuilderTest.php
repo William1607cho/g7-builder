@@ -33,7 +33,7 @@ T::case('데이터 조립 — 시험 구성(섹션 2개, 1열·3열)', function 
     $hero = $v['sections'][0];
     T::same(['cols' => '1', 'accent' => ''], $hero['vars'], '1열·배경 없음');
     T::same('gbuilder-sec-hero', $hero['testid'], '시험 표식');
-    T::same('gbuilder:w-full gbuilder:py-8', $hero['row_class'], '기본 여백 md');
+    T::same('gbuilder-w gbuilder-w-content gbuilder:py-8', $hero['row_class'], '기본 여백 md(폭 없음 = 본문 폭, 맥락 없는 판 1)');
     T::same($hero['row_class'], $hero['row_mobile_class'], '숨김 아니면 모바일도 같은 클래스');
     $t = $hero['cols'][0]['blocks'][0];
     T::same('text', $t['type'], '블록 종류');
@@ -45,10 +45,10 @@ T::case('데이터 조립 — 시험 구성(섹션 2개, 1열·3열)', function 
     $three = $v['sections'][1];
     T::same(['cols' => '3', 'accent' => '#cf5730'], $three['vars'], '3열·배경색 변수');
     T::same('gbuilder:hidden', $three['row_mobile_class'], '모바일 숨김');
-    T::same('gbuilder:-mx-4 gbuilder:py-4', $three['row_class'], 'full 폭 — 템플릿 본문 영역 기본 안쪽 여백(1rem)만큼 넓힘');
-    T::same('gbuilder:-mx-8 gbuilder:py-4', $three['row_desktop_class'], 'full 폭 데스크톱 — 템플릿 px-8(2rem)만큼');
-    T::same('gbuilder:w-full gbuilder:py-8', $hero['row_desktop_class'], 'content 폭은 데스크톱도 home-widgets 영역 그대로');
-    T::true(str_contains($three['grid_class'], 'gbuilder:p-4') && str_contains($three['grid_class'], 'gbuilder:rounded-lg'), '배경 있는 섹션만 색 상자 안쪽 여백');
+    T::same('gbuilder-w gbuilder-w-full gbuilder:py-4', $three['row_class'], 'full 폭 — 창 너비(0.9.0)');
+    T::same('gbuilder-w gbuilder-w-desk gbuilder-w-full gbuilder:py-4', $three['row_desktop_class'], 'full 폭 데스크톱');
+    T::same('gbuilder-w gbuilder-w-desk gbuilder-w-content gbuilder:py-8', $hero['row_desktop_class'], 'content 폭 데스크톱');
+    T::true(str_contains($three['grid_class'], 'gbuilder:py-4') && str_contains($three['grid_class'], 'gbuilder-in-pad') && ! str_contains($three['grid_class'], 'rounded'), '배경 있는 전체 폭 섹션 — 창 끝까지 띠, 안쪽 최소 여백');
     T::same(false, str_contains($hero['grid_class'], 'gbuilder:p-4'), '배경 없는 섹션은 안쪽 여백 없음(블록 경계 = home-widgets 칸 경계)');
     T::true(str_contains($hero['grid_mobile_class'], 'gbuilder:grid-cols-1'), '모바일 1열');
     T::same(false, isset($hero['inner_class']), '옛 안쪽 감싸개 클래스 없음(격자 한 단으로 합침)');

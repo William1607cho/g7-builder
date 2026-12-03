@@ -45,6 +45,11 @@ final class PageViewBuilder
 
     private const GRID_PLAIN_MOBILE = 'gbuilder:gap-4';
 
+    /** 0.9.0 전체 폭 + 배경: 창 끝까지 칠하는 띠(둥근 모서리 없음, 위아래 여백만 — 옆은 안쪽 내용 폭 규칙) */
+    private const GRID_BAND = 'gbuilder:gap-6 gbuilder:py-4 gbuilder:bg-[color:var(--gbuilder-accent,transparent)]';
+
+    private const GRID_BAND_MOBILE = 'gbuilder:gap-4 gbuilder:py-4 gbuilder:bg-[color:var(--gbuilder-accent,transparent)]';
+
     public function __construct(private readonly BlockRegistry $blocks) {}
 
     /**
@@ -130,6 +135,17 @@ final class PageViewBuilder
         $id = (string) ($section['id'] ?? '');
         $hasAccent = $accent !== '';
 
+        if ($widthKey === 'full') {
+            // 0.9.0: the background spans the window; the blocks stay within the inner content width (wide by default)
+            $inner = SectionSettings::INNER_CLASS[$settings['inner_width'] ?? ''] ?? SectionSettings::INNER_CLASS[SectionSettings::DEFAULT_INNER_WIDTH];
+            $inner .= $hasAccent ? ' gbuilder-in-pad' : '';
+            $grid = self::GRID_BASE.' '.($hasAccent ? self::GRID_BAND : self::GRID_PLAIN).' '.$inner;
+            $gridMobile = self::GRID_MOBILE_BASE.' '.($hasAccent ? self::GRID_BAND_MOBILE : self::GRID_PLAIN_MOBILE).' '.$inner;
+        } else {
+            $grid = self::GRID_BASE.' '.($hasAccent ? self::GRID_ACCENT : self::GRID_PLAIN);
+            $gridMobile = self::GRID_MOBILE_BASE.' '.($hasAccent ? self::GRID_ACCENT_MOBILE : self::GRID_PLAIN_MOBILE);
+        }
+
         return [
             'id' => $id,
             'testid' => 'gbuilder-sec-'.$id,
@@ -137,8 +153,8 @@ final class PageViewBuilder
             // 모바일 구간 값은 기본 클래스를 통째로 바꾼다(엔진 responsive 규칙) — 숨김이면 숨김 클래스만.
             'row_mobile_class' => ! empty($settings['hide_mobile']) ? 'gbuilder:hidden' : $row,
             'row_desktop_class' => $rowDesktop,
-            'grid_class' => self::GRID_BASE.' '.($hasAccent ? self::GRID_ACCENT : self::GRID_PLAIN),
-            'grid_mobile_class' => self::GRID_MOBILE_BASE.' '.($hasAccent ? self::GRID_ACCENT_MOBILE : self::GRID_PLAIN_MOBILE),
+            'grid_class' => $grid,
+            'grid_mobile_class' => $gridMobile,
             // border variables only when a border colour is set (sections without one keep their exact output)
             'vars' => [
                 'cols' => (string) count($columns),

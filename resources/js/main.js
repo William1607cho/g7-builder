@@ -1,6 +1,6 @@
 /*
  * g7-builder 화면 스크립트 — 아이콘 확장 컴포넌트 `g7-builder.Icon` 과 관리자 핸들러 `g7-builder.copyCode`(코드 복사)·
- * `g7-builder.reveal`(새 블록·새 탭으로 초점·스크롤)을 등록한다.
+ * `g7-builder.reveal`(새 블록·새 탭으로 초점·스크롤)을 등록하고, 섹션 폭 계산용 스크롤바 폭 변수(0.9.0)를 둔다.
  *
  * - 엔진 7.2.0 확장 컴포넌트 자가 등록(`G7Core.getComponentRegistry().registerExtensionComponent`, 코어 번들 hello_module 선례).
  *   등록은 첫 렌더보다 먼저 끝난다(코어가 확장 번들 로드를 초기 라우트 처리 전에 기다린다).
@@ -157,6 +157,48 @@
         dispatcher.registerHandler(ID + '.reveal', reveal, { category: 'plugin', source: ID });
 
         return true;
+    }
+
+    /*
+     * 0.9.0: scrollbar width for the section widths — `--gbuilder-sbw` on the document root (the CSS takes it off
+     * 100vw, which includes a classic scrollbar). Measured as window width minus the root's client width; recalculated
+     * when the window is resized and when the root box changes size (a scrollbar appears or goes as the page grows).
+     * One custom property, written only when the value changes. No network, no other state.
+     */
+    var sbw = -1;
+
+    function measureScrollbar() {
+        var root = document.documentElement;
+
+        if (!root) {
+            return;
+        }
+
+        var w = Math.max(0, window.innerWidth - root.clientWidth);
+
+        if (w !== sbw) {
+            sbw = w;
+            root.style.setProperty('--gbuilder-sbw', w + 'px');
+        }
+    }
+
+    var sbwQueued = false;
+
+    function queueScrollbar() {
+        if (!sbwQueued) {
+            sbwQueued = true;
+            window.requestAnimationFrame(function () {
+                sbwQueued = false;
+                measureScrollbar();
+            });
+        }
+    }
+
+    measureScrollbar();
+    window.addEventListener('resize', queueScrollbar, { passive: true });
+
+    if (typeof window.ResizeObserver === 'function') {
+        new window.ResizeObserver(queueScrollbar).observe(document.documentElement);
     }
 
     var componentDone = false;

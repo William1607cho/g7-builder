@@ -35,7 +35,7 @@ T::case('4-5 격자 — 화면 데이터(빈 항목 뺌, 열 클래스, 링크�
     T::same([true, '/a', true], [$v['items'][0]['has_link'], $v['items'][0]['href'], $v['items'][0]['has_icon']], '링크·아이콘');
     T::same(false, $v['items'][1]['has_link'], '제목이 없으면 링크 안 그림');
     T::same(['', false], [$v['items'][2]['href'], $v['items'][2]['has_link']], '위험 링크는 출력 때도 뺌');
-    T::true(str_contains($v['grid_class'], 'gbuilder:grid-cols-4') && str_contains($v['grid_mobile_class'], 'gbuilder:grid-cols-2'), '열 수 데스크톱 4·모바일 2');
+    T::true(str_contains($v['grid_class'], 'gbuilder:@3xl:grid-cols-4') && str_contains($v['grid_mobile_class'], 'gbuilder:grid-cols-2'), '열 수 데스크톱 4(블록 너비 768px 이상)·모바일 2');
     T::true(str_contains($v['card_class'], 'gbuilder:rounded-xl') && str_contains($v['card_class'], 'gbuilder:border'), '카드 모양');
     T::true(str_contains($v['icon_class'], 'var(--color-primary-600'), '아이콘 강조 톤');
     $flat = $blk->view(['items' => [['title' => 't']], 'style' => 'flat'], Contrast::ON_DARK);

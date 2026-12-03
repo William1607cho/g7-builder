@@ -87,6 +87,9 @@
   }
 }
 @layer utilities {
+  .gbuilder\:\@container {
+    container-type: inline-size;
+  }
   .gbuilder\:pointer-events-none {
     pointer-events: none;
   }
@@ -143,12 +146,6 @@
   }
   .gbuilder\:-mx-3 {
     margin-inline: calc(var(--gbuilder-spacing) * -3);
-  }
-  .gbuilder\:-mx-4 {
-    margin-inline: calc(var(--gbuilder-spacing) * -4);
-  }
-  .gbuilder\:-mx-8 {
-    margin-inline: calc(var(--gbuilder-spacing) * -8);
   }
   .gbuilder\:mx-2 {
     margin-inline: calc(var(--gbuilder-spacing) * 2);
@@ -1279,6 +1276,21 @@
       --tw-ring-color: var(--gbuilder-color-blue-500);
     }
   }
+  .gbuilder\:\@sm\:grid-cols-2 {
+    @container (width >= 24rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .gbuilder\:\@xl\:grid-cols-3 {
+    @container (width >= 36rem) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .gbuilder\:\@3xl\:grid-cols-4 {
+    @container (width >= 48rem) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
   .gbuilder\:dark\:divide-gray-700 {
     &:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
       :where(& > :not(:last-child)) {
@@ -1669,6 +1681,42 @@
       padding-left: calc(var(--gbuilder-spacing) * 5);
     }
   }
+}
+.gbuilder-w {
+  --gbuilder-vw: calc(100vw - var(--gbuilder-sbw, 0px));
+  --gbuilder-gut: 2rem;
+  box-sizing: border-box;
+  max-width: none;
+  width: var(--gbuilder-w);
+  margin-inline: calc((100% - var(--gbuilder-w)) / 2);
+}
+.gbuilder-w-desk {
+  --gbuilder-gut: 4rem;
+}
+.gbuilder-w-content {
+  --gbuilder-w: min(896px, calc(var(--gbuilder-vw) - var(--gbuilder-gut)));
+}
+.gbuilder-w-outer {
+  --gbuilder-w: min(1216px, calc(var(--gbuilder-vw) - var(--gbuilder-gut)));
+}
+.gbuilder-w-full {
+  --gbuilder-w: var(--gbuilder-vw);
+}
+.gbuilder-in {
+  --gbuilder-inpad: 0px;
+  padding-inline: max(var(--gbuilder-inpad), calc((100% - var(--gbuilder-iw)) / 2));
+}
+.gbuilder-in-pad {
+  --gbuilder-inpad: 1rem;
+}
+.gbuilder-in-outer {
+  --gbuilder-iw: min(1216px, calc(100% - var(--gbuilder-gut, 2rem)));
+}
+.gbuilder-in-content {
+  --gbuilder-iw: min(896px, calc(100% - var(--gbuilder-gut, 2rem)));
+}
+.gbuilder-in-full {
+  --gbuilder-iw: 100%;
 }
 @keyframes gbuilder-ticker-roll {
   to {

@@ -10,7 +10,10 @@
 
 require_once dirname(__DIR__).'/golden/HomeGolden.php';
 
-/** 0.9.0 허용 변화만 옛 표기로 — 판 번호(구성 _meta·schema_version 칸, 저장 문자열 안 포함)와 홈 폭 값 */
+/**
+ * 0.9.0 허용 변화만 옛 표기로 — 판 번호(구성 _meta·schema_version 칸, 저장 문자열 안 포함), 홈 폭 값, 폭 클래스
+ * (섹션 줄·전체 폭의 안쪽 폭·격자 블록 열), 화면 데이터 캐시 키의 폭 체계 표식.
+ */
 function g7b_golden_090_back(string $json): string
 {
     return strtr($json, [
@@ -19,6 +22,16 @@ function g7b_golden_090_back(string $json): string
         '"schema_version": 2' => '"schema_version": 1',
         '"width": "outer"' => '"width": "content"',
         '\\"width\\":\\"outer\\"' => '\\"width\\":\\"content\\"',
+        'gbuilder-w gbuilder-w-desk gbuilder-w-outer' => 'gbuilder:w-full',
+        'gbuilder-w gbuilder-w-outer' => 'gbuilder:w-full',
+        'gbuilder-w gbuilder-w-desk gbuilder-w-full' => 'gbuilder:-mx-8',
+        'gbuilder-w gbuilder-w-full' => 'gbuilder:-mx-4',
+        ' gbuilder-in gbuilder-in-outer' => '',
+        ':w2:rev:' => ':rev:',
+        'gbuilder:grid-cols-1 gbuilder:@sm:grid-cols-2 gbuilder:@xl:grid-cols-3 gbuilder:@3xl:grid-cols-4' => 'gbuilder:grid-cols-4',
+        'gbuilder:grid-cols-1 gbuilder:@sm:grid-cols-2 gbuilder:@xl:grid-cols-3' => 'gbuilder:grid-cols-3',
+        'gbuilder:grid-cols-1 gbuilder:@sm:grid-cols-2' => 'gbuilder:grid-cols-2',
+        'gbuilder:w-full gbuilder:@container' => 'gbuilder:w-full',
     ]);
 }
 

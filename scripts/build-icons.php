@@ -141,8 +141,14 @@ foreach ($map as $name => $def) {
 
 $bundle = str_replace(PLACEHOLDER, "\n        ".implode(",\n        ", $entries)."\n    ", $template);
 
-// ④ 묶음 내용 검사(인라인 스타일·외부 주소)
-if (str_contains($bundle, 'style'.'="') || str_contains($bundle, '<'.'style') || str_contains($bundle, '.style')) {
+// ④ 묶음 내용 검사(인라인 스타일·외부 주소). 0.9.0: 허용하는 style 쓰기는 하나 — 문서 루트의 스크롤바 폭 변수
+// (`root.style.setProperty('--gbuilder-sbw', …)`, 정확히 1건). 그 밖의 `.style` 은 그대로 막는다.
+const SBW_WRITE = "root.style.setProperty('--gbuilder-sbw', ";
+if (substr_count($bundle, SBW_WRITE) !== 1) {
+    $problems[] = '스크롤바 폭 변수 쓰기가 정확히 1건이 아님';
+}
+$checked = str_replace(SBW_WRITE, '', $bundle);
+if (str_contains($checked, 'style'.'="') || str_contains($checked, '<'.'style') || str_contains($checked, '.style')) {
     $problems[] = '묶음에 style 문자열';
 }
 

@@ -27,25 +27,35 @@ final class SectionSettings
     ];
 
     /**
-     * 폭 단계 → 섹션 줄 클래스(기본·모바일·태블릿 구간).
+     * 폭 단계 → 섹션 줄 클래스(기본·모바일·태블릿 구간) — 0.9.0 세 폭.
      *
-     * 1c 실측(1440 창, 단계 A): home-widgets 영역 = 템플릿 `main_content` 의 안쪽(좌우 안쪽 여백을 뺀 폭, 1216px).
-     * - content: 그 폭 그대로(`w-full`) — home-widgets 영역과 좌우 경계가 같다.
-     * - full: 템플릿 본문 영역(`main_content`) 전체 — 템플릿 안쪽 여백만큼 음수 바깥 여백으로 넓힌다.
-     *   템플릿 `main_content` 의 안쪽 여백은 기본 1rem(px-4)·데스크톱 2rem(px-8)이라 같은 구간 이름(`desktop`)으로 나눈다.
-     *   템플릿 클래스를 덮지 않고 빌더 클래스만 쓴다.
+     * - content(본문 폭): 최대 896px
+     * - outer(와이드): 최대 1216px — 홈 바깥 틀 안쪽(옛 홈 본문 폭)과 같다
+     * - full(전체 폭): 창 너비(스크롤바 제외)
+     * 템플릿 `main_content` 의 안쪽 여백은 기본 1rem(px-4)·데스크톱 2rem(px-8)이라 같은 구간 이름(`desktop`)으로 나눈다.
      */
     public const WIDTH = [
-        'content' => 'gbuilder:w-full',
-        'outer' => 'gbuilder:w-full',
-        'full' => 'gbuilder:-mx-4',
+        'content' => 'gbuilder-w gbuilder-w-content',
+        'outer' => 'gbuilder-w gbuilder-w-outer',
+        'full' => 'gbuilder-w gbuilder-w-full',
     ];
 
-    /** 폭 단계 → 데스크톱 구간 섹션 줄 클래스(템플릿 main_content 데스크톱 px-8 에 맞춤) */
+    /**
+     * 폭 단계 → 데스크톱 구간 섹션 줄 클래스. 0.9.0: 빌더 자체 CSS(`resources/css/main.css`) — 실제 폭은
+     * min(최대 너비, 창 − 스크롤바 − 양옆 여백)이고 부모(가운데 정렬)의 가운데에 놓는다. 양옆 여백은 템플릿 바깥 틀
+     * (`main_content`)과 같게 기본 1rem·데스크톱 2rem(`gbuilder-w-desk`). 템플릿 클래스를 쓰지 않는다.
+     */
     public const WIDTH_DESKTOP = [
-        'content' => 'gbuilder:w-full',
-        'outer' => 'gbuilder:w-full',
-        'full' => 'gbuilder:-mx-8',
+        'content' => 'gbuilder-w gbuilder-w-desk gbuilder-w-content',
+        'outer' => 'gbuilder-w gbuilder-w-desk gbuilder-w-outer',
+        'full' => 'gbuilder-w gbuilder-w-desk gbuilder-w-full',
+    ];
+
+    /** 안쪽 내용 폭 → 열 격자 클래스(전체 폭 섹션만 — 격자 안쪽 여백으로 블록을 그 폭 안에 둔다) */
+    public const INNER_CLASS = [
+        'outer' => 'gbuilder-in gbuilder-in-outer',
+        'content' => 'gbuilder-in gbuilder-in-content',
+        'full' => 'gbuilder-in gbuilder-in-full',
     ];
 
     /** 0.9.0 안쪽 내용 폭(전체 폭 섹션에서만 씀) — 첫 값이 기본 */

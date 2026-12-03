@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Cache;
  * 화면 데이터 캐시 — 페이지 키 + 게시 판 번호.
  *
  * - 포인터 `gbuilder:page:<페이지>:current` → 지금 게시 판 번호(게시본이 없으면 0)
- * - 데이터 `gbuilder:page:<페이지>:rev:<판>` → 그 판의 화면 데이터
+ * - 데이터 `gbuilder:page:<페이지>:w2:rev:<판>` → 그 판의 화면 데이터(`w2` = 화면 데이터 모양 표식, 0.9.0 폭 체계)
  *
  * 게시·넣기·지우기 때 포인터를 지운다({@see forget()}). 판 번호는 늘 커지므로 옛 판의 데이터 키는 다시 읽히지 않고 TTL 로 사라진다.
  * 담는 것은 사용자와 무관한 게시본 화면 데이터뿐이다.
@@ -16,6 +16,9 @@ use Illuminate\Support\Facades\Cache;
 final class PageCache
 {
     public const TTL_SECONDS = 86400;
+
+    /** Screen data shape marker in the data key — bump it when the same layout draws differently */
+    public const VIEW_SCHEME = 'w2';
 
     /**
      * @return int|null 포인터(없으면 null)
@@ -61,6 +64,7 @@ final class PageCache
 
     public function dataKey(string $pageKey, int $revision): string
     {
-        return 'gbuilder:page:'.$pageKey.':rev:'.$revision;
+        // `w2`: the 0.9.0 width scheme — screen data cached by an older version under the same revision is not reused
+        return 'gbuilder:page:'.$pageKey.':'.self::VIEW_SCHEME.':rev:'.$revision;
     }
 }
