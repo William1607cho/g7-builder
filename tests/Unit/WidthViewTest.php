@@ -73,6 +73,18 @@ T::case('폭 — CSS: 세 폭·여백·스크롤바 변수·안쪽 폭 규칙이
     }
 });
 
+T::case('폭 — 빌드 CSS: 폭 규칙은 층(@layer) 밖(같은 칸 유틸리티보다 앞섬), 인쇄 때 스크롤바 변수 0', function (): void {
+    $css = (string) file_get_contents(dirname(__DIR__, 2).'/dist/css/plugin.css');
+    foreach (['.gbuilder-w {', '.gbuilder-w-desk {', '.gbuilder-in {', '.gbuilder-in-pad {'] as $sel) {
+        $at = strpos($css, $sel);
+        T::true($at !== false, '빌드 CSS 에 있음: '.$sel);
+        $before = substr($css, 0, (int) $at);
+        T::same(0, substr_count($before, '{') - substr_count($before, '}'), '중괄호 깊이 0(층·미디어 밖): '.$sel);
+    }
+    $flat = preg_replace('/\s+/', ' ', $css);
+    T::true(str_contains($flat, '@media print { :root { --gbuilder-sbw: 0px !important; } }'), '인쇄: 화면에서 잰 스크롤바 폭을 쓰지 않음');
+});
+
 T::case('폭 — 스크롤바 보정 JS: 문서 루트 변수 하나, 창·문서 크기 바뀔 때만 다시 계산, 요청 없음', function (): void {
     $js = (string) file_get_contents(dirname(__DIR__, 2).'/resources/js/main.js');
     foreach (["'--gbuilder-sbw'", 'window.innerWidth - root.clientWidth', 'ResizeObserver', "addEventListener('resize'"] as $needle) {

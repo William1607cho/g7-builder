@@ -1718,6 +1718,11 @@
 .gbuilder-in-full {
   --gbuilder-iw: 100%;
 }
+@media print {
+  :root {
+    --gbuilder-sbw: 0px !important;
+  }
+}
 @keyframes gbuilder-ticker-roll {
   to {
     transform: translateY(calc(var(--gbuilder-rows, 1) * -1.5rem));

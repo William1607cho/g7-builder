@@ -42,6 +42,10 @@ T::case('2a 5-6 홈 골든 — 공개·관리자 서비스 결과와 캐시 키�
     T::same(hash('sha256', $want), hash('sha256', $got), '홈 골든 sha256');
     T::true($now !== $got, '허용 변화가 실제로 있음(판 2·와이드)');
     T::true(str_contains($now, '"width": "outer"') && ! str_contains($now, '"width": "content"'), '홈 구성의 본문 폭은 모두 와이드로');
+    // the back-mapping hides the meaning change of full (frame width → window width) — state it explicitly
+    T::true(str_contains($now, '"row_desktop_class": "gbuilder-w gbuilder-w-desk gbuilder-w-full gbuilder:py-4"'), '랜딩 프리셋 전체 폭 = 창 너비 클래스(뜻이 바뀐 줄)');
+    T::true(str_contains($now, 'gbuilder-in gbuilder-in-outer'), '전체 폭 안쪽 = 와이드');
+    T::same(false, str_contains($now, 'gbuilder:-mx-'), '옛 바깥 틀 폭 클래스 없음');
 
     if ($want !== $got) {
         $w = json_decode($want, true) ?? [];

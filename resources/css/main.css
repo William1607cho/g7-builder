@@ -61,6 +61,13 @@
   --gbuilder-iw: 100%;
 }
 
+/* 인쇄: 화면에서 잰 스크롤바 폭(문서 루트 변수)을 용지 폭에서 빼지 않는다 */
+@media print {
+  :root {
+    --gbuilder-sbw: 0px !important;
+  }
+}
+
 /* 뉴스 티커(1c) — home-widgets 티커와 같은 주기(한 줄 4초, 줄 높이 1.5rem)로 한 줄씩 넘긴다. JS 핸들러 없이 CSS 만 쓴다.
    줄 수는 track 노드의 CSS 변수 --gbuilder-rows(서버가 정한 값, 객체 style)로 받는다. steps(줄 수)라 줄마다 멈춰 있다가
    다음 줄로 바뀌고, 마지막 줄 다음에는 첫 줄로 돌아간다. 마우스를 올리거나 포커스가 들어오면 멈춘다.
