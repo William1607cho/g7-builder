@@ -605,6 +605,14 @@ final class AdminLayoutGenerator
                 // dimmed (value kept) while the field it depends on is empty — e.g. border width without a colour
                 $node = self::dimSelect($node, "{{({$sect}.settings?.{$field['off_unless']} ?? '') === ''}}");
             }
+            if (is_array($field['on_if'] ?? null)) {
+                // 0.9.0: usable only while another field has one value (inner content width ← width "full");
+                // dimmed with the reason otherwise — the field stays where it is (the form layout does not move)
+                [$dep, $want] = $field['on_if'];
+                $off = "{{({$sect}.settings?.{$dep} ?? '') !== '{$want}'}}";
+                $node = self::dimSelect($node, $off);
+                $node['children'][] = ['type' => 'basic', 'name' => 'P', 'if' => $off, 'props' => ['className' => self::C_MUTED, 'data-testid' => 'gbuilder-admin-'.str_replace('_', '-', $name).'-off'], 'text' => self::LANG.$name.'_off'];
+            }
             $fields[] = $node;
         }
 
@@ -789,8 +797,8 @@ final class AdminLayoutGenerator
         }
 
         if ($scope === 'section' && $name === 'width') {
-            // 0.8.0 display context: the server rejects "full" outside home (DisplayContext)
-            $controls[] = ['type' => 'basic', 'name' => 'P', 'if' => '{{'.self::KEY." !== 'home'}}", 'props' => ['className' => self::C_MUTED, 'data-testid' => 'gbuilder-admin-width-home-only'], 'text' => self::LANG.'width_home_only'];
+            // 0.9.0: what the three widths are (every template — the 0.8.0 "home only" block is gone)
+            $controls[] = ['type' => 'basic', 'name' => 'P', 'props' => ['className' => self::C_MUTED, 'data-testid' => 'gbuilder-admin-width-help'], 'text' => self::LANG.'width_help'];
         }
 
         return $this->div(self::C_FIELD, [$label, ...$controls]);
@@ -866,14 +874,7 @@ final class AdminLayoutGenerator
         $options = [];
 
         foreach ($values as $v) {
-            $option = ['value' => (string) $v, 'label' => self::LANG."option.{$scope}.{$name}.{$v}"];
-
-            if ($scope === 'section' && $name === 'width' && $v === 'full') {
-                // 0.8.0 display context: a template that is not home sits inside a page body — no full width
-                $option['disabled'] = '{{'.self::KEY." !== 'home'}}";
-            }
-
-            $options[] = $option;
+            $options[] = ['value' => (string) $v, 'label' => self::LANG."option.{$scope}.{$name}.{$v}"];
         }
 
         return [

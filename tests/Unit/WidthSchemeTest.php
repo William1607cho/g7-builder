@@ -47,7 +47,7 @@ function g7b_ws_sanitizer(): PageSanitizer
 }
 
 T::case('폭 체계 — 세 폭·안쪽 내용 폭 칸 선언', function (): void {
-    T::same(['content', 'outer', 'full'], array_keys(SectionSettings::WIDTH), '폭 저장 값 셋(wide 다시 쓰지 않음)');
+    T::same(['full', 'outer', 'content'], array_keys(SectionSettings::WIDTH), '폭 저장 값 셋(넓은 것부터, wide 다시 쓰지 않음)');
     T::same(false, isset(SectionSettings::WIDTH['wide']), 'wide 없음');
     T::same('content', SectionSettings::DEFAULT_WIDTH, '기본 폭');
     T::same(['outer', 'content', 'full'], SectionSettings::INNER_WIDTHS, '안쪽 내용 폭 선택지(와이드 기본)');

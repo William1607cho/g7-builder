@@ -35,9 +35,10 @@ final class SectionSettings
      * 템플릿 `main_content` 의 안쪽 여백은 기본 1rem(px-4)·데스크톱 2rem(px-8)이라 같은 구간 이름(`desktop`)으로 나눈다.
      */
     public const WIDTH = [
-        'content' => 'gbuilder-w gbuilder-w-content',
-        'outer' => 'gbuilder-w gbuilder-w-outer',
+        // order = the editor's choices, widest first
         'full' => 'gbuilder-w gbuilder-w-full',
+        'outer' => 'gbuilder-w gbuilder-w-outer',
+        'content' => 'gbuilder-w gbuilder-w-content',
     ];
 
     /**
@@ -46,9 +47,9 @@ final class SectionSettings
      * (`main_content`)과 같게 기본 1rem·데스크톱 2rem(`gbuilder-w-desk`). 템플릿 클래스를 쓰지 않는다.
      */
     public const WIDTH_DESKTOP = [
-        'content' => 'gbuilder-w gbuilder-w-desk gbuilder-w-content',
-        'outer' => 'gbuilder-w gbuilder-w-desk gbuilder-w-outer',
         'full' => 'gbuilder-w gbuilder-w-desk gbuilder-w-full',
+        'outer' => 'gbuilder-w gbuilder-w-desk gbuilder-w-outer',
+        'content' => 'gbuilder-w gbuilder-w-desk gbuilder-w-content',
     ];
 
     /** 안쪽 내용 폭 → 열 격자 클래스(전체 폭 섹션만 — 격자 안쪽 여백으로 블록을 그 폭 안에 둔다) */

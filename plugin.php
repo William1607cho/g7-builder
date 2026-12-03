@@ -48,7 +48,8 @@ class Plugin extends AbstractPlugin
     public function getPermissions(): array
     {
         return [
-            'name' => ['ko' => '빌더', 'en' => 'Builder'],
+            // 0.9.0: the permission tree shows the same name as the menu and the screen title
+            'name' => ['ko' => '페이지 빌더', 'en' => 'Page Builder'],
             'description' => [
                 'ko' => '빌더 플러그인이 제공하는 권한',
                 'en' => 'Permissions provided by the Builder plugin',

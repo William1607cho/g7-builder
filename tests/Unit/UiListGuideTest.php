@@ -18,7 +18,7 @@ T::case('연결된 페이지 주소 — 새 창 링크, 슬러그로 만든 사�
     T::same('lp', $row['iteration']['item_var'] ?? null, '연결된 페이지마다 한 줄(없으면 줄도 링크도 없음)');
 });
 
-T::case('목록 설명서 — 상자 목록·템플릿 추가 뒤 맨 끝, 늘 펼침, 글만 6줄', function (): void {
+T::case('목록 설명서 — 상자 목록·템플릿 추가 뒤 맨 끝, 늘 펼침, 글만 7줄(0.9.0 세 폭 줄 추가)', function (): void {
     $l = g7b_ts_layout();
     $list = g7b_ts_node($l, 'gbuilder-admin-list')[0] ?? [];
     $kids = $list['children'] ?? [];
@@ -28,7 +28,7 @@ T::case('목록 설명서 — 상자 목록·템플릿 추가 뒤 맨 끝, 늘 �
     $ol = $last['children'][1] ?? [];
     T::same('Ol', $ol['name'] ?? null, '번호 목록');
     T::true(str_contains((string) ($ol['props']['className'] ?? ''), 'gbuilder:break-keep'), '한글은 낱말 단위로 줄바꿈(375폭)');
-    T::same(array_map(static fn (int $n): string => '$t:g7-builder.admin.guide.item'.$n, range(1, 6)), array_column($ol['children'] ?? [], 'text'), '6줄');
+    T::same(array_map(static fn (int $n): string => '$t:g7-builder.admin.guide.item'.$n, range(1, 7)), array_column($ol['children'] ?? [], 'text'), '7줄');
     $json = (string) json_encode($last, JSON_UNESCAPED_UNICODE);
     T::true(! str_contains($json, '"Img"') && ! str_contains($json, '"Svg"'), '그림 없음');
 });
@@ -53,7 +53,7 @@ T::case('설명서·맨 위 안내·여백 문구 — 한국어·영어', functi
     $root = dirname(__DIR__, 2);
     foreach (['ko', 'en'] as $lang) {
         $j = json_decode((string) file_get_contents($root.'/resources/lang/'.$lang.'.json'), true);
-        foreach (['title', 'item1', 'item2', 'item3', 'item4', 'item5', 'item6'] as $k) {
+        foreach (['title', 'item1', 'item2', 'item3', 'item4', 'item5', 'item6', 'item7'] as $k) {
             T::true(is_string($j['admin']['guide'][$k] ?? null) && $j['admin']['guide'][$k] !== '', $lang.' guide.'.$k);
         }
         T::true(str_contains($j['admin']['guide']['item2'], '[빌더페이지내용:'), $lang.' 본문 코드 꼴');

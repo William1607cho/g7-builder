@@ -48,7 +48,8 @@
             "item3": "Direct edit and draft edit: direct edit shows the change as soon as you Save; draft edit shows it only after Publish. An earlier layout can be brought back from \"History\" (last 5) into the draft and then published.",
             "item4": "Presets: keep a layout in one of 4 slots and apply it again later.",
             "item5": "Preview: draft preview works for home only. Check other templates on a linked page.",
-            "item6": "While there are unsaved changes, \"Builder home\" and the edit mode buttons are dimmed. Save, or in draft edit with a saved draft use \"Discard draft\" (it also removes that draft), then move on."
+            "item6": "While there are unsaved changes, \"Builder home\" and the edit mode buttons are dimmed. Save, or in draft edit with a saved draft use \"Discard draft\" (it also removes that draft), then move on.",
+            "item7": "Section widths: \"Full width\" runs edge to edge of the window, \"Wide\" is up to 1216px and \"Content width\" up to 896px. On general pages builder sections may be wider than the page body, while the text around them keeps the body width. A full-width section picks its blocks' width with \"Inner content width\"."
         },
         "address_missing": "The template in the address was not found, so the home template is shown.",
         "publish_template": "Publish draft to template",
@@ -97,7 +98,8 @@
         "add_section": "Add section",
         "no_sections": "No sections.",
         "tab_layout": "Section layout",
-        "width_home_only": "A template other than home sits inside a page body, so only the content width is available.",
+        "width_help": "Full width: edge to edge of the window · Wide: up to 1216px · Content width: up to 896px. They shrink with a narrow window.",
+        "inner_width_off": "Used only when the width is \"Full width\".",
         "hero_h2_note": "Outside home the hero title is drawn as h2 (the page title is the h1).",
         "tabs_label": "Edit tabs",
         "section_settings": "Section settings",

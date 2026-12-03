@@ -4818,6 +4818,11 @@
             "type": "basic",
             "name": "Li",
             "text": "$t:g7-builder.admin.guide.item6"
+           },
+           {
+            "type": "basic",
+            "name": "Li",
+            "text": "$t:g7-builder.admin.guide.item7"
            }
           ]
          }
@@ -7001,17 +7006,16 @@
              "value": "{{((_local.sections ?? pageDraft?.data?.config?.sections ?? [])[(_computed?.gbTab ?? -1)] ?? {}).settings?.width ?? 'content'}}",
              "options": [
               {
-               "value": "content",
-               "label": "$t:g7-builder.admin.option.section.width.content"
+               "value": "full",
+               "label": "$t:g7-builder.admin.option.section.width.full"
               },
               {
                "value": "outer",
                "label": "$t:g7-builder.admin.option.section.width.outer"
               },
               {
-               "value": "full",
-               "label": "$t:g7-builder.admin.option.section.width.full",
-               "disabled": "{{((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home') !== 'home'}}"
+               "value": "content",
+               "label": "$t:g7-builder.admin.option.section.width.content"
               }
              ],
              "data-testid": "gbuilder-admin-f-section-width"
@@ -7031,12 +7035,11 @@
            {
             "type": "basic",
             "name": "P",
-            "if": "{{((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home') !== 'home'}}",
             "props": {
              "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400",
-             "data-testid": "gbuilder-admin-width-home-only"
+             "data-testid": "gbuilder-admin-width-help"
             },
-            "text": "$t:g7-builder.admin.width_home_only"
+            "text": "$t:g7-builder.admin.width_help"
            }
           ]
          },
@@ -7075,7 +7078,8 @@
                "label": "$t:g7-builder.admin.option.section.inner_width.full"
               }
              ],
-             "data-testid": "gbuilder-admin-f-section-inner_width"
+             "data-testid": "gbuilder-admin-f-section-inner_width",
+             "disabled": "{{(((_local.sections ?? pageDraft?.data?.config?.sections ?? [])[(_computed?.gbTab ?? -1)] ?? {}).settings?.width ?? '') !== 'full'}}"
             },
             "actions": [
              {
@@ -7088,6 +7092,16 @@
               }
              }
             ]
+           },
+           {
+            "type": "basic",
+            "name": "P",
+            "if": "{{(((_local.sections ?? pageDraft?.data?.config?.sections ?? [])[(_computed?.gbTab ?? -1)] ?? {}).settings?.width ?? '') !== 'full'}}",
+            "props": {
+             "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400",
+             "data-testid": "gbuilder-admin-inner-width-off"
+            },
+            "text": "$t:g7-builder.admin.inner_width_off"
            }
           ]
          },

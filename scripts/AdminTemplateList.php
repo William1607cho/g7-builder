@@ -171,14 +171,14 @@ trait AdminTemplateList
     /**
      * Short text guide under the boxes (always open, words only): home, other templates, the two edit modes and the
      * history, presets, preview, and why "Builder home" is dimmed. Line 6 uses the same words as the dimmed-state line
-     * next to the mode buttons ("unsaved changes" — `mode_locked`).
+     * next to the mode buttons ("unsaved changes" — `mode_locked`). Line 7 (0.9.0): the three section widths.
      *
      * @return array<string, mixed>
      */
     private function listGuide(): array
     {
         $items = [];
-        foreach (range(1, 6) as $n) {
+        foreach (range(1, 7) as $n) {
             $items[] = $this->text('Li', '', self::LANG.'guide.item'.$n);
         }
 
