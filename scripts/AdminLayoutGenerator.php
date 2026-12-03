@@ -607,11 +607,16 @@ final class AdminLayoutGenerator
             }
             if (is_array($field['on_if'] ?? null)) {
                 // 0.9.0: usable only while another field has one value (inner content width ← width "full");
-                // dimmed with the reason otherwise — the field stays where it is (the form layout does not move)
+                // dimmed with the reason otherwise. The reason line always keeps its place and only turns invisible when
+                // the field is usable — switching the width never moves the form (no line appearing or going)
                 [$dep, $want] = $field['on_if'];
-                $off = "{{({$sect}.settings?.{$dep} ?? '') !== '{$want}'}}";
-                $node = self::dimSelect($node, $off);
-                $node['children'][] = ['type' => 'basic', 'name' => 'P', 'if' => $off, 'props' => ['className' => self::C_MUTED, 'data-testid' => 'gbuilder-admin-'.str_replace('_', '-', $name).'-off'], 'text' => self::LANG.$name.'_off'];
+                $cond = "({$sect}.settings?.{$dep} ?? '') !== '{$want}'";
+                $node = self::dimSelect($node, '{{'.$cond.'}}');
+                $node['children'][] = ['type' => 'basic', 'name' => 'P', 'props' => [
+                    'className' => self::C_MUTED.' gbuilder:data-[off=false]:invisible',
+                    'data-off' => '{{'.$cond.'}}',
+                    'data-testid' => 'gbuilder-admin-'.str_replace('_', '-', $name).'-off',
+                ], 'text' => self::LANG.$name.'_off'];
             }
             $fields[] = $node;
         }

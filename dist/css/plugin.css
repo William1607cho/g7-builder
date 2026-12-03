@@ -1239,6 +1239,11 @@
       opacity: 0%;
     }
   }
+  .gbuilder\:data-\[off\=false\]\:invisible {
+    &[data-off="false"] {
+      visibility: hidden;
+    }
+  }
   .gbuilder\:data-\[selected\=true\]\:border-blue-500 {
     &[data-selected="true"] {
       border-color: var(--gbuilder-color-blue-500);

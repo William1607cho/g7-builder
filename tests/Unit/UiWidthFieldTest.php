@@ -29,8 +29,43 @@ T::case('안쪽 내용 폭 — 폭이 전체 폭일 때만 쓸 수 있음, 아�
     T::same(false, isset($inner['if']), '칸은 숨기지 않음(배치 그대로)');
     $why = g7b_uc_one('gbuilder-admin-inner-width-off');
     T::same('$t:g7-builder.admin.inner_width_off', $why['text'] ?? null, '이유 문구');
-    T::same($off, $why['if'] ?? null, '흐릴 때만 이유가 보임');
+    // the reason line always keeps its place (no `if`) and only turns invisible — the form height never changes
+    T::same(false, isset($why['if']), '이유 줄은 늘 자리를 차지(배치 불변)');
+    T::same(AdminLayoutGeneratorProbe::muted().' gbuilder:data-[off=false]:invisible', $why['props']['className'] ?? null, '쓸 수 있을 때는 글자만 숨김(invisible)');
+    T::same($off, $why['props']['data-off'] ?? null, '흐림 조건과 같은 표식');
+    // the reason sits in the same field box as the select
+    $box = g7b_wf_parent_of(g7b_ts_layout(), 'gbuilder-admin-f-section-inner_width');
+    T::true(in_array('gbuilder-admin-inner-width-off', array_map(static fn (array $c): ?string => $c['props']['data-testid'] ?? null, $box['children'] ?? []), true), '이유 줄은 안쪽 내용 폭 칸 안');
 });
+
+/** the node whose direct children include the given test id */
+function g7b_wf_parent_of(mixed $tree, string $testId): array
+{
+    if (! is_array($tree)) {
+        return [];
+    }
+    foreach ($tree['children'] ?? [] as $child) {
+        if (is_array($child) && ($child['props']['data-testid'] ?? null) === $testId) {
+            return $tree;
+        }
+    }
+    foreach ($tree as $v) {
+        $found = is_array($v) ? g7b_wf_parent_of($v, $testId) : [];
+        if ($found !== []) {
+            return $found;
+        }
+    }
+
+    return [];
+}
+
+final class AdminLayoutGeneratorProbe
+{
+    public static function muted(): string
+    {
+        return (string) (new ReflectionClassConstant(G7BuilderDev\AdminLayoutGenerator::class, 'C_MUTED'))->getValue();
+    }
+}
 
 T::case('언어 파일 — 새 문구 있음, 옛 「홈만」 문구 없음(ko·en)', function (): void {
     foreach (['ko', 'en'] as $lang) {
@@ -57,6 +92,10 @@ T::case('목록 설명서 — 7줄(세 폭 설명 포함)', function (): void {
 T::case('권한 묶음 이름 — 「페이지 빌더」(en Page Builder), 식별자·배정 역할 그대로', function (): void {
     $src = (string) file_get_contents(dirname(__DIR__, 2).'/plugin.php');
     T::true(str_contains($src, "'name' => ['ko' => '페이지 빌더', 'en' => 'Page Builder'],"), '묶음 이름');
-    T::true(str_contains($src, "'identifier' => 'pages'") && str_contains($src, "'action' => 'manage'") && str_contains($src, "'roles' => ['admin'],"), '식별자 g7-builder.pages.manage·기본 역할 admin 그대로');
+    $i = strpos($src, "'identifier' => 'pages',");
+    $a = $i === false ? false : strpos($src, "'action' => 'manage',", $i);
+    $r = $a === false ? false : strpos($src, "'roles' => ['admin'],", $a);
+    $between = ($i !== false && $r !== false) ? substr($src, $i + 1, $r - $i) : '';
+    T::true($r !== false && substr_count($between, "'identifier' =>") === 0 && substr_count($between, "'action' =>") === 1, '식별자 g7-builder.pages.manage·기본 역할 admin 그대로(한 권한 항목 안)');
     T::same(false, str_contains($src, "'name' => ['ko' => '빌더', 'en' => 'Builder'],"), '옛 이름 없음');
 });

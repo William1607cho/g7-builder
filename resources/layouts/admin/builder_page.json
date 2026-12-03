@@ -7096,9 +7096,9 @@
            {
             "type": "basic",
             "name": "P",
-            "if": "{{(((_local.sections ?? pageDraft?.data?.config?.sections ?? [])[(_computed?.gbTab ?? -1)] ?? {}).settings?.width ?? '') !== 'full'}}",
             "props": {
-             "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400",
+             "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400 gbuilder:data-[off=false]:invisible",
+             "data-off": "{{(((_local.sections ?? pageDraft?.data?.config?.sections ?? [])[(_computed?.gbTab ?? -1)] ?? {}).settings?.width ?? '') !== 'full'}}",
              "data-testid": "gbuilder-admin-inner-width-off"
             },
             "text": "$t:g7-builder.admin.inner_width_off"

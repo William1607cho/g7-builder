@@ -21,7 +21,7 @@ Section widths are redone in three steps — full width (the window), wide (new)
 
 ### Admin screen
 - Section "Width" offers Full width, Wide and Content width (widest first) in every template, with a one-line help under it. The 0.8.0 dimmed "Full" outside home and its notice are gone.
-- "Inner content width" sits right under "Width"; it is usable only while the width is Full width — otherwise dimmed (its value kept) with the reason, so the form does not move.
+- "Inner content width" follows "Width" in the section form; it is usable only while the width is Full width — otherwise dimmed (its value kept) with the reason. The reason line keeps its place either way (it only turns invisible), so switching the width never moves the form.
 - The template list guide has a 7th line on the three widths.
 - The permission tree shows the plugin as "Page Builder" (Korean "페이지 빌더"), the same name as the menu and the screen title; the identifier `g7-builder.pages.manage` and its default role are unchanged. The core rewrites the name from the plugin on update.
 
