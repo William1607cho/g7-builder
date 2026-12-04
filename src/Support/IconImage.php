@@ -168,13 +168,21 @@ final class IconImage
             // keep transparency (PNG and WebP)
             imagealphablending($img, false);
             imagesavealpha($img, true);
+            $level = ob_get_level();
             ob_start();
-            $ok = match ($type) {
-                'png' => imagepng($img),
-                'webp' => imagewebp($img, null, 90),
-                default => imagejpeg($img, null, 90),
-            };
-            $out = (string) ob_get_clean();
+            try {
+                $ok = match ($type) {
+                    'png' => imagepng($img),
+                    'webp' => imagewebp($img, null, 90),
+                    default => imagejpeg($img, null, 90),
+                };
+                $out = (string) ob_get_contents();
+            } finally {
+                // never leave the buffer open (a warning turned into an exception would otherwise leak into the response)
+                while (ob_get_level() > $level) {
+                    ob_end_clean();
+                }
+            }
 
             return $ok && $out !== '' ? $out : null;
         } catch (Throwable) {

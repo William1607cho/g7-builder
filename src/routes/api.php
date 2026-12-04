@@ -18,6 +18,7 @@ use Plugins\G7\Builder\Http\Controllers\PageController;
  *
  * 1d-1(명령서 4-2): 이 경로의 모든 응답(오류 포함)에 `Cache-Control: private, no-store` + `Vary: Authorization` 을 붙인다 —
  * 라우트 미들웨어가 아니라 요청 처리 끝 이벤트에서({@see \Plugins\G7\Builder\Http\Middleware\NoStoreResponse}).
+ * Exception: a found uploaded icon file (`icons.show`, 200) gets a long public cache header — its name is made from its content.
  */
 
 // 공개 페이지 화면 데이터 — 게시본만(홈은 권한 있는 로그인 사용자의 ?draft=1 이 초안, 묶음은 늘 게시본). 코어 공개 조회 관례: optional.sanctum + throttle:600,1.

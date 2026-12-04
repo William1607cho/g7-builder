@@ -19,6 +19,9 @@ namespace Plugins\G7\Builder\Http\Middleware;
  * 1d-1 은 디코딩 전 경로(`path()`)라 `g7%2Dbuilder` 같은 인코딩 변형 주소의 응답에 헤더가 빠졌다(1d-1 검토 #2).
  *
  * 봇 HTML 응답(코어 SEO 렌더)은 이 경로가 아니므로 건드리지 않는다.
+ *
+ * Exception: a found uploaded icon file ({@see isIconFile()}) gets {@see ICON_CACHE} instead; every other answer of the
+ * icon route keeps the no-store headers.
  */
 final class NoStoreResponse
 {
