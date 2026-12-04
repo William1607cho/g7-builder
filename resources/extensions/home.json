@@ -1436,7 +1436,11 @@
                                                                                     "type": "basic",
                                                                                     "name": "Span",
                                                                                     "props": {
-                                                                                        "className": "{{blk.num_class}}"
+                                                                                        "className": "{{blk.num_class}}",
+                                                                                        "style": {
+                                                                                            "--gbuilder-to": "{{st.n}}",
+                                                                                            "--gbuilder-on": "{{blk.has_anim === true ? 1 : 0}}"
+                                                                                        }
                                                                                     },
                                                                                     "children": [
                                                                                         {
@@ -1453,10 +1457,7 @@
                                                                                             "if": "{{blk.has_anim === true}}",
                                                                                             "props": {
                                                                                                 "className": "{{blk.deco_class}}",
-                                                                                                "aria-hidden": "true",
-                                                                                                "style": {
-                                                                                                    "--gbuilder-to": "{{st.n}}"
-                                                                                                }
+                                                                                                "aria-hidden": "true"
                                                                                             }
                                                                                         }
                                                                                     ]

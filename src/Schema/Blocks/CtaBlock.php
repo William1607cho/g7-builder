@@ -49,7 +49,8 @@ final class CtaBlock implements BlockType
         Contrast::ON_LIGHT => ['gbuilder:text-black', 'gbuilder:text-black', 'gbuilder:bg-[color:var(--gbuilder-accent,#f3f4f6)]'],
     ];
 
-    private const BASE = 'gbuilder:relative gbuilder:z-10 gbuilder:mx-auto gbuilder:flex gbuilder:w-full gbuilder:flex-col gbuilder:gap-4';
+    /** content-box: the max width is the text width (padding outside it); width auto fills the band up to that */
+    private const BASE = 'gbuilder:relative gbuilder:z-10 gbuilder:mx-auto gbuilder:box-content gbuilder:flex gbuilder:flex-col gbuilder:gap-4';
 
     public function type(): string
     {
@@ -64,7 +65,7 @@ final class CtaBlock implements BlockType
             'title' => ['kind' => 'text', 'max' => 80, 'default' => ''],
             'body' => ['kind' => 'multiline', 'max' => 300, 'default' => ''],
             // 0–2 buttons; a new band starts with one empty button to fill in
-            'buttons' => ['default' => [self::defaultButton()]] + ButtonItems::listField(0, 2),
+            'buttons' => ['default' => [ButtonItems::defaultItem()]] + ButtonItems::listField(0, 2),
             'align' => ['kind' => 'enum', 'values' => array_keys(self::ALIGN), 'default' => 'center'],
             'inner' => ['kind' => 'enum', 'values' => array_keys(self::INNER), 'default' => 'content'],
             'padding' => ['kind' => 'enum', 'values' => array_keys(self::PADDING), 'default' => 'md'],
@@ -98,18 +99,5 @@ final class CtaBlock implements BlockType
             'buttons' => $buttons, 'has_buttons' => $buttons !== [],
             ...ButtonBlock::groupClasses($align, true),
         ];
-    }
-
-    /**
-     * @return array<string, mixed> one empty button (same defaults as {@see ButtonItems::itemFields()})
-     */
-    private static function defaultButton(): array
-    {
-        $out = [];
-        foreach (ButtonItems::itemFields() as $name => $f) {
-            $out[$name] = $f['default'];
-        }
-
-        return $out;
     }
 }

@@ -217,7 +217,8 @@ final class PageViewBuilder
         return match ($view['type']) {
             'text', 'button' => true,
             'hero' => ($view['has_bg_image'] ?? false) !== true && ($view['has_color'] ?? false) !== true,
-            'grid', 'stats' => ! str_contains((string) ($view['card_class'] ?? ''), 'gbuilder:p-5'),
+            'grid' => ! str_contains((string) ($view['card_class'] ?? ''), 'gbuilder:p-5'),
+            'stats' => ($view['is_card'] ?? false) !== true,
             default => false,
         };
     }

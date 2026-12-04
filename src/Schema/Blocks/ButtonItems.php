@@ -76,13 +76,22 @@ final class ButtonItems
      */
     public static function listField(int $min, int $max): array
     {
-        $item = self::itemFields();
-        $defaultItem = [];
-        foreach ($item as $name => $f) {
-            $defaultItem[$name] = $f['default'];
+        return ['kind' => 'list', 'item' => self::itemFields(), 'min' => $min, 'max' => $max, 'default' => array_fill(0, $min, self::defaultItem())];
+    }
+
+    /**
+     * One empty button with the field defaults.
+     *
+     * @return array<string, mixed>
+     */
+    public static function defaultItem(): array
+    {
+        $out = [];
+        foreach (self::itemFields() as $name => $f) {
+            $out[$name] = $f['default'];
         }
 
-        return ['kind' => 'list', 'item' => $item, 'min' => $min, 'max' => $max, 'default' => array_fill(0, $min, $defaultItem)];
+        return $out;
     }
 
     /**

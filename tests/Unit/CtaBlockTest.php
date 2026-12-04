@@ -71,6 +71,7 @@ T::case('CTA — 안쪽 폭(본문 폭·와이드·전체)과 정렬, 여백', f
     T::true(str_contains($blk->view(['inner' => 'full'])['inner_class'], 'gbuilder:max-w-none'), '전체');
     $c = $blk->view(['align' => 'center']);
     T::true(str_contains($c['inner_class'], 'gbuilder:mx-auto') && str_contains($c['inner_class'], 'gbuilder:text-center'), '가운데');
+    T::true(str_contains($c['inner_class'], 'gbuilder:box-content') && ! str_contains($c['inner_class'], 'gbuilder:w-full'), '최대 폭은 여백 뺀 글 폭(content-box, 폭 자동)');
     T::true(str_contains($blk->view(['align' => 'left'])['inner_class'], 'gbuilder:text-left'), '왼쪽');
     T::true(str_contains($blk->view(['padding' => 'lg'])['inner_class'], 'gbuilder:py-16'), '넓은 여백');
     T::true(str_contains($blk->view(['padding' => 'sm'])['inner_mobile_class'], 'gbuilder:px-4'), '모바일 옆 여백');

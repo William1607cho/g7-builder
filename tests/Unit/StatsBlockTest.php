@@ -61,6 +61,7 @@ T::case('숫자 강조 — 화면 데이터(천 단위 구분 글자, 빈 항목
     T::true(str_contains($v['grid_class'], 'gbuilder:@3xl:grid-cols-4') && str_contains($v['grid_mobile_class'], 'gbuilder:grid-cols-1'), '열 4·모바일 1(블록 너비 기준)');
     T::same(0, preg_match('/(?:^|\s)gbuilder:(?:sm|md|lg|xl|2xl):/', $v['grid_class'].' '.$v['grid_mobile_class']), '창 폭 접두 0');
     T::true(str_contains($v['card_class'], 'gbuilder:border') && str_contains($v['card_class'], 'gbuilder:p-5'), '카드 모양');
+    T::same([true, false], [$v['is_card'], $blk->view(['items' => [['value' => 1]], 'style' => 'flat'])['is_card']], '카드 표식');
     T::same(true, $v['has_anim'], '움직임 켬');
     T::true(str_contains($v['real_class'], 'gbuilder-stat-real') && str_contains($v['deco_class'], 'gbuilder-stat-deco'), '실제 글자 층·장식 층 클래스');
     T::true(str_contains($v['value_class'], 'gbuilder:tabular-nums'), '숫자 폭 고정');
@@ -118,10 +119,11 @@ T::case('숫자 강조 — 방문자 레이아웃 노드(실제 글자 늘 그�
     }
     T::true(is_array($value), '숫자 줄');
     $wrap = $value['children'][1] ?? [];
+    T::same(['--gbuilder-to' => '{{st.n}}', '--gbuilder-on' => '{{blk.has_anim === true ? 1 : 0}}'], $wrap['props']['style'] ?? null, '움직임 변수는 숫자 감싸개 style 에만(봇에는 안 나감)');
     T::same('{{st.num}}', $wrap['children'][0]['text'] ?? null, '실제 숫자 글자');
     T::same(false, isset($wrap['children'][0]['if']), '실제 글자는 조건 없이 늘 그림');
     $deco = $wrap['children'][1] ?? [];
-    T::same(['{{blk.has_anim === true}}', 'true', ['--gbuilder-to' => '{{st.n}}']], [$deco['if'] ?? null, $deco['props']['aria-hidden'] ?? null, $deco['props']['style'] ?? null], '장식 층');
+    T::same(['{{blk.has_anim === true}}', 'true', false], [$deco['if'] ?? null, $deco['props']['aria-hidden'] ?? null, isset($deco['props']['style'])], '장식 층(style 없음)');
 });
 
 T::case('숫자 강조 — CSS(@property 정수, 불러오면 한 번, 움직임 줄이기면 최종값만)', function (): void {
@@ -130,6 +132,11 @@ T::case('숫자 강조 — CSS(@property 정수, 불러오면 한 번, 움직임
     T::true(str_contains($css, '.gbuilder-stat-deco::after') && str_contains($css, 'counter(gbuilder-n)'), '장식 층은 CSS 카운터');
     T::same(1, preg_match('/@media \(prefers-reduced-motion: reduce\)\s*\{[^@]*\.gbuilder-stat-deco[^}]*display:\s*none/s', $css), '움직임 줄이기 → 장식 층 숨김');
     T::same(1, preg_match('/@media \(prefers-reduced-motion: reduce\)\s*\{[^@]*\.gbuilder-stat-real[^}]*animation:\s*none/s', $css), '움직임 줄이기 → 실제 글자 바로 보임');
+    // style 이 빠지면(봇 화면) 움직임 길이 0 → 곧바로 끝 상태(실제 글자 보임·장식 층 투명), 장식 숫자 「0」이 남지 않음
+    $flat = preg_replace('/\s+/', ' ', $css);
+    T::true(str_contains($flat, '.gbuilder-stat-real { animation: gbuilder-stat-in calc(var(--gbuilder-on, 0) * 1.6s) linear both; }'), '실제 글자 움직임 길이는 변수(없으면 0초)');
+    T::same(3, substr_count($flat, 'calc(var(--gbuilder-on, 0) * 1.6s) '), '실제 글자 1 + 장식 층 두 움직임 모두 변수 길이');
+    T::same(0, preg_match('/gbuilder-stat-\w+[^}]*animation:[^;]*\b1\.6s/', preg_replace('/calc\(var\(--gbuilder-on, 0\) \* 1\.6s\)/', '', $flat)), '고정 길이 움직임 없음');
     $dist = (string) file_get_contents(dirname(__DIR__, 2).'/dist/css/plugin.css');
     T::true(str_contains($dist, 'gbuilder-stat-deco') && str_contains($dist, '--gbuilder-cur'), '빌드 CSS 에 들어감');
 });

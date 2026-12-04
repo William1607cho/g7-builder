@@ -192,6 +192,9 @@
   .gbuilder\:ml-auto {
     margin-left: auto;
   }
+  .gbuilder\:box-content {
+    box-sizing: content-box;
+  }
   .gbuilder\:line-clamp-1 {
     overflow: hidden;
     display: -webkit-box;
@@ -1891,13 +1894,13 @@
   }
 }
 .gbuilder-stat-real {
-  animation: gbuilder-stat-in 1.6s linear both;
+  animation: gbuilder-stat-in calc(var(--gbuilder-on, 0) * 1.6s) linear both;
 }
 .gbuilder-stat-deco {
   white-space: nowrap;
   pointer-events: none;
   counter-reset: gbuilder-n var(--gbuilder-cur);
-  animation: gbuilder-stat-count 1.6s ease-out both, gbuilder-stat-out 1.6s linear both;
+  animation: gbuilder-stat-count calc(var(--gbuilder-on, 0) * 1.6s) ease-out both, gbuilder-stat-out calc(var(--gbuilder-on, 0) * 1.6s) linear both;
 }
 .gbuilder-stat-deco::after {
   content: counter(gbuilder-n);

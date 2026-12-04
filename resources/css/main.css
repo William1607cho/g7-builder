@@ -146,10 +146,12 @@
 }
 
 /* 숫자 강조 — 실제 숫자 글자(gbuilder-stat-real, 천 단위 구분)는 늘 문서에 있다. 움직임을 켠 블록은 그 위에 장식 층
-   (gbuilder-stat-deco, aria-hidden)을 겹쳐, 불러오면 한 번 0 에서 목표값(노드의 CSS 변수 --gbuilder-to, 서버가 정한 정수)까지
-   CSS 카운터로 센다. 세는 동안 실제 글자는 투명하고, 끝나면 장식 층이 사라지고 실제 글자가 보인다. JS 는 쓰지 않는다.
-   정수 속성(@property)을 모르는 브라우저는 중간 값 없이 끝값으로 바뀐다(안전한 실패). 움직임 줄이기 설정이면 장식 층을
-   그리지 않고 실제 글자를 바로 보인다. 봇 화면에는 style 이 나가지 않아 장식 층이 비고 실제 글자만 읽힌다. */
+   (gbuilder-stat-deco, aria-hidden)을 겹쳐, 불러오면 한 번 0 에서 목표값까지 CSS 카운터로 센다. 목표값(--gbuilder-to, 서버가
+   정한 정수)과 켬 표식(--gbuilder-on)은 숫자 감싸개의 style 에만 있다. 움직임 길이는 켬 표식 × 1.6초라, style 이 빠진 화면
+   (봇 화면)에서는 길이 0 으로 곧바로 끝 상태 — 실제 글자 보임·장식 층 투명 — 가 된다. 세는 동안 실제 글자는 투명하다.
+   JS 는 쓰지 않는다. 정수 속성(@property)을 모르는 브라우저는 중간 값 없이 끝값으로 바뀐다(안전한 실패). 장식 숫자에는
+   천 단위 구분이 없어 끝나는 순간 구분 있는 실제 글자로 바뀐다. 움직임 줄이기 설정이면 장식 층을 그리지 않고 실제 글자를
+   바로 보인다. */
 @property --gbuilder-cur {
   syntax: '<integer>';
   initial-value: 0;
@@ -186,14 +188,14 @@
 }
 
 .gbuilder-stat-real {
-  animation: gbuilder-stat-in 1.6s linear both;
+  animation: gbuilder-stat-in calc(var(--gbuilder-on, 0) * 1.6s) linear both;
 }
 
 .gbuilder-stat-deco {
   white-space: nowrap;
   pointer-events: none;
   counter-reset: gbuilder-n var(--gbuilder-cur);
-  animation: gbuilder-stat-count 1.6s ease-out both, gbuilder-stat-out 1.6s linear both;
+  animation: gbuilder-stat-count calc(var(--gbuilder-on, 0) * 1.6s) ease-out both, gbuilder-stat-out calc(var(--gbuilder-on, 0) * 1.6s) linear both;
 }
 
 .gbuilder-stat-deco::after {

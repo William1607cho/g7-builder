@@ -114,6 +114,7 @@ final class StatsBlock implements BlockType
             'items' => $items,
             'grid_class' => 'gbuilder:grid gbuilder:gap-6 '.$cols,
             'grid_mobile_class' => 'gbuilder:grid gbuilder:gap-4 '.$colsMobile,
+            'is_card' => $card,
             'card_class' => self::ITEM.($card ? ' '.self::CARD : ''),
             'icon_class' => 'gbuilder:size-7 gbuilder:shrink-0 '.$iconTone,
             'icon_space_class' => 'gbuilder:size-7 gbuilder:shrink-0',
