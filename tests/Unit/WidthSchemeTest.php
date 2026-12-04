@@ -14,8 +14,8 @@ use Plugins\G7\Builder\Store\PageStore;
 use Plugins\G7\Builder\Support\PageEditor;
 
 /*
- * 0.9.0 width scheme: three widths — full (window 100%), outer (new, "wide", up to 1216px), content (up to 896px) —
- * and the inner content width of a full section. Layouts of schema 1 are upgraded when read: in home, the
+ * 0.9.0 width scheme: three widths — full (window 100%), outer (new, "wide", up to 1216px), content (up to 896px).
+ * Layouts of schema 1 are upgraded when read: in home, the
  * content width (drawn 1216px there until now) becomes outer so home looks the same; templates other than home keep
  * content; full keeps its stored value. Saving writes schema 2. No database rewrite.
  */

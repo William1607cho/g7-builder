@@ -49,7 +49,7 @@ T::case('폭 — 배경 상자: 본문 폭·와이드는 둥근 상자, 전체 �
     T::same('#123456', $bg['vars']['accent'], '배경 변수 그대로');
 });
 
-T::case('폭 — CSS: 세 폭·여백·스크롤바 변수·안쪽 폭 규칙이 빌더 CSS 원본과 빌드 결과에 있음', function (): void {
+T::case('폭 — CSS: 세 폭·여백·스크롤바 변수가 빌더 CSS 원본과 빌드 결과에 있음', function (): void {
     $root = dirname(__DIR__, 2);
     foreach (['resources/css/main.css', 'dist/css/plugin.css'] as $file) {
         $css = (string) file_get_contents($root.'/'.$file);
@@ -89,11 +89,11 @@ T::case('폭 — 스크롤바 보정 JS: 문서 루트 변수 하나, 창·문�
 });
 
 T::case('폭 — 화면 데이터 캐시 키에 폭 체계 판(업데이트 직후 옛 화면 데이터를 쓰지 않음)', function (): void {
-    // w3/w4: full-width sections lost their inner width classes and gained the block / caption gutter — same revision, other screen data
-    // w5: the "hide the title of linked pages" section mark and square block corners in full-width sections
+    // w5: three widths, full-width blocks, square corners and the "hide the title of linked pages" section mark
     T::same('gbuilder:page:home:w5:rev:3', (new PageCache)->dataKey('home', 3), '데이터 키');
+    T::same(false, (new PageCache)->dataKey('home', 3) === 'gbuilder:page:home:rev:3', '0.8.0 화면 데이터를 다시 쓰지 않음');
     foreach ([':w2:', ':w3:', ':w4:'] as $old) {
-        T::same(false, str_contains((new PageCache)->dataKey('home', 3), $old), '개발 중 옛 표식 화면 데이터를 다시 쓰지 않음: '.$old);
+        T::same(false, str_contains((new PageCache)->dataKey('home', 3), $old), '다른 표식 화면 데이터를 다시 쓰지 않음: '.$old);
     }
     T::same('gbuilder:page:home:current', (new PageCache)->pointerKey('home'), '포인터 키는 그대로');
 });

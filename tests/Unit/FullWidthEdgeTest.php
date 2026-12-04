@@ -7,7 +7,7 @@ use Plugins\G7\Builder\View\PageViewBuilder;
 
 /*
  * 0.9.0: a "Full width" section spans the window and so does every block in it — there is no inner content width
- * field any more. Layouts saved with the retired `inner_width` field still read without errors or notes; the value is
+ * field. Layouts holding the retired `inner_width` field still read without errors or notes; the value is
  * not read (and not written back by the sanitizer).
  */
 

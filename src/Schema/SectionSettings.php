@@ -10,7 +10,7 @@ namespace Plugins\G7\Builder\Schema;
  * - 폭(0.9.0): content(본문 폭, 최대 896px)·outer(와이드, 최대 1216px)·full(전체 폭, 창 너비 — 섹션 안 블록도 창 끝까지)
  * - 모바일 숨김: bool
  *
- * 1b-1 데이터 호환: 1b-1 의 폭 값(narrow·normal·wide)은 허용 목록 밖이라 정제에서 기본값 content 가 된다.
+ * 옛 폭 값(narrow·normal·wide)은 허용 목록 밖이라 정제에서 기본값 content 가 된다.
  * 그래서 새 와이드의 저장 값은 `wide` 가 아니라 `outer` 다. 판 1 의 홈 content 는 읽을 때 outer 로 바뀐다({@see WidthScheme}).
  *
  * 관리자 폼 생성기(`scripts/build-admin.php`)도 이 선언을 읽는다.
@@ -54,8 +54,8 @@ final class SectionSettings
     /**
      * Retired fields: layouts saved before they were removed may still hold them. They are not read and not kept
      * (the sanitizer leaves them out) and, unlike unknown keys, they add no "removed" note.
-     * `inner_width` — the inner content width of a full width section (dropped before 0.9.0 shipped: full width
-     * sections are always edge to edge).
+     * `inner_width` — not a setting; ignored without a note if a layout holds it (full width sections are always
+     * edge to edge).
      */
     public const RETIRED = ['inner_width'];
 

@@ -299,7 +299,7 @@ home content-width sections are read as wide and keep their look, full-width sec
 and regular pages holding a template show its content-width sections up to 896px wide (was 688px), drop the white text card
 background (no setting for it) and hide the page title (template setting "Hide the title of linked pages" turns off the title hiding only). Publish the template again if a screen looks wrong,
 and back up the builder data before updating if you may roll back (0.8.0 cannot read layouts saved by 0.9.0).
-Upgrading from 0.6.3 or 0.7.x needs `plugin:update` run twice with the same zip (no migration).
+Upgrading from 0.6.3 or 0.7.x needs core 7.2.0 or later and `plugin:update` run twice with the same zip (no migration).
 In 0.8.0 the history keeps 5 entries per template in total (nothing is deleted by the upgrade itself), presets are four slots,
 the plugin list shows "William Page Builder", and screen data cached by the old version may stay up to 24 hours — publish the template again if a screen looks wrong.
 From 0.7.1 a code paragraph with bare empty line breaks (`<br>`) or `&#160;` / `&#xA0;` around the code is recognised,

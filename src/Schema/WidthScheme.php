@@ -11,7 +11,7 @@ use Plugins\G7\Builder\Support\PageKeys;
  * template's main area (1216px wide at most). 0.9.0 has three: full (the window), outer ("wide", up to 1216px) and
  * content (up to 896px). So that home looks the same after an update, the content width of a home layout becomes
  * outer — a section without a width counts as content. Templates other than home keep content (their content width
- * was the page body, 688px; now 896px). Full keeps its stored value; old values from early builds (narrow, normal, wide) are left for
+ * was the page body, 688px; now 896px). Full keeps its stored value; old values (narrow, normal, wide) are left for
  * the sanitizer, which turns them into content as before.
  *
  * The page the layout belongs to is the context: `home` converts; a template key, another key or no context
