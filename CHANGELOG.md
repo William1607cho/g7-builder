@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.10.0] - Unreleased
+
+Four new blocks — call-to-action band, number highlights, FAQ and social links — and icon uploads for the social links. No migration; existing layouts and visitor pages are unchanged.
+
+Upgrade from 0.9.0: requires core 7.2.0 or later. Run `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` twice with the same zip (new routes, a changed listener and rate limiters are picked up on the second run).
+
+### New blocks
+- **Call-to-action band** (`cta`): a coloured box of its own with a title (80), body (300, line breaks kept) and 0–2 buttons (same fields and link checks as the button block). Any colour (default dark blue); the letters and buttons take white or black, whichever contrasts more. Text area width inside the band: content, wide or full; alignment left or centre; padding small, medium or large. The title is always an `h2`.
+- **Number highlights** (`stats`): 1–6 items (whole number 0–999,999,999, prefix and suffix up to 8 letters, label 80, optional icon), 2–4 columns on desktop and 1–2 on mobile, flat or card style. Optional count-up animation in plain CSS: the real number (with thousands separators) is always in the page, so screen readers, search bots, pages without scripts and "reduce motion" see the final number. During the animation the counting figure has no thousands separators.
+- **FAQ** (`faq`): 1–30 question and answer pairs (plain text, answers up to 2000 letters with line breaks), several open at once (default) or only one, first answer open or not, line or card style. Opening and closing use the core layout state, no script of the plugin; every answer is in the page and hidden by a class, and search bots get all answers open. Each question is a button with `aria-expanded` and `aria-controls`.
+- **Social links** (`social`): 1–12 links (name 40, link `https://` or `mailto:` only, checked when saved and again when drawn). Each link shows an uploaded icon, else one of the bundled icons, else its name as text; every link is named by the item name (`aria-label`). New window links get `rel="noopener noreferrer"`; mail links always open in the same window. Size small, medium or large; border circle, square or none; alignment left, centre or right. No brand logos are bundled.
+
+### Icon uploads (admin)
+- Each social link item has "Upload icon" and "Choose an uploaded icon". PNG, WebP and JPG only, at most 256 KB and 512 × 512 px; the file name extension, the content type and the image header must agree (SVG is refused). Every file is decoded and encoded again (Imagick, else GD), so metadata and anything after the image are dropped; a type the server cannot encode again is refused.
+- Files are stored in the plugin's own storage area (`storage/app/plugins/g7-builder/icons/`), named from their content (the same picture uploaded twice is one file). Updating, deactivating or uninstalling the plugin keeps them; uninstalling with "delete data" removes them with the rest of the plugin storage.
+- Visitors get the files from `GET /api/plugins/g7-builder/icons/<name>` (name shape fixed) with `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'; sandbox` and a long public cache header (`immutable`, one year). A deleted icon may stay in browser and edge caches until they expire.
+- The "Uploaded icons" card (header button) lists every uploaded icon with where it is used. Icons used by a published layout, a draft or a preset slot cannot be deleted (the button is dimmed with the reason); icons used only by history entries need a confirmation; nothing is ever deleted automatically. Restoring a history entry whose icon is gone shows that item by its name. Icon addresses written inside an HTML block are not counted as use.
+- New admin API (builder permission): `GET`, `POST /api/plugins/g7-builder/admin/icons` (multipart field `icon`, 30 per minute) and `DELETE …/icons/<name>` (`?confirm=history` for history-only icons).
+
+### Presets
+- Landing: the coloured text-and-buttons section is now a call-to-action band, and number highlights (sample numbers, labelled as examples) and an FAQ are added before it.
+- Portfolio: ends with social links (bundled icons and a text link, example addresses).
+
+### Admin screen
+- The add-block grid has the four new blocks (text group: FAQ and number highlights; layout group: call-to-action band and social links). Fields with a note show it under the field (band colour, count-up animation).
+
 ## [0.9.0] - 2026-12-04
 
 Section widths now come in three sizes — full width (the window), wide (new) and content width. No migration: layouts are converted when they are read (schema 2), and saving stores the new schema.

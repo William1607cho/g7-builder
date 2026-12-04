@@ -8,10 +8,11 @@
  * 검사(하나라도 어기면 PRESETS_FAIL):
  *   1. 등록부(PresetRegistry::IDS) 4개 = resources/presets/*.json 4개(개발 도구라 여기서만 폴더를 센다 — 실행 코드는 열거하지 않는다)
  *   2. 각 파일: 필드(id·name·description·thumbnail·page), id = 파일 이름, page 가 정제기를 통과하고 통과 전후가 같다(멱등, 메모 0)
- *   3. 블록 종류가 등록부 12종 안, 섹션·블록 상한 안(정제기 규칙)
- *   4. 모든 링크 칸이 링크 검사기(Schema/LinkUrl)를 통과하고, 빈 값·`#` 앵커·허용 사이트 경로만
+ *   3. 블록 종류가 등록부 안, 섹션·블록 상한 안(정제기 규칙)
+ *   4. 모든 링크 칸이 링크 검사기(Schema/LinkUrl)를 통과하고, 빈 값·`#` 앵커·허용 사이트 경로만.
+ *      SNS 링크는 예시 도메인(example.com)의 https·mailto 만, 올린 아이콘 칸은 빈 값만
  *   5. 이미지 칸·썸네일이 빈 값이거나 프리셋 SVG 경로(파일 있음)뿐
- *   6. 배경 있는 섹션·히어로의 글자 대비 4.5 이상(밝게·다크 — 톤은 서버 Contrast::toneFor, 이미지 배경은 덮개 하한)
+ *   6. 배경 있는 섹션·히어로·행동 유도 띠의 글자 대비 4.5 이상(밝게·다크 — 톤은 서버 Contrast::toneFor, 이미지 배경은 덮개 하한)
  *   7. h1 은 프리셋마다 정확히 하나(히어로 h1 + 제목 있음)
  *   8. 게시판은 숫자 id 를 쓰지 않는다(ids 빈 목록, 포함이면 slug 표식)
  *   9. SVG: 금지 요소 0(script·foreignObject·on* 속성·외부/javascript:/data: 주소·use 외부 참조·style 안 @import·url(·ENTITY·DOCTYPE),
@@ -40,6 +41,9 @@ use Plugins\G7\Builder\Schema\PageSanitizer;
 /** 프리셋 링크가 가리켜도 되는 사이트 경로(스테이징에 실제로 있는 것만) */
 const G7B_SITE_PATHS = ['/', '/boards/notice', '/boards/free'];
 
+/** 프리셋 SNS 링크는 예시 도메인만(실제 계정·사이트를 가리키지 않게) */
+const G7B_SOCIAL_EXAMPLE = '~^(mailto:[a-z0-9._-]+@example\.com|https://example\.com(/[a-z0-9/_-]*)?)$~';
+
 $problems = [];
 $report = [];
 $registry = new PresetRegistry($root);
@@ -53,7 +57,7 @@ function g7b_urls(array $fields, array $props, string $at): array
     $out = [];
     foreach ($fields as $name => $field) {
         $kind = $field['kind'] ?? '';
-        if ($kind === 'link' || $kind === 'image') {
+        if (in_array($kind, ['link', 'image', 'social_link', 'upload_icon'], true)) {
             $out[] = [$at.'.'.$name, (string) ($props[$name] ?? ''), $kind];
         } elseif ($kind === 'list') {
             foreach (is_array($props[$name] ?? null) ? $props[$name] : [] as $i => $item) {
@@ -139,6 +143,18 @@ foreach (PresetRegistry::IDS as $id) {
                     if ($url === '') {
                         continue;
                     }
+                    if ($kind === 'upload_icon') {
+                        $problems[] = "{$where}: 프리셋에는 올린 아이콘을 넣지 않는다";
+
+                        continue;
+                    }
+                    if ($kind === 'social_link') {
+                        if (LinkUrl::clean($url, LinkUrl::SOCIAL) !== $url || preg_match(G7B_SOCIAL_EXAMPLE, $url) !== 1) {
+                            $problems[] = "{$where}: SNS 링크는 예시 주소(example.com)만";
+                        }
+
+                        continue;
+                    }
                     if (LinkUrl::clean($url, $kind === 'image' ? LinkUrl::IMAGE : LinkUrl::LINK) !== $url) {
                         $problems[] = "{$where}: 링크 검사기 거부";
                     }
@@ -152,6 +168,9 @@ foreach (PresetRegistry::IDS as $id) {
                 // 6. 대비
                 if ($bg !== '') {
                     $minContrast = min($minContrast, PresetChecks::toneMin($bg));
+                }
+                if ($block['type'] === 'cta') {
+                    $minContrast = min($minContrast, PresetChecks::toneMin((string) ($props['bg'] ?? '')));
                 }
                 if ($block['type'] === 'hero') {
                     if (($props['background'] ?? '') === 'color' && ($props['bg_color'] ?? '') !== '') {

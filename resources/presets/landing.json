@@ -1,7 +1,7 @@
 {
     "id": "landing",
     "name": "상업 랜딩형",
-    "description": "이미지 히어로·기능 소개 격자·행동 유도 버튼으로 서비스를 소개하는 구성",
+    "description": "이미지 히어로·기능 소개 격자·숫자 강조·자주 묻는 질문·행동 유도 띠로 서비스를 소개하는 구성",
     "thumbnail": "/api/plugins/assets/g7-builder/resources/presets/img/thumb-landing.svg",
     "page": {
         "_meta": {
@@ -186,8 +186,8 @@
             {
                 "id": "s4",
                 "settings": {
-                    "background": "#312e81",
-                    "padding": "lg",
+                    "background": "",
+                    "padding": "md",
                     "width": "outer",
                     "hide_mobile": false
                 },
@@ -198,40 +198,35 @@
                         "blocks": [
                             {
                                 "id": "s4b1",
-                                "type": "text",
+                                "type": "stats",
                                 "props": {
-                                    "title": "지금 바로 시작해 보세요",
-                                    "body": "궁금한 점은 공지 게시판에서 먼저 확인할 수 있습니다.",
-                                    "size": "lg",
-                                    "align": "center"
-                                }
-                            },
-                            {
-                                "id": "s4b2",
-                                "type": "button",
-                                "props": {
-                                    "buttons": [
+                                    "items": [
                                         {
-                                            "label": "공지 보기",
-                                            "href": "/boards/notice",
-                                            "new_tab": false,
-                                            "style": "fill",
-                                            "size": "lg",
-                                            "icon": "",
-                                            "icon_pos": "before"
+                                            "value": 1200,
+                                            "prefix": "",
+                                            "suffix": "명",
+                                            "label": "함께하는 사람(예시 숫자)",
+                                            "icon": "users"
                                         },
                                         {
-                                            "label": "처음으로",
-                                            "href": "/",
-                                            "new_tab": false,
-                                            "style": "outline",
-                                            "size": "lg",
-                                            "icon": "",
-                                            "icon_pos": "before"
+                                            "value": 350,
+                                            "prefix": "",
+                                            "suffix": "개",
+                                            "label": "만든 페이지(예시 숫자)",
+                                            "icon": "images"
+                                        },
+                                        {
+                                            "value": 3,
+                                            "prefix": "",
+                                            "suffix": "분",
+                                            "label": "처음 준비 시간(예시 숫자)",
+                                            "icon": "bolt"
                                         }
                                     ],
-                                    "align": "center",
-                                    "stack_mobile": true
+                                    "cols": "3",
+                                    "cols_mobile": "1",
+                                    "style": "card",
+                                    "animate": true
                                 }
                             }
                         ]
@@ -253,6 +248,105 @@
                         "blocks": [
                             {
                                 "id": "s5b1",
+                                "type": "text",
+                                "props": {
+                                    "title": "자주 묻는 질문",
+                                    "body": "",
+                                    "size": "lg",
+                                    "align": "center"
+                                }
+                            },
+                            {
+                                "id": "s5b2",
+                                "type": "faq",
+                                "props": {
+                                    "items": [
+                                        {
+                                            "q": "처음 쓰는데 무엇부터 하면 되나요?",
+                                            "a": "기본 구성을 하나 고른 뒤 글과 그림만 바꿔 넣으면 됩니다.\n모양은 나중에 언제든 바꿀 수 있습니다."
+                                        },
+                                        {
+                                            "q": "휴대폰에서도 잘 보이나요?",
+                                            "a": "화면 폭에 맞춰 칸 수와 여백이 자동으로 바뀝니다."
+                                        },
+                                        {
+                                            "q": "바꾼 내용을 되돌릴 수 있나요?",
+                                            "a": "발행할 때마다 이전 판이 남아 있어 필요할 때 다시 불러올 수 있습니다."
+                                        }
+                                    ],
+                                    "mode": "multi",
+                                    "open_first": false,
+                                    "style": "line"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "s6",
+                "settings": {
+                    "background": "",
+                    "padding": "md",
+                    "width": "outer",
+                    "hide_mobile": false
+                },
+                "columns": [
+                    {
+                        "id": "s6c1",
+                        "width": 1,
+                        "blocks": [
+                            {
+                                "id": "s6b1",
+                                "type": "cta",
+                                "props": {
+                                    "bg": "#312e81",
+                                    "title": "지금 바로 시작해 보세요",
+                                    "body": "궁금한 점은 공지 게시판에서 먼저 확인할 수 있습니다.",
+                                    "buttons": [
+                                        {
+                                            "label": "공지 보기",
+                                            "href": "/boards/notice",
+                                            "new_tab": false,
+                                            "style": "fill",
+                                            "size": "lg",
+                                            "icon": "",
+                                            "icon_pos": "before"
+                                        },
+                                        {
+                                            "label": "처음으로",
+                                            "href": "/",
+                                            "new_tab": false,
+                                            "style": "outline",
+                                            "size": "lg",
+                                            "icon": "",
+                                            "icon_pos": "before"
+                                        }
+                                    ],
+                                    "align": "center",
+                                    "inner": "content",
+                                    "padding": "lg"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "s7",
+                "settings": {
+                    "background": "",
+                    "padding": "md",
+                    "width": "outer",
+                    "hide_mobile": false
+                },
+                "columns": [
+                    {
+                        "id": "s7c1",
+                        "width": 1,
+                        "blocks": [
+                            {
+                                "id": "s7b1",
                                 "type": "recent",
                                 "props": {
                                     "title": "새 소식",

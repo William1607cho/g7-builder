@@ -387,7 +387,7 @@
    {
     "id": "landing",
     "name": "상업 랜딩형",
-    "description": "이미지 히어로·기능 소개 격자·행동 유도 버튼으로 서비스를 소개하는 구성",
+    "description": "이미지 히어로·기능 소개 격자·숫자 강조·자주 묻는 질문·행동 유도 띠로 서비스를 소개하는 구성",
     "thumbnail": "/api/plugins/assets/g7-builder/resources/presets/img/thumb-landing.svg",
     "slot": 3,
     "modified": false,
@@ -396,7 +396,7 @@
     "updated_at": null,
     "fallback": true,
     "sketch": {
-     "rows": 7,
+     "rows": 8,
      "cells": [
       {
        "r": 1,
@@ -432,28 +432,34 @@
        "r": 5,
        "c": 1,
        "s": 12,
-       "k": 4
+       "k": 2
       },
       {
        "r": 6,
        "c": 1,
        "s": 12,
-       "k": 5
+       "k": 4
       },
       {
        "r": 7,
        "c": 1,
        "s": 12,
        "k": 1
+      },
+      {
+       "r": 8,
+       "c": 1,
+       "s": 12,
+       "k": 3
       }
      ],
-     "more": false
+     "more": true
     }
    },
    {
     "id": "portfolio",
     "name": "포트폴리오형",
-    "description": "작업 소개 머리말과 갤러리·이미지 3열로 결과물을 보여 주는 구성",
+    "description": "작업 소개 머리말과 갤러리·이미지 3열로 결과물을 보여 주고 연락 링크로 마무리하는 구성",
     "thumbnail": "/api/plugins/assets/g7-builder/resources/presets/img/thumb-portfolio.svg",
     "slot": 4,
     "modified": false,
@@ -462,7 +468,7 @@
     "updated_at": null,
     "fallback": true,
     "sketch": {
-     "rows": 5,
+     "rows": 6,
      "cells": [
       {
        "r": 1,
@@ -502,6 +508,12 @@
       },
       {
        "r": 5,
+       "c": 1,
+       "s": 12,
+       "k": 5
+      },
+      {
+       "r": 6,
        "c": 1,
        "s": 12,
        "k": 5
@@ -751,7 +763,7 @@
      {
       "id": "landing",
       "name": "상업 랜딩형",
-      "description": "이미지 히어로·기능 소개 격자·행동 유도 버튼으로 서비스를 소개하는 구성",
+      "description": "이미지 히어로·기능 소개 격자·숫자 강조·자주 묻는 질문·행동 유도 띠로 서비스를 소개하는 구성",
       "thumbnail": "/api/plugins/assets/g7-builder/resources/presets/img/thumb-landing.svg",
       "slot": 3,
       "modified": false,
@@ -760,7 +772,7 @@
       "updated_at": null,
       "fallback": true,
       "sketch": {
-       "rows": 7,
+       "rows": 8,
        "cells": [
         {
          "r": 1,
@@ -796,28 +808,34 @@
          "r": 5,
          "c": 1,
          "s": 12,
-         "k": 4
+         "k": 2
         },
         {
          "r": 6,
          "c": 1,
          "s": 12,
-         "k": 5
+         "k": 4
         },
         {
          "r": 7,
          "c": 1,
          "s": 12,
          "k": 1
+        },
+        {
+         "r": 8,
+         "c": 1,
+         "s": 12,
+         "k": 3
         }
        ],
-       "more": false
+       "more": true
       }
      },
      {
       "id": "portfolio",
       "name": "포트폴리오형",
-      "description": "작업 소개 머리말과 갤러리·이미지 3열로 결과물을 보여 주는 구성",
+      "description": "작업 소개 머리말과 갤러리·이미지 3열로 결과물을 보여 주고 연락 링크로 마무리하는 구성",
       "thumbnail": "/api/plugins/assets/g7-builder/resources/presets/img/thumb-portfolio.svg",
       "slot": 4,
       "modified": false,
@@ -826,7 +844,7 @@
       "updated_at": null,
       "fallback": true,
       "sketch": {
-       "rows": 5,
+       "rows": 6,
        "cells": [
         {
          "r": 1,
@@ -866,6 +884,12 @@
         },
         {
          "r": 5,
+         "c": 1,
+         "s": 12,
+         "k": 5
+        },
+        {
+         "r": 6,
          "c": 1,
          "s": 12,
          "k": 5

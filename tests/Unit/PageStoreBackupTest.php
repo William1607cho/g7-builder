@@ -98,7 +98,7 @@ T::case('4-6 적용 — 초안이 있으면 초안을 백업하고 초안에 프
     T::same($publishedBefore, $store->find('home', PageStore::STATUS_PUBLISHED), '게시본 불변');
     $draft = $store->find('home', PageStore::STATUS_DRAFT)['config'];
     T::same('일을 더 가볍게 만드는 도구', $draft['sections'][0]['columns'][0]['blocks'][0]['props']['title'], '초안 = 프리셋');
-    $recent = $draft['sections'][4]['columns'][0]['blocks'][0]['props']['boards'];
+    $recent = end($draft['sections'])['columns'][0]['blocks'][0]['props']['boards'];
     T::same(['mode' => 'only', 'ids' => [7]], $recent, '게시판 slug notice → 관리자 기준 id 7 로 풂');
 });
 

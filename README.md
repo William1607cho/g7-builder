@@ -3,9 +3,9 @@
 그누보드7 홈 화면 본문을 **섹션 → 열 → 블록** 구성(JSON)으로 그리는 플러그인입니다.
 발행한 구성만 방문자 화면과 검색 봇 화면에 나옵니다.
 
-> 지금 판은 **0.9.0** 입니다. 같은 블록 구성을 **빌더 템플릿**으로 만들어 일반 페이지 본문에 코드 한 줄로 넣을 수 있습니다(아래 「일반 페이지 본문에 넣기」). 블록은 12종입니다 — 텍스트(`text`), home-widgets 0.5.0 위젯을 옮긴
+> 지금 판은 **0.10.0**(미출시) 입니다. 같은 블록 구성을 **빌더 템플릿**으로 만들어 일반 페이지 본문에 코드 한 줄로 넣을 수 있습니다(아래 「일반 페이지 본문에 넣기」). 블록은 16종입니다 — 텍스트(`text`), home-widgets 0.5.0 위젯을 옮긴
 > 최근 게시물(`recent`)·인기글(`popular`)·뉴스 티커(`ticker`)·HTML 직접 입력(`html`)·갤러리 최근글(`gallery`)·웹진 최근글(`webzine`),
-> 랜딩 블록 간격·구분선(`spacer`)·버튼(`button`)·이미지(`image`)·기능 소개 격자(`grid`)·히어로(`hero`).
+> 랜딩 블록 간격·구분선(`spacer`)·버튼(`button`)·이미지(`image`)·기능 소개 격자(`grid`)·히어로(`hero`)·행동 유도 띠(`cta`)·숫자 강조(`stats`)·자주 묻는 질문(`faq`)·SNS 링크(`social`).
 
 ## 요구 사항
 - 그누보드7 코어 7.2.0 이상, 게시판 모듈 sirsoft-board 1.1.2 이상(게시판 블록)
@@ -21,6 +21,7 @@
    php artisan plugin:activate g7-builder
    ```
 4. 설치만으로는 홈 화면이 바뀌지 않습니다(발행본이 없으면 빌더는 아무것도 그리지 않습니다). 관리자 메뉴 「페이지 빌더」에서 초안을 만들고 발행합니다.
+- **0.9.0 에서 올리기(0.10.0):** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.10.0.zip --force --allow-unsigned` 를 **같은 zip 으로 두 번** 실행합니다(새 라우트·바뀐 리스너·요청 한도는 두 번째 실행에서 들어갑니다). 마이그레이션은 없고, 기존 구성과 방문자 화면은 그대로입니다. 새 블록 4종과 아이콘 올리기만 더해집니다.
 - **0.8.0 에서 올리기:** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.9.0.zip --force --allow-unsigned` 를 **한 번** 실행합니다(새 리스너·라우트·마이그레이션 없음).
 - **0.8.0 에서 올릴 때 주의(0.9.0) — 업데이트만으로 화면이 바뀝니다:**
   - 홈의 「본문 폭」 섹션은 「와이드」(최대 1216px)로 읽혀 보이는 폭이 그대로입니다. 「전체 폭」 섹션은 창 너비 끝까지 넓어지고, 섹션 안 블록의 바깥 모서리가 사각형이 됩니다.
@@ -75,11 +76,21 @@ g7-home-widgets 0.5.0 홈 섹션을 쓰던 사이트는 아래 순서로 옮깁�
 | `image` | 이미지 주소(사이트 경로·`https://` 만)·대체 글 120자(장식 이미지면 빈 값)·캡션 120자·링크·맞춤(원본 비율·채우기)·둥근 모서리·정렬·최대 폭 | `loading="lazy"`·`decoding="async"`, 주소가 비면 그리지 않음(관리자 폼에 자리표시) |
 | `grid` | 항목 1~12개(아이콘·제목 40자·설명 200자·링크)·열 수(데스크톱 2~4·모바일 1~2)·모양(카드·평면) | 제목·설명이 모두 빈 항목은 그리지 않음, 링크는 제목에 |
 | `hero` | 작은 머리글 40자·제목 80자·부제 240자·버튼 0~2개(버튼 블록과 같은 칸)·제목 단계 h1/h2(기본 h1)·정렬·높이(내용만큼·중간·크게)·배경(없음·빌더 색·이미지)·덮개 55~85% | 이미지 배경은 `<img>` 노드(object-cover, 빈 대체 글) + 검정 덮개, 글자 흰색 고정(55% 가 흰 사진 위 대비 4.5 하한) |
+| `cta` | 띠 색(아무 색, 기본 짙은 파랑)·제목 80자·본문 300자(줄바꿈 유지)·버튼 0~2개(버튼 블록과 같은 칸)·정렬(왼쪽·가운데)·글 폭(본문·와이드·전체)·안쪽 여백(작게·중간·크게) | 자기 색 상자. 글자·버튼은 띠 색과 대비가 큰 흰색·검정 중 자동. 제목은 늘 `h2`. 섹션 배경은 건드리지 않음 |
+| `stats` | 항목 1~6개(정수 0~999,999,999·앞뒤 글자 8자·설명 80자·아이콘)·열 수(데스크톱 2~4·모바일 1~2)·모양(평면·카드)·숫자 올라가는 움직임 | 실제 숫자(천 단위 쉼표)는 늘 문서에 있음. 움직임은 CSS 만 — 움직임 줄이기·봇·스크립트 없는 화면은 끝 숫자. **알려진 한계:** 움직이는 동안 세는 숫자에는 천 단위 쉼표가 없음 |
+| `faq` | 질문·답 1~30쌍(일반 텍스트, 답 2000자·줄바꿈)·펼침(여럿·하나)·처음에 첫 답 펼침·모양(줄·카드) | 코어 레이아웃 상태로 열고 닫음(플러그인 스크립트 없음). 답은 모두 문서에 있고 클래스로 숨김, 봇 화면은 모두 펼침. 질문은 `aria-expanded`·`aria-controls` 가 있는 단추 |
+| `social` | 항목 1~12개(이름 40자·링크 `https://`·`mailto:` 만·올린 아이콘·묶음 아이콘·새 창)·크기·테두리(원·사각·없음)·정렬 | 올린 아이콘 > 묶음 아이콘 > 이름 글자 순으로 그림. 링크마다 `aria-label` = 이름, 새 창은 `rel="noopener noreferrer"`, 메일 링크는 늘 같은 창. 상표 로고는 동봉하지 않음(아래 「SNS 아이콘 올리기」) |
 
 - **링크 주소 검사기**(`Schema/LinkUrl`, 하나뿐인 구현): 사이트 경로(`/…`, `//` 거부)·`#` 앵커·`https://`·`http://`·`mailto:`·`tel:` 만.
   그 밖의 체계·제어 문자·역슬래시·HTML 엔티티·2048자 초과·빈 값은 거부해 빈 값으로 저장하고, 출력 때 한 번 더 검사한다.
   관리자 화면은 입력 즉시 「허용되지 않는 주소」 안내를 내고, 저장 결과의 「저장하면서 바꾼 것」에 위치를 보인다.
-- **이미지는 주소 입력**이다(업로드 없음). 코어 첨부 업로드는 권한(`core.attachments.create`)이 빌더 권한보다 넓어 쓰지 않는다.
+- **이미지 블록은 주소 입력**이다(업로드 없음). 코어 첨부 업로드는 권한(`core.attachments.create`)이 빌더 권한보다 넓어 쓰지 않는다. 업로드는 SNS 아이콘에만 있다(아래).
+- **SNS 아이콘 올리기**(빌더 권한):
+  - SNS 항목마다 「아이콘 올리기」·「올린 아이콘에서 고르기」. PNG·WebP·JPG 만, 256KB·가로세로 512px 이하, 파일 이름 확장자·내용 형식·그림 머리 형식이 모두 같아야 함(SVG 거부).
+  - 받은 파일은 늘 다시 인코딩합니다(Imagick, 없으면 GD) — 메타데이터·그림 뒤 덧붙은 내용이 사라지고 한 장면만 남습니다. 서버가 그 형식을 다시 인코딩할 수 없으면 받지 않습니다.
+  - 저장 자리: 코어 플러그인 저장소 `storage/app/plugins/g7-builder/icons/`, 이름 = 내용 해시 32자 + 형식(같은 그림은 같은 파일). 업데이트·끄기·제거(기본)에는 남고, 제거 때 「데이터도 함께 삭제」를 고르면 플러그인 저장소와 함께 지워집니다. 백업할 때 이 폴더를 넣으세요.
+  - 방문자는 `GET /api/plugins/g7-builder/icons/<이름>`(이름 꼴 고정)으로 받습니다 — `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'; sandbox`, 찾은 파일만 1년 공개 캐시(`immutable`). 지운 아이콘도 브라우저·엣지 캐시에는 기한까지 남을 수 있습니다(부적절한 그림을 지울 때는 엣지 캐시도 비우세요).
+  - 「올린 아이콘」 카드(머리 줄 단추): 아이콘마다 쓰임(지금 쓰는 중·이력에만·안 씀). 발행본·초안·프리셋 칸이 쓰는 아이콘은 지울 수 없고(단추 흐림 + 이유), 이력에만 있으면 확인 창을 거칩니다. 자동으로 지우는 일은 없습니다. 지운 아이콘을 쓰던 이력을 되돌리면 그 항목은 이름 글자로 보입니다. HTML 블록 본문에 직접 적은 아이콘 주소는 쓰임으로 세지 않습니다.
 - 글자 칸은 모두 일반 텍스트(태그 지움). 색은 템플릿 강조색 변수나 서버가 고르는 배경 대비 톤만 쓴다(수동 글자색 칸 없음).
 - 반복 칸(버튼·격자 항목)은 관리자 화면에서 추가·삭제·순서 바꾸기가 되고, 개수 상한·하한은 서버 칸 선언과 같다.
 
@@ -120,14 +131,14 @@ g7-home-widgets 0.5.0 홈 섹션을 쓰던 사이트는 아래 순서로 옮깁�
 |---|---|---|
 | `community` | 커뮤니티형 | 짧은 히어로(h1) + 공지 티커(slug `notice`) → 최근 게시물·인기글 2열 → 갤러리 → 웹진 |
 | `magazine` | 매거진형 | 색 히어로(h1) → 웹진 최근글 큰 칸 → 인기글(기간 탭)·최근 게시물 → 갤러리 |
-| `landing` | 상업 랜딩형 | 이미지 히어로(h1, SVG + 덮개 60%, 버튼 2) → 기능 소개 격자 6 → 이미지·제목·텍스트 → 버튼 모음(색 섹션) → 최근 게시물(slug `notice`) |
-| `portfolio` | 포트폴리오형 | 색 히어로(h1, 왼쪽) → 갤러리 → 이미지 3열(SVG) → 제목·텍스트 → 버튼 |
+| `landing` | 상업 랜딩형 | 이미지 히어로(h1, SVG + 덮개 60%, 버튼 2) → 기능 소개 격자 6 → 이미지·제목·텍스트 → 숫자 강조 3(카드) → 자주 묻는 질문 3 → 행동 유도 띠(버튼 2) → 최근 게시물(slug `notice`) |
+| `portfolio` | 포트폴리오형 | 색 히어로(h1, 왼쪽) → 갤러리 → 이미지 3열(SVG) → 제목·텍스트 → 버튼 → SNS 링크 3(묶음 아이콘 2·이름 글자 1) |
 
 - 프리셋 하나 = 파일 하나 `resources/presets/<id>.json`(`id`·`name`·`description`·`thumbnail`·`page`). 허용 목록은 코드 상수 하나(`Presets/PresetRegistry::IDS`), 파일은 그 상수의 고정 경로로만 읽습니다(폴더 열거·요청값 경로 없음).
 - 게시판은 숫자 id 없이 「전체」 또는 slug 표식(`{"mode":"only","ids":[],"slug":"notice"}`)으로 가리킵니다. 표시 때는 열람 가능 게시판 안에서 풀고, 없으면 그 블록은 빈 목록입니다. 「초안에 적용」 때는 관리자 기준 게시판 id 로 풉니다.
-- 예시 문구는 일반 문구뿐입니다(실존 회사·인물·상표·연락처·후기·수치 없음). 링크는 `#…` 앵커·`/`·`/boards/notice` 만 씁니다.
+- 예시 문구는 일반 문구뿐입니다(실존 회사·인물·상표·연락처·후기 없음). 숫자 강조의 수치는 설명에 「예시 숫자」를 붙인 자리표시입니다. 링크는 `#…` 앵커·`/`·`/boards/notice` 만, SNS 링크는 예시 도메인(`example.com`)만, 올린 아이콘은 쓰지 않습니다.
 - 프리셋 이미지(SVG 9개)는 `resources/presets/img/` 에 있고, 코어의 플러그인 자산 경로 `/api/plugins/assets/g7-builder/resources/presets/img/<이름>.svg` 로 나갑니다(빌더 라우트 없음, `image/svg+xml`).
-- 검사: `php scripts/check-presets.php <저장소 루트> --check` — 등록부=파일, 정제 통과·전후 같음, 링크·이미지 주소, 배경 글자 대비 4.5 이상, h1 하나, SVG 금지 요소(스크립트·이벤트 속성·외부 참조 등)·크기.
+- 검사: `php scripts/check-presets.php <저장소 루트> --check` — 등록부=파일, 정제 통과·전후 같음, 링크·이미지·SNS 링크 주소, 올린 아이콘 없음, 배경(섹션·히어로·행동 유도 띠) 글자 대비 4.5 이상, h1 하나, SVG 금지 요소(스크립트·이벤트 속성·외부 참조 등)·크기.
 
 ## 공개 미리보기 `?preset=<id>`
 - `/?preset=landing` 처럼 열면 설정 없이 누구에게나(비회원·회원·봇) 그 프리셋을 그립니다. 발행본이 없어도 같은 자리에 그립니다. DB 에는 아무것도 쓰지 않습니다.
@@ -159,6 +170,7 @@ g7-home-widgets 0.5.0 홈 섹션을 쓰던 사이트는 아래 순서로 옮깁�
   미들웨어는 프레임워크 정렬로 인증 미들웨어 뒤로 밀려 401 에 붙지 않았다). 봇 HTML(코어 SEO 렌더)은 손대지 않는다.
 - 판정은 **디코딩된 경로**(연속 슬래시 하나로·앞뒤 슬래시 제거 뒤 `api/plugins/g7-builder` 와 같거나 그 아래) **또는 매칭된 라우트**
   (이름 접두 `api.plugins.g7-builder.`)입니다. `g7%2Dbuilder` 같은 인코딩 변형 주소에도 붙습니다.
+- 예외(0.10.0): 공개 아이콘 라우트가 **찾은 파일**(200)을 보낼 때만 `Cache-Control: public, max-age=31536000, immutable` 입니다(이름이 내용 해시라 같은 주소는 늘 같은 바이트). 없는 아이콘(404)·한도 초과(429)는 위 캐시 금지 그대로입니다.
 
 ## 관리자 API(권한 `auth:sanctum` + `permission:admin,g7-builder.pages.manage`)
 | 메서드 | 경로(`/api/plugins/g7-builder/admin/pages/home/…`) | 동작 |
@@ -173,6 +185,7 @@ g7-home-widgets 0.5.0 홈 섹션을 쓰던 사이트는 아래 순서로 옮깁�
 | POST | `history/{id}/restore` | 이력 → 초안(발행하지 않음). 프리셋 적용 전 백업도 같은 방법으로 되살린다 |
 | POST | `preset` | 프리셋을 초안에 적용(본문 `{"preset": "<id>"}`). 적용 전 구성은 이력에 백업. 허용 목록 밖이면 422 |
 | GET | `/api/plugins/g7-builder/admin/boards` | 게시판 선택 칩 목록(활성 게시판 id·slug·이름) |
+| GET | `/api/plugins/g7-builder/admin/icons` | 올린 아이콘 목록(이름·주소·쓰임 `current`·`history`·`unused`). 올리기 `POST`(multipart `icon`, 분당 30) — 새 파일 201·같은 그림 200(`reused`)·거부 422(사유별 문구). 지우기 `DELETE …/icons/{이름}` — 쓰는 중 409, 이력에만 있으면 `?confirm=history` 없이는 409 |
 | GET | `/api/plugins/g7-builder/admin/bundles` | 빌더 템플릿 목록(홈 맨 앞 — 키·이름·표시 이름(홈은 언어 문구)·발행 여부·`draft_pending`(초안이 발행본과 다름)·코드). 만들기 `POST`, 표시 이름 `PATCH …/{키}`, 지우기 `DELETE …/{키}` |
 
 - 초안 응답의 `same_as_published` 가 참이면 화면 상태 문구가 「발행본과 같습니다」다(발행 직후).
@@ -291,8 +304,12 @@ MIT. 동봉 아이콘은 Font Awesome Free 6.4.0(CC BY 4.0) — `resources/icons
 
 ## English summary
 William Page Builder draws the Gnuboard7 home page body from a published section/column/block layout (JSON).
-Only the published layout reaches visitors and search bots. This is version 0.9.0: the same blocks can also be built as
+Only the published layout reaches visitors and search bots. This is version 0.10.0 (unreleased): the same blocks can also be built as
 **builder templates** and placed into a regular page body with one line of code (`[빌더페이지내용:<name>]`).
+Upgrading from 0.9.0 needs `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` run twice with the same zip (no migration;
+existing layouts and pages are unchanged). 0.10.0 adds four blocks — call-to-action band, number highlights, FAQ and social links —
+and icon uploads for the social links (PNG, WebP, JPG up to 256 KB and 512 px, always encoded again, stored in
+`storage/app/plugins/g7-builder/icons/`, never deleted automatically).
 Upgrading from 0.8.0 needs core 7.2.0 or later and `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` run once (no migration).
 Pages change on update alone: sections now have three widths (full width = the window, wide up to 1216px, content width up to 896px);
 home content-width sections are read as wide and keep their look, full-width sections span the window with square block corners,
@@ -305,20 +322,22 @@ the plugin list shows "William Page Builder", and screen data cached by the old 
 From 0.7.1 a code paragraph with bare empty line breaks (`<br>`) or `&#160;` / `&#xA0;` around the code is recognised,
 so such a paragraph that showed as text in 0.7.0 shows the template after the upgrade.
 
-- 12 block types: text, recent, popular (period tabs), news ticker, gallery, webzine, HTML (core sanitiser), hero,
-  buttons, image (by address), feature grid and spacer/divider.
+- 16 block types: text, recent, popular (period tabs), news ticker, gallery, webzine, HTML (core sanitiser), hero,
+  buttons, image (by address), feature grid, spacer/divider, call-to-action band, number highlights (CSS count-up; the
+  counting figure has no thousands separators), FAQ and social links.
 - Admin editor (menu "Page Builder", permission `g7-builder.pages.manage`, admin role by default): sections, columns and
   blocks with drag or up/down reordering, section settings, draft save, publish, discard and history restore (into the
   draft only). Draft preview at `/?draft=1` for permitted users; everyone else gets the published layout.
 - Four presets (community, magazine, landing, portfolio) with a public preview at `/?preset=<id>` and "Apply to draft",
   which first backs up the current layout into the history.
 - Search-bot pages are filled for a guest audience. Builder API responses send `Cache-Control: private, no-store` and
-  `Vary: Authorization`.
+  `Vary: Authorization`, except found uploaded icon files (public, one year, `immutable`).
 - Moving from g7-home-widgets 0.5.0: install and activate the builder, run `php artisan g7-builder:import-home-widgets`
   (report only), then `--apply` (draft only), check the draft at `/?draft=1`, then deactivate g7-home-widgets and run
   `php artisan g7-builder:page-publish --page=home` right away. See 「home-widgets 에서 옮기기」 above.
-- Known limitations: images by address only (no upload), header and footer are not edited, search-bot HTML carries the
-  content only, secret posts show a lock and the title only.
+- Known limitations: image blocks by address only (uploads are for social link icons only), header and footer are not
+  edited, search-bot HTML carries the content only, secret posts show a lock and the title only, the count-up figure has
+  no thousands separators while it counts.
 
 Requires core 7.2.0+ and sirsoft-board 1.1.2+. MIT licensed (preset SVGs are original work under the same licence);
 bundled icons are Font Awesome Free 6.4.0 (CC BY 4.0, `resources/icons/NOTICE.md`).

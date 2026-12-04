@@ -36,11 +36,42 @@ function g7b_golden_090_back(string $json): string
     ]);
 }
 
-T::case('2a 5-6 홈 골든 — 공개·관리자 서비스 결과와 캐시 키가 0.6.3 과 같은 바이트(0.9.0 허용 변화 빼고)', function (): void {
+/**
+ * 0.10.0 allowed change: the landing preset swaps its coloured text-and-buttons section (s4) for number highlights,
+ * questions and an action band (s4–s6), so the last section moves from s5 to s7. Everything else in the preset view
+ * must stay byte-identical; the preset view is compared section by section and left out of the whole-file hash.
+ *
+ * @return array{0: string, 1: string} [golden without the preset view, current without the preset view]
+ */
+function g7b_golden_0100_split(string $want, string $got): array
+{
+    $w = json_decode($want, true);
+    $g = json_decode($got, true);
+    $wp = $w['public_preset'];
+    $gp = $g['public_preset'];
+    $enc = static fn (mixed $v): string => json_encode($v, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    $ws = array_column($wp['sections'], null, 'id');
+    $gs = array_column($gp['sections'], null, 'id');
+    T::same(['s1', 's2', 's3', 's4', 's5'], array_keys($ws), '고정 자료 랜딩 섹션');
+    T::same(['s1', 's2', 's3', 's4', 's5', 's6', 's7'], array_keys($gs), '지금 랜딩 섹션');
+    foreach (['s1', 's2', 's3'] as $id) {
+        T::same($enc($ws[$id]), $enc($gs[$id]), "랜딩 {$id} 그대로");
+    }
+    T::same($enc($ws['s5']), strtr($enc($gs['s7']), ['"s7' => '"s5', 'gbuilder-sec-s7' => 'gbuilder-sec-s5']), '랜딩 마지막(새 소식) 그대로, 번호만 s5 → s7');
+    $types = static fn (array $s): array => array_merge(...array_map(static fn (array $c): array => array_column($c['blocks'] ?? [], 'type'), $s['cols'] ?? []));
+    T::same([['stats'], ['text', 'faq'], ['cta']], [$types($gs['s4']), $types($gs['s5']), $types($gs['s6'])], '새 섹션 블록 종류');
+    $wp['sections'] = $gp['sections'] = [];
+    T::same($enc($wp), $enc($gp), '랜딩 화면 데이터의 섹션 밖 칸 그대로');
+    unset($w['public_preset'], $g['public_preset']);
+
+    return [$enc($w), $enc($g)];
+}
+
+T::case('2a 5-6 홈 골든 — 공개·관리자 서비스 결과와 캐시 키가 0.6.3 과 같은 바이트(0.9.0·0.10.0 허용 변화 빼고)', function (): void {
     $want = (string) file_get_contents(dirname(__DIR__).'/golden/home.json');
     $now = g7b_home_golden_json();
-    $got = g7b_golden_090_back($now);
-    T::same(hash('sha256', $want), hash('sha256', $got), '홈 골든 sha256');
+    [$want, $got] = g7b_golden_0100_split($want, g7b_golden_090_back($now));
+    T::same(hash('sha256', $want), hash('sha256', $got), '홈 골든 sha256(랜딩 화면 데이터 빼고)');
     T::true($now !== $got, '허용 변화가 실제로 있음(판 2·와이드)');
     T::true(str_contains($now, '"width": "outer"') && ! str_contains($now, '"width": "content"'), '홈 구성의 본문 폭은 모두 와이드로');
     // the back-mapping hides the meaning change of full (frame width → window width) — state it explicitly
