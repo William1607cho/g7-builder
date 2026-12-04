@@ -311,9 +311,10 @@ final class AdminLayoutGenerator
             $this->presetPanel(),
             $this->missingRedirect(),
             $this->listView(),
-            $this->editHeader(),
-            // 0.9.0: which edit mode is on (AdminEditMode)
+            // 0.9.0: which edit mode is on (AdminEditMode) — above the edit header, whose height differs by mode, so the
+            // banner sits in the same place in both modes
             $this->inEdit($this->modeBanner()),
+            $this->editHeader(),
             // page linking (AdminLinkPanel)
             $this->inEdit($this->linkPanel()),
             $this->inEdit($this->status()),

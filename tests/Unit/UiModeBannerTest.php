@@ -3,7 +3,7 @@
 use G7BuilderDev\AdminLayoutGenerator;
 
 /*
- * 0.9.0: the edit view says which edit mode is on, right under the edit header — "Direct edit: Save goes to visitors at
+ * 0.9.0: the edit view says which edit mode is on, right above the edit header (whose height differs by mode) —"Direct edit: Save goes to visitors at
  * once" / "Draft edit: Save draft does not change what visitors see; publish does". Both lines sit in the same grid
  * cell and the one not in use only turns invisible, so the banner keeps one height and switching mode never moves
  * the form. The save button names differ by mode ("Save draft" / "Save").
@@ -11,12 +11,12 @@ use G7BuilderDev\AdminLayoutGenerator;
 
 const G7B_MB_MODE = "(_computed?.gbMode ?? 'draft')";
 
-T::case('지금 방식 띠 — 편집 머리 바로 아래, 늘 같은 자리(편집 화면에서만)', function (): void {
+T::case('지금 방식 띠 — 편집 머리 바로 위(머리 높이가 방식마다 달라도 띠 자리는 같음), 편집 화면에서만', function (): void {
     $page = g7b_ts_node(g7b_ts_layout(), 'gbuilder-admin')[0] ?? [];
     $kids = array_map(static fn (array $c): ?string => $c['props']['data-testid'] ?? null, $page['children'] ?? []);
     $head = array_search('gbuilder-admin-edit-header', $kids, true);
     T::true($head !== false, '편집 머리 있음');
-    T::same('gbuilder-admin-mode-now', $kids[$head + 1] ?? null, '편집 머리 바로 다음');
+    T::same('gbuilder-admin-mode-now', $kids[$head - 1] ?? null, '편집 머리 바로 앞');
     $box = g7b_ts_node($page, 'gbuilder-admin-mode-now')[0] ?? [];
     T::same('{{'.AdminLayoutGenerator::EDITING.'}}', $box['if'] ?? null, '조건은 편집 화면인지뿐(방식으로 생겼다 사라지지 않음)');
     T::same('{{'.G7B_MB_MODE.'}}', $box['props']['data-mode'] ?? null, '띠 색은 지금 방식 표식으로');

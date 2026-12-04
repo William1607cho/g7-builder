@@ -71,7 +71,7 @@ trait AdminEditMode
     }
 
     /**
-     * 0.9.0 banner under the edit header: which edit mode is on and what "Save" does in it (blue = direct, amber = draft;
+     * 0.9.0 banner above the edit header: which edit mode is on and what "Save" does in it (blue = direct, amber = draft;
      * white-ish text on the dark background). Both lines share one grid cell and the one not in use only turns invisible,
      * so the banner keeps one height in both modes — switching mode never moves the form.
      */

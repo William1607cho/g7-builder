@@ -23,7 +23,7 @@ Section widths are redone in three steps — full width (the window), wide (new)
 ### Admin screen
 - Section "Width" offers Full width, Wide and Content width (widest first) in every template. The 0.8.0 dimmed "Full" outside home and its notice are gone.
 - The template list guide has a 7th line on the three widths (the only place they are explained).
-- The edit view shows the current edit mode in a banner under its header — blue for Direct edit ("Save" goes to visitors at once), amber for Draft edit ("Save draft" does not change what visitors see; publishing does). The banner keeps the same height in both modes, so switching mode does not move the form.
+- The edit view shows the current edit mode in a banner above its header — blue for Direct edit ("Save" goes to visitors at once), amber for Draft edit ("Save draft" does not change what visitors see; publishing does). The banner keeps the same height in both modes, so switching mode does not move the form.
 - The permission tree shows the plugin as "Page Builder" (Korean "페이지 빌더"), the same name as the menu and the screen title; the identifier `g7-builder.pages.manage` and its default role are unchanged. The core rewrites the name from the plugin on update.
 
 ## [0.8.0] - 2026-12-01
