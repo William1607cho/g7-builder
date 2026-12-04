@@ -90,7 +90,7 @@ T::case('2a 5-3 없는 이름은 캐시에 쓰지 않음, 있는 묶음은 키�
     T::same(['홈 글', '묶음 글'], [$home['sections'][0]['cols'][0]['blocks'][0]['title'], $x['sections'][0]['cols'][0]['blocks'][0]['title']], '같은 판 번호 1 이어도 섞이지 않음');
     $keys = array_keys(Cache::$store);
     sort($keys);
-    T::same(['gbuilder:page:embed-x:current', 'gbuilder:page:embed-x:w2:rev:1', 'gbuilder:page:home:current', 'gbuilder:page:home:w2:rev:1'], $keys, '화면 캐시 키가 페이지 키로 갈림');
+    T::same(['gbuilder:page:embed-x:current', 'gbuilder:page:embed-x:w3:rev:1', 'gbuilder:page:home:current', 'gbuilder:page:home:w3:rev:1'], $keys, '화면 캐시 키가 페이지 키로 갈림');
     T::same('embed-x:1:-:p', BlockDataCache::scopeKey('embed-x', 1, false), '블록 데이터 캐시 범위 — 묶음');
     T::same('home:1:-:p', BlockDataCache::scopeKey('home', 1, false), '블록 데이터 캐시 범위 — 홈 그대로');
     T::same(false, str_contains('embed-x', ':'), '키에 구분자 없음(범위 문자열이 섞일 수 없음)');

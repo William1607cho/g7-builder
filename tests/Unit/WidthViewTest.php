@@ -87,7 +87,9 @@ T::case('폭 — 스크롤바 보정 JS: 문서 루트 변수 하나, 창·문�
 });
 
 T::case('폭 — 화면 데이터 캐시 키에 폭 체계 판(업데이트 직후 옛 화면 데이터를 쓰지 않음)', function (): void {
-    T::same('gbuilder:page:home:w2:rev:3', (new PageCache)->dataKey('home', 3), '데이터 키');
+    // w3: full-width sections lost their inner width classes and gained the block gutter — same revision, other screen data
+    T::same('gbuilder:page:home:w3:rev:3', (new PageCache)->dataKey('home', 3), '데이터 키');
+    T::same(false, str_contains((new PageCache)->dataKey('home', 3), ':w2:'), '안쪽 폭 시절(w2) 화면 데이터를 다시 쓰지 않음');
     T::same('gbuilder:page:home:current', (new PageCache)->pointerKey('home'), '포인터 키는 그대로');
 });
 
