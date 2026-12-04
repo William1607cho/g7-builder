@@ -150,7 +150,9 @@
             "button": "Buttons",
             "image": "Image",
             "grid": "Feature grid",
-            "hero": "Hero"
+            "hero": "Hero",
+            "cta": "Call-to-action band",
+            "stats": "Number highlights"
         },
         "boards": {
             "mode": {
@@ -267,6 +269,22 @@
                 "bg_color": "Background color (when background = builder color)",
                 "bg_image": "Background image address (when background = image)",
                 "overlay": "Black overlay on the image (white text)"
+            },
+            "cta": {
+                "bg": "Band color",
+                "title": "Title (80 chars)",
+                "body": "Body (300 chars)",
+                "buttons": "Buttons (0–2)",
+                "align": "Alignment",
+                "inner": "Text width inside the band",
+                "padding": "Padding inside the band"
+            },
+            "stats": {
+                "items": "Items (1–6)",
+                "cols": "Columns (desktop)",
+                "cols_mobile": "Columns (mobile)",
+                "style": "Style",
+                "animate": "Count up on load"
             }
         },
         "item": {
@@ -293,11 +311,31 @@
                 "size": "Size",
                 "icon": "Icon",
                 "icon_pos": "Icon position"
+            },
+            "cta": {
+                "label": "Label (40 chars)",
+                "href": "Link",
+                "new_tab": "New window",
+                "style": "Style",
+                "size": "Size",
+                "icon": "Icon",
+                "icon_pos": "Icon position"
+            },
+            "stats": {
+                "value": "Number (0–999,999,999)",
+                "prefix": "Before (8 chars)",
+                "suffix": "After (8 chars)",
+                "label": "Label (80 chars)",
+                "icon": "Icon"
             }
         },
         "list_range_button_buttons": "1 to 3 buttons. A button with an empty link or label is not drawn.",
         "list_range_grid_items": "1 to 12 items. An item with an empty title and description is not drawn. The link goes on the title.",
         "list_range_hero_buttons": "0 to 2 buttons. A button with an empty link or label is not drawn.",
+        "list_range_cta_buttons": "0 to 2 buttons. A button with an empty link or label is not drawn.",
+        "list_range_stats_items": "1 to 6 items. An item whose number is 0 with no before, after or label text is not drawn. Numbers are shown with thousands separators (e.g. 1,234).",
+        "cta_bg_note": "The text and buttons turn white or black to match the band color. Unlike the section background, only this block's box is painted.",
+        "stats_animate_note": "When on, the numbers count up from 0 once when the page loads. Visitors who prefer reduced motion and search engines see the final numbers only.",
         "option": {
             "section": {
                 "border_width": {"1": "1px", "2": "2px", "4": "4px"},
@@ -371,6 +409,19 @@
                 "style": {"fill": "Filled", "outline": "Outline", "text": "Text only"},
                 "size": {"sm": "Small", "md": "Medium", "lg": "Large"},
                 "icon_pos": {"before": "Before label", "after": "After label"}
+            },
+            "cta": {
+                "align": {"left": "Left", "center": "Center"},
+                "inner": {"content": "Content width", "outer": "Wide", "full": "Whole band"},
+                "padding": {"sm": "Small", "md": "Medium", "lg": "Large"},
+                "style": {"fill": "Filled", "outline": "Outline", "text": "Text only"},
+                "size": {"sm": "Small", "md": "Medium", "lg": "Large"},
+                "icon_pos": {"before": "Before label", "after": "After label"}
+            },
+            "stats": {
+                "cols": {"2": "2 columns", "3": "3 columns", "4": "4 columns"},
+                "cols_mobile": {"1": "1 column", "2": "2 columns"},
+                "style": {"flat": "Flat", "card": "Card (background and border)"}
             }
         },
         "history_title": "History",

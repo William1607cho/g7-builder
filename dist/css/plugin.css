@@ -108,6 +108,9 @@
   .gbuilder\:inset-0 {
     inset: calc(var(--gbuilder-spacing) * 0);
   }
+  .gbuilder\:inset-y-0 {
+    inset-block: calc(var(--gbuilder-spacing) * 0);
+  }
   .gbuilder\:right-0 {
     right: calc(var(--gbuilder-spacing) * 0);
   }
@@ -251,6 +254,10 @@
     width: calc(var(--gbuilder-spacing) * 6);
     height: calc(var(--gbuilder-spacing) * 6);
   }
+  .gbuilder\:size-7 {
+    width: calc(var(--gbuilder-spacing) * 7);
+    height: calc(var(--gbuilder-spacing) * 7);
+  }
   .gbuilder\:size-8 {
     width: calc(var(--gbuilder-spacing) * 8);
     height: calc(var(--gbuilder-spacing) * 8);
@@ -337,11 +344,20 @@
   .gbuilder\:max-w-60 {
     max-width: calc(var(--gbuilder-spacing) * 60);
   }
+  .gbuilder\:max-w-\[896px\] {
+    max-width: 896px;
+  }
+  .gbuilder\:max-w-\[1216px\] {
+    max-width: 1216px;
+  }
   .gbuilder\:max-w-full {
     max-width: 100%;
   }
   .gbuilder\:max-w-md {
     max-width: var(--gbuilder-container-md);
+  }
+  .gbuilder\:max-w-none {
+    max-width: none;
   }
   .gbuilder\:max-w-sm {
     max-width: var(--gbuilder-container-sm);
@@ -673,6 +689,12 @@
   .gbuilder\:bg-\[color\:var\(--color-primary-700\,\#1d4ed8\)\] {
     background-color: var(--color-primary-700,#1d4ed8);
   }
+  .gbuilder\:bg-\[color\:var\(--gbuilder-accent\,\#1d4ed8\)\] {
+    background-color: var(--gbuilder-accent,#1d4ed8);
+  }
+  .gbuilder\:bg-\[color\:var\(--gbuilder-accent\,\#f3f4f6\)\] {
+    background-color: var(--gbuilder-accent,#f3f4f6);
+  }
   .gbuilder\:bg-\[color\:var\(--gbuilder-accent\,transparent\)\] {
     background-color: var(--gbuilder-accent,transparent);
   }
@@ -817,14 +839,23 @@
   .gbuilder\:py-4 {
     padding-block: calc(var(--gbuilder-spacing) * 4);
   }
+  .gbuilder\:py-5 {
+    padding-block: calc(var(--gbuilder-spacing) * 5);
+  }
   .gbuilder\:py-6 {
     padding-block: calc(var(--gbuilder-spacing) * 6);
   }
   .gbuilder\:py-8 {
     padding-block: calc(var(--gbuilder-spacing) * 8);
   }
+  .gbuilder\:py-10 {
+    padding-block: calc(var(--gbuilder-spacing) * 10);
+  }
   .gbuilder\:py-12 {
     padding-block: calc(var(--gbuilder-spacing) * 12);
+  }
+  .gbuilder\:py-16 {
+    padding-block: calc(var(--gbuilder-spacing) * 16);
   }
   .gbuilder\:ps-5 {
     padding-inline-start: calc(var(--gbuilder-spacing) * 5);
@@ -1000,6 +1031,10 @@
   }
   .gbuilder\:text-yellow-800 {
     color: var(--gbuilder-color-yellow-800);
+  }
+  .gbuilder\:tabular-nums {
+    --tw-numeric-spacing: tabular-nums;
+    font-variant-numeric: var(--tw-ordinal,) var(--tw-slashed-zero,) var(--tw-numeric-figure,) var(--tw-numeric-spacing,) var(--tw-numeric-fraction,);
   }
   .gbuilder\:no-underline {
     text-decoration-line: none;
@@ -1308,6 +1343,11 @@
   .gbuilder\:data-\[selected\=true\]\:ring-blue-500 {
     &[data-selected="true"] {
       --tw-ring-color: var(--gbuilder-color-blue-500);
+    }
+  }
+  .gbuilder\:\@xs\:grid-cols-2 {
+    @container (width >= 20rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   .gbuilder\:\@sm\:grid-cols-2 {
@@ -1821,6 +1861,55 @@
     animation: none;
   }
 }
+@property --gbuilder-cur {
+  syntax: '<integer>';
+  initial-value: 0;
+  inherits: false;
+}
+@keyframes gbuilder-stat-count {
+  from {
+    --gbuilder-cur: 0;
+  }
+  to {
+    --gbuilder-cur: var(--gbuilder-to, 0);
+  }
+}
+@keyframes gbuilder-stat-out {
+  0%, 99% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes gbuilder-stat-in {
+  0%, 99% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.gbuilder-stat-real {
+  animation: gbuilder-stat-in 1.6s linear both;
+}
+.gbuilder-stat-deco {
+  white-space: nowrap;
+  pointer-events: none;
+  counter-reset: gbuilder-n var(--gbuilder-cur);
+  animation: gbuilder-stat-count 1.6s ease-out both, gbuilder-stat-out 1.6s linear both;
+}
+.gbuilder-stat-deco::after {
+  content: counter(gbuilder-n);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gbuilder-stat-deco {
+    display: none;
+  }
+  .gbuilder-stat-real {
+    animation: none;
+  }
+}
 @property --tw-divide-y-reverse {
   syntax: "*";
   inherits: false;
@@ -1840,6 +1929,26 @@
   inherits: false;
 }
 @property --tw-tracking {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ordinal {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-slashed-zero {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-numeric-figure {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-numeric-spacing {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-numeric-fraction {
   syntax: "*";
   inherits: false;
 }
@@ -1920,6 +2029,11 @@
       --tw-leading: initial;
       --tw-font-weight: initial;
       --tw-tracking: initial;
+      --tw-ordinal: initial;
+      --tw-slashed-zero: initial;
+      --tw-numeric-figure: initial;
+      --tw-numeric-spacing: initial;
+      --tw-numeric-fraction: initial;
       --tw-shadow: 0 0 #0000;
       --tw-shadow-color: initial;
       --tw-shadow-alpha: 100%;
@@ -1935,6 +2049,7 @@
       --tw-ring-offset-color: #fff;
       --tw-ring-offset-shadow: 0 0 #0000;
       --tw-duration: initial;
+      --gbuilder-cur: 0;
     }
   }
 }

@@ -106,6 +106,8 @@ trait AdminRepeatKinds
         return match ($kind) {
             'text' => [$this->input('Input', ['type' => 'text', 'maxLength' => (int) ($f['max'] ?? 200)], "{{{$valueExpr} ?? ''}}", $set('$event.target.value'), $testid)],
             'multiline' => [$this->input('Textarea', ['rows' => 2, 'maxLength' => (int) ($f['max'] ?? 500)], "{{{$valueExpr} ?? ''}}", $set('$event.target.value'), $testid)],
+            // whole number in the declared range (an empty box keeps the value; the server checks the range again)
+            'int' => [$this->input('Input', ['type' => 'number', 'min' => (int) ($f['min'] ?? 0), 'max' => (int) ($f['max'] ?? 0), 'step' => 1], "{{String({$valueExpr} ?? '')}}", $set("(\$event.target.value === '' ? {$valueExpr} : Math.max(".(int) ($f['min'] ?? 0).', Math.min('.(int) ($f['max'] ?? 0).', Math.round(Number($event.target.value) || 0))))'), $testid)],
             'link', 'image' => $this->urlControls($valueExpr, $set, $testid, $kind === 'image', true),
             'enum' => [$this->select($scope, $sub, (array) ($f['values'] ?? []), "{{{$valueExpr} ?? '".(string) ($f['default'] ?? '')."'}}", $set('$event.target.value'), $testid)],
             'bool' => [[

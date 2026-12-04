@@ -1343,6 +1343,219 @@
                                                         },
                                                         {
                                                             "type": "basic",
+                                                            "name": "Div",
+                                                            "if": "{{blk.type === 'cta'}}",
+                                                            "props": {
+                                                                "className": "{{blk.band_class}}",
+                                                                "aria-hidden": "true",
+                                                                "style": {
+                                                                    "--gbuilder-accent": "{{blk.accent}}"
+                                                                }
+                                                            }
+                                                        },
+                                                        {
+                                                            "type": "basic",
+                                                            "name": "Div",
+                                                            "if": "{{blk.type === 'cta' && blk.has_content === true}}",
+                                                            "props": {
+                                                                "className": "{{blk.inner_class}}",
+                                                                "data-testid": "gbuilder-cta"
+                                                            },
+                                                            "responsive": {
+                                                                "mobile": {
+                                                                    "props": {
+                                                                        "className": "{{blk.inner_mobile_class}}"
+                                                                    }
+                                                                }
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "H2",
+                                                                    "if": "{{blk.has_title === true}}",
+                                                                    "props": {
+                                                                        "className": "{{blk.title_class}}"
+                                                                    },
+                                                                    "responsive": {
+                                                                        "mobile": {
+                                                                            "props": {
+                                                                                "className": "{{blk.title_mobile_class}}"
+                                                                            }
+                                                                        }
+                                                                    },
+                                                                    "text": "{{blk.title}}"
+                                                                },
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "P",
+                                                                    "if": "{{blk.has_body === true}}",
+                                                                    "props": {
+                                                                        "className": "{{blk.body_class}}"
+                                                                    },
+                                                                    "text": "{{blk.body}}"
+                                                                },
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "Div",
+                                                                    "if": "{{blk.has_buttons === true}}",
+                                                                    "props": {
+                                                                        "className": "{{blk.group_class}}",
+                                                                        "data-testid": "gbuilder-cta-buttons"
+                                                                    },
+                                                                    "responsive": {
+                                                                        "mobile": {
+                                                                            "props": {
+                                                                                "className": "{{blk.group_mobile_class}}"
+                                                                            }
+                                                                        }
+                                                                    },
+                                                                    "children": [
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "A",
+                                                                            "iteration": {
+                                                                                "source": "{{blk.buttons ?? []}}",
+                                                                                "item_var": "btn"
+                                                                            },
+                                                                            "props": {
+                                                                                "href": "{{btn.href}}",
+                                                                                "target": "{{btn.target}}",
+                                                                                "rel": "{{btn.rel}}",
+                                                                                "className": "{{btn.cls}}",
+                                                                                "data-testid": "gbuilder-btn"
+                                                                            },
+                                                                            "children": [
+                                                                                {
+                                                                                    "type": "composite",
+                                                                                    "name": "g7-builder.Icon",
+                                                                                    "if": "{{btn.icon_before === true}}",
+                                                                                    "props": {
+                                                                                        "name": "{{btn.icon}}",
+                                                                                        "className": "{{btn.icon_cls}}"
+                                                                                    }
+                                                                                },
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "Span",
+                                                                                    "text": "{{btn.label}}"
+                                                                                },
+                                                                                {
+                                                                                    "type": "composite",
+                                                                                    "name": "g7-builder.Icon",
+                                                                                    "if": "{{btn.icon_after === true}}",
+                                                                                    "props": {
+                                                                                        "name": "{{btn.icon}}",
+                                                                                        "className": "{{btn.icon_cls}}"
+                                                                                    }
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "basic",
+                                                            "name": "Div",
+                                                            "if": "{{blk.type === 'stats' && blk.has_items === true}}",
+                                                            "props": {
+                                                                "className": "{{blk.grid_class}}",
+                                                                "data-testid": "gbuilder-stats"
+                                                            },
+                                                            "responsive": {
+                                                                "mobile": {
+                                                                    "props": {
+                                                                        "className": "{{blk.grid_mobile_class}}"
+                                                                    }
+                                                                }
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "Div",
+                                                                    "iteration": {
+                                                                        "source": "{{blk.items ?? []}}",
+                                                                        "item_var": "st"
+                                                                    },
+                                                                    "props": {
+                                                                        "className": "{{blk.card_class}}",
+                                                                        "data-testid": "gbuilder-stats-item"
+                                                                    },
+                                                                    "children": [
+                                                                        {
+                                                                            "type": "composite",
+                                                                            "name": "g7-builder.Icon",
+                                                                            "if": "{{st.has_icon === true}}",
+                                                                            "props": {
+                                                                                "name": "{{st.icon}}",
+                                                                                "className": "{{blk.icon_class}}"
+                                                                            }
+                                                                        },
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "P",
+                                                                            "props": {
+                                                                                "className": "{{blk.value_class}}"
+                                                                            },
+                                                                            "children": [
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "Span",
+                                                                                    "if": "{{st.has_prefix === true}}",
+                                                                                    "text": "{{st.prefix}}"
+                                                                                },
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "Span",
+                                                                                    "props": {
+                                                                                        "className": "{{blk.num_class}}"
+                                                                                    },
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Span",
+                                                                                            "props": {
+                                                                                                "className": "{{blk.real_class}}"
+                                                                                            },
+                                                                                            "text": "{{st.num}}"
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Span",
+                                                                                            "if": "{{blk.has_anim === true}}",
+                                                                                            "props": {
+                                                                                                "className": "{{blk.deco_class}}",
+                                                                                                "aria-hidden": "true",
+                                                                                                "style": {
+                                                                                                    "--gbuilder-to": "{{st.n}}"
+                                                                                                }
+                                                                                            }
+                                                                                        }
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "Span",
+                                                                                    "if": "{{st.has_suffix === true}}",
+                                                                                    "text": "{{st.suffix}}"
+                                                                                }
+                                                                            ]
+                                                                        },
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "P",
+                                                                            "if": "{{st.has_label === true}}",
+                                                                            "props": {
+                                                                                "className": "{{blk.label_class}}"
+                                                                            },
+                                                                            "text": "{{st.label}}"
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "basic",
                                                             "name": "P",
                                                             "if": "{{blk.list === true && (blk.items?.length ?? 0) === 0 && (blk.empty_text ?? '') !== ''}}",
                                                             "props": {

@@ -207,7 +207,8 @@ final class PageViewBuilder
 
     /**
      * Blocks without a box of their own around their letters: text, buttons, a hero without a background, a flat
-     * feature grid. Cards (board lists, HTML, card grid), images, a hero with a background and the spacer go edge to edge.
+     * feature grid, flat number highlights. Cards (board lists, HTML, card grid and card numbers), images, a hero with a
+     * background, the call-to-action band (its own padded box) and the spacer go edge to edge.
      *
      * @param  array<string, mixed>  $view
      */
@@ -216,7 +217,7 @@ final class PageViewBuilder
         return match ($view['type']) {
             'text', 'button' => true,
             'hero' => ($view['has_bg_image'] ?? false) !== true && ($view['has_color'] ?? false) !== true,
-            'grid' => ! str_contains((string) ($view['card_class'] ?? ''), 'gbuilder:p-5'),
+            'grid', 'stats' => ! str_contains((string) ($view['card_class'] ?? ''), 'gbuilder:p-5'),
             default => false,
         };
     }

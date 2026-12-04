@@ -12,7 +12,7 @@ use Plugins\G7\Builder\View\PageViewBuilder;
  * the spacer go edge to edge as they are. Line length inside a block follows the block's own settings.
  */
 
-const G7B_FB_TYPES = ['text', 'recent', 'popular', 'ticker', 'html', 'gallery', 'webzine', 'spacer', 'button', 'image', 'grid', 'hero'];
+const G7B_FB_TYPES = ['text', 'recent', 'popular', 'ticker', 'html', 'gallery', 'webzine', 'spacer', 'button', 'image', 'grid', 'hero', 'cta', 'stats'];
 
 /** @return array<string, mixed> a block's screen data in a section of the given width (default props) */
 function g7b_fb_block(string $type, string $width, array $props = []): array
@@ -27,7 +27,7 @@ function g7b_fb_block(string $type, string $width, array $props = []): array
     return (new PageViewBuilder($registry))->build($config, 1, true)['sections'][0]['cols'][0]['blocks'][0];
 }
 
-T::case('블록 종류 전수 — 등록부 12종 = 블록 추가 모달 타일 11종 + 히어로(이미지 타일에서 모양 바꿈)', function (): void {
+T::case('블록 종류 전수 — 등록부 14종 = 블록 추가 모달 타일 13종 + 히어로(이미지 타일에서 모양 바꿈)', function (): void {
     $names = BlockRegistry::defaults()->names();
     sort($names);
     $want = G7B_FB_TYPES;
@@ -47,12 +47,12 @@ T::case('전체 폭 — 블록마다 박스 폭을 묶는 클래스 없음(최�
 });
 
 T::case('전체 폭 — 글자가 창 가장자리에 붙는 블록만 바깥 틀 여백(gbuilder-fb)', function (): void {
-    $edge = ['text' => [], 'button' => [], 'hero' => [], 'grid' => ['style' => 'flat']];
+    $edge = ['text' => [], 'button' => [], 'hero' => [], 'grid' => ['style' => 'flat'], 'stats' => ['style' => 'flat']];
     foreach ($edge as $type => $props) {
         T::true(str_contains((string) g7b_fb_block($type, 'full', $props)['wrap_class'], 'gbuilder-fb'), $type.' 옆 여백');
     }
     $plain = ['recent' => [], 'popular' => [], 'ticker' => [], 'html' => [], 'gallery' => [], 'webzine' => [], 'spacer' => [], 'image' => [],
-        'grid' => ['style' => 'card'], 'hero' => ['background' => 'color', 'bg_color' => '#123456']];
+        'grid' => ['style' => 'card'], 'hero' => ['background' => 'color', 'bg_color' => '#123456'], 'cta' => [], 'stats' => ['style' => 'card']];
     foreach ($plain as $type => $props) {
         T::same(false, str_contains((string) (g7b_fb_block($type, 'full', $props)['wrap_class'] ?? ''), 'gbuilder-fb'), $type.' 끝까지 그대로(여백 없음)');
     }

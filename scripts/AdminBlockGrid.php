@@ -28,15 +28,17 @@ trait AdminBlockGrid
         'image' => 'image',
         'grid' => 'table-cells-large',
         'hero' => 'panorama',
+        'cta' => 'flag',
+        'stats' => 'chart-line',
     ];
 
     /** Groups shown in the grid, in this order */
     public const BLOCK_GROUPS = [
-        'text' => ['text', 'html'],
+        'text' => ['text', 'html', 'stats'],
         'board' => ['recent', 'popular', 'ticker', 'gallery', 'webzine'],
         // one "Image · text overlay" tile adds an image block; its form switches to the banner (hero) shape
         'media' => ['image'],
-        'layout' => ['spacer', 'grid', 'button'],
+        'layout' => ['spacer', 'grid', 'button', 'cta'],
     ];
 
     private const C_TILE_GROUPS = 'gbuilder:flex gbuilder:flex-col gbuilder:gap-3';

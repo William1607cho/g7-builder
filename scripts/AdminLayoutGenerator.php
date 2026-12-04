@@ -792,6 +792,11 @@ final class AdminLayoutGenerator
                 }
                 $forms[] = $node;
 
+                if (is_string($field['note'] ?? null)) {
+                    // a one-line note under the field, shown with it (e.g. how the band colour picks its letter colour)
+                    $forms[] = ['type' => 'basic', 'name' => 'P', 'if' => $node['if'], 'props' => ['className' => self::C_MUTED, 'data-testid' => "gbuilder-admin-note-{$type}-{$name}"], 'text' => self::LANG.$field['note']];
+                }
+
                 if ($type === 'hero' && $name === 'heading') {
                     // 0.8.0 display context: outside home the hero title is drawn as h2 (the page title is the h1)
                     $forms[] = ['type' => 'basic', 'name' => 'P', 'if' => "{{blk.type === 'hero' && ".self::KEY." !== 'home'}}", 'props' => ['className' => self::C_MUTED, 'data-testid' => 'gbuilder-admin-hero-heading-note'], 'text' => self::LANG.'hero_h2_note'];
@@ -875,7 +880,9 @@ final class AdminLayoutGenerator
                 'props' => ['checked' => "{{{$valueExpr} === true}}", 'size' => 'sm', 'ariaLabel' => self::LANG."field.{$scope}.{$name}", 'data-testid' => $testid],
                 'actions' => [$this->edit($update('$event.target.checked === true'), [], 'change')],
             ]],
-            'color' => $this->colorControls($valueExpr, $update, $testid),
+            'color' => ($field['required'] ?? false) === true && preg_match('/^#[0-9a-f]{6}$/', (string) ($field['default'] ?? '')) === 1
+                ? $this->colorControls($valueExpr, $update, $testid, true, (string) $field['default'])
+                : $this->colorControls($valueExpr, $update, $testid),
             'html' => [
                 $this->input('Textarea', ['rows' => 8, 'maxLength' => (int) ($field['max'] ?? 20000), 'spellCheck' => 'false'], "{{{$valueExpr} ?? ''}}", $update('$event.target.value'), $testid),
                 $this->text('P', self::C_MUTED, self::LANG.'html_hint'),
@@ -903,8 +910,16 @@ final class AdminLayoutGenerator
      * @param  callable(string): string  $update
      * @return list<array<string, mixed>>
      */
-    private function colorControls(string $valueExpr, callable $update, string $testid): array
+    private function colorControls(string $valueExpr, callable $update, string $testid, bool $required = false, string $fallback = '#ffffff'): array
     {
+        if ($required) {
+            // a colour that always has a value (the server reads an empty one as the field default): picker and value only
+            $input = $this->input('Input', ['type' => 'color'], "{{{$valueExpr} || '{$fallback}'}}", $update('$event.target.value'), $testid);
+            $input['props']['className'] = self::C_COLOR.' gbuilder:block';
+
+            return [$input, $this->text('Span', self::C_MUTED, "{{{$valueExpr} || '{$fallback}'}}")];
+        }
+
         // 0.8.0: no colour → the picker box turns transparent over a dashed empty swatch (it still opens the picker)
         // input() puts the text-input class first (`+` keeps it), so the picker box class is set here — before 0.8.0
         // the picker box had the full-width text-input class and showed as a long white bar

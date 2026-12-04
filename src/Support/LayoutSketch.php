@@ -10,7 +10,8 @@ namespace Plugins\G7\Builder\Support;
  * - Output: `rows` (grid rows) and `cells` — `r` row, `c` first column, `s` column span on a 12-column grid, `k` shape.
  *   One section = one band; one block = one row in its column; at most SECTIONS sections and ROWS blocks per column
  *   (`more: true` when cut). Section settings (background, padding, …) and block styling are not drawn.
- * - Shapes (6): list (post lists), cards (galleries, feature grid), picture (image, hero), text (text, HTML),
+ * - Shapes (6): list (post lists), cards (galleries, feature grid, number highlights), picture (image, hero,
+ *   call-to-action band), text (text, HTML),
  *   button, space (spacer). An unknown block type is `text`. An empty column is one `empty` cell.
  */
 final class LayoutSketch
@@ -27,7 +28,8 @@ final class LayoutSketch
     private const SHAPES = [
         'recent' => 'list', 'popular' => 'list', 'ticker' => 'list',
         'gallery' => 'cards', 'webzine' => 'cards', 'grid' => 'cards',
-        'image' => 'picture', 'hero' => 'picture',
+        'image' => 'picture', 'hero' => 'picture', 'cta' => 'picture',
+        'stats' => 'cards',
         'text' => 'text', 'html' => 'text',
         'button' => 'button',
         'spacer' => 'space',
