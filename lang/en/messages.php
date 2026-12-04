@@ -11,6 +11,8 @@ return [
     'icon_rejected_content' => 'Not a picture file, or it cannot be read.',
     'icon_rejected_mismatch' => 'The file name extension does not match the actual format.',
     'icon_rejected_too_wide' => 'The picture is too large (512 px wide and high at most).',
+    'icon_rejected_unsupported' => 'This server cannot save this format again, so it is not accepted. Please upload a PNG or JPG.',
+    'icon_save_failed' => 'The icon could not be saved. Please try again later.',
     'icon_not_found' => 'No such icon.',
     'icon_in_use' => 'In use by a published layout, a draft or a preset slot; it cannot be deleted.',
     'icon_history_confirm' => 'Only history uses this icon. Once deleted, restoring that history shows the item by its name.',

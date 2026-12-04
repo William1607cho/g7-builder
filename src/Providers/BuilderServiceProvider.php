@@ -3,7 +3,10 @@
 namespace Plugins\G7\Builder\Providers;
 
 use App\Extension\BasePluginServiceProvider;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Http\Events\RequestHandled;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Plugins\G7\Builder\Http\Middleware\NoStoreResponse;
 use Plugins\G7\Builder\Console\Commands\PageClearCommand;
 use Plugins\G7\Builder\Console\Commands\PageDeleteCommand;
@@ -38,6 +41,11 @@ use Plugins\G7\Builder\Support\PageInvalidator;
 class BuilderServiceProvider extends BasePluginServiceProvider
 {
     protected string $pluginIdentifier = 'g7-builder';
+
+    /** named rate limiters of the icon routes (`throttle:<name>` in the route file) */
+    public const ICON_READ_LIMIT = 'g7-builder-icons';
+
+    public const ICON_UPLOAD_LIMIT = 'g7-builder-icon-upload';
 
     /**
      * Services that get the plugin's own storage (core plugin storage — `storage/app/plugins/g7-builder/`).
@@ -90,9 +98,15 @@ class BuilderServiceProvider extends BasePluginServiceProvider
         // 요청 처리 끝 이벤트라 라우트 미들웨어 정렬과 무관하다({@see NoStoreResponse} 머리말).
         // 1d-2(4-2): 판정은 디코딩된 경로 OR 매칭된 라우트(인코딩 변형 주소에도 붙는다).
         $this->app['events']->listen(RequestHandled::class, static function (RequestHandled $event): void {
-            if (NoStoreResponse::forRequest($event->request)) {
+            if (NoStoreResponse::isIconFile($event->request, $event->response)) {
+                NoStoreResponse::applyIcon($event->response);
+            } elseif (NoStoreResponse::forRequest($event->request)) {
                 NoStoreResponse::apply($event->response);
             }
         });
+
+        // Rate limits of their own for the icon routes (an unnamed throttle shares its counter with other unnamed ones)
+        RateLimiter::for(self::ICON_READ_LIMIT, static fn (Request $r): Limit => Limit::perMinute(600)->by((string) $r->ip()));
+        RateLimiter::for(self::ICON_UPLOAD_LIMIT, static fn (Request $r): Limit => Limit::perMinute(30)->by('u'.(string) ($r->user()?->getAuthIdentifier() ?? $r->ip())));
     }
 }

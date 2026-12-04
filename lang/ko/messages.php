@@ -11,6 +11,8 @@ return [
     'icon_rejected_content' => '그림 파일이 아니거나 읽을 수 없는 파일입니다.',
     'icon_rejected_mismatch' => '파일 이름의 확장자와 실제 형식이 다릅니다.',
     'icon_rejected_too_wide' => '그림이 너무 큽니다(가로·세로 512px 까지).',
+    'icon_rejected_unsupported' => '이 서버는 이 형식을 다시 저장할 수 없어 받지 않습니다. PNG 나 JPG 로 바꿔 올려 주세요.',
+    'icon_save_failed' => '아이콘을 저장하지 못했습니다. 잠시 뒤 다시 해 주세요.',
     'icon_not_found' => '아이콘이 없습니다.',
     'icon_in_use' => '발행본·초안·프리셋 칸에서 쓰고 있어 지울 수 없습니다.',
     'icon_history_confirm' => '이력에서만 쓰는 아이콘입니다. 지우면 그 이력을 되돌릴 때 그 항목은 이름 글자로 보입니다.',

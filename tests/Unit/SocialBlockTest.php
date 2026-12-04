@@ -71,6 +71,8 @@ T::case('SNS — 화면 데이터(이름·링크 없는 항목 뺌, 올린 아�
     T::same([false, false, true], [$c['has_image'], $c['has_icon'], $c['has_text']], '아이콘 없음 → 이름 글자');
     T::same(['_blank', 'noopener noreferrer'], [$a['target'], $a['rel']], '새 창 rel');
     T::same(['_self', ''], [$b['target'], $b['rel']], '같은 창');
+    $m = $blk->view(['items' => [['label' => '메일', 'href' => 'mailto:me@example.com', 'new_tab' => true]]])['items'][0];
+    T::same(['_self', ''], [$m['target'], $m['rel']], '메일 링크는 새 창을 골라도 같은 창(빈 창 없음)');
     T::same(['유튜브', '메일'], [$a['aria'], $b['aria']], 'aria-label = 이름');
     T::true(str_contains($v['link_class'], 'gbuilder:size-12') && str_contains($v['link_class'], 'gbuilder:rounded-md'), '크게·사각 테두리');
     T::true(str_contains($v['text_link_class'], 'gbuilder:h-12') && ! str_contains($v['text_link_class'], 'gbuilder:size-12'), '이름 글자 항목은 높이만 같고 폭은 글자만큼');

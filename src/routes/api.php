@@ -29,7 +29,7 @@ Route::get('pages/{page}', [PageController::class, 'show'])
 // Uploaded icons for visitors — read only, file name shape fixed (32 hex + png|webp|jpg)
 Route::get('icons/{name}', [IconController::class, 'show'])
     ->where('name', '[a-f0-9]{32}\.(png|webp|jpg)')
-    ->middleware(['throttle:600,1'])
+    ->middleware(['throttle:g7-builder-icons'])
     ->name('icons.show');
 
 // 관리자 편집 API — 판정은 코어 미들웨어에 맡긴다(home-widgets·easy-topmenu 관리자 API 와 같은 형태).
@@ -125,7 +125,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'permission:
         ->name('icons.index');
 
     Route::post('icons', [IconAdminController::class, 'store'])
-        ->middleware('throttle:30,1')
+        ->middleware('throttle:g7-builder-icon-upload')
         ->name('icons.store');
 
     Route::delete('icons/{name}', [IconAdminController::class, 'destroy'])

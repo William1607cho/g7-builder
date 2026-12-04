@@ -68,6 +68,8 @@ trait AdminIconUploads
                 ],
                 'actions' => [[
                     'type' => 'change',
+                    // clearing the file choice sends a change with no file — nothing to upload then
+                    'if' => '{{$event?.target?.value != null}}',
                     'handler' => 'apiCall',
                     'auth_required' => true,
                     'target' => self::ICONS_API,

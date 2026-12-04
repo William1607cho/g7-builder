@@ -11,9 +11,9 @@ use Throwable;
  * - Taken: PNG, WebP and JPEG only. The file name extension, the content type read from the bytes (fileinfo) and the
  *   image header type (getimagesize) must all agree. SVG and every other format are refused.
  * - At most {@see MAX_BYTES} and {@see MAX_SIDE} × {@see MAX_SIDE} pixels.
- * - {@see normalize()}: where the server can decode images (Imagick, else GD for PNG and JPEG), the image is encoded
- *   again — metadata and anything after the image are gone. Where it cannot, only files that end exactly where their
- *   format says ({@see endsCleanly()}) are taken.
+ * - {@see normalize()}: every taken file is decoded and encoded again (Imagick, else GD) — metadata, extra chunks and
+ *   anything after the image are gone, and only one frame is kept. A type the server cannot encode again is refused
+ *   (reason `unsupported`); the original bytes are never stored.
  * - {@see fileName()}: the server names the file from its content (32 hex of SHA-256 + type) — the same picture uploaded
  *   again is the same file.
  */
@@ -23,11 +23,11 @@ final class IconImage
 
     public const MAX_SIDE = 512;
 
-    /** type => [extensions, fileinfo content type, getimagesize type] */
+    /** type => [extensions, fileinfo content type, getimagesize type, encoder format name] */
     private const TYPES = [
-        'png' => [['png'], 'image/png', IMAGETYPE_PNG],
-        'jpg' => [['jpg', 'jpeg'], 'image/jpeg', IMAGETYPE_JPEG],
-        'webp' => [['webp'], 'image/webp', IMAGETYPE_WEBP],
+        'png' => [['png'], 'image/png', IMAGETYPE_PNG, 'PNG'],
+        'jpg' => [['jpg', 'jpeg'], 'image/jpeg', IMAGETYPE_JPEG, 'JPEG'],
+        'webp' => [['webp'], 'image/webp', IMAGETYPE_WEBP, 'WEBP'],
     ];
 
     /**
@@ -81,49 +81,60 @@ final class IconImage
     }
 
     /**
-     * The bytes to store: the image encoded again when the server can, else the original when it ends cleanly.
-     * Null when it cannot be taken (re-encoding failed, or no encoder and extra bytes after the image).
+     * The bytes to store: the image decoded and encoded again. `$encode` (bytes, type → bytes or null) replaces the
+     * server encoder in tests.
+     *
+     * @return array{bytes: string|null, reason: string|null} reason: unsupported (no encoder for the type) ·
+     *         content (cannot decode, or the result is not the same kind of image) · too_large (the result is over the limits)
      */
-    public static function normalize(string $bytes, string $type): ?string
+    public static function normalize(string $bytes, string $type, ?callable $encode = null): array
     {
-        if (self::canReencode($type)) {
-            $out = self::reencode($bytes, $type);
-            if ($out === null) {
-                return null;
+        if ($encode === null) {
+            $encoder = self::encoder($type);
+            if ($encoder === null) {
+                return ['bytes' => null, 'reason' => 'unsupported'];
             }
-            // the result must still be the same kind of image within the limits
-            return self::inspect($out, $type)['ok'] ? $out : null;
+            $encode = static fn (string $b, string $t): ?string => self::reencode($b, $t, $encoder);
         }
 
-        return self::endsCleanly($bytes, $type) ? $bytes : null;
-    }
-
-    public static function canReencode(string $type): bool
-    {
-        if (class_exists(\Imagick::class)) {
-            try {
-                return \Imagick::queryFormats(['png' => 'PNG', 'jpg' => 'JPEG', 'webp' => 'WEBP'][$type] ?? 'NONE') !== [];
-            } catch (Throwable) {
-                return false;
-            }
+        $out = $encode($bytes, $type);
+        if (! is_string($out) || $out === '') {
+            return ['bytes' => null, 'reason' => 'content'];
+        }
+        $check = self::inspect($out, $type);
+        if (! $check['ok']) {
+            return ['bytes' => null, 'reason' => in_array($check['reason'], ['too_large', 'too_wide'], true) ? 'too_large' : 'content'];
         }
 
-        return function_exists('imagecreatefromstring') && in_array($type, ['png', 'jpg'], true);
+        return ['bytes' => $out, 'reason' => null];
     }
 
     /**
-     * True when the bytes end exactly where the format says: PNG at the end of its IEND chunk, JPEG at its end marker,
-     * WebP at the length its RIFF header gives.
+     * Which encoder the server has for the type: `imagick` when Imagick reads and writes the format, else `gd` when GD
+     * does, else null.
      */
-    public static function endsCleanly(string $bytes, string $type): bool
+    public static function encoder(string $type): ?string
     {
-        return match ($type) {
-            'png' => strlen($bytes) >= 20 && substr($bytes, -12) === "\x00\x00\x00\x00IEND\xAE\x42\x60\x82",
-            'jpg' => strlen($bytes) >= 4 && substr($bytes, -2) === "\xFF\xD9",
-            'webp' => strlen($bytes) >= 12 && substr($bytes, 0, 4) === 'RIFF' && substr($bytes, 8, 4) === 'WEBP'
-                && unpack('V', substr($bytes, 4, 4))[1] + 8 === strlen($bytes),
-            default => false,
-        };
+        $format = self::TYPES[$type][3] ?? null;
+        if ($format === null) {
+            return null;
+        }
+        if (class_exists(\Imagick::class)) {
+            try {
+                if (\Imagick::queryFormats($format) !== []) {
+                    return 'imagick';
+                }
+            } catch (Throwable) {
+                // fall through to GD
+            }
+        }
+        // GD constants exist only with GD loaded — looked up by name
+        $gd = ['png' => ['IMG_PNG', 'imagepng'], 'jpg' => ['IMG_JPG', 'imagejpeg'], 'webp' => ['IMG_WEBP', 'imagewebp']][$type];
+        if (! function_exists('imagecreatefromstring') || ! function_exists('imagetypes') || ! function_exists($gd[1]) || ! defined($gd[0])) {
+            return null;
+        }
+
+        return (imagetypes() & (int) constant($gd[0])) !== 0 ? 'gd' : null;
     }
 
     public static function fileName(string $bytes, string $type): string
@@ -131,18 +142,19 @@ final class IconImage
         return substr(hash('sha256', $bytes), 0, 32).'.'.$type;
     }
 
-    private static function reencode(string $bytes, string $type): ?string
+    private static function reencode(string $bytes, string $type, string $encoder): ?string
     {
+        $format = self::TYPES[$type][3];
         try {
-            if (class_exists(\Imagick::class)) {
+            if ($encoder === 'imagick') {
                 $im = new \Imagick;
                 // the decoder is named, not guessed from the bytes (the type was already checked three ways)
-                $im->readImageBlob($bytes, ['png' => 'PNG', 'jpg' => 'JPEG', 'webp' => 'WEBP'][$type].':icon');
+                $im->readImageBlob($bytes, $format.':icon');
                 if ($im->getNumberImages() !== 1) {
                     return null;
                 }
                 $im->stripImage();
-                $im->setImageFormat(['png' => 'PNG', 'jpg' => 'JPEG', 'webp' => 'WEBP'][$type]);
+                $im->setImageFormat($format);
                 $out = $im->getImageBlob();
                 $im->clear();
 
@@ -153,8 +165,15 @@ final class IconImage
             if ($img === false) {
                 return null;
             }
+            // keep transparency (PNG and WebP)
+            imagealphablending($img, false);
+            imagesavealpha($img, true);
             ob_start();
-            $ok = $type === 'png' ? imagepng($img) : imagejpeg($img, null, 90);
+            $ok = match ($type) {
+                'png' => imagepng($img),
+                'webp' => imagewebp($img, null, 90),
+                default => imagejpeg($img, null, 90),
+            };
             $out = (string) ob_get_clean();
 
             return $ok && $out !== '' ? $out : null;

@@ -32,6 +32,11 @@ final class NoStoreResponse
     /** 플러그인 라우트 이름 접두(코어 PluginRouteServiceProvider: `api.plugins.<id>.`) */
     public const ROUTE_NAME_PREFIX = 'api.plugins.g7-builder.';
 
+    /** public uploaded icon route — its found files may be cached ({@see isIconFile()}) */
+    public const ICON_ROUTE = self::ROUTE_NAME_PREFIX.'icons.show';
+
+    public const ICON_CACHE = 'public, max-age=31536000, immutable';
+
     /**
      * 이 요청의 응답에 헤더를 붙일까 — 디코딩된 경로 OR 매칭된 라우트.
      *
@@ -67,6 +72,29 @@ final class NoStoreResponse
         }
 
         return $uri !== null && self::forPath($uri);
+    }
+
+    /**
+     * An uploaded icon file sent by the public icon route (status 200 only). Its name is made from its content, so the
+     * same address always means the same bytes: it may be stored by anyone for a long time. Every other answer of that
+     * route (404, 429) keeps the no-store headers.
+     *
+     * @param  object  $request  Laravel request (`route()`)
+     */
+    public static function isIconFile(object $request, mixed $response): bool
+    {
+        $route = method_exists($request, 'route') ? $request->route() : null;
+        $name = is_object($route) && method_exists($route, 'getName') ? $route->getName() : null;
+        $status = is_object($response) && method_exists($response, 'getStatusCode') ? (int) $response->getStatusCode() : 0;
+
+        return $name === self::ICON_ROUTE && $status === 200;
+    }
+
+    public static function applyIcon(mixed $response): void
+    {
+        if (is_object($response) && isset($response->headers) && is_object($response->headers)) {
+            $response->headers->set('Cache-Control', self::ICON_CACHE);
+        }
     }
 
     public static function normalize(string $path): string

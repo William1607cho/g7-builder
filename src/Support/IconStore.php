@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  *
  * Every name is checked against {@see IconRef::NAME_PATTERN} before it reaches the storage.
  */
-final class IconStore implements IconFiles
+final class IconStore implements IconFileStore
 {
     public const CATEGORY = 'icons';
 
@@ -68,14 +68,23 @@ final class IconStore implements IconFiles
         if (! self::valid($name)) {
             return null;
         }
-        $type = self::TYPES[pathinfo($name, PATHINFO_EXTENSION)];
+        return $this->storage->response(self::CATEGORY, $name, $name, self::headers($name));
+    }
 
-        return $this->storage->response(self::CATEGORY, $name, $name, [
-            'Content-Type' => $type,
+    /**
+     * Response headers of an icon file: the image type from the checked name, never sniffed, and no script or page
+     * context even when opened on its own. (The cache header is set where every builder response gets its headers.)
+     *
+     * @return array<string, string>
+     */
+    public static function headers(string $name): array
+    {
+        return [
+            'Content-Type' => self::TYPES[pathinfo($name, PATHINFO_EXTENSION)] ?? 'application/octet-stream',
             'Content-Disposition' => 'inline; filename="'.$name.'"',
             'X-Content-Type-Options' => 'nosniff',
             'Content-Security-Policy' => "default-src 'none'; sandbox",
-        ]);
+        ];
     }
 
     private static function valid(string $name): bool

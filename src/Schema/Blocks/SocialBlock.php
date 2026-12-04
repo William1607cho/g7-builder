@@ -97,7 +97,8 @@ final class SocialBlock implements BlockType
             }
             $image = IconRef::clean($item['image'] ?? '');
             $icon = $image === '' && is_string($item['icon'] ?? null) ? $item['icon'] : '';
-            $newTab = ($item['new_tab'] ?? true) === true;
+            // a mail link opens the mail program, never an empty window
+            $newTab = ($item['new_tab'] ?? true) === true && ! str_starts_with($href, 'mailto:');
             $items[] = [
                 'label' => $label, 'aria' => $label, 'href' => $href,
                 'target' => $newTab ? '_blank' : '_self',

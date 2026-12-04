@@ -15545,6 +15545,7 @@
                    "actions": [
                     {
                      "type": "change",
+                     "if": "{{$event?.target?.value != null}}",
                      "handler": "apiCall",
                      "auth_required": true,
                      "target": "/api/plugins/g7-builder/admin/icons",
