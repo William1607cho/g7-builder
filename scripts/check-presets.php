@@ -126,7 +126,7 @@ foreach (PresetRegistry::IDS as $id) {
     }
 
     // no uploaded icon address anywhere in the page (also not inside text or HTML)
-    if (str_contains((string) json_encode($r->config, JSON_UNESCAPED_SLASHES), IconRef::PREFIX)) {
+    if (str_contains((string) json_encode($r->config, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), IconRef::PREFIX)) {
         $problems[] = "{$id}: 올린 아이콘 주소가 들어 있다";
     }
 

@@ -14,8 +14,8 @@ use Throwable;
  * - {@see normalize()}: every taken file is decoded and encoded again (Imagick, else GD) — metadata, extra chunks and
  *   anything after the image are gone, and only one frame is kept. A type the server cannot encode again is refused
  *   (reason `unsupported`); the original bytes are never stored.
- * - {@see fileName()}: the server names the file from its content (32 hex of SHA-256 + type) — the same picture uploaded
- *   again is the same file.
+ * - {@see fileName()}: the server names the file from its content (32 hex of SHA-256 + type) — the same file uploaded
+ *   again is stored once.
  */
 final class IconImage
 {

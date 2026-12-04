@@ -3,7 +3,7 @@
 return [
     'draft_saved' => 'Draft saved.',
     'icon_uploaded' => 'Icon uploaded.',
-    'icon_reused' => 'The same picture is already there; that icon is used.',
+    'icon_reused' => 'The same file is already there; that icon is used.',
     'icon_missing' => 'No file to upload.',
     'icon_rejected_empty' => 'The file is empty.',
     'icon_rejected_too_large' => 'The file is too large (256 KB at most).',

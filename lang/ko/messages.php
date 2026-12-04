@@ -3,7 +3,7 @@
 return [
     'draft_saved' => '초안을 저장했습니다.',
     'icon_uploaded' => '아이콘을 올렸습니다.',
-    'icon_reused' => '같은 그림이 이미 있어 그 아이콘을 다시 씁니다.',
+    'icon_reused' => '같은 파일이 이미 있어 그 아이콘을 다시 씁니다.',
     'icon_missing' => '올릴 파일이 없습니다.',
     'icon_rejected_empty' => '빈 파일입니다.',
     'icon_rejected_too_large' => '파일이 너무 큽니다(상한 256KB).',

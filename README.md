@@ -21,7 +21,7 @@
    php artisan plugin:activate g7-builder
    ```
 4. 설치만으로는 홈 화면이 바뀌지 않습니다(발행본이 없으면 빌더는 아무것도 그리지 않습니다). 관리자 메뉴 「페이지 빌더」에서 초안을 만들고 발행합니다.
-- **0.9.0 에서 올리기(0.10.0):** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.10.0.zip --force --allow-unsigned` 를 **같은 zip 으로 두 번** 실행합니다(새 라우트·바뀐 리스너·요청 한도는 두 번째 실행에서 들어갑니다). 마이그레이션은 없고, 발행된 구성과 방문자 화면은 그대로입니다. 업데이트만으로 바뀌는 것은 동봉 프리셋 「상업 랜딩형」·「포트폴리오형」입니다 — 공개 미리보기(`/?preset=landing`·`portfolio`)와 덮어쓰지 않은 프리셋 칸의 「초안에 적용」 결과에 새 블록이 들어갑니다. 0.8.0 이하에서 바로 올릴 때는 아래 0.9.0·0.8.0 주의가 함께 적용되고, 같은 zip 으로 두 번 실행하는 것은 같습니다.
+- **0.9.0 에서 올리기(0.10.0):** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.10.0.zip --force --allow-unsigned` 를 **같은 zip 으로 두 번** 실행합니다(새 라우트·바뀐 리스너·요청 한도는 두 번째 실행에서 들어갑니다). 마이그레이션은 없고, 발행된 구성과 방문자 화면은 그대로입니다. 업데이트만으로 바뀌는 것은 동봉 프리셋 「상업 랜딩형」·「포트폴리오형」입니다 — 공개 미리보기(`/?preset=landing`·`portfolio`)와 덮어쓰지 않은 프리셋 칸의 「초안에 적용」 결과에 새 블록이 들어갑니다. 0.8.0 이하에서 바로 올릴 때는 올리기 전 판 이후의 아래 주의(0.9.0·0.8.0, 0.7.0 이면 0.7.0 주의도)가 함께 적용되고, 같은 zip 으로 두 번 실행하는 것은 같습니다.
 - **0.8.0 에서 올리기:** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.9.0.zip --force --allow-unsigned` 를 **한 번** 실행합니다(새 리스너·라우트·마이그레이션 없음).
 - **0.8.0 에서 올릴 때 주의(0.9.0) — 업데이트만으로 화면이 바뀝니다:**
   - 홈의 「본문 폭」 섹션은 「와이드」(최대 1216px)로 읽혀 보이는 폭이 그대로입니다. 「전체 폭」 섹션은 창 너비 끝까지 넓어지고, 섹션 안 블록의 바깥 모서리가 사각형이 됩니다.
@@ -88,8 +88,8 @@ g7-home-widgets 0.5.0 홈 섹션을 쓰던 사이트는 아래 순서로 옮깁�
 - **SNS 아이콘 올리기**(빌더 권한):
   - SNS 항목마다 「아이콘 올리기」·「올린 아이콘에서 고르기」. PNG·WebP·JPG 만, 256KB·가로세로 512px 이하, 파일 이름 확장자·내용 형식·그림 머리 형식이 모두 같아야 함(SVG 거부).
   - 받은 파일은 늘 다시 인코딩합니다(Imagick, 없으면 GD) — 메타데이터·그림 뒤 덧붙은 내용이 사라지고 한 장면만 남습니다. 서버가 그 형식을 다시 인코딩할 수 없으면 받지 않습니다.
-  - 저장 자리: 코어 플러그인 저장소 `storage/app/plugins/g7-builder/icons/`, 이름 = 다시 인코딩한 내용의 해시 32자 + 형식(같은 파일을 다시 올리면 같은 파일을 다시 씀).
-  - 요청 한도: 올리기 사용자당 분당 30, 공개 읽기 IP 당 분당 600. 업데이트·끄기·제거(기본)에는 남고, 제거 때 「데이터도 함께 삭제」를 고르면 플러그인 저장소와 함께 지워집니다. 백업할 때 이 폴더를 넣으세요.
+  - 저장 자리: 코어 플러그인 저장소 `storage/app/plugins/g7-builder/icons/`, 이름 = 다시 인코딩한 내용의 해시 32자 + 형식(같은 파일을 다시 올리면 같은 파일을 다시 씀). 업데이트·끄기·제거(기본)에는 남고, 제거 때 「데이터도 함께 삭제」를 고르면 플러그인 저장소와 함께 지워집니다(기본 로컬 저장소일 때). 백업할 때 이 폴더를 넣으세요.
+  - 요청 한도: 올리기 사용자당 분당 30, 공개 읽기 IP 당 분당 600.
   - 방문자는 `GET /api/plugins/g7-builder/icons/<이름>`(이름 꼴 고정)으로 받습니다 — `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'; sandbox`, 찾은 파일만 1년 공개 캐시(`immutable`). 지운 아이콘도 브라우저·엣지 캐시에는 기한까지 남을 수 있습니다(부적절한 그림을 지울 때는 엣지 캐시도 비우세요).
   - 「올린 아이콘」 카드(머리 줄 단추): 아이콘마다 쓰임(지금 쓰는 중·이력에만·안 씀). 발행본·초안·프리셋 칸이 쓰는 아이콘은 지울 수 없고(단추 흐림 + 이유), 이력에만 있으면 확인 창을 거칩니다. 자동으로 지우는 일은 없습니다. 지운 아이콘을 쓰던 이력을 되돌리면 그 항목은 이름 글자로 보입니다. HTML 블록 본문에 직접 적은 아이콘 주소는 쓰임으로 세지 않습니다.
 - 글자 칸은 모두 일반 텍스트(태그 지움). 색은 템플릿 강조색 변수나 서버가 고르는 배경 대비 톤만 쓴다(수동 글자색 칸 없음).
@@ -186,7 +186,7 @@ g7-home-widgets 0.5.0 홈 섹션을 쓰던 사이트는 아래 순서로 옮깁�
 | POST | `history/{id}/restore` | 이력 → 초안(발행하지 않음). 프리셋 적용 전 백업도 같은 방법으로 되살린다 |
 | POST | `preset` | 프리셋을 초안에 적용(본문 `{"preset": "<id>"}`). 적용 전 구성은 이력에 백업. 허용 목록 밖이면 422 |
 | GET | `/api/plugins/g7-builder/admin/boards` | 게시판 선택 칩 목록(활성 게시판 id·slug·이름) |
-| GET | `/api/plugins/g7-builder/admin/icons` | 올린 아이콘 목록(이름·주소·쓰임 `current`·`history`·`unused`). 올리기 `POST`(multipart `icon`, 분당 30) — 새 파일 201·같은 그림 200(`reused`)·거부 422(사유별 문구). 지우기 `DELETE …/icons/{이름}` — 쓰는 중 409, 이력에만 있으면 `?confirm=history` 없이는 409 |
+| GET | `/api/plugins/g7-builder/admin/icons` | 올린 아이콘 목록(이름·주소·쓰임 `current`·`history`·`unused`). 올리기 `POST`(multipart `icon`, 분당 30) — 새 파일 201·같은 파일 200(`reused`)·거부 422(사유별 문구). 지우기 `DELETE …/icons/{이름}` — 쓰는 중 409, 이력에만 있으면 `?confirm=history` 없이는 409 |
 | GET | `/api/plugins/g7-builder/admin/bundles` | 빌더 템플릿 목록(홈 맨 앞 — 키·이름·표시 이름(홈은 언어 문구)·발행 여부·`draft_pending`(초안이 발행본과 다름)·코드). 만들기 `POST`, 표시 이름 `PATCH …/{키}`, 지우기 `DELETE …/{키}` |
 
 - 초안 응답의 `same_as_published` 가 참이면 화면 상태 문구가 「발행본과 같습니다」다(발행 직후).
@@ -308,7 +308,8 @@ William Page Builder draws the Gnuboard7 home page body from a published section
 Only the published layout reaches visitors and search bots. This is version 0.10.0 (unreleased): the same blocks can also be built as
 **builder templates** and placed into a regular page body with one line of code (`[빌더페이지내용:<name>]`).
 Upgrading from 0.9.0 needs `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` run twice with the same zip (no migration;
-existing layouts and pages are unchanged). 0.10.0 adds four blocks — call-to-action band, number highlights, FAQ and social links —
+published layouts and visitor pages are unchanged; the bundled landing and portfolio presets change — their public preview and
+"Apply to draft" from a slot that was not overwritten). 0.10.0 adds four blocks — call-to-action band, number highlights, FAQ and social links —
 and icon uploads for the social links (PNG, WebP, JPG up to 256 KB and 512 px, always encoded again, stored in
 `storage/app/plugins/g7-builder/icons/`, never deleted automatically).
 Upgrading from 0.8.0 needs core 7.2.0 or later and `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` run once (no migration).
