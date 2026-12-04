@@ -1600,7 +1600,7 @@
                                                                                         "type": "button",
                                                                                         "id": "{{blk.state_key}}-q-{{fi}}",
                                                                                         "className": "{{blk.q_class}}",
-                                                                                        "aria-expanded": "{{(blk.open_all === true || ((_local.gbFaq?.[blk.state_key] ?? blk.open_map)?.[fi] === true)) ? 'true' : 'false'}}",
+                                                                                        "aria-expanded": "{{(blk.open_all === true || String(_local.gbFaq?.[blk.state_key] ?? blk.open_init).includes('|' + fi + '|')) ? 'true' : 'false'}}",
                                                                                         "aria-controls": "{{blk.state_key}}-a-{{fi}}",
                                                                                         "data-testid": "gbuilder-faq-q"
                                                                                     },
@@ -1610,7 +1610,7 @@
                                                                                             "handler": "setState",
                                                                                             "params": {
                                                                                                 "target": "local",
-                                                                                                "gbFaq": "{{({...(_local.gbFaq ?? {}), [blk.state_key]: (blk.single === true ? {[fi]: !((_local.gbFaq?.[blk.state_key] ?? blk.open_map)?.[fi] === true)} : {...(_local.gbFaq?.[blk.state_key] ?? blk.open_map), [fi]: !((_local.gbFaq?.[blk.state_key] ?? blk.open_map)?.[fi] === true)})})}}"
+                                                                                                "gbFaq": "{{({...(_local.gbFaq ?? {}), [blk.state_key]: (String(_local.gbFaq?.[blk.state_key] ?? blk.open_init).includes('|' + fi + '|') ? (blk.single === true ? '|' : String(_local.gbFaq?.[blk.state_key] ?? blk.open_init).replace('|' + fi + '|', '|')) : (blk.single === true ? '|' + fi + '|' : String(_local.gbFaq?.[blk.state_key] ?? blk.open_init) + fi + '|'))})}}"
                                                                                             }
                                                                                         }
                                                                                     ],
@@ -1623,11 +1623,12 @@
                                                                                         {
                                                                                             "type": "basic",
                                                                                             "name": "Span",
+                                                                                            "if": "{{blk.open_all !== true}}",
                                                                                             "props": {
                                                                                                 "className": "{{blk.mark_class}}",
                                                                                                 "aria-hidden": "true"
                                                                                             },
-                                                                                            "text": "{{(blk.open_all === true || ((_local.gbFaq?.[blk.state_key] ?? blk.open_map)?.[fi] === true)) ? '−' : '+'}}"
+                                                                                            "text": "{{String(_local.gbFaq?.[blk.state_key] ?? blk.open_init).includes('|' + fi + '|') ? '−' : '+'}}"
                                                                                         }
                                                                                     ]
                                                                                 }
@@ -1638,9 +1639,8 @@
                                                                             "name": "Div",
                                                                             "props": {
                                                                                 "id": "{{blk.state_key}}-a-{{fi}}",
-                                                                                "role": "region",
                                                                                 "aria-labelledby": "{{blk.state_key}}-q-{{fi}}",
-                                                                                "className": "{{(blk.open_all === true || ((_local.gbFaq?.[blk.state_key] ?? blk.open_map)?.[fi] === true)) ? blk.a_class : blk.a_closed_class}}",
+                                                                                "className": "{{(blk.open_all === true || String(_local.gbFaq?.[blk.state_key] ?? blk.open_init).includes('|' + fi + '|')) ? blk.a_class : blk.a_closed_class}}",
                                                                                 "data-testid": "gbuilder-faq-a"
                                                                             },
                                                                             "text": "{{fq.a}}"

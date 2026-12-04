@@ -14,7 +14,7 @@ use Plugins\G7\Builder\Schema\Contrast;
  *   On the bot page every answer is open (the bot paths set `open_all`, {@see \Plugins\G7\Builder\View\FaqState}).
  * - Look: lines between items, or cards. Lines on a section background take the background tone.
  * - The state key (`state_key`) is set from the block id by the screen data builder and prefixed per page piece.
- * Items with an empty question are not drawn.
+ * Items with an empty question or answer are not drawn.
  */
 final class FaqBlock implements BlockType
 {
@@ -66,11 +66,11 @@ final class FaqBlock implements BlockType
                 continue;
             }
             $q = is_string($item['q'] ?? null) ? $item['q'] : '';
-            if ($q === '') {
+            $a = is_string($item['a'] ?? null) ? $item['a'] : '';
+            if ($q === '' || $a === '') {
                 continue;
             }
-            $a = is_string($item['a'] ?? null) ? $item['a'] : '';
-            $items[] = ['q' => $q, 'a' => $a, 'has_a' => $a !== ''];
+            $items[] = ['q' => $q, 'a' => $a];
         }
 
         $pad = $card ? ' gbuilder:px-5' : '';
@@ -82,8 +82,9 @@ final class FaqBlock implements BlockType
             'items' => $items,
             'is_card' => $card,
             'single' => ($props['mode'] ?? 'multi') === 'single',
-            // open answers before any press: number → true (JSON list [true] = the first item)
-            'open_map' => ($props['open_first'] ?? false) === true && $items !== [] ? [true] : [],
+            // open answers before any press, as one string of numbers ("|0|" = the first item). The page state keeps one
+            // such string per block — the core state update merges objects deeply, a string is replaced as a whole.
+            'open_init' => ($props['open_first'] ?? false) === true && $items !== [] ? '|0|' : '|',
             'card_class' => $card ? self::CARD : self::LINE,
             'q_class' => self::Q.$pad.' '.$qTone,
             'mark_class' => 'gbuilder:shrink-0 gbuilder:text-xl gbuilder:font-normal gbuilder:leading-none',

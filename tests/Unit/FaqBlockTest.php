@@ -39,15 +39,14 @@ T::case('FAQ — 스키마(항목 1~30, 질문 200·답 2000, 여럿·하나 펼
     T::same(['multi', false, 'line'], [$x['props']['mode'], $x['props']['open_first'], $x['props']['style']], '목록 밖 → 기본');
 });
 
-T::case('FAQ — 화면 데이터(빈 질문 뺌, 처음 펼침 표, 하나 펼침 표식, 상태 키는 블록 id, 톤)', function (): void {
+T::case('FAQ — 화면 데이터(질문·답 빈 항목 뺌, 처음 펼침 문자열, 하나 펼침 표식, 상태 키는 블록 id, 톤)', function (): void {
     $blk = BlockRegistry::defaults()->get('faq');
     $v = $blk->view(['items' => [['q' => '첫 질문', 'a' => "답\n둘째 줄"], ['q' => '', 'a' => '답만'], ['q' => '셋째', 'a' => '']], 'mode' => 'single', 'open_first' => true, 'style' => 'card']);
-    T::same(2, count($v['items']), '질문 없는 항목 뺌');
-    T::same([['q' => '첫 질문', 'a' => "답\n둘째 줄", 'has_a' => true], ['q' => '셋째', 'a' => '', 'has_a' => false]], $v['items'], '항목(답 빈 것은 표식)');
-    T::same([true, [true]], [$v['single'], $v['open_map']], '하나 펼침 · 처음 항목 펼침 표(번호 0)');
-    T::same([], $blk->view(['items' => [['q' => 'q']], 'open_first' => false])['open_map'], '처음 닫힘 → 빈 표');
-    T::same(false, $blk->view(['items' => [['q' => 'q']]])['single'], '여럿 펼침');
-    T::same(false, $blk->view(['items' => [['q' => '']]])['has_items'], '그릴 항목 없음');
+    T::same([['q' => '첫 질문', 'a' => "답\n둘째 줄"]], $v['items'], '질문이나 답이 빈 항목 뺌');
+    T::same([true, '|0|'], [$v['single'], $v['open_init']], '하나 펼침 · 처음 열린 번호 문자열(번호 0)');
+    T::same('|', $blk->view(['items' => [['q' => 'q', 'a' => 'a']], 'open_first' => false])['open_init'], '처음 닫힘 → 빈 목록 문자열');
+    T::same(false, $blk->view(['items' => [['q' => 'q', 'a' => 'a']]])['single'], '여럿 펼침');
+    T::same(false, $blk->view(['items' => [['q' => '', 'a' => 'a'], ['q' => 'q', 'a' => '']]])['has_items'], '그릴 항목 없음');
     T::true(str_contains($v['a_closed_class'], 'gbuilder:hidden') && ! str_contains($v['a_class'], 'gbuilder:hidden'), '닫힘은 숨김 클래스만(답은 늘 그림)');
     T::true(str_contains($v['a_class'], 'gbuilder:whitespace-pre-line'), '줄바꿈 유지');
     T::true(str_contains($v['q_class'], 'gbuilder:focus-visible:ring-2'), '키보드 초점 보임');
@@ -115,11 +114,27 @@ T::case('FAQ — 방문자 레이아웃 노드(질문 단추·aria-expanded·ari
     T::same('{{blk.state_key}}-a-{{fi}}', $btn['props']['aria-controls'] ?? null, 'aria-controls = 답 id');
     T::same('{{blk.state_key}}-a-{{fi}}', $answer['props']['id'] ?? null, '답 id');
     T::same('{{blk.state_key}}-q-{{fi}}', $btn['props']['id'] ?? null, '질문 id');
-    T::same(['region', '{{blk.state_key}}-q-{{fi}}'], [$answer['props']['role'] ?? null, $answer['props']['aria-labelledby'] ?? null], '답 영역 이름');
+    T::same([null, '{{blk.state_key}}-q-{{fi}}'], [$answer['props']['role'] ?? null, $answer['props']['aria-labelledby'] ?? null], '답 영역 이름(랜드마크 역할은 두지 않음 — 항목이 많으면 넘침)');
+    T::same('{{blk.open_all !== true}}', $btn['children'][1]['if'] ?? null, '펼침 표시(+/−)는 봇 화면(모두 펼침)에서 그리지 않음');
     T::same(false, isset($answer['if']), '답은 조건 없이 늘 그림');
     T::same('{{fq.a}}', $answer['text'] ?? null, '답 글자');
     T::true(str_contains((string) $answer['props']['className'], 'blk.open_all === true'), '답 클래스 식에 봇 모두 펼침');
     T::true(str_contains((string) $btn['props']['aria-expanded'], 'blk.open_all === true'), 'aria-expanded 도 같은 식');
     T::same(['click', 'setState', 'local'], [$btn['actions'][0]['type'] ?? null, $btn['actions'][0]['handler'] ?? null, $btn['actions'][0]['params']['target'] ?? null], '누르면 지역 상태');
     T::true(str_contains((string) ($btn['actions'][0]['params']['gbFaq'] ?? ''), '...(_local.gbFaq ?? {})'), '다른 블록 상태 유지(합치기)');
+    T::same(false, isset($btn['actions'][0]['params']['merge']), '코어 기본 병합(깊은 병합) — 상태 값은 문자열이라 통째로 바뀐다');
+
+    // 봇 화면 식 평가기(코어 PHP) — 마운트됐을 때만
+    if (! class_exists(\App\Seo\ExpressionEvaluator::class)) {
+        fwrite(STDOUT, "건너뜀 [FAQ 봇 식] 코어 평가기 없음\n");
+
+        return;
+    }
+    $ev = new \App\Seo\ExpressionEvaluator;
+    // evaluate() 는 {{…}} 템플릿 문자열을 받는다(레이아웃 값 그대로)
+    $ctx = static fn (bool $all, string $init = '|'): array => ['blk' => ['open_all' => $all, 'state_key' => 'e1-f-b1', 'open_init' => $init, 'a_class' => 'OPEN', 'a_closed_class' => 'SHUT'], 'fi' => 0, '_local' => []];
+    T::same('OPEN', $ev->evaluate((string) $answer['props']['className'], $ctx(true)), '봇(모두 펼침) → 열린 클래스');
+    T::same('true', $ev->evaluate((string) $btn['props']['aria-expanded'], $ctx(true)), '봇 aria-expanded true');
+    T::same('SHUT', $ev->evaluate((string) $answer['props']['className'], $ctx(false)), '표식 없으면 닫힘(봇 평가기도 식을 해석함)');
+    T::same('OPEN', $ev->evaluate((string) $answer['props']['className'], $ctx(false, '|0|')), '처음 펼침은 표식 없이도 열림');
 });

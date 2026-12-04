@@ -45,10 +45,12 @@ function g7b_faq_blocks(array $embed): array
 
 T::case('FAQ 페이지 조각 — 같은 템플릿 두 번이어도 상태 키가 조각마다 다름, 사람 요청은 모두 펼침 없음', function (): void {
     $body = '<p>[빌더페이지내용:faqt]</p><p>사이</p><p>[빌더페이지내용:faqt]</p>';
-    $embed = g7b_faq_embedder()->embed(['content' => $body, 'content_mode' => 'html'], Audience::caller());
+    $embed = g7b_faq_embedder()->embed(['id' => 11, 'content' => $body, 'content_mode' => 'html'], Audience::caller());
     $blocks = g7b_faq_blocks($embed);
     T::same(2, count($blocks), 'FAQ 2개');
-    T::same(['e1-f-b1', 'e3-f-b1'], array_column($blocks, 'state_key'), '조각 번호(본문 조각 순서) 접두');
+    T::same(['p11e1-f-b1', 'p11e3-f-b1'], array_column($blocks, 'state_key'), '페이지 id + 조각 번호(본문 조각 순서) 접두 — 다른 페이지로 옮겨도 상태가 이어지지 않음');
+    $noId = g7b_faq_blocks(g7b_faq_embedder()->embed(['content' => '<p>[빌더페이지내용:faqt]</p>', 'content_mode' => 'html'], Audience::caller()));
+    T::same(['e1-f-b1'], array_column($noId, 'state_key'), 'id 가 없으면 조각 번호만');
     T::same([false, false], [$blocks[0]['open_all'] ?? false, $blocks[1]['open_all'] ?? false], '사람 요청 → 모두 펼침 없음');
 });
 
