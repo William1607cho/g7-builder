@@ -51,6 +51,11 @@
   border-radius: 0 !important;
 }
 
+/* 뉴스 티커는 감싸개가 아니라 그 안의 띠(gbuilder-ticker)가 바깥 상자다 — 띠도 사각형으로 */
+.gbuilder-sq .gbuilder-ticker {
+  border-radius: 0 !important;
+}
+
 /* 일반 페이지 글 카드(0.9.0): 본문에 빌더 템플릿 코드가 든 페이지에서만 템플릿의 흰 카드(클래스 rounded-lg·shadow,
    그 안에 섹션이 그려진 빌더 템플릿 조각 gbuilder-embed-bundle 이 있는 요소)의 배경·테두리·그림자·둥근 모서리를 없앤다 —
    섹션이 본문 칸 밖으로 나오므로 좁은 흰 띠가 섹션 뒤에 남지 않게. 안쪽 여백은 그대로라 제목·문단의 옆 여백은 유지된다.
@@ -72,6 +77,12 @@
    설정을 끈 템플릿만 있는 페이지와 빌더 코드가 없는 페이지에는 표식이 없어 그대로다. */
 [class~="rounded-lg"][class~="shadow"]:has([data-testid="gbuilder-embed-bundle"] .gbuilder-ht) {
   position: relative;
+}
+
+/* 편집 단추(관리자에게만 보임)가 있으면 카드 위 여백을 단추 자리(0.5rem + 2rem)보다 넓게 — 휴대폰(카드 여백 1.25rem)에서
+   본문 첫 줄·미리보기 띠와 겹치지 않게. 방문자 화면(단추 없음)은 그대로 */
+[class~="rounded-lg"][class~="shadow"]:has([data-testid="gbuilder-embed-bundle"] .gbuilder-ht):has(> div:not([data-testid]) a[href*="/admin/pages/"]) {
+  padding-top: 3rem !important;
 }
 
 [class~="rounded-lg"][class~="shadow"]:has([data-testid="gbuilder-embed-bundle"] .gbuilder-ht) > div:not([data-testid]):has(> div > h1) {

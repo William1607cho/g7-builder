@@ -106,6 +106,8 @@ T::case('CSS — 표식 섹션이 든 글 카드: 제목 줄은 화면에서만 
     foreach (['resources/css/main.css', 'dist/css/plugin.css'] as $file) {
         $rules = g7b_ht_rules($file);
         T::true(str_contains($rules[$card] ?? '', 'position: relative'), $file.' — 카드 기준점');
+        // edit button present (admins only): the card's top padding clears the button (0.5rem + 2rem) on narrow screens too
+        T::same('padding-top: 3rem !important;', $rules[$card.':has(> div:not([data-testid]) a[href*="/admin/pages/"])'] ?? null, $file.' — 편집 단추가 있을 때만 위 여백');
         foreach (['position: absolute', 'top: 0.5rem', 'right: 0.5rem', 'margin: 0 !important'] as $d) {
             T::true(str_contains($rules[$row] ?? '', $d), $file.' — 머리 줄(편집 단추) '.$d);
         }
