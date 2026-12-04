@@ -20,9 +20,9 @@ final class PageCache
     /**
      * Screen data shape marker in the data key — bump it when the same layout draws differently.
      * w2: the 0.9.0 widths; w3: full-width sections without inner width classes, with the block gutter;
-     * w4: image captions in full-width sections keep the gutter.
+     * w4: image captions in full-width sections keep the gutter; w5: the "hide the title of linked pages" section mark.
      */
-    public const VIEW_SCHEME = 'w4';
+    public const VIEW_SCHEME = 'w5';
 
     /**
      * @return int|null 포인터(없으면 null)

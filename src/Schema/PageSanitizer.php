@@ -8,7 +8,8 @@ namespace Plugins\G7\Builder\Schema;
  * 형태:
  *   { "_meta": {"version": 2},
  *     "sections": [ { "id", "settings": {background, padding, width, hide_mobile, [border_*]},
- *                     "columns": [ { "id", "width", "blocks": [ { "id", "type", "props": {…} } ] } ] } ] }
+ *                     "columns": [ { "id", "width", "blocks": [ { "id", "type", "props": {…} } ] } ] } ],
+ *     ["options": {[hide_page_title]}] }   template settings ({@see TemplateOptions}), kept only when given
  *
  * 규칙
  * - **거부(오류, 아무것도 쓰지 않음)**: 최상위가 객체가 아님, 판 번호 문제, `sections` 가 목록이 아님,
@@ -69,11 +70,12 @@ final class PageSanitizer
         $doc = $migrated['doc'];
 
         foreach (array_keys($doc) as $key) {
-            if ($key !== '_meta' && $key !== 'sections') {
+            if ($key !== '_meta' && $key !== 'sections' && $key !== TemplateOptions::KEY) {
                 $this->notes[] = "모르는 최상위 키를 버렸습니다: {$key}";
             }
         }
 
+        $options = $this->options($doc);
         $sections = $doc['sections'] ?? [];
 
         if (! is_array($sections) || ! array_is_list($sections)) {
@@ -112,10 +114,43 @@ final class PageSanitizer
             return SanitizeResult::fail($errors);
         }
 
-        return SanitizeResult::ok([
+        $config = [
             '_meta' => ['version' => SchemaMigrator::CURRENT],
             'sections' => $out,
-        ], $this->notes);
+        ];
+
+        if ($options !== []) {
+            // template settings only when given — layouts without them keep their exact stored form
+            $config[TemplateOptions::KEY] = $options;
+        }
+
+        return SanitizeResult::ok($config, $this->notes);
+    }
+
+    /**
+     * Template settings ({@see TemplateOptions}): only the fields given are kept; not an object → dropped with a note.
+     *
+     * @param  array<string, mixed>  $doc
+     * @return array<string, mixed>
+     */
+    private function options(array $doc): array
+    {
+        if (! array_key_exists(TemplateOptions::KEY, $doc)) {
+            return [];
+        }
+
+        $value = $doc[TemplateOptions::KEY];
+
+        // an empty JSON object decodes to [] — that is an empty object, not a list
+        if (! is_array($value) || ($value !== [] && array_is_list($value))) {
+            $this->notes[] = '템플릿 설정(options)이 객체가 아니라 버렸습니다.';
+
+            return [];
+        }
+
+        $this->noteUnknownKeys($value, array_keys(TemplateOptions::fields()), TemplateOptions::KEY);
+
+        return FieldSanitizer::sanitizeAll(TemplateOptions::fields(), $value);
     }
 
     /**

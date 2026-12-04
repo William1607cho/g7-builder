@@ -56,6 +56,45 @@
   border-radius: 0 !important;
 }
 
+/* 연결된 페이지의 제목 숨기기(0.9.0 템플릿 설정, 기본 켬): 그 설정이 켜진 템플릿의 섹션(표식 gbuilder-ht — 일반 페이지
+   안에 그린 템플릿만 받는다)이 든 글 카드에서
+   - 제목 줄(카드 바로 아래 div 중 「div > h1」을 품은 것 — 빌더 조각 노드는 data-testid 가 있어 빠진다)은 흐름에서 빼
+     카드 오른쪽 위에 둔다. 그 안에 남는 것은 관리자용 편집 단추뿐이다.
+   - 제목 묶음(h1·판 번호)은 화면에서만 숨긴다 — h1 은 문서 구조에 남아 화면 낭독기·검색엔진이 읽는다(display 를 쓰지 않음).
+   - 판 번호(h1 뒤 형제)와 제목 줄 바로 뒤 발행일 줄은 숨긴다.
+   설정을 끈 템플릿만 있는 페이지와 빌더 코드가 없는 페이지에는 표식이 없어 그대로다. */
+[class~="rounded-lg"][class~="shadow"]:has([data-testid="gbuilder-embed-bundle"] .gbuilder-ht) {
+  position: relative;
+}
+
+[class~="rounded-lg"][class~="shadow"]:has([data-testid="gbuilder-embed-bundle"] .gbuilder-ht) > div:not([data-testid]):has(> div > h1) {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1;
+  margin: 0 !important;
+}
+
+[class~="rounded-lg"][class~="shadow"]:has([data-testid="gbuilder-embed-bundle"] .gbuilder-ht) > div:not([data-testid]):has(> div > h1) > div:has(> h1) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+[class~="rounded-lg"][class~="shadow"]:has([data-testid="gbuilder-embed-bundle"] .gbuilder-ht) > div:not([data-testid]):has(> div > h1) > div > h1 ~ * {
+  display: none !important;
+}
+
+[class~="rounded-lg"][class~="shadow"]:has([data-testid="gbuilder-embed-bundle"] .gbuilder-ht) > div:not([data-testid]):has(> div > h1) + p {
+  display: none !important;
+}
+
 /* 인쇄: 화면에서 잰 스크롤바 폭(문서 루트 변수)을 용지 폭에서 빼지 않는다 */
 @media print {
   :root {

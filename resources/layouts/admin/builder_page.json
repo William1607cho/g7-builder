@@ -11,6 +11,7 @@
  ],
  "state": {
   "sections": null,
+  "gbOpts": null,
   "gbTabSec": "",
   "dirty": false,
   "saveErrors": null,
@@ -983,7 +984,8 @@
                "handler": "setState",
                "params": {
                 "target": "$parent._local",
-                "sections": null
+                "sections": null,
+                "gbOpts": null
                }
               },
               {
@@ -1128,7 +1130,8 @@
                 "target": "$parent._local",
                 "sections": null,
                 "dirty": false,
-                "saveErrors": null
+                "saveErrors": null,
+                "gbOpts": null
                }
               },
               {
@@ -1265,7 +1268,8 @@
                 "target": "$parent._local",
                 "sections": null,
                 "dirty": false,
-                "saveErrors": null
+                "saveErrors": null,
+                "gbOpts": null
                }
               },
               {
@@ -1422,7 +1426,8 @@
                 "dirty": false,
                 "saveErrors": null,
                 "saveNotes": [],
-                "showHistory": true
+                "showHistory": true,
+                "gbOpts": null
                }
               },
               {
@@ -2880,7 +2885,8 @@
               "_meta": {
                "version": 2
               },
-              "sections": "{{($parent._local?.sections ?? pageDraft?.data?.config?.sections ?? [])}}"
+              "sections": "{{($parent._local?.sections ?? pageDraft?.data?.config?.sections ?? [])}}",
+              "options": "{{($parent._local?.gbOpts ?? pageDraft?.data?.config?.options ?? {})}}"
              }
             }
            },
@@ -2895,7 +2901,8 @@
                 "sections": "{{result.data?.config?.sections ?? null}}",
                 "dirty": false,
                 "saveErrors": null,
-                "saveNotes": "{{result.data?.notes ?? []}}"
+                "saveNotes": "{{result.data?.notes ?? []}}",
+                "gbOpts": "{{result.data?.config?.options ?? null}}"
                }
               },
               {
@@ -3039,7 +3046,8 @@
                 "target": "$parent._local",
                 "sections": null,
                 "dirty": false,
-                "saveErrors": null
+                "saveErrors": null,
+                "gbOpts": null
                }
               },
               {
@@ -4175,7 +4183,8 @@
                  "showMore": false,
                  "showHistory": false,
                  "gbLinkPage": "",
-                 "gbLinkWhere": "end"
+                 "gbLinkWhere": "end",
+                 "gbOpts": null
                 }
                },
                {
@@ -4397,7 +4406,8 @@
                    "showMore": false,
                    "showHistory": false,
                    "gbLinkPage": "",
-                   "gbLinkWhere": "end"
+                   "gbLinkWhere": "end",
+                   "gbOpts": null
                   }
                  },
                  {
@@ -4732,7 +4742,8 @@
                    "showMore": false,
                    "showHistory": false,
                    "gbLinkPage": "",
-                   "gbLinkWhere": "end"
+                   "gbLinkWhere": "end",
+                   "gbOpts": null
                   }
                  },
                  {
@@ -5044,7 +5055,8 @@
                  "saveErrors": null,
                  "saveNotes": [],
                  "showMore": false,
-                 "gbTabSec": ""
+                 "gbTabSec": "",
+                 "gbOpts": null
                 }
                },
                {
@@ -5090,7 +5102,8 @@
                  "saveErrors": null,
                  "saveNotes": [],
                  "showMore": false,
-                 "gbTabSec": ""
+                 "gbTabSec": "",
+                 "gbOpts": null
                 }
                },
                {
@@ -5162,7 +5175,8 @@
                  "target": "local",
                  "sections": null,
                  "dirty": false,
-                 "saveErrors": null
+                 "saveErrors": null,
+                 "gbOpts": null
                 }
                },
                {
@@ -6250,6 +6264,82 @@
           }
          ]
         }
+       }
+      ]
+     },
+     {
+      "type": "basic",
+      "name": "Div",
+      "if": "{{(query?.view === 'edit' && (((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home') === 'home' || (bundles?.data ?? []).some((x) => x.key === ((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home')))) && ((_computed?.gbTab ?? -1) === -1)}}",
+      "props": {
+       "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-4 gbuilder:rounded-lg gbuilder:border gbuilder:border-gray-200 gbuilder:bg-white gbuilder:p-4 gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800",
+       "data-testid": "gbuilder-admin-template-options"
+      },
+      "children": [
+       {
+        "type": "basic",
+        "name": "H3",
+        "props": {
+         "className": "gbuilder:text-lg gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
+        },
+        "text": "$t:g7-builder.admin.template_options"
+       },
+       {
+        "type": "basic",
+        "name": "Div",
+        "props": {
+         "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-1"
+        },
+        "children": [
+         {
+          "type": "basic",
+          "name": "Label",
+          "props": {
+           "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
+          },
+          "text": "$t:g7-builder.admin.hide_page_title"
+         },
+         {
+          "type": "composite",
+          "name": "Toggle",
+          "props": {
+           "checked": "{{(_local.gbOpts ?? pageDraft?.data?.config?.options ?? {})?.hide_page_title !== false}}",
+           "disabled": "{{((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home') === 'home'}}",
+           "size": "sm",
+           "ariaLabel": "$t:g7-builder.admin.hide_page_title",
+           "data-testid": "gbuilder-admin-opt-hide-page-title"
+          },
+          "actions": [
+           {
+            "type": "change",
+            "handler": "setState",
+            "params": {
+             "target": "local",
+             "gbOpts": "{{({...(_local.gbOpts ?? pageDraft?.data?.config?.options ?? {}), hide_page_title: $event.target.checked === true})}}",
+             "dirty": true
+            }
+           }
+          ]
+         },
+         {
+          "type": "basic",
+          "name": "P",
+          "props": {
+           "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400"
+          },
+          "text": "$t:g7-builder.admin.hide_page_title_hint"
+         },
+         {
+          "type": "basic",
+          "name": "P",
+          "props": {
+           "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400 gbuilder:data-[off=false]:invisible",
+           "data-off": "{{((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home') === 'home'}}",
+           "data-testid": "gbuilder-admin-opt-hide-page-title-off"
+          },
+          "text": "$t:g7-builder.admin.hide_page_title_off"
+         }
+        ]
        }
       ]
      },
@@ -13530,7 +13620,8 @@
              "_meta": {
               "version": 2
              },
-             "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? [])}}"
+             "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? [])}}",
+             "options": "{{(_local.gbOpts ?? pageDraft?.data?.config?.options ?? {})}}"
             },
             "base_revision": "{{(pageDraft?.data ? (pageDraft.data.has_draft === true ? (pageDraft.data.base_revision ?? 0) : (pageDraft.data.published_revision ?? 0)) : null)}}"
            }
@@ -13546,7 +13637,8 @@
                "sections": "{{result.data?.config?.sections ?? null}}",
                "dirty": false,
                "saveErrors": null,
-               "saveNotes": "{{result.data?.notes ?? []}}"
+               "saveNotes": "{{result.data?.notes ?? []}}",
+               "gbOpts": "{{result.data?.config?.options ?? null}}"
               }
              },
              {

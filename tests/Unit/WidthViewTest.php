@@ -34,7 +34,9 @@ T::case('폭 — 섹션 줄 클래스: 빌더 자체 CSS(기본·모바일 = 바
     T::same('gbuilder:hidden', g7b_wv_view(['width' => 'outer', 'hide_mobile' => true])['row_mobile_class'], '모바일 숨김 그대로');
     $home = g7b_wv_view(['width' => 'full']);
     $emb = g7b_wv_view(['width' => 'full'], true);
-    T::same([$home['row_class'], $home['row_desktop_class'], $home['grid_class']], [$emb['row_class'], $emb['row_desktop_class'], $emb['grid_class']], '홈·템플릿 같은 클래스(맥락으로 폭을 바꾸지 않음)');
+    // a template inside a general page adds only the title-hiding mark (setting on by default) — the width classes are the same
+    $mark = ' '.PageViewBuilder::HIDE_TITLE;
+    T::same([$home['row_class'].$mark, $home['row_desktop_class'].$mark, $home['grid_class']], [$emb['row_class'], $emb['row_desktop_class'], $emb['grid_class']], '홈·템플릿 같은 클래스(맥락으로 폭을 바꾸지 않음)');
 });
 
 T::case('폭 — 배경 상자: 본문 폭·와이드는 둥근 상자, 전체 폭은 창 끝까지 띠(모서리 둥글림 없음)', function (): void {
@@ -88,8 +90,9 @@ T::case('폭 — 스크롤바 보정 JS: 문서 루트 변수 하나, 창·문�
 
 T::case('폭 — 화면 데이터 캐시 키에 폭 체계 판(업데이트 직후 옛 화면 데이터를 쓰지 않음)', function (): void {
     // w3/w4: full-width sections lost their inner width classes and gained the block / caption gutter — same revision, other screen data
-    T::same('gbuilder:page:home:w4:rev:3', (new PageCache)->dataKey('home', 3), '데이터 키');
-    foreach ([':w2:', ':w3:'] as $old) {
+    // w5: the "hide the title of linked pages" section mark and square block corners in full-width sections
+    T::same('gbuilder:page:home:w5:rev:3', (new PageCache)->dataKey('home', 3), '데이터 키');
+    foreach ([':w2:', ':w3:', ':w4:'] as $old) {
         T::same(false, str_contains((new PageCache)->dataKey('home', 3), $old), '개발 중 옛 표식 화면 데이터를 다시 쓰지 않음: '.$old);
     }
     T::same('gbuilder:page:home:current', (new PageCache)->pointerKey('home'), '포인터 키는 그대로');

@@ -46,13 +46,20 @@ T::case('표시 맥락 — 화면 데이터: 템플릿도 전체 폭은 전체 �
     }
     $home = g7b_dc_view(g7b_dc_doc('full', 'h1'), false);
     $emb = g7b_dc_view(g7b_dc_doc('full', 'h1'), true);
-    T::same($home['sections'][1]['row_class'], $emb['sections'][1]['row_class'], '템플릿 전체 폭 = 홈 전체 폭(사람)');
-    T::same($home['sections'][1]['row_desktop_class'], $emb['sections'][1]['row_desktop_class'], '템플릿 전체 폭 = 홈 전체 폭(데스크톱)');
+    // 0.9.0: a template inside a general page also carries the title-hiding mark on its section rows (setting on by default)
+    $mark = ' '.PageViewBuilder::HIDE_TITLE;
+    T::same($home['sections'][1]['row_class'].$mark, $emb['sections'][1]['row_class'], '템플릿 전체 폭 = 홈 전체 폭(사람)');
+    T::same($home['sections'][1]['row_desktop_class'].$mark, $emb['sections'][1]['row_desktop_class'], '템플릿 전체 폭 = 홈 전체 폭(데스크톱)');
+    foreach ($home['sections'] as $i => $sec) {
+        foreach (['row_class', 'row_mobile_class', 'row_desktop_class'] as $k) {
+            $home['sections'][$i][$k] = $sec[$k].$mark;
+        }
+    }
     T::same([false, true], [$emb['sections'][1]['cols'][0]['blocks'][0]['is_h1'], $emb['sections'][1]['cols'][0]['blocks'][0]['is_h2']], '템플릿 히어로 h2');
     T::same([true, false], [$home['sections'][1]['cols'][0]['blocks'][0]['is_h1'], $home['sections'][1]['cols'][0]['blocks'][0]['is_h2']], '홈 히어로 h1');
     $home['sections'][1]['cols'][0]['blocks'][0]['is_h1'] = false;
     $home['sections'][1]['cols'][0]['blocks'][0]['is_h2'] = true;
-    T::same(json_encode($home), json_encode($emb), '달라지는 칸은 제목 단계 2 뿐');
+    T::same(json_encode($home), json_encode($emb), '달라지는 칸은 제목 단계 2 와 제목 숨김 표식뿐');
 });
 
 T::case('표시 맥락 — 저장: 템플릿 폭 「전체」도 저장(0.8.0 막힘 없앰)', function (): void {

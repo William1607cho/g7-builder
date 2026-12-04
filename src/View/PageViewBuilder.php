@@ -5,6 +5,7 @@ namespace Plugins\G7\Builder\View;
 use Plugins\G7\Builder\Schema\BlockRegistry;
 use Plugins\G7\Builder\Schema\Contrast;
 use Plugins\G7\Builder\Schema\SectionSettings;
+use Plugins\G7\Builder\Schema\TemplateOptions;
 
 /**
  * 정제된 구성 → 화면 데이터(뼈대) — 순수 함수(HTTP·DB 없음).
@@ -56,6 +57,13 @@ final class PageViewBuilder
      */
     private const FULL_GUTTER = 'gbuilder-fb';
 
+    /**
+     * 0.9.0 template setting "hide the title of linked pages" ({@see TemplateOptions}): every section row of a template
+     * drawn inside a general page carries this mark while the setting is on. Builder CSS hides the page's title row and
+     * published date in the page card that holds a marked section (the h1 stays in the document). Home never gets it.
+     */
+    public const HIDE_TITLE = 'gbuilder-ht';
+
     public function __construct(private readonly BlockRegistry $blocks) {}
 
     /**
@@ -77,9 +85,10 @@ final class PageViewBuilder
     public function build(array $config, int $revision, bool $embed = false): array
     {
         $sections = [];
+        $mark = $embed && TemplateOptions::hidePageTitle($config) ? ' '.self::HIDE_TITLE : '';
 
         foreach ($config['sections'] ?? [] as $section) {
-            $sections[] = $this->section($section, $embed);
+            $sections[] = $this->section($section, $embed, $mark);
         }
 
         return [
@@ -93,7 +102,7 @@ final class PageViewBuilder
      * @param  array<string, mixed>  $section
      * @return array<string, mixed>
      */
-    private function section(array $section, bool $embed): array
+    private function section(array $section, bool $embed, string $mark): array
     {
         $settings = $section['settings'] ?? [];
         $padding = SectionSettings::PADDING[$settings['padding'] ?? ''] ?? SectionSettings::PADDING[SectionSettings::DEFAULT_PADDING];
@@ -166,10 +175,10 @@ final class PageViewBuilder
         return [
             'id' => $id,
             'testid' => 'gbuilder-sec-'.$id,
-            'row_class' => $row,
-            // 모바일 구간 값은 기본 클래스를 통째로 바꾼다(엔진 responsive 규칙) — 숨김이면 숨김 클래스만.
-            'row_mobile_class' => ! empty($settings['hide_mobile']) ? 'gbuilder:hidden' : $row,
-            'row_desktop_class' => $rowDesktop,
+            'row_class' => $row.$mark,
+            // 모바일 구간 값은 기본 클래스를 통째로 바꾼다(엔진 responsive 규칙) — 숨김이면 숨김 클래스만(제목 숨김 표식은 남김).
+            'row_mobile_class' => (! empty($settings['hide_mobile']) ? 'gbuilder:hidden' : $row).$mark,
+            'row_desktop_class' => $rowDesktop.$mark,
             'grid_class' => $grid,
             'grid_mobile_class' => $gridMobile,
             // border variables only when a border colour is set (sections without one keep their exact output)

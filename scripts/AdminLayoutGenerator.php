@@ -73,6 +73,15 @@ final class AdminLayoutGenerator
 
     private const S = '(_local.sections ?? pageDraft?.data?.config?.sections ?? [])';
 
+    /**
+     * 0.9.0 template settings being edited (`_local.gbOpts`, next to the sections) — else the loaded layout's, else none
+     * (fields missing = their defaults, e.g. "hide the title of linked pages" on).
+     */
+    public const OPTS = '(_local.gbOpts ?? pageDraft?.data?.config?.options ?? {})';
+
+    /** the same, read from inside a dialog */
+    private const PARENT_OPTS = '($parent._local?.gbOpts ?? pageDraft?.data?.config?.options ?? {})';
+
     /** 0.8.0: outer wrapper — padding 32px from 1024px, 24px for 640–1023px, 16px below 640px; gray-50 (dark gray-900) */
     private const C_PAGE = 'gbuilder:flex gbuilder:flex-col gbuilder:gap-6 gbuilder:bg-gray-50 gbuilder:p-8 gbuilder:dark:bg-gray-900';
 
@@ -176,6 +185,39 @@ final class AdminLayoutGenerator
      */
     public function build(): array
     {
+        return self::syncOpts($this->layout());
+    }
+
+    /**
+     * 0.9.0: the template settings state follows the sections state — wherever the sections state is cleared (reload
+     * from the server) or refilled from a save result, the settings state is cleared / refilled the same way.
+     *
+     * @param  array<array-key, mixed>  $node
+     * @return array<array-key, mixed>
+     */
+    private static function syncOpts(array $node): array
+    {
+        if (($node['handler'] ?? null) === 'setState' && is_array($node['params'] ?? null) && array_key_exists('sections', $node['params'])) {
+            if ($node['params']['sections'] === null) {
+                $node['params']['gbOpts'] = null;
+            } elseif ($node['params']['sections'] === '{{result.data?.config?.sections ?? null}}') {
+                $node['params']['gbOpts'] = '{{result.data?.config?.options ?? null}}';
+            }
+        }
+        foreach ($node as $k => $v) {
+            if (is_array($v)) {
+                $node[$k] = self::syncOpts($v);
+            }
+        }
+
+        return $node;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function layout(): array
+    {
         return [
             'version' => '1.0.0',
             'layout_name' => self::LAYOUT_NAME,
@@ -187,6 +229,8 @@ final class AdminLayoutGenerator
             'permissions' => [BuilderPermission::MANAGE],
             'state' => [
                 'sections' => null,
+                // 0.9.0: template settings being edited (null = read the loaded layout's)
+                'gbOpts' => null,
                 // 0.8.0: id of the section whose tab was opened on this screen ('' = trust the address number)
                 'gbTabSec' => '',
                 'dirty' => false,
@@ -325,6 +369,8 @@ final class AdminLayoutGenerator
             // 0.8.0: tabs — "Section layout" (section list) / one tab per section (that section's form)
             $this->inEdit($this->tabBar()),
             $this->tabFix(),
+            // 0.9.0: template settings on the section layout tab
+            $this->inEdit($this->templateOptions()),
             $this->inEdit($this->sectionList()),
             $this->inEdit($this->sectionEditor()),
             $this->bottomBar(),
@@ -497,6 +543,48 @@ final class AdminLayoutGenerator
                 'children' => [$card],
             ],
         ], ['data-testid' => 'gbuilder-admin-presets'], '{{_local.showPresets === true}}');
+    }
+
+    /**
+     * 0.9.0 "Template settings" (section layout tab, above the section list): "hide the title of linked pages" —
+     * on while the layout has no value yet. Home has no linked page: dimmed with the reason. The reason line always
+     * keeps its place and only turns invisible elsewhere, so the card is the same height for every template.
+     *
+     * @return array<string, mixed>
+     */
+    private function templateOptions(): array
+    {
+        $home = '{{'.self::KEY." === 'home'}}";
+
+        return $this->div(self::C_CARD, [
+            $this->text('H3', self::C_H3, self::LANG.'template_options'),
+            $this->div(self::C_FIELD, [
+                $this->text('Label', self::C_LABEL, self::LANG.'hide_page_title'),
+                [
+                    'type' => 'composite',
+                    'name' => 'Toggle',
+                    'props' => [
+                        'checked' => '{{'.self::OPTS.'?.hide_page_title !== false}}',
+                        'disabled' => $home,
+                        'size' => 'sm',
+                        'ariaLabel' => self::LANG.'hide_page_title',
+                        'data-testid' => 'gbuilder-admin-opt-hide-page-title',
+                    ],
+                    // parentheses: the object literal must not run into the binding's closing braces
+                    'actions' => [['type' => 'change', 'handler' => 'setState', 'params' => [
+                        'target' => 'local',
+                        'gbOpts' => '{{({...'.self::OPTS.', hide_page_title: $event.target.checked === true})}}',
+                        'dirty' => true,
+                    ]]],
+                ],
+                $this->text('P', self::C_MUTED, self::LANG.'hide_page_title_hint'),
+                ['type' => 'basic', 'name' => 'P', 'props' => [
+                    'className' => self::C_MUTED.' gbuilder:data-[off=false]:invisible',
+                    'data-off' => $home,
+                    'data-testid' => 'gbuilder-admin-opt-hide-page-title-off',
+                ], 'text' => self::LANG.'hide_page_title_off'],
+            ]),
+        ], ['data-testid' => 'gbuilder-admin-template-options'], '{{'.self::TAB.' === -1}}');
     }
 
     /**
@@ -935,7 +1023,7 @@ final class AdminLayoutGenerator
             'params' => [
                 'method' => 'PUT',
                 'body' => [
-                    'config' => ['_meta' => ['version' => SchemaMigrator::CURRENT], 'sections' => '{{'.self::S.'}}'],
+                    'config' => ['_meta' => ['version' => SchemaMigrator::CURRENT], 'sections' => '{{'.self::S.'}}', 'options' => '{{'.self::OPTS.'}}'],
                     // the revision this editor's layout is based on: the shown draft's base, else the published
                     // revision; unknown (no edit data) → null, the server keeps its old rule
                     'base_revision' => '{{'.self::BASE_SHOWN.'}}',
