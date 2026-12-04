@@ -24,7 +24,7 @@
 - **0.8.0 에서 올리기:** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.9.0.zip --force --allow-unsigned` 를 **한 번** 실행합니다(새 리스너·라우트·마이그레이션 없음).
 - **0.8.0 에서 올릴 때 주의(0.9.0) — 업데이트만으로 화면이 바뀝니다:**
   - 홈의 「본문 폭」 섹션은 「와이드」(최대 1216px)로 읽혀 보이는 폭이 그대로입니다. 「전체 폭」 섹션은 창 너비 끝까지 넓어지고, 섹션 안 블록의 바깥 모서리가 사각형이 됩니다.
-  - 일반 페이지에 넣은 템플릿의 「본문 폭」 섹션은 688px 에서 최대 896px 로 넓어집니다. 그런 페이지는 글 카드 배경과 맨 위 제목·판 번호·발행일이 화면에서 숨겨집니다(템플릿 설정 「연결된 페이지의 제목 숨기기」로 끌 수 있음).
+  - 일반 페이지에 넣은 템플릿의 「본문 폭」 섹션은 688px 에서 최대 896px 로 넓어집니다. 그런 페이지는 글 카드의 흰 배경이 없어지고(되돌리는 설정 없음), 맨 위 제목·판 번호·발행일이 화면에서 숨겨집니다(제목 숨김만 템플릿 설정 「연결된 페이지의 제목 숨기기」로 끌 수 있음).
   - 권한 관리 화면의 권한 묶음 이름이 「페이지 빌더」로 바뀝니다(권한·역할 배정은 그대로).
   - 올린 뒤 화면이 이상하면 그 템플릿을 다시 발행하세요. 0.9.0 에서 한 번이라도 저장한 구성은 0.8.0 이 읽지 못하므로, 되돌릴 수 있게 하려면 올리기 전에 빌더 데이터를 백업하세요.
 - **0.6.3·0.7.x 에서 올리기:** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.9.0.zip --force --allow-unsigned` 를 **같은 zip 으로 두 번** 실행합니다(0.8.0 에서 `plugin.php`·리스너·관리자 라우트가 바뀌어, 새 리스너·라우트는 두 번째 실행에서 훅 캐시에 들어갑니다). 마이그레이션은 없습니다. 위 0.9.0 주의와 아래 0.8.0 주의가 함께 적용됩니다.
@@ -205,7 +205,7 @@ g7-home-widgets 0.5.0 홈 섹션을 쓰던 사이트는 아래 순서로 옮깁�
 ```
 - 상한: 섹션 50개, 블록 합계 200개, 섹션마다 열 1~4개. 넘으면 아무것도 쓰지 않습니다.
 - 모르는 키는 버리고, 허용 목록 밖 값은 기본값으로 바꿉니다. 문자열은 일반 텍스트로만 다룹니다(태그 모양은 지움).
-- 섹션 설정: `background`(`#rrggbb` 또는 빈 값 — 형식 밖이면 빈 값), `padding`(`none`·`sm`·`md`·`lg`), `width`(`full`·`outer`·`content`), `hide_mobile`(참·거짓). 0.9.0 개발 중 잠시 있던 `inner_width` 는 저장돼 있어도 읽지 않는다(정제 때 경고 없이 빠짐)
+- 섹션 설정: `background`(`#rrggbb` 또는 빈 값 — 형식 밖이면 빈 값), `padding`(`none`·`sm`·`md`·`lg`), `width`(`full`·`outer`·`content`), `hide_mobile`(참·거짓). `inner_width`(안쪽 내용 폭) 칸은 없습니다 — 저장돼 있어도 읽지 않습니다(정제 때 경고 없이 빠집니다).
   - 옛 폭 값(`narrow`·`normal`·`wide`)은 `content` 가 됩니다.
   - 스키마 판 2(0.9.0). 판 1 구성은 읽을 때 바뀝니다 — 홈의 `content`(와 폭 없음)는 `outer`(옛 홈 본문 폭 1216 그대로), 그 밖은 그대로. 다시 저장하면 판 2 로 기록됩니다. 가져오기(`page-import`)는 넣을 페이지를 기준으로 바꿉니다.
 - 배경이 있는 섹션의 글자색은 배경 대비로 자동으로 고릅니다(수동 지정 칸 없음).
@@ -263,10 +263,10 @@ php artisan g7-builder:page-clear --page=home --published-only
   - 이 노드가 대신하므로 다른 확장이 `page/show` 본문 확장점(`html_content`)에 붙인 조각은 이 화면에서 빠집니다.
 - 표시 맥락: 템플릿은 일반 페이지 본문 안에 들어가므로 히어로 블록 제목은 늘 `h2` 로 그립니다(페이지 제목이 `h1`). 홈은 지금처럼 고른 단계(기본 `h1`).
 - 섹션 폭(0.9.0): 홈·일반 페이지 모두 세 폭을 씁니다 — 「전체 폭」(창 너비), 「와이드」(최대 1216px), 「본문 폭」(최대 896px). 실제 폭은 min(최대, 창 − 스크롤바 − 바깥 틀 양옆 여백)이고, 섹션은 부모(가운데 정렬)의 가운데에 놓여 일반 페이지에서는 본문 칸(688px) 밖으로 나옵니다. 코드 앞뒤 글은 본문 칸 그대로입니다. 0.8.0 의 「템플릿은 본문 폭만」 막힘은 없앴습니다.
-  - 전제: 템플릿의 홈 바깥 틀·본문 칸이 화면 가운데 정렬이고, 그 위에 내용을 자르는 상자(overflow·contain)가 없어야 합니다(wc-community·sirsoft-basic 충족). 다른 템플릿에서는 확인하세요.
-- 전체 폭 섹션의 블록 모서리(0.9.0): 블록 바깥 상자(게시판·HTML 카드, 배경 있는 히어로, 이미지 그림, 카드 격자의 카드)는 사각형입니다. 블록 안 단추·썸네일은 그대로입니다. 섹션 설정 「모서리 둥글기」는 전체 폭에서 흐려지고(이유 표시) 저장 값은 남아, 와이드·본문 폭으로 바꾸면 다시 적용됩니다.
+  - 전제: 템플릿의 홈 바깥 틀·본문 칸이 화면 가운데 정렬이고, 그 위에 내용을 자르는 상자(overflow·contain)가 없어야 합니다(코어 기본 템플릿 sirsoft-basic 충족). 다른 템플릿에서는 확인하세요.
+- 전체 폭 섹션의 블록 모서리(0.9.0): 블록 바깥 상자(게시판·HTML 카드, 뉴스 티커 띠, 배경 있는 히어로, 이미지 그림, 카드 격자의 카드)는 사각형입니다. 블록 안 단추·썸네일은 그대로입니다. 섹션 설정 「모서리 둥글기」는 전체 폭에서 흐려지고(이유 표시) 저장 값은 남아, 와이드·본문 폭으로 바꾸면 다시 적용됩니다.
 - 연결된 페이지의 제목 숨기기(0.9.0, 템플릿 설정 — 기본 켬): 켜진 템플릿이 든 일반 페이지는 맨 위 제목·판 번호·발행일을 화면에서 숨깁니다. 제목(`h1`)은 화면 낭독기·검색엔진이 읽도록 문서에 남고(시각적 숨김), 관리자 편집 단추는 글 카드 오른쪽 위에 남습니다. 섹션 줄 표식(`gbuilder-ht`)과 빌더 CSS `:has()` 로 판정하므로 빌더 코드가 없는 페이지·끈 템플릿만 든 페이지는 그대로입니다. 홈에는 연결된 페이지가 없어 칸이 흐립니다. 설정이 없는 기존 구성은 켬으로 읽습니다.
-  - 전제: 글 카드(`rounded-lg`·`shadow`) 바로 아래 제목 줄(`div > div > h1`)과 그 뒤 발행일 `p`(wc-community·sirsoft-basic 의 `page/show` 모양).
+  - 전제: 글 카드(`rounded-lg`·`shadow`) 바로 아래 제목 줄(`div > div > h1`)과 그 뒤 발행일 `p`(코어 기본 템플릿 sirsoft-basic 의 `page/show` 모양).
 - **판올림 확인 항목**: 템플릿의 노드 id `page_html_content`(와 그 props)·ckeditor5 의 본문 조각 모양이 바뀌면 overlay 를 다시 맞춰야 합니다. 노드를 못 찾으면 overlay 가 빠지고 원래 본문(코드 글자째)이 그대로 나옵니다.
   - 편집 화면의 탭 이동은 「다시 받기 없음」을 엔진이 모르는 데이터 소스 id 를 무시하는 동작에 기댑니다. 엔진을 올린 뒤 탭을 옮길 때 관리자 요청이 0건인지 확인합니다.
   - 화면 데이터 캐시 키에는 화면 데이터 모양 표식(`w5`)이 있어 0.9.0 으로 올리면 옛 화면 데이터를 다시 쓰지 않습니다.
@@ -296,8 +296,8 @@ Only the published layout reaches visitors and search bots. This is version 0.9.
 Upgrading from 0.8.0 needs core 7.2.0 or later and `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` run once (no migration).
 Pages change on update alone: sections now have three widths (full width = the window, wide up to 1216px, content width up to 896px);
 home content-width sections are read as wide and keep their look, full-width sections span the window with square block corners,
-and regular pages holding a template show its content-width sections up to 896px wide (was 688px) and hide the page title
-and text card background (template setting "Hide the title of linked pages"). Publish the template again if a screen looks wrong,
+and regular pages holding a template show its content-width sections up to 896px wide (was 688px), drop the white text card
+background (no setting for it) and hide the page title (template setting "Hide the title of linked pages" turns off the title hiding only). Publish the template again if a screen looks wrong,
 and back up the builder data before updating if you may roll back (0.8.0 cannot read layouts saved by 0.9.0).
 Upgrading from 0.6.3 or 0.7.x needs `plugin:update` run twice with the same zip (no migration).
 In 0.8.0 the history keeps 5 entries per template in total (nothing is deleted by the upgrade itself), presets are four slots,
