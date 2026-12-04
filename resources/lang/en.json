@@ -57,6 +57,8 @@
         "save": "Save draft",
         "save_direct": "Save",
         "mode_label": "Edit mode",
+        "mode_now_direct": "Current mode: Direct edit — \"Save\" shows your changes to visitors right away.",
+        "mode_now_draft": "Current mode: Draft edit — \"Save draft\" does not change what visitors see. \"Publish draft to template\" does.",
         "mode_direct": "Direct edit",
         "mode_draft": "Draft edit",
         "mode_locked": "There are unsaved changes",

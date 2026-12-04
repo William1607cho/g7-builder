@@ -312,6 +312,8 @@ final class AdminLayoutGenerator
             $this->missingRedirect(),
             $this->listView(),
             $this->editHeader(),
+            // 0.9.0: which edit mode is on (AdminEditMode)
+            $this->inEdit($this->modeBanner()),
             // page linking (AdminLinkPanel)
             $this->inEdit($this->linkPanel()),
             $this->inEdit($this->status()),

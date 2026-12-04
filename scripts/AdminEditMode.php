@@ -71,6 +71,33 @@ trait AdminEditMode
     }
 
     /**
+     * 0.9.0 banner under the edit header: which edit mode is on and what "Save" does in it (blue = direct, amber = draft;
+     * white-ish text on the dark background). Both lines share one grid cell and the one not in use only turns invisible,
+     * so the banner keeps one height in both modes — switching mode never moves the form.
+     */
+    private const C_MODE_NOW = 'gbuilder:grid gbuilder:rounded-md gbuilder:border gbuilder:border-l-4 gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:font-medium gbuilder:border-blue-600 gbuilder:bg-blue-50 gbuilder:text-blue-900 gbuilder:data-[mode=draft]:border-amber-600 gbuilder:data-[mode=draft]:bg-amber-50 gbuilder:data-[mode=draft]:text-amber-900 gbuilder:dark:border-blue-400 gbuilder:dark:bg-gray-900 gbuilder:dark:text-blue-200 gbuilder:dark:data-[mode=draft]:border-amber-400 gbuilder:dark:data-[mode=draft]:text-amber-200';
+
+    private const C_MODE_NOW_LINE = 'gbuilder:m-0 gbuilder:[grid-area:1/1] gbuilder:data-[off=true]:invisible';
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function modeBanner(): array
+    {
+        $lines = [];
+
+        foreach (['direct', 'draft'] as $mode) {
+            $lines[] = ['type' => 'basic', 'name' => 'P', 'props' => [
+                'className' => self::C_MODE_NOW_LINE,
+                'data-off' => '{{'.self::MODE." !== '{$mode}'}}",
+                'data-testid' => 'gbuilder-admin-mode-now-'.$mode,
+            ], 'text' => self::LANG.'mode_now_'.$mode];
+        }
+
+        return $this->div(self::C_MODE_NOW, $lines, ['role' => 'note', 'data-mode' => '{{'.self::MODE.'}}', 'data-testid' => 'gbuilder-admin-mode-now']);
+    }
+
+    /**
      * Draft edit: "copy the template layout to the draft" — dialog when a draft would be overwritten, else direct.
      *
      * @return list<array<string, mixed>>

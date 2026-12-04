@@ -5227,6 +5227,39 @@
       "name": "Div",
       "if": "{{(query?.view === 'edit' && (((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home') === 'home' || (bundles?.data ?? []).some((x) => x.key === ((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home'))))}}",
       "props": {
+       "className": "gbuilder:grid gbuilder:rounded-md gbuilder:border gbuilder:border-l-4 gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:font-medium gbuilder:border-blue-600 gbuilder:bg-blue-50 gbuilder:text-blue-900 gbuilder:data-[mode=draft]:border-amber-600 gbuilder:data-[mode=draft]:bg-amber-50 gbuilder:data-[mode=draft]:text-amber-900 gbuilder:dark:border-blue-400 gbuilder:dark:bg-gray-900 gbuilder:dark:text-blue-200 gbuilder:dark:data-[mode=draft]:border-amber-400 gbuilder:dark:data-[mode=draft]:text-amber-200",
+       "role": "note",
+       "data-mode": "{{(_computed?.gbMode ?? 'draft')}}",
+       "data-testid": "gbuilder-admin-mode-now"
+      },
+      "children": [
+       {
+        "type": "basic",
+        "name": "P",
+        "props": {
+         "className": "gbuilder:m-0 gbuilder:[grid-area:1/1] gbuilder:data-[off=true]:invisible",
+         "data-off": "{{(_computed?.gbMode ?? 'draft') !== 'direct'}}",
+         "data-testid": "gbuilder-admin-mode-now-direct"
+        },
+        "text": "$t:g7-builder.admin.mode_now_direct"
+       },
+       {
+        "type": "basic",
+        "name": "P",
+        "props": {
+         "className": "gbuilder:m-0 gbuilder:[grid-area:1/1] gbuilder:data-[off=true]:invisible",
+         "data-off": "{{(_computed?.gbMode ?? 'draft') !== 'draft'}}",
+         "data-testid": "gbuilder-admin-mode-now-draft"
+        },
+        "text": "$t:g7-builder.admin.mode_now_draft"
+       }
+      ]
+     },
+     {
+      "type": "basic",
+      "name": "Div",
+      "if": "{{(query?.view === 'edit' && (((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home') === 'home' || (bundles?.data ?? []).some((x) => x.key === ((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home'))))}}",
+      "props": {
        "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-4 gbuilder:rounded-lg gbuilder:border gbuilder:border-gray-200 gbuilder:bg-white gbuilder:p-4 gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800",
        "data-testid": "gbuilder-admin-links"
       },
