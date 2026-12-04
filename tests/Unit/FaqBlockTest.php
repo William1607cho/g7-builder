@@ -114,7 +114,7 @@ T::case('FAQ — 방문자 레이아웃 노드(질문 단추·aria-expanded·ari
     T::same('{{blk.state_key}}-a-{{fi}}', $btn['props']['aria-controls'] ?? null, 'aria-controls = 답 id');
     T::same('{{blk.state_key}}-a-{{fi}}', $answer['props']['id'] ?? null, '답 id');
     T::same('{{blk.state_key}}-q-{{fi}}', $btn['props']['id'] ?? null, '질문 id');
-    T::same([null, '{{blk.state_key}}-q-{{fi}}'], [$answer['props']['role'] ?? null, $answer['props']['aria-labelledby'] ?? null], '답 영역 이름(랜드마크 역할은 두지 않음 — 항목이 많으면 넘침)');
+    T::same([null, null], [$answer['props']['role'] ?? null, $answer['props']['aria-labelledby'] ?? null], '답에는 랜드마크 역할·이름 없음(역할 없는 요소에 이름은 금지 — 질문 단추의 aria-controls 로 잇는다)');
     T::same('{{blk.open_all !== true}}', $btn['children'][1]['if'] ?? null, '펼침 표시(+/−)는 봇 화면(모두 펼침)에서 그리지 않음');
     T::same(false, isset($answer['if']), '답은 조건 없이 늘 그림');
     T::same('{{fq.a}}', $answer['text'] ?? null, '답 글자');

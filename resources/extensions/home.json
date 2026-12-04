@@ -1558,7 +1558,6 @@
                                                                             "name": "Div",
                                                                             "props": {
                                                                                 "id": "{{blk.state_key}}-a-{{fi}}",
-                                                                                "aria-labelledby": "{{blk.state_key}}-q-{{fi}}",
                                                                                 "className": "{{(blk.open_all === true || String(_local.gbFaq?.[blk.state_key] ?? blk.open_init).includes('|' + fi + '|')) ? blk.a_class : blk.a_closed_class}}",
                                                                                 "data-testid": "gbuilder-faq-a"
                                                                             },

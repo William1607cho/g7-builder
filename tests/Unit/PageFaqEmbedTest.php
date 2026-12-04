@@ -51,6 +51,10 @@ T::case('FAQ 페이지 조각 — 같은 템플릿 두 번이어도 상태 키�
     T::same(['p11e1-f-b1', 'p11e3-f-b1'], array_column($blocks, 'state_key'), '페이지 id + 조각 번호(본문 조각 순서) 접두 — 다른 페이지로 옮겨도 상태가 이어지지 않음');
     $noId = g7b_faq_blocks(g7b_faq_embedder()->embed(['content' => '<p>[빌더페이지내용:faqt]</p>', 'content_mode' => 'html'], Audience::caller()));
     T::same(['e1-f-b1'], array_column($noId, 'state_key'), 'id 가 없으면 조각 번호만');
+    $strId = g7b_faq_blocks(g7b_faq_embedder()->embed(['id' => '12', 'content' => '<p>[빌더페이지내용:faqt]</p>', 'content_mode' => 'html'], Audience::caller()));
+    T::same(['p12e1-f-b1'], array_column($strId, 'state_key'), '숫자 꼴 문자열 id 도 접두');
+    $badId = g7b_faq_blocks(g7b_faq_embedder()->embed(['id' => '1-2', 'content' => '<p>[빌더페이지내용:faqt]</p>', 'content_mode' => 'html'], Audience::caller()));
+    T::same(['e1-f-b1'], array_column($badId, 'state_key'), '숫자 아닌 id 는 키에 넣지 않음');
     T::same([false, false], [$blocks[0]['open_all'] ?? false, $blocks[1]['open_all'] ?? false], '사람 요청 → 모두 펼침 없음');
 });
 

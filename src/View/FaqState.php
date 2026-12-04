@@ -26,6 +26,9 @@ final class FaqState
     }
 
     /**
+     * {@see prefix()} over a whole screen data value. The page piece path uses prefix() on sections; this one is for
+     * callers that hold a whole view (tests and read-only checks). Home screen data never gets a prefix.
+     *
      * @param  array<string, mixed>  $view
      * @return array<string, mixed>
      */

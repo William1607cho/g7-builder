@@ -98,7 +98,8 @@ final class PageEmbedder
 
             // FAQ state keys get the page id and the piece number (1-based order in the body) — the same template twice
             // keeps two states, and moving to another page does not carry them over; the bot self-call opens every answer
-            $page = is_int($data['id'] ?? null) ? 'p'.$data['id'] : '';
+            $id = $data['id'] ?? null;
+            $page = is_int($id) || (is_string($id) && ctype_digit($id)) ? 'p'.$id : '';
             $sections = FaqState::prefix($sections, $page.'e'.(count($segments) + 1));
             if ($bot) {
                 $sections = FaqState::openSections($sections);
