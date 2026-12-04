@@ -1702,6 +1702,9 @@
 .gbuilder-w-full {
   --gbuilder-w: var(--gbuilder-vw);
 }
+.gbuilder-fb {
+  padding-inline: calc(var(--gbuilder-gut, 2rem) / 2);
+}
 @media print {
   :root {
     --gbuilder-sbw: 0px !important;

@@ -50,6 +50,12 @@ final class PageViewBuilder
 
     private const GRID_BAND_MOBILE = 'gbuilder:gap-4 gbuilder:py-4 gbuilder:bg-[color:var(--gbuilder-accent,transparent)]';
 
+    /**
+     * 0.9.0 full width: blocks span the window. Blocks whose letters would touch the window edge keep the page frame's
+     * side gutter inside their box (CSS `gbuilder-fb` — half of the section's `--gbuilder-gut`, 1rem / 2rem desktop).
+     */
+    private const FULL_GUTTER = 'gbuilder-fb';
+
     public function __construct(private readonly BlockRegistry $blocks) {}
 
     /**
@@ -117,6 +123,10 @@ final class PageViewBuilder
                     $view['wrap_class'] .= ' '.$border['class'];
                 }
 
+                if ($widthKey === 'full' && isset($view['wrap_class']) && self::lettersAtEdge($view)) {
+                    $view['wrap_class'] .= ' '.self::FULL_GUTTER;
+                }
+
                 if ($embed && $view['type'] === 'hero') {
                     // 페이지 제목(h1)과 겹치지 않게 템플릿의 히어로 제목은 h2(0.8.0)
                     $view['is_h1'] = false;
@@ -160,6 +170,22 @@ final class PageViewBuilder
             ] + ($border['vars'] ?? []),
             'cols' => $columns,
         ];
+    }
+
+    /**
+     * Blocks without a box of their own around their letters: text, buttons, a hero without a background, a flat
+     * feature grid. Cards (board lists, HTML, card grid), images, a hero with a background and the spacer go edge to edge.
+     *
+     * @param  array<string, mixed>  $view
+     */
+    private static function lettersAtEdge(array $view): bool
+    {
+        return match ($view['type']) {
+            'text', 'button' => true,
+            'hero' => ($view['has_bg_image'] ?? false) !== true && ($view['has_color'] ?? false) !== true,
+            'grid' => ! str_contains((string) ($view['card_class'] ?? ''), 'gbuilder:p-5'),
+            default => false,
+        };
     }
 
     /**

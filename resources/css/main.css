@@ -38,6 +38,12 @@
   --gbuilder-w: var(--gbuilder-vw);
 }
 
+/* 전체 폭 섹션 안에서 글자가 창 가장자리에 붙는 블록(글·버튼·배경 없는 히어로·평면 격자): 블록 상자는 창 끝까지 두고
+   상자 안쪽에 바깥 틀과 같은 옆 여백(섹션 여백 변수의 절반 — 기본 1rem·데스크톱 2rem)을 둔다. */
+.gbuilder-fb {
+  padding-inline: calc(var(--gbuilder-gut, 2rem) / 2);
+}
+
 /* 인쇄: 화면에서 잰 스크롤바 폭(문서 루트 변수)을 용지 폭에서 빼지 않는다 */
 @media print {
   :root {
