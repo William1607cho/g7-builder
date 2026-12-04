@@ -73,6 +73,17 @@ T::case('숫자 강조 — 화면 데이터(천 단위 구분 글자, 빈 항목
     T::same(false, $blk->view(['items' => [['value' => 0]]])['has_items'], '그릴 항목 없음');
 });
 
+T::case('숫자 강조 — 아이콘이 있는 항목과 없는 항목이 섞이면 없는 항목에 같은 크기 빈 자리(줄 맞춤)', function (): void {
+    $blk = BlockRegistry::defaults()->get('stats');
+    $mixed = $blk->view(['items' => [['value' => 1, 'label' => 'a', 'icon' => 'users'], ['value' => 2, 'label' => 'b', 'icon' => '']]]);
+    T::same([false, true], [$mixed['items'][0]['icon_space'], $mixed['items'][1]['icon_space']], '없는 항목만 빈 자리');
+    $none = $blk->view(['items' => [['value' => 1, 'label' => 'a'], ['value' => 2, 'label' => 'b']]]);
+    T::same([false, false], array_column($none['items'], 'icon_space'), '모두 없으면 빈 자리 없음');
+    T::true(str_contains($mixed['icon_space_class'], 'gbuilder:size-7'), '빈 자리는 아이콘과 같은 크기');
+    $json = (string) file_get_contents(dirname(__DIR__, 2).'/resources/extensions/home.json');
+    T::true(str_contains($json, '"if": "{{st.icon_space === true}}"'), '레이아웃 빈 자리 노드');
+});
+
 T::case('숫자 강조 — 전체 폭: 평면은 글자 옆 여백, 카드는 사각', function (): void {
     $flat = g7b_stats_view(['width' => 'full'], ['items' => [['value' => 1, 'label' => 'a']], 'style' => 'flat']);
     T::true(str_contains($flat['wrap_class'], 'gbuilder-fb'), '평면 → 옆 여백');

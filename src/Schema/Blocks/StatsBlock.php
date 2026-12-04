@@ -99,6 +99,12 @@ final class StatsBlock implements BlockType
             ];
         }
 
+        // when some items have an icon, the others keep an empty space of the same size so the numbers line up
+        $anyIcon = in_array(true, array_column($items, 'has_icon'), true);
+        foreach ($items as $i => $it) {
+            $items[$i]['icon_space'] = $anyIcon && ! $it['has_icon'];
+        }
+
         $cols = self::COLS[(string) ($props['cols'] ?? '')] ?? self::COLS['3'];
         $colsMobile = self::COLS_MOBILE[(string) ($props['cols_mobile'] ?? '')] ?? self::COLS_MOBILE['2'];
 
@@ -110,6 +116,7 @@ final class StatsBlock implements BlockType
             'grid_mobile_class' => 'gbuilder:grid gbuilder:gap-4 '.$colsMobile,
             'card_class' => self::ITEM.($card ? ' '.self::CARD : ''),
             'icon_class' => 'gbuilder:size-7 gbuilder:shrink-0 '.$iconTone,
+            'icon_space_class' => 'gbuilder:size-7 gbuilder:shrink-0',
             'value_class' => 'gbuilder:m-0 gbuilder:text-4xl gbuilder:font-bold gbuilder:leading-none gbuilder:tabular-nums '.$valueTone,
             'num_class' => 'gbuilder:relative gbuilder:inline-block',
             'real_class' => $anim ? 'gbuilder-stat-real' : '',

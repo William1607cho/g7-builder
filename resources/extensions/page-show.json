@@ -1493,6 +1493,15 @@
                                                                         },
                                                                         {
                                                                             "type": "basic",
+                                                                            "name": "Div",
+                                                                            "if": "{{st.icon_space === true}}",
+                                                                            "props": {
+                                                                                "className": "{{blk.icon_space_class}}",
+                                                                                "aria-hidden": "true"
+                                                                            }
+                                                                        },
+                                                                        {
+                                                                            "type": "basic",
                                                                             "name": "P",
                                                                             "props": {
                                                                                 "className": "{{blk.value_class}}"
