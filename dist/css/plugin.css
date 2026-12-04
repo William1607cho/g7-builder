@@ -1753,7 +1753,7 @@
 .gbuilder-fb {
   padding-inline: calc(var(--gbuilder-gut, 2rem) / 2);
 }
-[class~="rounded-lg"][class~="shadow"]:has([data-testid="gbuilder-embed-bundle"]) {
+[class~="rounded-lg"][class~="shadow"]:has([data-testid="gbuilder-embed-bundle"] [data-testid^="gbuilder-sec-"]) {
   background: transparent !important;
   box-shadow: none !important;
   border-color: transparent !important;

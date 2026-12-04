@@ -45,10 +45,11 @@
 }
 
 /* 일반 페이지 글 카드(0.9.0): 본문에 빌더 템플릿 코드가 든 페이지에서만 템플릿의 흰 카드(클래스 rounded-lg·shadow,
-   그 안에 빌더 템플릿 조각 gbuilder-embed-bundle 이 있는 요소)의 배경·테두리·그림자·둥근 모서리를 없앤다 — 섹션이 본문 칸
-   밖으로 나오므로 좁은 흰 띠가 섹션 뒤에 남지 않게. 안쪽 여백은 그대로라 제목·문단의 옆 여백은 유지된다. 빌더 코드가 없는
-   페이지에는 이 조각 노드가 없어 맞는 요소가 없다. 템플릿 유틸리티가 층 밖·다크 변형이어도 이기도록 !important. */
-[class~="rounded-lg"][class~="shadow"]:has([data-testid="gbuilder-embed-bundle"]) {
+   그 안에 섹션이 그려진 빌더 템플릿 조각 gbuilder-embed-bundle 이 있는 요소)의 배경·테두리·그림자·둥근 모서리를 없앤다 —
+   섹션이 본문 칸 밖으로 나오므로 좁은 흰 띠가 섹션 뒤에 남지 않게. 안쪽 여백은 그대로라 제목·문단의 옆 여백은 유지된다.
+   빌더 코드가 없는 페이지와, 섹션이 없는 빈 조각(이름 오타·게시본 없음)만 있는 페이지는 카드가 그대로다.
+   템플릿 유틸리티가 층 밖·다크 변형이어도 이기도록 !important. */
+[class~="rounded-lg"][class~="shadow"]:has([data-testid="gbuilder-embed-bundle"] [data-testid^="gbuilder-sec-"]) {
   background: transparent !important;
   box-shadow: none !important;
   border-color: transparent !important;

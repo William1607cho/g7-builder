@@ -127,6 +127,15 @@ final class PageViewBuilder
                     $view['wrap_class'] .= ' '.self::FULL_GUTTER;
                 }
 
+                if ($widthKey === 'full' && $view['type'] === 'image') {
+                    // the picture spans the window; a caption below it keeps the gutter (an overlay caption has its own padding)
+                    foreach (['caption_class', 'caption_title_class'] as $k) {
+                        if (isset($view[$k]) && ($view['overlay'] ?? false) !== true) {
+                            $view[$k] .= ' '.self::FULL_GUTTER;
+                        }
+                    }
+                }
+
                 if ($embed && $view['type'] === 'hero') {
                     // 페이지 제목(h1)과 겹치지 않게 템플릿의 히어로 제목은 h2(0.8.0)
                     $view['is_h1'] = false;

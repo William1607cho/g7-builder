@@ -58,6 +58,16 @@ T::case('전체 폭 — 글자가 창 가장자리에 붙는 블록만 바깥 �
     }
 });
 
+T::case('전체 폭 — 이미지 아래 캡션·캡션 제목은 바깥 틀 여백(그림은 끝까지), 겹침 캡션·다른 폭은 그대로', function (): void {
+    $below = g7b_fb_block('image', 'full', ['src' => '/a.png', 'caption' => 'c', 'caption_title' => 't']);
+    T::true(str_contains($below['caption_class'], 'gbuilder-fb') && str_contains($below['caption_title_class'], 'gbuilder-fb'), '아래 캡션·제목 옆 여백');
+    T::same(false, str_contains($below['wrap_class'], 'gbuilder-fb'), '그림 상자는 끝까지(감싸개 여백 없음)');
+    $over = g7b_fb_block('image', 'full', ['src' => '/a.png', 'caption' => 'c', 'caption_pos' => 'overlay']);
+    T::same(false, str_contains(json_encode($over), 'gbuilder-fb'), '겹침 캡션은 자기 여백(p-4)이 있어 그대로');
+    $outer = g7b_fb_block('image', 'outer', ['src' => '/a.png', 'caption' => 'c', 'caption_title' => 't']);
+    T::same(false, str_contains(json_encode($outer), 'gbuilder-fb'), '와이드 섹션은 그대로');
+});
+
 T::case('전체 폭 아닌 섹션 — 블록 화면 데이터 그대로(바깥 틀 여백 없음)', function (): void {
     foreach (['content', 'outer'] as $width) {
         foreach (G7B_FB_TYPES as $type) {

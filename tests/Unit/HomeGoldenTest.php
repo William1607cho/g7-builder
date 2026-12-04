@@ -26,7 +26,7 @@ function g7b_golden_090_back(string $json): string
         'gbuilder-w gbuilder-w-outer' => 'gbuilder:w-full',
         'gbuilder-w gbuilder-w-desk gbuilder-w-full' => 'gbuilder:-mx-8',
         'gbuilder-w gbuilder-w-full' => 'gbuilder:-mx-4',
-        ':w3:rev:' => ':rev:',
+        ':w4:rev:' => ':rev:',
         'gbuilder:grid-cols-1 gbuilder:@sm:grid-cols-2 gbuilder:@xl:grid-cols-3 gbuilder:@3xl:grid-cols-4' => 'gbuilder:grid-cols-4',
         'gbuilder:grid-cols-1 gbuilder:@sm:grid-cols-2 gbuilder:@xl:grid-cols-3' => 'gbuilder:grid-cols-3',
         'gbuilder:grid-cols-1 gbuilder:@sm:grid-cols-2' => 'gbuilder:grid-cols-2',

@@ -6,14 +6,16 @@
  * and would otherwise sit on a narrow white strip. The card keeps its padding, so the title and paragraphs keep their
  * side inset. Detection is pure CSS: the card is an element with the template classes `rounded-lg` and `shadow` that
  * contains a builder template segment (`data-testid="gbuilder-embed-bundle"`, rendered only when the page body holds
- * builder code). Pages without builder code get no new markup and no matching element.
+ * builder code) with at least one section in it. Pages without builder code, and empty segments (unknown or unpublished
+ * template), keep the card.
  */
 
 /** @return string the builder CSS rule body for the page card, or '' */
 function g7b_pc_rule(string $file): string
 {
     $flat = preg_replace('/\s+/', ' ', (string) file_get_contents(dirname(__DIR__, 2).'/'.$file));
-    $sel = '[class~="rounded-lg"][class~="shadow"]:has([data-testid="gbuilder-embed-bundle"])';
+    // a section node inside a template segment — an empty segment (unknown name, nothing published) keeps the card
+    $sel = '[class~="rounded-lg"][class~="shadow"]:has([data-testid="gbuilder-embed-bundle"] [data-testid^="gbuilder-sec-"])';
     $at = strpos($flat, $sel.' {');
     if ($at === false) {
         return '';
@@ -37,7 +39,7 @@ T::case('글 카드 — 빌더 코드가 든 페이지만: 배경·테두리·�
 
 T::case('글 카드 — 규칙은 층 밖(템플릿 유틸리티보다 앞섬), 판정 표식은 빌더 템플릿 조각에만 붙음', function (): void {
     $css = (string) file_get_contents(dirname(__DIR__, 2).'/dist/css/plugin.css');
-    $at = strpos($css, '[class~="rounded-lg"][class~="shadow"]:has(');
+    $at = strpos($css, '[class~="rounded-lg"][class~="shadow"]:has([data-testid="gbuilder-embed-bundle"] [data-testid^="gbuilder-sec-"])');
     $before = substr($css, 0, (int) $at);
     T::true($at !== false, '빌드 CSS 에 있음');
     T::same(0, substr_count($before, '{') - substr_count($before, '}'), '중괄호 깊이 0');
