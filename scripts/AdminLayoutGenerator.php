@@ -788,11 +788,6 @@ final class AdminLayoutGenerator
             return $this->div(self::C_FIELD, [$label, $this->div(self::C_INLINE, $controls)]);
         }
 
-        if ($scope === 'section' && $name === 'width') {
-            // 0.9.0: what the three widths are (every template — the 0.8.0 "home only" block is gone)
-            $controls[] = ['type' => 'basic', 'name' => 'P', 'props' => ['className' => self::C_MUTED, 'data-testid' => 'gbuilder-admin-width-help'], 'text' => self::LANG.'width_help'];
-        }
-
         return $this->div(self::C_FIELD, [$label, ...$controls]);
     }
 

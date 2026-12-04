@@ -2,10 +2,10 @@
 
 /*
  * 0.9.0 admin screen: the section "Width" field offers full width (window), wide and content width in every template
- * (the 0.8.0 dimmed "full" outside home and its notice are gone), with a one-line help. The list guide explains the three widths. The permission tree name is "Page Builder".
+ * (the 0.8.0 dimmed "full" outside home and its notice are gone), without a help line. The list guide explains the three widths. The permission tree name is "Page Builder".
  */
 
-T::case('폭 칸 — 선택지 셋(전체 폭·와이드·본문 폭), 어느 템플릿에서도 흐림 없음, 도움말', function (): void {
+T::case('폭 칸 — 선택지 셋(전체 폭·와이드·본문 폭), 어느 템플릿에서도 흐림 없음, 도움말 줄 없음', function (): void {
     $width = g7b_uc_one('gbuilder-admin-f-section-width');
     $opts = $width['props']['options'] ?? [];
     T::same(['full', 'outer', 'content'], array_column($opts, 'value'), '선택지 순서(넓은 것부터)');
@@ -14,23 +14,21 @@ T::case('폭 칸 — 선택지 셋(전체 폭·와이드·본문 폭), 어느 �
         T::same('$t:g7-builder.admin.option.section.width.'.$o['value'], $o['label'] ?? null, '이름 키: '.$o['value']);
     }
     T::same([], g7b_ts_node(g7b_ts_layout(), 'gbuilder-admin-width-home-only'), '0.8.0 「홈만」 안내 노드 없음');
-    $help = g7b_uc_one('gbuilder-admin-width-help');
-    T::same('$t:g7-builder.admin.width_help', $help['text'] ?? null, '세 폭 도움말');
-    T::same(false, isset($help['if']), '도움말은 늘 보임');
+    // the three widths are explained in the list guide only (no help line under the field)
+    T::same([], g7b_ts_node(g7b_ts_layout(), 'gbuilder-admin-width-help'), '폭 칸 도움말 없음');
+    T::same(false, str_contains(json_encode(g7b_ts_layout(), JSON_UNESCAPED_UNICODE), 'admin.width_help'), '도움말 번역 키 참조 없음');
 });
 
 T::case('언어 파일 — 새 문구 있음, 옛 「홈만」 문구 없음(ko·en)', function (): void {
     foreach (['ko', 'en'] as $lang) {
         $a = g7b_ub_json_file('resources/lang/'.$lang.'.json')['admin'];
-        foreach (['width_help'] as $k) {
-            T::true(is_string($a[$k] ?? null) && $a[$k] !== '', $lang.' '.$k);
-        }
+        T::same(false, array_key_exists('width_help', $a), $lang.' width_help 지움');
         T::same(false, array_key_exists('width_home_only', $a), $lang.' width_home_only 지움');
         T::true(is_string($a['guide']['item7'] ?? null) && $a['guide']['item7'] !== '', $lang.' 설명서 7번(세 폭)');
     }
     $ko = g7b_ub_json_file('resources/lang/ko.json')['admin'];
     foreach (['전체 폭', '와이드', '본문 폭'] as $w) {
-        T::true(str_contains($ko['width_help'], $w) && str_contains($ko['guide']['item7'], $w), '세 폭 이름: '.$w);
+        T::true(str_contains($ko['guide']['item7'], $w), '설명서 7번에 세 폭 이름: '.$w);
     }
 });
 

@@ -7031,15 +7031,6 @@
               }
              }
             ]
-           },
-           {
-            "type": "basic",
-            "name": "P",
-            "props": {
-             "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400",
-             "data-testid": "gbuilder-admin-width-help"
-            },
-            "text": "$t:g7-builder.admin.width_help"
            }
           ]
          },

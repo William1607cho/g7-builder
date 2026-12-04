@@ -98,7 +98,6 @@
         "add_section": "섹션 추가",
         "no_sections": "섹션이 없습니다.",
         "tab_layout": "섹션 레이아웃",
-        "width_help": "전체 폭: 창 너비 끝까지 · 와이드: 최대 1216px · 본문 폭: 최대 896px. 창이 좁으면 같이 줄어듭니다.",
         "hero_h2_note": "홈이 아닌 템플릿에서는 히어로 제목을 h2 로 그립니다(페이지 제목이 h1).",
         "tabs_label": "편집 탭",
         "section_settings": "섹션 설정",
