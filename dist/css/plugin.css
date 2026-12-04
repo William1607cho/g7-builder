@@ -192,9 +192,6 @@
   .gbuilder\:ml-auto {
     margin-left: auto;
   }
-  .gbuilder\:box-content {
-    box-sizing: content-box;
-  }
   .gbuilder\:line-clamp-1 {
     overflow: hidden;
     display: -webkit-box;
@@ -347,11 +344,23 @@
   .gbuilder\:max-w-60 {
     max-width: calc(var(--gbuilder-spacing) * 60);
   }
-  .gbuilder\:max-w-\[896px\] {
-    max-width: 896px;
+  .gbuilder\:max-w-\[calc\(896px_\+_2rem\)\] {
+    max-width: calc(896px + 2rem);
   }
-  .gbuilder\:max-w-\[1216px\] {
-    max-width: 1216px;
+  .gbuilder\:max-w-\[calc\(896px_\+_3rem\)\] {
+    max-width: calc(896px + 3rem);
+  }
+  .gbuilder\:max-w-\[calc\(896px_\+_4rem\)\] {
+    max-width: calc(896px + 4rem);
+  }
+  .gbuilder\:max-w-\[calc\(1216px_\+_2rem\)\] {
+    max-width: calc(1216px + 2rem);
+  }
+  .gbuilder\:max-w-\[calc\(1216px_\+_3rem\)\] {
+    max-width: calc(1216px + 3rem);
+  }
+  .gbuilder\:max-w-\[calc\(1216px_\+_4rem\)\] {
+    max-width: calc(1216px + 4rem);
   }
   .gbuilder\:max-w-full {
     max-width: 100%;

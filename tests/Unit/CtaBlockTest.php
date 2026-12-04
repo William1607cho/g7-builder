@@ -66,12 +66,16 @@ T::case('CTA — 화면 데이터(대비 톤 자동, 색 층은 CSS 변수, 봇 
 
 T::case('CTA — 안쪽 폭(본문 폭·와이드·전체)과 정렬, 여백', function (): void {
     $blk = BlockRegistry::defaults()->get('cta');
-    T::true(str_contains($blk->view(['inner' => 'content'])['inner_class'], 'gbuilder:max-w-[896px]'), '본문 폭 896');
-    T::true(str_contains($blk->view(['inner' => 'outer'])['inner_class'], 'gbuilder:max-w-[1216px]'), '와이드 1216');
+    $c = $blk->view(['inner' => 'content', 'padding' => 'md']);
+    T::true(str_contains($c['inner_class'], 'gbuilder:max-w-[calc(896px_+_4rem)]') && str_contains($c['inner_class'], 'gbuilder:px-8'), '본문 폭: 글 896 + 양옆 여백 2rem×2');
+    T::true(str_contains($c['inner_mobile_class'], 'gbuilder:max-w-[calc(896px_+_2rem)]') && str_contains($c['inner_mobile_class'], 'gbuilder:px-4'), '모바일: 글 896 + 1rem×2');
+    T::true(str_contains($blk->view(['inner' => 'content', 'padding' => 'sm'])['inner_class'], 'gbuilder:max-w-[calc(896px_+_3rem)]'), '좁은 여백: + 1.5rem×2');
+    T::true(str_contains($blk->view(['inner' => 'outer'])['inner_class'], 'gbuilder:max-w-[calc(1216px_+_4rem)]'), '와이드 1216');
     T::true(str_contains($blk->view(['inner' => 'full'])['inner_class'], 'gbuilder:max-w-none'), '전체');
+    $css = (string) file_get_contents(dirname(__DIR__, 2).'/dist/css/plugin.css');
+    T::true(str_contains($css, 'calc(896px + 4rem)') && str_contains($css, 'calc(1216px + 2rem)'), '빌드 CSS 에 calc 최대 폭');
     $c = $blk->view(['align' => 'center']);
     T::true(str_contains($c['inner_class'], 'gbuilder:mx-auto') && str_contains($c['inner_class'], 'gbuilder:text-center'), '가운데');
-    T::true(str_contains($c['inner_class'], 'gbuilder:box-content') && ! str_contains($c['inner_class'], 'gbuilder:w-full'), '최대 폭은 여백 뺀 글 폭(content-box, 폭 자동)');
     T::true(str_contains($blk->view(['align' => 'left'])['inner_class'], 'gbuilder:text-left'), '왼쪽');
     T::true(str_contains($blk->view(['padding' => 'lg'])['inner_class'], 'gbuilder:py-16'), '넓은 여백');
     T::true(str_contains($blk->view(['padding' => 'sm'])['inner_mobile_class'], 'gbuilder:px-4'), '모바일 옆 여백');

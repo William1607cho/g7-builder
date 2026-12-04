@@ -20,9 +20,20 @@ final class CtaBlock implements BlockType
 {
     public const DEFAULT_BG = '#1d4ed8';
 
+    /**
+     * Text area width: the text itself is at most 896px / 1216px wide, so the box's max width adds the side padding of the
+     * padding step (desktop 1.5rem·2rem·2rem a side, mobile 1rem). The page's global border-box sizing applies to the box.
+     * Listed as whole class names so the CSS build finds them.
+     */
     private const INNER = [
-        'content' => 'gbuilder:max-w-[896px]',
-        'outer' => 'gbuilder:max-w-[1216px]',
+        'content' => ['sm' => 'gbuilder:max-w-[calc(896px_+_3rem)]', 'md' => 'gbuilder:max-w-[calc(896px_+_4rem)]', 'lg' => 'gbuilder:max-w-[calc(896px_+_4rem)]'],
+        'outer' => ['sm' => 'gbuilder:max-w-[calc(1216px_+_3rem)]', 'md' => 'gbuilder:max-w-[calc(1216px_+_4rem)]', 'lg' => 'gbuilder:max-w-[calc(1216px_+_4rem)]'],
+        'full' => ['sm' => 'gbuilder:max-w-none', 'md' => 'gbuilder:max-w-none', 'lg' => 'gbuilder:max-w-none'],
+    ];
+
+    private const INNER_MOBILE = [
+        'content' => 'gbuilder:max-w-[calc(896px_+_2rem)]',
+        'outer' => 'gbuilder:max-w-[calc(1216px_+_2rem)]',
         'full' => 'gbuilder:max-w-none',
     ];
 
@@ -49,8 +60,7 @@ final class CtaBlock implements BlockType
         Contrast::ON_LIGHT => ['gbuilder:text-black', 'gbuilder:text-black', 'gbuilder:bg-[color:var(--gbuilder-accent,#f3f4f6)]'],
     ];
 
-    /** content-box: the max width is the text width (padding outside it); width auto fills the band up to that */
-    private const BASE = 'gbuilder:relative gbuilder:z-10 gbuilder:mx-auto gbuilder:box-content gbuilder:flex gbuilder:flex-col gbuilder:gap-4';
+    private const BASE = 'gbuilder:relative gbuilder:z-10 gbuilder:mx-auto gbuilder:flex gbuilder:w-full gbuilder:flex-col gbuilder:gap-4';
 
     public function type(): string
     {
@@ -82,15 +92,15 @@ final class CtaBlock implements BlockType
         $inner = isset(self::INNER[$str('inner')]) ? $str('inner') : 'content';
         $padding = isset(self::PADDING[$str('padding')]) ? $str('padding') : 'md';
         $buttons = ButtonItems::view($props['buttons'] ?? [], $own);
-        $base = self::BASE.' '.self::INNER[$inner].' '.self::ALIGN[$align];
+        $base = self::BASE.' '.self::ALIGN[$align];
 
         return [
             'wrap_class' => 'gbuilder:relative gbuilder:isolate gbuilder:w-full gbuilder:overflow-hidden gbuilder:rounded-xl',
             'accent' => $color,
             'band_class' => 'gbuilder:absolute gbuilder:inset-0 '.$band,
             'has_content' => $str('title') !== '' || $str('body') !== '' || $buttons !== [],
-            'inner_class' => $base.' '.self::PADDING[$padding],
-            'inner_mobile_class' => $base.' '.self::PADDING_MOBILE[$padding],
+            'inner_class' => $base.' '.self::INNER[$inner][$padding].' '.self::PADDING[$padding],
+            'inner_mobile_class' => $base.' '.self::INNER_MOBILE[$inner].' '.self::PADDING_MOBILE[$padding],
             'title' => $str('title'), 'has_title' => $str('title') !== '',
             'title_class' => 'gbuilder:m-0 gbuilder:text-3xl gbuilder:font-bold gbuilder:leading-tight '.$titleTone,
             'title_mobile_class' => 'gbuilder:m-0 gbuilder:text-2xl gbuilder:font-bold gbuilder:leading-tight '.$titleTone,
