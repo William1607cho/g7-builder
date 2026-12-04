@@ -49,7 +49,7 @@
             "item4": "Presets: keep a layout in one of 4 slots and apply it again later.",
             "item5": "Preview: draft preview works for home only. Check other templates on a linked page.",
             "item6": "While there are unsaved changes, \"Builder home\" and the edit mode buttons are dimmed. Save, or in draft edit with a saved draft use \"Discard draft\" (it also removes that draft), then move on.",
-            "item7": "Section widths: \"Full width\" runs edge to edge of the window, \"Wide\" is up to 1216px and \"Content width\" up to 896px. On general pages builder sections may be wider than the page body, while the text around them keeps the body width. A full-width section picks its blocks' width with \"Inner content width\"."
+            "item7": "Section widths: \"Full width\" runs edge to edge of the window (and so do its blocks), \"Wide\" is up to 1216px and \"Content width\" up to 896px. On general pages builder sections may be wider than the page body, while the text around them keeps the body width."
         },
         "address_missing": "The template in the address was not found, so the home template is shown.",
         "publish_template": "Publish draft to template",
@@ -99,7 +99,6 @@
         "no_sections": "No sections.",
         "tab_layout": "Section layout",
         "width_help": "Full width: edge to edge of the window · Wide: up to 1216px · Content width: up to 896px. They shrink with a narrow window.",
-        "inner_width_off": "Used only when the width is \"Full width\".",
         "hero_h2_note": "Outside home the hero title is drawn as h2 (the page title is the h1).",
         "tabs_label": "Edit tabs",
         "section_settings": "Section settings",
@@ -171,7 +170,6 @@
                 "border_radius": "Corner radius",
                 "padding": "Vertical padding",
                 "width": "Width",
-                "inner_width": "Inner content width",
                 "hide_mobile": "Hide on mobile"
             },
             "text": {
@@ -309,11 +307,6 @@
                     "content": "Content width",
                     "outer": "Wide",
                     "full": "Full width"
-                },
-                "inner_width": {
-                    "outer": "Wide",
-                    "content": "Content width",
-                    "full": "Full (edge to edge)"
                 }
             },
             "text": {

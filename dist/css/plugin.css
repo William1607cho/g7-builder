@@ -1239,11 +1239,6 @@
       opacity: 0%;
     }
   }
-  .gbuilder\:data-\[off\=false\]\:invisible {
-    &[data-off="false"] {
-      visibility: hidden;
-    }
-  }
   .gbuilder\:data-\[selected\=true\]\:border-blue-500 {
     &[data-selected="true"] {
       border-color: var(--gbuilder-color-blue-500);
@@ -1706,22 +1701,6 @@
 }
 .gbuilder-w-full {
   --gbuilder-w: var(--gbuilder-vw);
-}
-.gbuilder-in {
-  --gbuilder-inpad: 0px;
-  padding-inline: max(var(--gbuilder-inpad), calc((100% - var(--gbuilder-iw)) / 2));
-}
-.gbuilder-in-pad {
-  --gbuilder-inpad: 1rem;
-}
-.gbuilder-in-outer {
-  --gbuilder-iw: min(1216px, calc(100% - var(--gbuilder-gut, 2rem)));
-}
-.gbuilder-in-content {
-  --gbuilder-iw: min(896px, calc(100% - var(--gbuilder-gut, 2rem)));
-}
-.gbuilder-in-full {
-  --gbuilder-iw: 100%;
 }
 @media print {
   :root {

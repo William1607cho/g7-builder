@@ -45,7 +45,7 @@ final class PageViewBuilder
 
     private const GRID_PLAIN_MOBILE = 'gbuilder:gap-4';
 
-    /** 0.9.0 전체 폭 + 배경: 창 끝까지 칠하는 띠(둥근 모서리 없음, 위아래 여백만 — 옆은 안쪽 내용 폭 규칙) */
+    /** 0.9.0 전체 폭 + 배경: 창 끝까지 칠하는 띠(둥근 모서리 없음, 위아래 여백만 — 블록도 창 끝까지) */
     private const GRID_BAND = 'gbuilder:gap-6 gbuilder:py-4 gbuilder:bg-[color:var(--gbuilder-accent,transparent)]';
 
     private const GRID_BAND_MOBILE = 'gbuilder:gap-4 gbuilder:py-4 gbuilder:bg-[color:var(--gbuilder-accent,transparent)]';
@@ -136,11 +136,9 @@ final class PageViewBuilder
         $hasAccent = $accent !== '';
 
         if ($widthKey === 'full') {
-            // 0.9.0: the background spans the window; the blocks stay within the inner content width (wide by default)
-            $inner = SectionSettings::INNER_CLASS[$settings['inner_width'] ?? ''] ?? SectionSettings::INNER_CLASS[SectionSettings::DEFAULT_INNER_WIDTH];
-            $inner .= $hasAccent ? ' gbuilder-in-pad' : '';
-            $grid = self::GRID_BASE.' '.($hasAccent ? self::GRID_BAND : self::GRID_PLAIN).' '.$inner;
-            $gridMobile = self::GRID_MOBILE_BASE.' '.($hasAccent ? self::GRID_BAND_MOBILE : self::GRID_PLAIN_MOBILE).' '.$inner;
+            // 0.9.0: the section, its background and every block in it span the window (no side padding on the grid)
+            $grid = self::GRID_BASE.' '.($hasAccent ? self::GRID_BAND : self::GRID_PLAIN);
+            $gridMobile = self::GRID_MOBILE_BASE.' '.($hasAccent ? self::GRID_BAND_MOBILE : self::GRID_PLAIN_MOBILE);
         } else {
             $grid = self::GRID_BASE.' '.($hasAccent ? self::GRID_ACCENT : self::GRID_PLAIN);
             $gridMobile = self::GRID_MOBILE_BASE.' '.($hasAccent ? self::GRID_ACCENT_MOBILE : self::GRID_PLAIN_MOBILE);

@@ -48,7 +48,7 @@ T::case('데이터 조립 — 시험 구성(섹션 2개, 1열·3열)', function 
     T::same('gbuilder-w gbuilder-w-full gbuilder:py-4', $three['row_class'], 'full 폭 — 창 너비(0.9.0)');
     T::same('gbuilder-w gbuilder-w-desk gbuilder-w-full gbuilder:py-4', $three['row_desktop_class'], 'full 폭 데스크톱');
     T::same('gbuilder-w gbuilder-w-desk gbuilder-w-content gbuilder:py-8', $hero['row_desktop_class'], 'content 폭 데스크톱');
-    T::true(str_contains($three['grid_class'], 'gbuilder:py-4') && str_contains($three['grid_class'], 'gbuilder-in-pad') && ! str_contains($three['grid_class'], 'rounded'), '배경 있는 전체 폭 섹션 — 창 끝까지 띠, 안쪽 최소 여백');
+    T::true(str_contains($three['grid_class'], 'gbuilder:py-4') && ! str_contains($three['grid_class'], 'gbuilder-in') && ! str_contains($three['grid_class'], 'rounded'), '배경 있는 전체 폭 섹션 — 창 끝까지 띠, 블록도 끝까지(안쪽 여백 없음)');
     T::same(false, str_contains($hero['grid_class'], 'gbuilder:p-4'), '배경 없는 섹션은 안쪽 여백 없음(블록 경계 = home-widgets 칸 경계)');
     T::true(str_contains($hero['grid_mobile_class'], 'gbuilder:grid-cols-1'), '모바일 1열');
     T::same(false, isset($hero['inner_class']), '옛 안쪽 감싸개 클래스 없음(격자 한 단으로 합침)');

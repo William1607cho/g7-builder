@@ -38,29 +38,6 @@
   --gbuilder-w: var(--gbuilder-vw);
 }
 
-/* 전체 폭 섹션의 안쪽 내용 폭 — 열 격자(배경을 칠하는 상자)는 창 너비 그대로 두고, 양옆 안쪽 여백으로 블록을 고른 폭 안에
-   둔다(와이드·본문 폭은 위와 같은 식, 전체(끝까지)는 여백 0). 배경이 있으면 최소 1rem(gbuilder-in-pad). */
-.gbuilder-in {
-  --gbuilder-inpad: 0px;
-  padding-inline: max(var(--gbuilder-inpad), calc((100% - var(--gbuilder-iw)) / 2));
-}
-
-.gbuilder-in-pad {
-  --gbuilder-inpad: 1rem;
-}
-
-.gbuilder-in-outer {
-  --gbuilder-iw: min(1216px, calc(100% - var(--gbuilder-gut, 2rem)));
-}
-
-.gbuilder-in-content {
-  --gbuilder-iw: min(896px, calc(100% - var(--gbuilder-gut, 2rem)));
-}
-
-.gbuilder-in-full {
-  --gbuilder-iw: 100%;
-}
-
 /* 인쇄: 화면에서 잰 스크롤바 폭(문서 루트 변수)을 용지 폭에서 빼지 않는다 */
 @media print {
   :root {

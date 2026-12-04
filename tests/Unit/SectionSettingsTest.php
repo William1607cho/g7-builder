@@ -13,7 +13,7 @@ function g7b_settings(mixed $in): array
 }
 
 T::case('섹션 설정 — 칸 넷과 기본값', function (): void {
-    T::same(['background', 'border_color', 'border_width', 'border_style', 'border_radius', 'padding', 'width', 'inner_width', 'hide_mobile'], array_keys(SectionSettings::fields()), '칸 이름·순서(블록 테두리 묶음은 배경색 아래, 안쪽 내용 폭은 폭 바로 아래)');
+    T::same(['background', 'border_color', 'border_width', 'border_style', 'border_radius', 'padding', 'width', 'hide_mobile'], array_keys(SectionSettings::fields()), '칸 이름·순서(블록 테두리 묶음은 배경색 아래)');
     T::same(['background' => '', 'padding' => 'md', 'width' => 'content', 'hide_mobile' => false], g7b_settings([]), '빈 입력은 기본값');
     T::same(['background' => '', 'padding' => 'md', 'width' => 'content', 'hide_mobile' => false], g7b_settings('x'), '객체가 아니면 기본값');
 });

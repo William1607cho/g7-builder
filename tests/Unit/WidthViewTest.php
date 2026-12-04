@@ -10,8 +10,7 @@ use Plugins\G7\Builder\View\PageViewBuilder;
 /*
  * 0.9.0 visitor output of the three widths. Each section row gets the builder's own CSS classes (resources/css/main.css,
  * not template classes): width min(max, window − scrollbar − side gutters), centred on its (centred) parent, so a
- * section may leave the page body of a general page. Full sections keep their blocks inside the inner content width
- * (padding on the column grid); the background of the grid spans the window.
+ * section may leave the page body of a general page. Full sections and every block in them span the window.
  */
 
 /** @return array<string, mixed> */
@@ -38,23 +37,13 @@ T::case('폭 — 섹션 줄 클래스: 빌더 자체 CSS(기본·모바일 = 바
     T::same([$home['row_class'], $home['row_desktop_class'], $home['grid_class']], [$emb['row_class'], $emb['row_desktop_class'], $emb['grid_class']], '홈·템플릿 같은 클래스(맥락으로 폭을 바꾸지 않음)');
 });
 
-T::case('폭 — 안쪽 내용 폭: 전체 폭 섹션만, 칸 없으면 와이드, 배경은 창 끝까지(모서리 둥글림 없음)', function (): void {
-    foreach (['outer', 'content', 'full'] as $in) {
-        $s = g7b_wv_view(['width' => 'full', 'inner_width' => $in]);
-        T::true(str_contains($s['grid_class'], ' gbuilder-in gbuilder-in-'.$in), '안쪽 '.$in.' (기본)');
-        T::true(str_contains($s['grid_mobile_class'], ' gbuilder-in gbuilder-in-'.$in), '안쪽 '.$in.' (모바일)');
-    }
-    T::true(str_contains(g7b_wv_view(['width' => 'full'])['grid_class'], 'gbuilder-in gbuilder-in-outer'), '칸 없음 = 와이드');
-    T::true(str_contains(g7b_wv_view(['width' => 'full', 'inner_width' => 'zzz'])['grid_class'], 'gbuilder-in-outer'), '밖 값 = 와이드');
+T::case('폭 — 배경 상자: 본문 폭·와이드는 둥근 상자, 전체 폭은 창 끝까지 띠(모서리 둥글림 없음)', function (): void {
     foreach (['content', 'outer'] as $w) {
-        $s = g7b_wv_view(['width' => $w, 'inner_width' => 'full', 'background' => '#123456']);
-        T::same(false, str_contains($s['grid_class'].$s['grid_mobile_class'], 'gbuilder-in'), $w.' 섹션은 안쪽 폭 칸을 쓰지 않음');
+        $s = g7b_wv_view(['width' => $w, 'background' => '#123456']);
         T::true(str_contains($s['grid_class'], 'gbuilder:rounded-lg'), $w.' 배경 상자는 그대로(둥근 모서리)');
     }
     $bg = g7b_wv_view(['width' => 'full', 'background' => '#123456']);
     T::same(false, str_contains($bg['grid_class'].$bg['grid_mobile_class'], 'rounded'), '전체 폭 배경은 둥근 모서리 없음');
-    T::true(str_contains($bg['grid_class'], 'gbuilder-in-pad') && str_contains($bg['grid_mobile_class'], 'gbuilder-in-pad'), '배경 있으면 안쪽 최소 여백(1rem)');
-    T::same(false, str_contains(g7b_wv_view(['width' => 'full'])['grid_class'], 'gbuilder-in-pad'), '배경 없으면 최소 여백 없음');
     T::same('#123456', $bg['vars']['accent'], '배경 변수 그대로');
 });
 
@@ -64,7 +53,7 @@ T::case('폭 — CSS: 세 폭·여백·스크롤바 변수·안쪽 폭 규칙이
         $css = (string) file_get_contents($root.'/'.$file);
         $flat = preg_replace('/\s+/', ' ', $css);
         foreach ([
-            '.gbuilder-w-content', '.gbuilder-w-outer', '.gbuilder-w-full', '.gbuilder-w-desk', '.gbuilder-in-outer', '.gbuilder-in-content', '.gbuilder-in-full', '.gbuilder-in-pad',
+            '.gbuilder-w-content', '.gbuilder-w-outer', '.gbuilder-w-full', '.gbuilder-w-desk',
             'var(--gbuilder-sbw, 0px)', '896px', '1216px', '--gbuilder-gut: 2rem', '--gbuilder-gut: 4rem',
         ] as $needle) {
             T::true(str_contains($flat, $needle), $file.' — '.$needle);
@@ -75,7 +64,7 @@ T::case('폭 — CSS: 세 폭·여백·스크롤바 변수·안쪽 폭 규칙이
 
 T::case('폭 — 빌드 CSS: 폭 규칙은 층(@layer) 밖(같은 칸 유틸리티보다 앞섬), 인쇄 때 스크롤바 변수 0', function (): void {
     $css = (string) file_get_contents(dirname(__DIR__, 2).'/dist/css/plugin.css');
-    foreach (['.gbuilder-w {', '.gbuilder-w-desk {', '.gbuilder-in {', '.gbuilder-in-pad {'] as $sel) {
+    foreach (['.gbuilder-w {', '.gbuilder-w-desk {', '.gbuilder-w-full {'] as $sel) {
         $at = strpos($css, $sel);
         T::true($at !== false, '빌드 CSS 에 있음: '.$sel);
         $before = substr($css, 0, (int) $at);

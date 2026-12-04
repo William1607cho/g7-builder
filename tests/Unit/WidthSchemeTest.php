@@ -46,22 +46,17 @@ function g7b_ws_sanitizer(): PageSanitizer
     return new PageSanitizer(BlockRegistry::defaults());
 }
 
-T::case('폭 체계 — 세 폭·안쪽 내용 폭 칸 선언', function (): void {
+T::case('폭 체계 — 세 폭 칸 선언(안쪽 내용 폭은 은퇴 칸)', function (): void {
     T::same(['full', 'outer', 'content'], array_keys(SectionSettings::WIDTH), '폭 저장 값 셋(넓은 것부터, wide 다시 쓰지 않음)');
     T::same(false, isset(SectionSettings::WIDTH['wide']), 'wide 없음');
     T::same('content', SectionSettings::DEFAULT_WIDTH, '기본 폭');
-    T::same(['outer', 'content', 'full'], SectionSettings::INNER_WIDTHS, '안쪽 내용 폭 선택지(와이드 기본)');
-    T::same(['kind' => 'enum', 'values' => SectionSettings::INNER_WIDTHS, 'default' => 'outer', 'on_if' => ['width', 'full']], SectionSettings::fields()['inner_width'] ?? null, '안쪽 내용 폭 칸(전체 폭일 때만)');
-    T::true(in_array('inner_width', SectionSettings::OPTIONAL, true), '안쪽 내용 폭은 선택 칸(없는 구성은 바이트 그대로)');
-    T::same(2, SchemaMigrator::CURRENT, '스키마 판 2');
+    T::same(['inner_width'], SectionSettings::RETIRED, '은퇴 칸: 안쪽 내용 폭');
+    T::same(2, SchemaMigrator::CURRENT, '스키마 판 2(올리지 않음)');
     T::same('outer', FieldSanitizer::sanitizeAll(SectionSettings::fields(), ['width' => 'outer'])['width'], 'outer 허용');
     foreach (['wide', 'narrow', 'normal', 'huge', '', null, 3] as $old) {
         T::same('content', FieldSanitizer::sanitizeAll(SectionSettings::fields(), ['width' => $old])['width'], '옛 값·밖 값 → content: '.json_encode($old));
     }
-    foreach (['outer', 'content', 'full'] as $in) {
-        T::same($in, FieldSanitizer::sanitizeAll(SectionSettings::fields(), ['inner_width' => $in])['inner_width'], '안쪽 폭 '.$in);
-    }
-    T::same('outer', FieldSanitizer::sanitizeAll(SectionSettings::fields(), ['inner_width' => 'wide'])['inner_width'], '안쪽 폭 밖 값 → outer');
+    T::same(false, array_key_exists('inner_width', FieldSanitizer::sanitizeAll(SectionSettings::fields(), ['inner_width' => 'full'])), '안쪽 폭 값은 읽지 않음');
 });
 
 T::case('판 1 → 2 (순수) — 홈만 content·폭 없음 → outer, 나머지 그대로', function (): void {
@@ -94,7 +89,7 @@ T::case('읽을 때 변환 — 정제기: 판 1 홈 content → outer, 템플릿
     T::same([], $home->notes, '경고 없음');
     T::same(false, array_key_exists('inner_width', $home->config['sections'][1]['settings']), '안쪽 폭 칸 없는 구성에 덧붙이지 않음');
     $full = g7b_ws_sanitizer()->sanitize(['_meta' => ['version' => 2], 'sections' => [['id' => 's', 'settings' => ['width' => 'full', 'inner_width' => 'full'], 'columns' => [['blocks' => []]]]]]);
-    T::same('full', $full->config['sections'][0]['settings']['inner_width'] ?? null, '안쪽 폭 값 유지');
+    T::same([null, 'full', []], [$full->config['sections'][0]['settings']['inner_width'] ?? null, $full->config['sections'][0]['settings']['width'] ?? null, $full->notes], '저장된 안쪽 폭 값은 읽지 않고 안내도 없음(폭은 그대로)');
 });
 
 T::case('저장 경로 — 판 2 로 기록, 홈 아닌 템플릿의 전체 폭 저장 허용', function (): void {
@@ -188,7 +183,7 @@ T::case('프리셋 — 기본 4종은 판 2(와이드), 판 1 슬롯은 출처 �
         T::same(false, in_array('content', g7b_ws_widths($page), true), $id.' — 본문 폭 없음(옛 홈 1216 = 와이드)');
     }
     $landing = $files->get('landing')['page']['sections'][0]['settings'];
-    T::same(['full', 'outer'], [$landing['width'] ?? null, $landing['inner_width'] ?? null], '랜딩형 첫 섹션 — 전체 폭 + 안쪽 와이드');
+    T::same(['full', false], [$landing['width'] ?? null, array_key_exists('inner_width', $landing)], '랜딩형 첫 섹션 — 전체 폭(히어로가 창 끝까지, 안쪽 폭 칸 없음)');
 
     G7bDb::reset();
     (new BundleStore)->create('embed-a', '가', 1);

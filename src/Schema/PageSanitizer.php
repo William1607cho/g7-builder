@@ -7,13 +7,13 @@ namespace Plugins\G7\Builder\Schema;
  *
  * 형태:
  *   { "_meta": {"version": 2},
- *     "sections": [ { "id", "settings": {background, padding, width, hide_mobile, [inner_width], [border_*]},
+ *     "sections": [ { "id", "settings": {background, padding, width, hide_mobile, [border_*]},
  *                     "columns": [ { "id", "width", "blocks": [ { "id", "type", "props": {…} } ] } ] } ] }
  *
  * 규칙
  * - **거부(오류, 아무것도 쓰지 않음)**: 최상위가 객체가 아님, 판 번호 문제, `sections` 가 목록이 아님,
  *   섹션 50개 초과, 열 수가 1~4 밖, 블록 합계 200개 초과.
- * - **정제(경고만 남기고 계속)**: 모르는 키는 버린다. 허용 목록 밖 값은 기본값으로 바꾼다. 문자열은 일반 텍스트로
+ * - **정제(경고만 남기고 계속)**: 모르는 키는 버린다(은퇴한 섹션 칸 {@see SectionSettings::RETIRED} 은 경고 없이). 허용 목록 밖 값은 기본값으로 바꾼다. 문자열은 일반 텍스트로
  *   맞춘다({@see PlainText}). 등록되지 않은 블록 종류·객체가 아닌 섹션·열·블록은 버린다. 형식이 틀리거나 겹친 id 는
  *   자리 기반 id(`s1`, `s1-c2`, `s1-c2-b3`)로 바꾼다.
  */
@@ -137,7 +137,8 @@ final class PageSanitizer
         }
 
         if (is_array($section['settings'] ?? null)) {
-            $this->noteUnknownKeys($section['settings'], array_keys(SectionSettings::fields()), "{$pos}.settings");
+            // retired fields are left out quietly (not read, no note)
+            $this->noteUnknownKeys($section['settings'], [...array_keys(SectionSettings::fields()), ...SectionSettings::RETIRED], "{$pos}.settings");
         }
 
         $columns = $section['columns'] ?? null;

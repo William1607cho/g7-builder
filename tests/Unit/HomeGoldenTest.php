@@ -12,7 +12,7 @@ require_once dirname(__DIR__).'/golden/HomeGolden.php';
 
 /**
  * 0.9.0 허용 변화만 옛 표기로 — 판 번호(구성 _meta·schema_version 칸, 저장 문자열 안 포함), 홈 폭 값, 폭 클래스
- * (섹션 줄·전체 폭의 안쪽 폭·격자 블록 열), 화면 데이터 캐시 키의 폭 체계 표식.
+ * (섹션 줄·격자 블록 열), 화면 데이터 캐시 키의 폭 체계 표식.
  */
 function g7b_golden_090_back(string $json): string
 {
@@ -26,7 +26,6 @@ function g7b_golden_090_back(string $json): string
         'gbuilder-w gbuilder-w-outer' => 'gbuilder:w-full',
         'gbuilder-w gbuilder-w-desk gbuilder-w-full' => 'gbuilder:-mx-8',
         'gbuilder-w gbuilder-w-full' => 'gbuilder:-mx-4',
-        ' gbuilder-in gbuilder-in-outer' => '',
         ':w2:rev:' => ':rev:',
         'gbuilder:grid-cols-1 gbuilder:@sm:grid-cols-2 gbuilder:@xl:grid-cols-3 gbuilder:@3xl:grid-cols-4' => 'gbuilder:grid-cols-4',
         'gbuilder:grid-cols-1 gbuilder:@sm:grid-cols-2 gbuilder:@xl:grid-cols-3' => 'gbuilder:grid-cols-3',
@@ -44,7 +43,7 @@ T::case('2a 5-6 홈 골든 — 공개·관리자 서비스 결과와 캐시 키�
     T::true(str_contains($now, '"width": "outer"') && ! str_contains($now, '"width": "content"'), '홈 구성의 본문 폭은 모두 와이드로');
     // the back-mapping hides the meaning change of full (frame width → window width) — state it explicitly
     T::true(str_contains($now, '"row_desktop_class": "gbuilder-w gbuilder-w-desk gbuilder-w-full gbuilder:py-4"'), '랜딩 프리셋 전체 폭 = 창 너비 클래스(뜻이 바뀐 줄)');
-    T::true(str_contains($now, 'gbuilder-in gbuilder-in-outer'), '전체 폭 안쪽 = 와이드');
+    T::same(false, str_contains($now, 'gbuilder-in'), '전체 폭 안쪽 폭 클래스 없음(블록도 창 끝까지)');
     T::same(false, str_contains($now, 'gbuilder:-mx-'), '옛 바깥 틀 폭 클래스 없음');
 
     if ($want !== $got) {

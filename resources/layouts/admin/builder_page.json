@@ -6467,7 +6467,7 @@
             "handler": "setState",
             "params": {
              "target": "local",
-             "sections": "{{[...(_local.sections ?? pageDraft?.data?.config?.sections ?? []), {id: 's' + Date.now(), settings: {background: \"\", border_color: \"\", border_width: \"1\", border_style: \"solid\", border_radius: \"0\", padding: \"md\", width: \"content\", inner_width: \"outer\", hide_mobile: false}, columns: [{id: 'c' + Date.now(), width: 1, blocks: []}]}]}}",
+             "sections": "{{[...(_local.sections ?? pageDraft?.data?.config?.sections ?? []), {id: 's' + Date.now(), settings: {background: \"\", border_color: \"\", border_width: \"1\", border_style: \"solid\", border_radius: \"0\", padding: \"md\", width: \"content\", hide_mobile: false}, columns: [{id: 'c' + Date.now(), width: 1, blocks: []}]}]}}",
              "dirty": true,
              "gbTabSec": ""
             }
@@ -7040,68 +7040,6 @@
              "data-testid": "gbuilder-admin-width-help"
             },
             "text": "$t:g7-builder.admin.width_help"
-           }
-          ]
-         },
-         {
-          "type": "basic",
-          "name": "Div",
-          "props": {
-           "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-1"
-          },
-          "children": [
-           {
-            "type": "basic",
-            "name": "Label",
-            "props": {
-             "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
-            },
-            "text": "$t:g7-builder.admin.field.section.inner_width"
-           },
-           {
-            "type": "basic",
-            "name": "Select",
-            "props": {
-             "className": "gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100",
-             "value": "{{((_local.sections ?? pageDraft?.data?.config?.sections ?? [])[(_computed?.gbTab ?? -1)] ?? {}).settings?.inner_width ?? 'outer'}}",
-             "options": [
-              {
-               "value": "outer",
-               "label": "$t:g7-builder.admin.option.section.inner_width.outer"
-              },
-              {
-               "value": "content",
-               "label": "$t:g7-builder.admin.option.section.inner_width.content"
-              },
-              {
-               "value": "full",
-               "label": "$t:g7-builder.admin.option.section.inner_width.full"
-              }
-             ],
-             "data-testid": "gbuilder-admin-f-section-inner_width",
-             "disabled": "{{(((_local.sections ?? pageDraft?.data?.config?.sections ?? [])[(_computed?.gbTab ?? -1)] ?? {}).settings?.width ?? '') !== 'full'}}"
-            },
-            "actions": [
-             {
-              "type": "change",
-              "handler": "setState",
-              "params": {
-               "target": "local",
-               "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, settings: {...x.settings, inner_width: $event.target.value}}) : x)}}",
-               "dirty": true
-              }
-             }
-            ]
-           },
-           {
-            "type": "basic",
-            "name": "P",
-            "props": {
-             "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400 gbuilder:data-[off=false]:invisible",
-             "data-off": "{{(((_local.sections ?? pageDraft?.data?.config?.sections ?? [])[(_computed?.gbTab ?? -1)] ?? {}).settings?.width ?? '') !== 'full'}}",
-             "data-testid": "gbuilder-admin-inner-width-off"
-            },
-            "text": "$t:g7-builder.admin.inner_width_off"
            }
           ]
          },

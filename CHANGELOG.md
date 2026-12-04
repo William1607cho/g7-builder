@@ -8,20 +8,19 @@ Section widths are redone in three steps — full width (the window), wide (new)
 - Three widths: "Full width" (stored value `full`, now the whole window width), "Wide" (new stored value `outer`, up to 1216px) and "Content width" (stored value `content`, up to 896px). The stored name `wide` is not used, because 1b layouts may still hold an old `wide` that is drawn as the content width.
 - Layouts of schema 1 are converted when read, never rewritten in the database: in home, the content width (drawn 1216px wide there until now) becomes wide, so home looks the same; templates other than home keep the content width (their sections grow from the page body width to 896px); full keeps its stored value and now spans the window. Saving again stores schema 2. This applies to the published layout, drafts, history entries, overwritten preset slots (read as a layout of the template they came from) and imported files (read as a layout of the page they go into).
 - Templates other than home may use full width again: the 0.8.0 block (dimmed choice, refused save, conversion to the content width when copying, restoring or applying a preset, and drawing a stored full width as the content width) is removed.
-- New section setting "Inner content width" for full-width sections: wide (default), content width or "Full (edge to edge)". Background and border span the window; the blocks stay within the chosen width. The field is optional — layouts without it read it as wide and are stored as before.
-- Bundled presets use the new scheme (schema 2): their content widths are now wide, and the landing preset's first section is full width with a wide inner content width.
+- A full-width section and every block in it span the window (there is no inner content width setting).
+- Bundled presets use the new scheme (schema 2): their content widths are now wide; the landing preset's first section stays full width, so its hero spans the window.
 - Importing home-widgets sections uses the wide width (the home-widgets area).
 
 ### Visitor pages
 - Sections are sized by the builder's own CSS: width = min(maximum, window width − scrollbar − side gutters of the page frame: 1rem each side, 2rem on desktop), centred on the parent. On a general page the builder sections leave the page body (688px) and are centred on it; paragraphs before and after the template code keep the body width. Home: wide = the inner width of the page frame, as before.
-- Full width spans the window, also in templates other than home. Its column grid keeps the blocks within the inner content width; with a background colour the background runs edge to edge (no rounded corners) and the blocks keep at least 1rem from the edges.
+- Full width spans the window, also in templates other than home, and so do the blocks in it (no side padding on the column grid). With a background colour the background runs edge to edge (no rounded corners).
 - The scrollbar width comes from a small script (`--gbuilder-sbw` on the document root, recalculated on resize; no requests). Without the script (or on search-bot pages, which are not drawn) full width is 100vw, so a desktop browser with a visible scrollbar may scroll sideways by the scrollbar width.
 - Feature grid blocks choose their column count from their own width (container query): 4 columns from 768px of block width, 3 from 576px, 2 from 384px, else 1 — a 4-column grid in a content-width section or a narrow column no longer squeezes its text. The mobile column choice is unchanged.
 - Screen data cache keys carry the width scheme (`…:w2:rev:N`), so screen data cached by an older version is not reused after the update.
 
 ### Admin screen
 - Section "Width" offers Full width, Wide and Content width (widest first) in every template, with a one-line help under it. The 0.8.0 dimmed "Full" outside home and its notice are gone.
-- "Inner content width" follows "Width" in the section form; it is usable only while the width is Full width — otherwise dimmed (its value kept) with the reason. The reason line keeps its place either way (it only turns invisible), so switching the width never moves the form.
 - The template list guide has a 7th line on the three widths.
 - The permission tree shows the plugin as "Page Builder" (Korean "페이지 빌더"), the same name as the menu and the screen title; the identifier `g7-builder.pages.manage` and its default role are unchanged. The core rewrites the name from the plugin on update.
 

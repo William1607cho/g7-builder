@@ -3,12 +3,11 @@
 namespace Plugins\G7\Builder\Schema;
 
 /**
- * 섹션 설정 칸 선언과 화면 클래스 — 배경·여백·폭·안쪽 내용 폭·모바일 숨김(스키마 판 2).
+ * 섹션 설정 칸 선언과 화면 클래스 — 배경·여백·폭·모바일 숨김(스키마 판 2).
  *
  * - 배경: `#rrggbb` 또는 없음(''). 형식 밖이면 없음. 화면에서는 열 영역 노드의 CSS 변수 `--gbuilder-accent` 로 넘긴다.
  * - 여백: none·sm·md·lg
- * - 폭(0.9.0): content(본문 폭, 최대 896px)·outer(와이드, 최대 1216px)·full(전체 폭, 창 너비)
- * - 안쪽 내용 폭(0.9.0, 선택 칸): 전체 폭 섹션의 블록 폭 — outer(기본)·content·full(끝까지). 칸이 없으면 outer.
+ * - 폭(0.9.0): content(본문 폭, 최대 896px)·outer(와이드, 최대 1216px)·full(전체 폭, 창 너비 — 섹션 안 블록도 창 끝까지)
  * - 모바일 숨김: bool
  *
  * 1b-1 데이터 호환: 1b-1 의 폭 값(narrow·normal·wide)은 허용 목록 밖이라 정제에서 기본값 content 가 된다.
@@ -52,17 +51,13 @@ final class SectionSettings
         'content' => 'gbuilder-w gbuilder-w-desk gbuilder-w-content',
     ];
 
-    /** 안쪽 내용 폭 → 열 격자 클래스(전체 폭 섹션만 — 격자 안쪽 여백으로 블록을 그 폭 안에 둔다) */
-    public const INNER_CLASS = [
-        'outer' => 'gbuilder-in gbuilder-in-outer',
-        'content' => 'gbuilder-in gbuilder-in-content',
-        'full' => 'gbuilder-in gbuilder-in-full',
-    ];
-
-    /** 0.9.0 안쪽 내용 폭(전체 폭 섹션에서만 씀) — 첫 값이 기본 */
-    public const INNER_WIDTHS = ['outer', 'content', 'full'];
-
-    public const DEFAULT_INNER_WIDTH = 'outer';
+    /**
+     * Retired fields: layouts saved before they were removed may still hold them. They are not read and not kept
+     * (the sanitizer leaves them out) and, unlike unknown keys, they add no "removed" note.
+     * `inner_width` — the inner content width of a full width section (dropped before 0.9.0 shipped: full width
+     * sections are always edge to edge).
+     */
+    public const RETIRED = ['inner_width'];
 
     /**
      * Block card border (every block card of the section, outside only). Drawn only when a colour is set; values go
@@ -88,7 +83,7 @@ final class SectionSettings
     public const BORDER_RADIUS_CLASS = 'gbuilder:rounded-[var(--gbuilder-br,0)]!';
 
     /** Fields kept only when given (the sanitizer does not add them — stored layouts without them stay byte for byte) */
-    public const OPTIONAL = ['border_color', 'border_width', 'border_style', 'border_radius', 'inner_width'];
+    public const OPTIONAL = ['border_color', 'border_width', 'border_style', 'border_radius'];
 
     public const DEFAULT_PADDING = 'md';
 
@@ -108,8 +103,6 @@ final class SectionSettings
             'border_radius' => ['kind' => 'enum', 'values' => self::BORDER_RADII, 'default' => '0', 'off_unless' => 'border_color'],
             'padding' => ['kind' => 'enum', 'values' => array_keys(self::PADDING), 'default' => self::DEFAULT_PADDING],
             'width' => ['kind' => 'enum', 'values' => array_keys(self::WIDTH), 'default' => self::DEFAULT_WIDTH],
-            // 0.9.0: only used while the width is full (dimmed — kept — otherwise)
-            'inner_width' => ['kind' => 'enum', 'values' => self::INNER_WIDTHS, 'default' => self::DEFAULT_INNER_WIDTH, 'on_if' => ['width', 'full']],
             'hide_mobile' => ['kind' => 'bool', 'default' => false],
         ];
     }
