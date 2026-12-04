@@ -10,7 +10,7 @@
  *   2. 각 파일: 필드(id·name·description·thumbnail·page), id = 파일 이름, page 가 정제기를 통과하고 통과 전후가 같다(멱등, 메모 0)
  *   3. 블록 종류가 등록부 안, 섹션·블록 상한 안(정제기 규칙)
  *   4. 모든 링크 칸이 링크 검사기(Schema/LinkUrl)를 통과하고, 빈 값·`#` 앵커·허용 사이트 경로만.
- *      SNS 링크는 예시 도메인(example.com)의 https·mailto 만, 올린 아이콘 칸은 빈 값만
+ *      SNS 링크는 예시 도메인(example.com)의 https·mailto 만, 올린 아이콘 주소는 어디에도 없음, 숫자 강조 설명에 「예시」
  *   5. 이미지 칸·썸네일이 빈 값이거나 프리셋 SVG 경로(파일 있음)뿐
  *   6. 배경 있는 섹션·히어로·행동 유도 띠의 글자 대비 4.5 이상(밝게·다크 — 톤은 서버 Contrast::toneFor, 이미지 배경은 덮개 하한)
  *   7. h1 은 프리셋마다 정확히 하나(히어로 h1 + 제목 있음)
@@ -35,6 +35,7 @@ use G7BuilderDev\PresetChecks;
 use Plugins\G7\Builder\Presets\PresetRegistry;
 use Plugins\G7\Builder\Schema\BlockRegistry;
 use Plugins\G7\Builder\Schema\Contrast;
+use Plugins\G7\Builder\Schema\IconRef;
 use Plugins\G7\Builder\Schema\LinkUrl;
 use Plugins\G7\Builder\Schema\PageSanitizer;
 
@@ -124,6 +125,11 @@ foreach (PresetRegistry::IDS as $id) {
         $problems[] = "{$id}: 통과 전후가 다르다(파일을 정제 결과 모양으로)";
     }
 
+    // no uploaded icon address anywhere in the page (also not inside text or HTML)
+    if (str_contains((string) json_encode($r->config, JSON_UNESCAPED_SLASHES), IconRef::PREFIX)) {
+        $problems[] = "{$id}: 올린 아이콘 주소가 들어 있다";
+    }
+
     $h1 = 0;
     $blockCount = 0;
     $minContrast = INF;
@@ -168,6 +174,14 @@ foreach (PresetRegistry::IDS as $id) {
                 // 6. 대비
                 if ($bg !== '') {
                     $minContrast = min($minContrast, PresetChecks::toneMin($bg));
+                }
+                // sample numbers say so in their label
+                if ($block['type'] === 'stats') {
+                    foreach ($props['items'] ?? [] as $i => $item) {
+                        if (! str_contains((string) ($item['label'] ?? ''), '예시')) {
+                            $problems[] = "{$at}.items[{$i}]: 숫자 설명에 「예시」 표시가 없다";
+                        }
+                    }
                 }
                 if ($block['type'] === 'cta') {
                     $minContrast = min($minContrast, PresetChecks::toneMin((string) ($props['bg'] ?? '')));

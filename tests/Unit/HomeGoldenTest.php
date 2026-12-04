@@ -47,6 +47,9 @@ function g7b_golden_0100_split(string $want, string $got): array
 {
     $w = json_decode($want, true);
     $g = json_decode($got, true);
+    // decoding and encoding again loses nothing (same bytes), so the comparisons below are byte comparisons
+    T::same($want, json_encode($w, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n", '고정 자료 왕복 = 같은 바이트');
+    T::same($got, json_encode($g, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n", '지금 결과 왕복 = 같은 바이트');
     $wp = $w['public_preset'];
     $gp = $g['public_preset'];
     $enc = static fn (mixed $v): string => json_encode($v, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
@@ -60,6 +63,9 @@ function g7b_golden_0100_split(string $want, string $got): array
     T::same($enc($ws['s5']), strtr($enc($gs['s7']), ['"s7' => '"s5', 'gbuilder-sec-s7' => 'gbuilder-sec-s5']), '랜딩 마지막(새 소식) 그대로, 번호만 s5 → s7');
     $types = static fn (array $s): array => array_merge(...array_map(static fn (array $c): array => array_column($c['blocks'] ?? [], 'type'), $s['cols'] ?? []));
     T::same([['stats'], ['text', 'faq'], ['cta']], [$types($gs['s4']), $types($gs['s5']), $types($gs['s6'])], '새 섹션 블록 종류');
+    // the old coloured section is now a band of its own: no section background left in the preset's new sections
+    T::same('#312e81', $ws['s4']['vars']['accent'] ?? null, '옛 s4 = 색 섹션');
+    T::same(['', '', ''], [$gs['s4']['vars']['accent'] ?? '', $gs['s5']['vars']['accent'] ?? '', $gs['s6']['vars']['accent'] ?? ''], '새 섹션에 섹션 배경 없음(색은 띠 안)');
     $wp['sections'] = $gp['sections'] = [];
     T::same($enc($wp), $enc($gp), '랜딩 화면 데이터의 섹션 밖 칸 그대로');
     unset($w['public_preset'], $g['public_preset']);

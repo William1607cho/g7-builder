@@ -2,7 +2,7 @@
 
 ## [0.10.0] - Unreleased
 
-Four new blocks — call-to-action band, number highlights, FAQ and social links — and icon uploads for the social links. No migration; existing layouts and visitor pages are unchanged.
+Four new blocks — call-to-action band, number highlights, FAQ and social links — and icon uploads for the social links. No migration; published layouts and visitor pages are unchanged. The bundled landing and portfolio presets change on update (their public preview at `/?preset=<id>` and "Apply to draft" from a preset slot that was not overwritten now include the new blocks).
 
 Upgrade from 0.9.0: requires core 7.2.0 or later. Run `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` twice with the same zip (new routes, a changed listener and rate limiters are picked up on the second run).
 
@@ -14,7 +14,7 @@ Upgrade from 0.9.0: requires core 7.2.0 or later. Run `plugin:update g7-builder 
 
 ### Icon uploads (admin)
 - Each social link item has "Upload icon" and "Choose an uploaded icon". PNG, WebP and JPG only, at most 256 KB and 512 × 512 px; the file name extension, the content type and the image header must agree (SVG is refused). Every file is decoded and encoded again (Imagick, else GD), so metadata and anything after the image are dropped; a type the server cannot encode again is refused.
-- Files are stored in the plugin's own storage area (`storage/app/plugins/g7-builder/icons/`), named from their content (the same picture uploaded twice is one file). Updating, deactivating or uninstalling the plugin keeps them; uninstalling with "delete data" removes them with the rest of the plugin storage.
+- Files are stored in the plugin's own storage area (`storage/app/plugins/g7-builder/icons/`), named from their re-encoded content (uploading the same file again reuses the stored file). Updating, deactivating or uninstalling the plugin keeps them; uninstalling with "delete data" removes them with the rest of the plugin storage.
 - Visitors get the files from `GET /api/plugins/g7-builder/icons/<name>` (name shape fixed) with `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'; sandbox` and a long public cache header (`immutable`, one year). A deleted icon may stay in browser and edge caches until they expire.
 - The "Uploaded icons" card (header button) lists every uploaded icon with where it is used. Icons used by a published layout, a draft or a preset slot cannot be deleted (the button is dimmed with the reason); icons used only by history entries need a confirmation; nothing is ever deleted automatically. Restoring a history entry whose icon is gone shows that item by its name. Icon addresses written inside an HTML block are not counted as use.
 - New admin API (builder permission): `GET`, `POST /api/plugins/g7-builder/admin/icons` (multipart field `icon`, 30 per minute) and `DELETE …/icons/<name>` (`?confirm=history` for history-only icons).
