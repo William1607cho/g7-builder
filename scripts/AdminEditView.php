@@ -62,6 +62,7 @@ trait AdminEditView
                     'actions' => [['type' => 'click', 'handler' => 'setState', 'params' => ['target' => 'local', 'showPresets' => '{{_local.showPresets !== true}}']]],
                     'text' => self::LANG.'presets',
                 ],
+                $this->iconsToggle(),
             ]),
             $this->text('P', self::C_MUTED, self::LANG.'description'),
         ], ['data-testid' => 'gbuilder-admin-header']);

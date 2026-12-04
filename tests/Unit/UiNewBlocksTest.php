@@ -44,6 +44,46 @@ T::case('새 블록 — FAQ 타일(글 묶음, circle-info)·문구·약식 그�
     }
 });
 
+T::case('새 블록 — SNS 타일(배치, users)·약식 그림(버튼)·항목 칸(링크·아이콘 올리기·고르기)', function (): void {
+    T::same('users', AdminLayoutGenerator::BLOCK_ICONS['social'] ?? null, 'SNS 아이콘');
+    T::true(in_array('social', AdminLayoutGenerator::BLOCK_GROUPS['layout'], true), 'SNS 는 배치 묶음');
+    $s = LayoutSketch::of(['sections' => [['columns' => [['width' => 1, 'blocks' => [['type' => 'social']]]]]]]);
+    T::same([LayoutSketch::KINDS['button']], array_column($s['cells'], 'k'), 'SNS = 버튼 모양');
+    $layout = g7b_ts_layout();
+    $href = g7b_ts_node($layout, 'gbuilder-admin-f-social-items-href-{{ii + 1}}');
+    T::same(1, count($href), '링크 입력');
+    $up = g7b_ts_node($layout, 'gbuilder-admin-f-social-items-image-{{ii + 1}}-upload');
+    T::same(['FileInput', '.png,.webp,.jpg,.jpeg'], [$up[0]['name'] ?? null, $up[0]['props']['accept'] ?? null], '아이콘 올리기(PNG·WebP·JPG)');
+    $call = $up[0]['actions'][0] ?? [];
+    T::same(['change', 'apiCall', 'multipart/form-data', 'POST'], [$call['type'] ?? null, $call['handler'] ?? null, $call['params']['contentType'] ?? null, $call['params']['method'] ?? null], '고르면 바로 올림(파일을 지역 상태에 두지 않음)');
+    T::same('{{$event.target.value}}', $call['params']['body']['icon'] ?? null, '본문은 고른 파일');
+    T::same(['setState', 'refetchDataSource'], array_column($call['onSuccess'] ?? [], 'handler'), '성공하면 그 항목에 주소 넣고 목록 다시 읽기');
+    T::true(str_contains((string) ($call['onSuccess'][0]['params']['sections'] ?? ''), 'response.data.url'), '항목 값 = 받은 주소');
+    $pick = g7b_ts_node($layout, 'gbuilder-admin-f-social-items-image-{{ii + 1}}');
+    T::same('Select', $pick[0]['name'] ?? null, '올린 아이콘에서 고르기');
+    T::true(str_contains((string) ($pick[0]['props']['options'] ?? ''), 'gbuilderIcons'), '선택지 = 올린 아이콘 목록');
+    T::same(1, count(g7b_ts_node($layout, 'gbuilder-admin-f-social-items-image-{{ii + 1}}-preview')), '고른 아이콘 미리보기');
+});
+
+T::case('새 블록 — 「올린 아이콘」 목록: 쓰임 3가지, 쓰이면 지우기 흐림 + 이유, 이력만이면 경고 확인 뒤 지우기', function (): void {
+    $layout = g7b_ts_layout();
+    $ds = array_values(array_filter($layout['data_sources'] ?? [], static fn (array $d): bool => ($d['id'] ?? '') === 'gbuilderIcons'));
+    T::same(['/api/plugins/g7-builder/admin/icons', true], [$ds[0]['endpoint'] ?? null, $ds[0]['auth_required'] ?? null], '목록 데이터');
+    $toggle = g7b_ts_node($layout, 'gbuilder-admin-icons-toggle');
+    T::same(1, count($toggle), '머리 단추');
+    $panel = g7b_ts_node($layout, 'gbuilder-admin-icons');
+    T::same('{{_local.showIcons === true}}', $panel[0]['if'] ?? null, '펼쳤을 때만');
+    $del = g7b_ts_node($layout, 'gbuilder-admin-icon-delete-{{ic.name}}');
+    T::same("{{ic.usage === 'current'}}", $del[0]['props']['disabled'] ?? null, '쓰이는 아이콘은 지우기 흐림');
+    foreach (['current', 'history', 'unused'] as $u) {
+        T::same(1, count(g7b_ts_node($layout, 'gbuilder-admin-icon-usage-'.$u.'-{{ic.name}}')), '쓰임 표시 '.$u);
+    }
+    T::same(1, count(g7b_ts_node($layout, 'gbuilder-admin-icon-reason-{{ic.name}}')), '흐린 이유');
+    $modal = array_values(array_filter($layout['modals'] ?? [], static fn (array $m): bool => ($m['id'] ?? '') === 'gbuilder_icon_delete_modal'));
+    T::same(1, count($modal), '지우기 확인 창');
+    T::true(str_contains(json_encode($modal[0], JSON_UNESCAPED_SLASHES), 'icon_delete_history_warn'), '이력에서만 쓰이면 경고 문구');
+});
+
 T::case('새 블록 — CTA 색 칸은 늘 값이 있음(「색 없음」 단추 없음), 다른 색 칸은 그대로', function (): void {
     $layout = g7b_ts_layout();
     T::same(1, count(g7b_ts_node($layout, 'gbuilder-admin-f-cta-bg')), 'CTA 색 입력');

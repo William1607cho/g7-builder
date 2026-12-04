@@ -220,7 +220,7 @@ final class PageViewBuilder
     private static function lettersAtEdge(array $view): bool
     {
         return match ($view['type']) {
-            'text', 'button' => true,
+            'text', 'button', 'social' => true,
             'hero' => ($view['has_bg_image'] ?? false) !== true && ($view['has_color'] ?? false) !== true,
             'grid' => ! str_contains((string) ($view['card_class'] ?? ''), 'gbuilder:p-5'),
             'stats', 'faq' => ($view['is_card'] ?? false) !== true,

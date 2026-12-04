@@ -31,7 +31,7 @@ final class LayoutSketch
         'image' => 'picture', 'hero' => 'picture', 'cta' => 'picture',
         'stats' => 'cards',
         'text' => 'text', 'html' => 'text',
-        'button' => 'button',
+        'button' => 'button', 'social' => 'button',
         'spacer' => 'space',
     ];
 

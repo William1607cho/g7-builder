@@ -109,6 +109,8 @@ trait AdminRepeatKinds
             // whole number in the declared range (an empty box keeps the value; the server checks the range again)
             'int' => [$this->input('Input', ['type' => 'number', 'min' => (int) ($f['min'] ?? 0), 'max' => (int) ($f['max'] ?? 0), 'step' => 1], "{{String({$valueExpr} ?? '')}}", $set("(\$event.target.value === '' ? {$valueExpr} : Math.max(".(int) ($f['min'] ?? 0).', Math.min('.(int) ($f['max'] ?? 0).', Math.round(Number($event.target.value) || 0))))'), $testid)],
             'link', 'image' => $this->urlControls($valueExpr, $set, $testid, $kind === 'image', true),
+            'social_link' => $this->socialLinkControls($valueExpr, $set, $testid),
+            'upload_icon' => $this->uploadIconControls($valueExpr, $set, $testid),
             'enum' => [$this->select($scope, $sub, (array) ($f['values'] ?? []), "{{{$valueExpr} ?? '".(string) ($f['default'] ?? '')."'}}", $set('$event.target.value'), $testid)],
             'bool' => [[
                 'type' => 'composite',

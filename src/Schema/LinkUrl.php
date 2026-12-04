@@ -26,6 +26,9 @@ final class LinkUrl
     /** 이미지 주소(src) 허용 형태 — 사이트 경로와 https 만 */
     public const IMAGE = ['/', 'https'];
 
+    /** Social links: https and mailto only (no site paths, http, tel or anchors) */
+    public const SOCIAL = ['https', 'mailto'];
+
     /**
      * @param  list<string>  $schemes  허용 형태({@see LINK}·{@see IMAGE})
      * @return string 허용이면 앞뒤 공백을 정리한 원래 값, 거부면 빈 문자열

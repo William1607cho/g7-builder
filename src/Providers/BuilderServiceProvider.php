@@ -22,6 +22,8 @@ use Plugins\G7\Builder\Schema\BlockRegistry;
 use Plugins\G7\Builder\Store\PageRepository;
 use Plugins\G7\Builder\Store\PageStore;
 use Plugins\G7\Builder\Support\CorePageGateway;
+use Plugins\G7\Builder\Support\IconFiles;
+use Plugins\G7\Builder\Support\IconStore;
 use Plugins\G7\Builder\Support\Invalidator;
 use Plugins\G7\Builder\Support\PageGateway;
 use Plugins\G7\Builder\Support\PageInvalidator;
@@ -36,6 +38,15 @@ use Plugins\G7\Builder\Support\PageInvalidator;
 class BuilderServiceProvider extends BasePluginServiceProvider
 {
     protected string $pluginIdentifier = 'g7-builder';
+
+    /**
+     * Services that get the plugin's own storage (core plugin storage — `storage/app/plugins/g7-builder/`).
+     *
+     * @var array<class-string>
+     */
+    protected array $storageServices = [
+        IconStore::class,
+    ];
 
     public function register(): void
     {
@@ -54,6 +65,8 @@ class BuilderServiceProvider extends BasePluginServiceProvider
         $this->app->scoped(PageGateway::class, CorePageGateway::class);
         // preset slots: rows read once per request
         $this->app->scoped(PresetSlots::class);
+        // uploaded icons: whether a file is still there (restoring history drops addresses of deleted icons)
+        $this->app->bind(IconFiles::class, IconStore::class);
 
         if ($this->app->runningInConsole()) {
             $this->commands([

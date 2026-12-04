@@ -19,6 +19,8 @@ namespace Plugins\G7\Builder\Schema;
  *   ['kind' => 'link',      'default' => '']          // 링크 주소 검사기({@see LinkUrl::LINK}, 1d-1) — 거부하면 빈 값
  *   ['kind' => 'image',     'default' => '']          // 이미지 주소(사이트 경로·https 만, {@see LinkUrl::IMAGE}, 1d-1)
  *   ['kind' => 'list', 'item' => [칸 선언…], 'min' => 1, 'max' => 3, 'default' => [항목…]]   // 반복 항목(1d-1)
+ *   ['kind' => 'social_link', 'default' => '']   // https·mailto 만({@see LinkUrl::SOCIAL})
+ *   ['kind' => 'upload_icon', 'default' => '']   // 올린 아이콘 주소 꼴만({@see IconRef})
  *
  * 허용 목록 밖의 값·타입이 틀린 값은 기본값으로 바꾼다. 모르는 키는 {@see sanitizeAll()} 이 버린다.
  */
@@ -52,6 +54,8 @@ final class FieldSanitizer
             'html' => HtmlCleaner::clean($value, (int) ($field['max'] ?? HtmlCleaner::MAX_LENGTH)),
             'link' => LinkUrl::clean($value, LinkUrl::LINK),
             'image' => LinkUrl::clean($value, LinkUrl::IMAGE),
+            'social_link' => LinkUrl::clean($value, LinkUrl::SOCIAL),
+            'upload_icon' => IconRef::clean($value),
             'list' => self::items($field, $value),
             default => $default,
         };
@@ -102,8 +106,8 @@ final class FieldSanitizer
             $kind = $field['kind'] ?? '';
             $in = $values[$name] ?? null;
 
-            if ($kind === 'link' || $kind === 'image') {
-                if (LinkUrl::rejected($in, $kind === 'image' ? LinkUrl::IMAGE : LinkUrl::LINK)) {
+            if ($kind === 'link' || $kind === 'image' || $kind === 'social_link') {
+                if (LinkUrl::rejected($in, match ($kind) { 'image' => LinkUrl::IMAGE, 'social_link' => LinkUrl::SOCIAL, default => LinkUrl::LINK })) {
                     $out[] = (string) $name;
                 }
             } elseif ($kind === 'list' && is_array($in) && array_is_list($in)) {

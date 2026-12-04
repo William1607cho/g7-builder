@@ -31,6 +31,7 @@ trait AdminBlockGrid
         'cta' => 'flag',
         'stats' => 'chart-line',
         'faq' => 'circle-info',
+        'social' => 'users',
     ];
 
     /** Groups shown in the grid, in this order */
@@ -39,7 +40,7 @@ trait AdminBlockGrid
         'board' => ['recent', 'popular', 'ticker', 'gallery', 'webzine'],
         // one "Image · text overlay" tile adds an image block; its form switches to the banner (hero) shape
         'media' => ['image'],
-        'layout' => ['spacer', 'grid', 'button', 'cta'],
+        'layout' => ['spacer', 'grid', 'button', 'cta', 'social'],
     ];
 
     private const C_TILE_GROUPS = 'gbuilder:flex gbuilder:flex-col gbuilder:gap-3';

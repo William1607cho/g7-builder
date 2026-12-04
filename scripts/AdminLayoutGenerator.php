@@ -34,6 +34,7 @@ final class AdminLayoutGenerator
     use AdminEditView;
     use AdminFieldKinds;
     use AdminIconPicker;
+    use AdminIconUploads;
     use AdminLinkPanel;
     use AdminPresetSlots;
     use AdminShapeSwitch;
@@ -57,7 +58,8 @@ final class AdminLayoutGenerator
     /** 이 화면이 쓰는 부품(관리자 템플릿 sirsoft-admin_basic + 빌더 확장 컴포넌트 아이콘 미리보기) */
     public const ALLOWED_COMPONENTS = [
         // Ol·Li: the list guide (both registered in sirsoft-admin_basic components.json)
-        'basic' => ['Div', 'Span', 'P', 'H1', 'H2', 'H3', 'H4', 'Button', 'A', 'Input', 'Textarea', 'Select', 'Label', 'Img', 'Ol', 'Li'],
+        // FileInput: uploaded icons (the admin template's file picker, as in the global font plugin settings)
+        'basic' => ['Div', 'Span', 'P', 'H1', 'H2', 'H3', 'H4', 'Button', 'A', 'Input', 'Textarea', 'Select', 'Label', 'Img', 'Ol', 'Li', 'FileInput'],
         'composite' => ['Toggle', 'Modal', 'g7-builder.Icon'],
     ];
 
@@ -241,6 +243,8 @@ final class AdminLayoutGenerator
                 'gbIcons' => self::iconStateOptions(),
                 // 1d-2: 프리셋 칸(펼침·카드 목록 — 이름·설명·썸네일만)
                 'showPresets' => false,
+                // uploaded icons card (header button)
+                'showIcons' => false,
                 // preset slots: the bundled defaults until the slot list arrives
                 'gbPresets' => self::defaultSlotCards($this->presets),
                 // 0.8.0: template list (create form, missing-address notice) and the edit view "more" menu
@@ -303,6 +307,7 @@ final class AdminLayoutGenerator
                 $this->bundleDataSource(),
                 $this->linksDataSource(),
                 $this->presetSlotsDataSource(),
+                $this->iconsDataSource(),
             ],
             'modals' => [
                 // 0.8.0: the publish dialog names the template ("‘<name>’ 템플릿을 발행합니다…") and refetches the list (status)
@@ -335,6 +340,8 @@ final class AdminLayoutGenerator
                 ...$this->slotModals(),
                 // image ↔ banner: fields that cannot be carried over (AdminShapeSwitch)
                 $this->shapeModal(),
+                // uploaded icons: delete by hand (AdminIconUploads)
+                $this->iconDeleteModal(),
             ],
             'slots' => [
                 'content' => [$this->page()],
@@ -353,6 +360,8 @@ final class AdminLayoutGenerator
         $page = $this->div(self::C_PAGE, [
             $this->header(),
             $this->presetPanel(),
+            // uploaded icons list (AdminIconUploads) — both views, opened from the header
+            $this->iconsPanel(),
             $this->missingRedirect(),
             $this->listView(),
             // 0.9.0: which edit mode is on (AdminEditMode) — above the edit header, whose height differs by mode, so the

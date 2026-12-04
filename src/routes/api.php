@@ -2,9 +2,11 @@
 
 use Illuminate\Support\Facades\Route;
 use Plugins\G7\Builder\Http\Controllers\Admin\BundleAdminController;
+use Plugins\G7\Builder\Http\Controllers\Admin\IconAdminController;
 use Plugins\G7\Builder\Http\Controllers\Admin\LinkAdminController;
 use Plugins\G7\Builder\Http\Controllers\Admin\PageAdminController;
 use Plugins\G7\Builder\Http\Controllers\Admin\PresetAdminController;
+use Plugins\G7\Builder\Http\Controllers\IconController;
 use Plugins\G7\Builder\Http\Controllers\PageController;
 
 /*
@@ -23,6 +25,12 @@ Route::get('pages/{page}', [PageController::class, 'show'])
     ->where('page', 'home|embed-[a-z0-9-]{1,32}')
     ->middleware(['optional.sanctum', 'throttle:600,1'])
     ->name('pages.show');
+
+// Uploaded icons for visitors — read only, file name shape fixed (32 hex + png|webp|jpg)
+Route::get('icons/{name}', [IconController::class, 'show'])
+    ->where('name', '[a-f0-9]{32}\.(png|webp|jpg)')
+    ->middleware(['throttle:600,1'])
+    ->name('icons.show');
 
 // 관리자 편집 API — 판정은 코어 미들웨어에 맡긴다(home-widgets·easy-topmenu 관리자 API 와 같은 형태).
 Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'permission:admin,g7-builder.pages.manage'])->group(function () {
@@ -111,4 +119,16 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'permission:
     Route::delete('presets/{slot}', [PresetAdminController::class, 'reset'])
         ->where('slot', '[1234]')
         ->name('presets.reset');
+
+    // Uploaded icons: list with usage, upload (checked and encoded again), delete by hand
+    Route::get('icons', [IconAdminController::class, 'index'])
+        ->name('icons.index');
+
+    Route::post('icons', [IconAdminController::class, 'store'])
+        ->middleware('throttle:30,1')
+        ->name('icons.store');
+
+    Route::delete('icons/{name}', [IconAdminController::class, 'destroy'])
+        ->where('name', '[a-f0-9]{32}\.(png|webp|jpg)')
+        ->name('icons.destroy');
 });

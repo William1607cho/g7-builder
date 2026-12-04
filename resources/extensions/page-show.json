@@ -1650,6 +1650,71 @@
                                                         },
                                                         {
                                                             "type": "basic",
+                                                            "name": "Div",
+                                                            "if": "{{blk.type === 'social' && blk.has_items === true}}",
+                                                            "props": {
+                                                                "className": "{{blk.list_class}}",
+                                                                "data-testid": "gbuilder-social"
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "A",
+                                                                    "iteration": {
+                                                                        "source": "{{blk.items ?? []}}",
+                                                                        "item_var": "sc"
+                                                                    },
+                                                                    "props": {
+                                                                        "href": "{{sc.href}}",
+                                                                        "target": "{{sc.target}}",
+                                                                        "rel": "{{sc.rel}}",
+                                                                        "aria-label": "{{sc.aria}}",
+                                                                        "className": "{{sc.has_text === true ? blk.text_link_class : blk.link_class}}",
+                                                                        "data-testid": "gbuilder-social-link"
+                                                                    },
+                                                                    "children": [
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "Img",
+                                                                            "if": "{{sc.has_image === true}}",
+                                                                            "props": {
+                                                                                "src": "{{sc.image}}",
+                                                                                "alt": "{{sc.label}}",
+                                                                                "loading": "lazy",
+                                                                                "decoding": "async",
+                                                                                "className": "{{blk.img_class}}"
+                                                                            }
+                                                                        },
+                                                                        {
+                                                                            "type": "composite",
+                                                                            "name": "g7-builder.Icon",
+                                                                            "if": "{{sc.has_icon === true}}",
+                                                                            "props": {
+                                                                                "name": "{{sc.icon}}",
+                                                                                "className": "{{blk.glyph_class}}"
+                                                                            }
+                                                                        },
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "Span",
+                                                                            "if": "{{sc.has_text === true}}",
+                                                                            "text": "{{sc.label}}"
+                                                                        },
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "Span",
+                                                                            "if": "{{sc.has_icon === true}}",
+                                                                            "props": {
+                                                                                "className": "gbuilder:sr-only"
+                                                                            },
+                                                                            "text": "{{sc.label}}"
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "basic",
                                                             "name": "P",
                                                             "if": "{{blk.list === true && (blk.items?.length ?? 0) === 0 && (blk.empty_text ?? '') !== ''}}",
                                                             "props": {

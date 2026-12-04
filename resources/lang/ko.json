@@ -6,7 +6,8 @@
             "adminBoards": "빌더 게시판 목록",
             "pageLinks": "빌더 페이지 연결 목록",
             "presetSlots": "빌더 프리셋 슬롯",
-            "bundles": "빌더 템플릿 목록"
+            "bundles": "빌더 템플릿 목록",
+            "gbuilderIcons": "빌더 올린 아이콘 목록"
         }
     },
     "admin": {
@@ -153,7 +154,8 @@
             "hero": "히어로",
             "cta": "CTA 띠",
             "stats": "숫자 강조",
-            "faq": "FAQ(자주 묻는 질문)"
+            "faq": "FAQ(자주 묻는 질문)",
+            "social": "SNS 아이콘"
         },
         "boards": {
             "mode": {
@@ -292,6 +294,12 @@
                 "mode": "펼침 방식",
                 "open_first": "처음 질문의 답을 펼쳐 두기",
                 "style": "모양"
+            },
+            "social": {
+                "items": "항목(1~12개)",
+                "size": "크기",
+                "shape": "테두리",
+                "align": "정렬"
             }
         },
         "item": {
@@ -338,6 +346,13 @@
             "faq": {
                 "q": "질문(200자)",
                 "a": "답(2000자, 줄바꿈 유지)"
+            },
+            "social": {
+                "label": "이름(40자)",
+                "href": "링크(https:// 또는 mailto:)",
+                "image": "올린 아이콘",
+                "icon": "기본 아이콘",
+                "new_tab": "새 창"
             }
         },
         "list_range_button_buttons": "버튼은 1~3개입니다. 링크나 글자가 비어 있는 버튼은 그리지 않습니다.",
@@ -346,6 +361,22 @@
         "list_range_cta_buttons": "버튼은 0~2개입니다. 링크나 글자가 비어 있는 버튼은 그리지 않습니다.",
         "list_range_stats_items": "항목은 1~6개입니다. 숫자가 0이고 앞·뒤 글자와 설명이 모두 빈 항목은 그리지 않습니다. 숫자는 천 단위로 끊어 보입니다(예: 1,234).",
         "list_range_faq_items": "질문과 답은 1~30개입니다. 질문이나 답이 빈 항목은 그리지 않습니다. 답은 글자만 저장됩니다(줄바꿈 유지). 검색엔진에는 모든 답이 펼친 채로 보입니다.",
+        "list_range_social_items": "항목은 1~12개입니다. 이름이나 링크가 빈 항목은 그리지 않습니다. 그림은 올린 아이콘 → 기본 아이콘 → 이름 글자 순으로 보입니다. 서비스 로고는 함께 들어 있지 않으니 아이콘 이미지를 올려 쓰세요(PNG·WebP·JPG, 256KB·512px 까지).",
+        "social_link_rejected": "https:// 또는 mailto: 주소만 됩니다 — 저장하면 빈 값이 됩니다.",
+        "icon_upload": "아이콘 올리기",
+        "icon_upload_hint": "PNG·WebP·JPG",
+        "uploaded_icon_pick": "올린 아이콘에서 고르기",
+        "icons_title": "올린 아이콘",
+        "icons_hint": "SNS 아이콘 블록에 올린 그림입니다. 자동으로 지워지지 않으며, 지우기는 여기서 한 개씩만 합니다.",
+        "icons_empty": "올린 아이콘이 없습니다.",
+        "icon_usage": {
+            "current": "쓰는 중(발행본·초안·프리셋)",
+            "history": "이력에서만 씀",
+            "unused": "안 씀"
+        },
+        "icon_delete": "지우기",
+        "icon_in_use_reason": "발행본·초안·프리셋 칸에서 쓰고 있어 지울 수 없습니다",
+        "icon_delete_history_warn": "이력에서만 쓰는 아이콘입니다. 지우면 그 이력을 되돌릴 때 그 항목은 이름 글자로 보입니다.",
         "cta_bg_note": "글자와 버튼은 띠 색에 맞춰 흰색이나 검은색으로 저절로 정해집니다. 섹션 배경색과 달리 이 블록 상자 안만 칠합니다.",
         "stats_animate_note": "켜면 화면을 불러올 때 숫자가 0부터 한 번 올라갑니다. 움직임 줄이기를 켠 방문자와 검색엔진에는 처음부터 최종 숫자만 보입니다.",
         "option": {
@@ -438,6 +469,11 @@
             "faq": {
                 "mode": {"multi": "여럿 펼치기", "single": "하나만 펼치기"},
                 "style": {"line": "줄", "card": "카드(배경·테두리)"}
+            },
+            "social": {
+                "size": {"sm": "작게", "md": "보통", "lg": "크게"},
+                "shape": {"circle": "원", "square": "사각", "none": "없음"},
+                "align": {"left": "왼쪽", "center": "가운데", "right": "오른쪽"}
             }
         },
         "history_title": "이력",
@@ -500,6 +536,8 @@
             "delete_codes_hint": "「코드도 지움」은 이 템플릿이 연결된 페이지에서 코드를 먼저 지웁니다(페이지마다 새 판). 「템플릿만 지움」은 페이지의 코드를 그대로 둡니다.",
             "bundle_delete_title": "템플릿 삭제",
             "bundle_delete_confirm": "이 템플릿의 초안·발행본·이력을 모두 지웁니다. 되돌릴 수 없습니다. 이 템플릿을 넣은 페이지에서는 템플릿 자리가 빈칸이 됩니다.",
+            "icon_delete_title": "아이콘 지우기",
+            "icon_delete_confirm": "이 아이콘 파일을 지웁니다. 되돌릴 수 없습니다.",
             "cancel": "취소",
             "confirm": "확인",
             "close": "닫기",
@@ -519,6 +557,7 @@
             "home_widgets_notice": "다른 플러그인(홈 화면 설정)이 홈을 그리고 있어 방문자 화면에 보이지 않을 수 있습니다."
         },
         "messages": {
+            "icon_deleted": "아이콘을 지웠습니다.",
             "direct_saved": "저장했습니다. 방문자 화면에 바로 반영됩니다.",
             "page_linked": "페이지에 템플릿 코드를 넣었습니다.",
             "page_unlinked": "페이지에서 템플릿 코드를 지웠습니다.",

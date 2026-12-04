@@ -2,6 +2,7 @@
 
 namespace Plugins\G7\Builder\Support;
 
+use Plugins\G7\Builder\Schema\IconRef;
 use Plugins\G7\Builder\Schema\PageSanitizer;
 use Plugins\G7\Builder\Schema\SchemaMigrator;
 use Plugins\G7\Builder\Store\PageRepository;
@@ -21,10 +22,14 @@ final class PageEditor
     /** 저장 요청 본문 상한(바이트) — artisan 넣기와 같다 */
     public const MAX_BYTES = 1048576;
 
+    /**
+     * @param  IconFiles|null  $icons  uploaded icon files — restoring history drops addresses of icons deleted since
+     */
     public function __construct(
         private readonly PageRepository $store,
         private readonly PageSanitizer $sanitizer,
         private readonly Invalidator $invalidator,
+        private readonly ?IconFiles $icons = null,
     ) {}
 
     /**
@@ -274,8 +279,11 @@ final class PageEditor
             return ['ok' => false, 'error' => 'invalid_history', 'revision' => 0];
         }
 
+        // an icon deleted since that history was written: its item shows its name (address emptied)
+        $config = $this->icons === null ? $result->config : IconRef::dropMissing($result->config, $this->icons->exists(...));
+
         // 0.8.0: the restored draft replaces the draft — based on the published revision now
-        $this->store->replaceDraft($pageKey, $result->config, SchemaMigrator::CURRENT, $userId);
+        $this->store->replaceDraft($pageKey, $config, SchemaMigrator::CURRENT, $userId);
         $this->invalidator->draftChanged($pageKey);
 
         return ['ok' => true, 'error' => null, 'revision' => $row['revision']];

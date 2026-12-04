@@ -12,7 +12,7 @@ use Plugins\G7\Builder\View\PageViewBuilder;
  * the spacer go edge to edge as they are. Line length inside a block follows the block's own settings.
  */
 
-const G7B_FB_TYPES = ['text', 'recent', 'popular', 'ticker', 'html', 'gallery', 'webzine', 'spacer', 'button', 'image', 'grid', 'hero', 'cta', 'stats', 'faq'];
+const G7B_FB_TYPES = ['text', 'recent', 'popular', 'ticker', 'html', 'gallery', 'webzine', 'spacer', 'button', 'image', 'grid', 'hero', 'cta', 'stats', 'faq', 'social'];
 
 /** @return array<string, mixed> a block's screen data in a section of the given width (default props) */
 function g7b_fb_block(string $type, string $width, array $props = []): array
@@ -27,7 +27,7 @@ function g7b_fb_block(string $type, string $width, array $props = []): array
     return (new PageViewBuilder($registry))->build($config, 1, true)['sections'][0]['cols'][0]['blocks'][0];
 }
 
-T::case('블록 종류 전수 — 등록부 15종 = 블록 추가 모달 타일 14종 + 히어로(이미지 타일에서 모양 바꿈)', function (): void {
+T::case('블록 종류 전수 — 등록부 16종 = 블록 추가 모달 타일 15종 + 히어로(이미지 타일에서 모양 바꿈)', function (): void {
     $names = BlockRegistry::defaults()->names();
     sort($names);
     $want = G7B_FB_TYPES;
