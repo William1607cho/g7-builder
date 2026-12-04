@@ -692,9 +692,26 @@ final class AdminLayoutGenerator
                 $fields[] = $group;
             }
             $node = $this->field('section', $name, $field, "{$sect}.settings?.{$name}", fn (string $value): string => $this->mapSection("{...x, settings: {...x.settings, {$name}: {$value}}}"), 4);
+            $offs = [];
             if (is_string($field['off_unless'] ?? null)) {
                 // dimmed (value kept) while the field it depends on is empty — e.g. border width without a colour
-                $node = self::dimSelect($node, "{{({$sect}.settings?.{$field['off_unless']} ?? '') === ''}}");
+                $offs[] = "({$sect}.settings?.{$field['off_unless']} ?? '') === ''";
+            }
+            if (is_array($field['off_if'] ?? null)) {
+                // 0.9.0: not used while another field has one value (corner radius ← width "full"); dimmed with the
+                // reason then. The reason line always keeps its place and only turns invisible otherwise — switching the
+                // width never moves the form (no line appearing or going)
+                [$dep, $is] = $field['off_if'];
+                $cond = "({$sect}.settings?.{$dep} ?? '') === '{$is}'";
+                $offs[] = $cond;
+                $node['children'][] = ['type' => 'basic', 'name' => 'P', 'props' => [
+                    'className' => self::C_MUTED.' gbuilder:data-[off=false]:invisible',
+                    'data-off' => '{{'.$cond.'}}',
+                    'data-testid' => 'gbuilder-admin-'.str_replace('_', '-', $name).'-'.$is.'-off',
+                ], 'text' => self::LANG.$name.'_'.$is.'_off'];
+            }
+            if ($offs !== []) {
+                $node = self::dimSelect($node, '{{'.implode(' || ', $offs).'}}');
             }
             $fields[] = $node;
         }

@@ -7035,7 +7035,7 @@
               }
              ],
              "data-testid": "gbuilder-admin-f-section-border_radius",
-             "disabled": "{{(((_local.sections ?? pageDraft?.data?.config?.sections ?? [])[(_computed?.gbTab ?? -1)] ?? {}).settings?.border_color ?? '') === ''}}"
+             "disabled": "{{(((_local.sections ?? pageDraft?.data?.config?.sections ?? [])[(_computed?.gbTab ?? -1)] ?? {}).settings?.border_color ?? '') === '' || (((_local.sections ?? pageDraft?.data?.config?.sections ?? [])[(_computed?.gbTab ?? -1)] ?? {}).settings?.width ?? '') === 'full'}}"
             },
             "actions": [
              {
@@ -7048,6 +7048,16 @@
               }
              }
             ]
+           },
+           {
+            "type": "basic",
+            "name": "P",
+            "props": {
+             "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400 gbuilder:data-[off=false]:invisible",
+             "data-off": "{{(((_local.sections ?? pageDraft?.data?.config?.sections ?? [])[(_computed?.gbTab ?? -1)] ?? {}).settings?.width ?? '') === 'full'}}",
+             "data-testid": "gbuilder-admin-border-radius-full-off"
+            },
+            "text": "$t:g7-builder.admin.border_radius_full_off"
            }
           ]
          },

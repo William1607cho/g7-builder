@@ -79,7 +79,10 @@ final class SectionSettings
 
     public const BORDER_BASE_CLASS = 'gbuilder:border-[length:var(--gbuilder-bw,0)]! gbuilder:border-[color:var(--gbuilder-bc,transparent)]!';
 
-    /** Only when a radius is picked — "none" leaves each block's own corners as they are */
+    /**
+     * Only when a radius is picked — "none" leaves each block's own corners as they are. Not drawn in a full-width
+     * section (0.9.0: blocks are square there); the stored value stays.
+     */
     public const BORDER_RADIUS_CLASS = 'gbuilder:rounded-[var(--gbuilder-br,0)]!';
 
     /** Fields kept only when given (the sanitizer does not add them — stored layouts without them stay byte for byte) */
@@ -100,7 +103,8 @@ final class SectionSettings
             'border_color' => ['kind' => 'color', 'default' => ''],
             'border_width' => ['kind' => 'enum', 'values' => self::BORDER_WIDTHS, 'default' => '1', 'off_unless' => 'border_color'],
             'border_style' => ['kind' => 'enum', 'values' => self::BORDER_STYLES, 'default' => 'solid', 'off_unless' => 'border_color'],
-            'border_radius' => ['kind' => 'enum', 'values' => self::BORDER_RADII, 'default' => '0', 'off_unless' => 'border_color'],
+            // 0.9.0: not used in a full-width section either (blocks are square there) — dimmed, value kept
+            'border_radius' => ['kind' => 'enum', 'values' => self::BORDER_RADII, 'default' => '0', 'off_unless' => 'border_color', 'off_if' => ['width', 'full']],
             'padding' => ['kind' => 'enum', 'values' => array_keys(self::PADDING), 'default' => self::DEFAULT_PADDING],
             'width' => ['kind' => 'enum', 'values' => array_keys(self::WIDTH), 'default' => self::DEFAULT_WIDTH],
             'hide_mobile' => ['kind' => 'bool', 'default' => false],

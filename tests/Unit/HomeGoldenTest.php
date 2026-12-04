@@ -27,6 +27,8 @@ function g7b_golden_090_back(string $json): string
         'gbuilder-w gbuilder-w-desk gbuilder-w-full' => 'gbuilder:-mx-8',
         'gbuilder-w gbuilder-w-full' => 'gbuilder:-mx-4',
         ':w5:rev:' => ':rev:',
+        // full width: square outer boxes of the blocks (landing preset's first section)
+        ' gbuilder-sq' => '',
         'gbuilder:grid-cols-1 gbuilder:@sm:grid-cols-2 gbuilder:@xl:grid-cols-3 gbuilder:@3xl:grid-cols-4' => 'gbuilder:grid-cols-4',
         'gbuilder:grid-cols-1 gbuilder:@sm:grid-cols-2 gbuilder:@xl:grid-cols-3' => 'gbuilder:grid-cols-3',
         'gbuilder:grid-cols-1 gbuilder:@sm:grid-cols-2' => 'gbuilder:grid-cols-2',
@@ -44,6 +46,7 @@ T::case('2a 5-6 홈 골든 — 공개·관리자 서비스 결과와 캐시 키�
     // the back-mapping hides the meaning change of full (frame width → window width) — state it explicitly
     T::true(str_contains($now, '"row_desktop_class": "gbuilder-w gbuilder-w-desk gbuilder-w-full gbuilder:py-4"'), '랜딩 프리셋 전체 폭 = 창 너비 클래스(뜻이 바뀐 줄)');
     T::same(false, str_contains($now, 'gbuilder-in'), '전체 폭 안쪽 폭 클래스 없음(블록도 창 끝까지)');
+    T::true(str_contains($now, ' gbuilder-sq'), '전체 폭 블록 사각 표식(되돌림 목록에 넣은 허용 변화가 실제로 있음)');
     T::same(false, str_contains($now, 'gbuilder:-mx-'), '옛 바깥 틀 폭 클래스 없음');
 
     if ($want !== $got) {

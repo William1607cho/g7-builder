@@ -64,6 +64,12 @@ final class PageViewBuilder
      */
     public const HIDE_TITLE = 'gbuilder-ht';
 
+    /**
+     * 0.9.0 full width: the outer box of every block is square — the block wrapper, the picture of an image block and
+     * the cards of a card grid (builder CSS `gbuilder-sq`: no rounded corners). Small parts inside a block keep theirs.
+     */
+    public const SQUARE = 'gbuilder-sq';
+
     public function __construct(private readonly BlockRegistry $blocks) {}
 
     /**
@@ -111,7 +117,7 @@ final class PageViewBuilder
         $rowDesktop = SectionSettings::WIDTH_DESKTOP[$widthKey].' '.$padding;
         $accent = is_string($settings['background'] ?? null) ? $settings['background'] : '';
         $tone = Contrast::toneFor($accent);
-        $border = self::border($settings);
+        $border = self::border($settings, $widthKey === 'full');
         $columns = [];
 
         foreach ($section['columns'] ?? [] as $column) {
@@ -134,6 +140,15 @@ final class PageViewBuilder
 
                 if ($widthKey === 'full' && isset($view['wrap_class']) && self::lettersAtEdge($view)) {
                     $view['wrap_class'] .= ' '.self::FULL_GUTTER;
+                }
+
+                if ($widthKey === 'full') {
+                    // the outer boxes span the window: square corners (inner buttons and thumbnails keep theirs)
+                    foreach (['wrap_class', 'img_class', 'card_class'] as $k) {
+                        if (isset($view[$k])) {
+                            $view[$k] .= ' '.self::SQUARE;
+                        }
+                    }
                 }
 
                 if ($widthKey === 'full' && $view['type'] === 'image') {
@@ -208,11 +223,12 @@ final class PageViewBuilder
 
     /**
      * Section block border: class + variables, or null when no colour is set (values outside the lists: defaults).
+     * In a full-width section the radius class is left out (square blocks); the variable still carries the stored value.
      *
      * @param  array<string, mixed>  $settings
      * @return array{class: string, vars: array{bc: string, bw: string, br: string}}|null
      */
-    private static function border(array $settings): ?array
+    private static function border(array $settings, bool $full = false): ?array
     {
         $color = is_string($settings['border_color'] ?? null) ? $settings['border_color'] : '';
         if (preg_match('/^#[0-9a-f]{6}$/', $color) !== 1) {
@@ -223,7 +239,7 @@ final class PageViewBuilder
         $radius = in_array($settings['border_radius'] ?? null, SectionSettings::BORDER_RADII, true) ? $settings['border_radius'] : '0';
 
         return [
-            'class' => SectionSettings::BORDER_BASE_CLASS.' '.SectionSettings::BORDER_STYLE_CLASS[$style].($radius !== '0' ? ' '.SectionSettings::BORDER_RADIUS_CLASS : ''),
+            'class' => SectionSettings::BORDER_BASE_CLASS.' '.SectionSettings::BORDER_STYLE_CLASS[$style].($radius !== '0' && ! $full ? ' '.SectionSettings::BORDER_RADIUS_CLASS : ''),
             'vars' => ['bc' => $color, 'bw' => $width.'px', 'br' => $radius.'px'],
         ];
     }

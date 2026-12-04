@@ -112,6 +112,7 @@
         "hide_page_title": "Hide the title of linked pages",
         "hide_page_title_hint": "Hides the title, version and published date at the top of a regular page that holds this template. The title stays in the page for screen readers and search engines. The admin edit button stays at the top right.",
         "hide_page_title_off": "Home has no linked page, so this setting is not used there.",
+        "border_radius_full_off": "Full-width sections draw block corners square, so this value is not used (it is kept and applies again with Wide or Content width).",
         "columns": "Columns",
         "columns_hint": "Reducing the column count removes the trailing columns and their blocks.",
         "column": "Column",
