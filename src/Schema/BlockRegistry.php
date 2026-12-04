@@ -6,6 +6,7 @@ use InvalidArgumentException;
 use Plugins\G7\Builder\Schema\Blocks\BlockType;
 use Plugins\G7\Builder\Schema\Blocks\ButtonBlock;
 use Plugins\G7\Builder\Schema\Blocks\CtaBlock;
+use Plugins\G7\Builder\Schema\Blocks\FaqBlock;
 use Plugins\G7\Builder\Schema\Blocks\GalleryBlock;
 use Plugins\G7\Builder\Schema\Blocks\GridBlock;
 use Plugins\G7\Builder\Schema\Blocks\HeroBlock;
@@ -70,6 +71,7 @@ final class BlockRegistry
             new HeroBlock,
             new CtaBlock,
             new StatsBlock,
+            new FaqBlock,
         ]);
     }
 

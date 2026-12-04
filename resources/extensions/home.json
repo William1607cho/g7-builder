@@ -1485,6 +1485,91 @@
                                                         },
                                                         {
                                                             "type": "basic",
+                                                            "name": "Div",
+                                                            "if": "{{blk.type === 'faq' && blk.has_items === true}}",
+                                                            "props": {
+                                                                "className": "{{blk.list_class}}",
+                                                                "data-testid": "gbuilder-faq"
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "Div",
+                                                                    "iteration": {
+                                                                        "source": "{{blk.items ?? []}}",
+                                                                        "item_var": "fq",
+                                                                        "index_var": "fi"
+                                                                    },
+                                                                    "props": {
+                                                                        "className": "{{blk.card_class}}",
+                                                                        "data-testid": "gbuilder-faq-item"
+                                                                    },
+                                                                    "children": [
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "H3",
+                                                                            "props": {
+                                                                                "className": "gbuilder:m-0"
+                                                                            },
+                                                                            "children": [
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "Button",
+                                                                                    "props": {
+                                                                                        "type": "button",
+                                                                                        "id": "{{blk.state_key}}-q-{{fi}}",
+                                                                                        "className": "{{blk.q_class}}",
+                                                                                        "aria-expanded": "{{(blk.open_all === true || ((_local.gbFaq?.[blk.state_key] ?? blk.open_map)?.[fi] === true)) ? 'true' : 'false'}}",
+                                                                                        "aria-controls": "{{blk.state_key}}-a-{{fi}}",
+                                                                                        "data-testid": "gbuilder-faq-q"
+                                                                                    },
+                                                                                    "actions": [
+                                                                                        {
+                                                                                            "type": "click",
+                                                                                            "handler": "setState",
+                                                                                            "params": {
+                                                                                                "target": "local",
+                                                                                                "gbFaq": "{{({...(_local.gbFaq ?? {}), [blk.state_key]: (blk.single === true ? {[fi]: !((_local.gbFaq?.[blk.state_key] ?? blk.open_map)?.[fi] === true)} : {...(_local.gbFaq?.[blk.state_key] ?? blk.open_map), [fi]: !((_local.gbFaq?.[blk.state_key] ?? blk.open_map)?.[fi] === true)})})}}"
+                                                                                            }
+                                                                                        }
+                                                                                    ],
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Span",
+                                                                                            "text": "{{fq.q}}"
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Span",
+                                                                                            "props": {
+                                                                                                "className": "{{blk.mark_class}}",
+                                                                                                "aria-hidden": "true"
+                                                                                            },
+                                                                                            "text": "{{(blk.open_all === true || ((_local.gbFaq?.[blk.state_key] ?? blk.open_map)?.[fi] === true)) ? '−' : '+'}}"
+                                                                                        }
+                                                                                    ]
+                                                                                }
+                                                                            ]
+                                                                        },
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "Div",
+                                                                            "props": {
+                                                                                "id": "{{blk.state_key}}-a-{{fi}}",
+                                                                                "role": "region",
+                                                                                "aria-labelledby": "{{blk.state_key}}-q-{{fi}}",
+                                                                                "className": "{{(blk.open_all === true || ((_local.gbFaq?.[blk.state_key] ?? blk.open_map)?.[fi] === true)) ? blk.a_class : blk.a_closed_class}}",
+                                                                                "data-testid": "gbuilder-faq-a"
+                                                                            },
+                                                                            "text": "{{fq.a}}"
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "basic",
                                                             "name": "P",
                                                             "if": "{{blk.list === true && (blk.items?.length ?? 0) === 0 && (blk.empty_text ?? '') !== ''}}",
                                                             "props": {

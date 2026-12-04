@@ -24,6 +24,26 @@ T::case('새 블록 — 블록 추가 타일(CTA 띠는 배치, 숫자 강조는
     }
 });
 
+T::case('새 블록 — FAQ 타일(글 묶음, circle-info)·문구·약식 그림(목록)', function (): void {
+    T::same('circle-info', AdminLayoutGenerator::BLOCK_ICONS['faq'] ?? null, 'FAQ 아이콘');
+    T::true(in_array('faq', AdminLayoutGenerator::BLOCK_GROUPS['text'], true), 'FAQ 는 글 묶음');
+    T::same(1, count(g7b_ts_node(g7b_ts_layout(), 'gbuilder-admin-add-faq')), 'FAQ 타일 1개');
+    $s = LayoutSketch::of(['sections' => [['columns' => [['width' => 1, 'blocks' => [['type' => 'faq']]]]]]]);
+    T::same([LayoutSketch::KINDS['list']], array_column($s['cells'], 'k'), 'FAQ = 목록 모양');
+    $root = dirname(__DIR__, 2);
+    foreach (['ko', 'en'] as $lang) {
+        $l = json_decode((string) file_get_contents($root."/resources/lang/{$lang}.json"), true)['admin'] ?? [];
+        T::true(is_string($l['block_type']['faq'] ?? null), $lang.' 이름');
+        foreach (['items', 'mode', 'open_first', 'style'] as $f) {
+            T::true(is_string($l['field']['faq'][$f] ?? null), $lang.' field.faq.'.$f);
+        }
+        T::true(is_string($l['item']['faq']['q'] ?? null) && is_string($l['item']['faq']['a'] ?? null), $lang.' 항목 질문·답');
+        T::same(['multi', 'single'], array_keys($l['option']['faq']['mode'] ?? []), $lang.' 펼침 선택지');
+        T::same(['line', 'card'], array_keys($l['option']['faq']['style'] ?? []), $lang.' 모양 선택지');
+        T::true(is_string($l['list_range_faq_items'] ?? null), $lang.' 범위 안내');
+    }
+});
+
 T::case('새 블록 — CTA 색 칸은 늘 값이 있음(「색 없음」 단추 없음), 다른 색 칸은 그대로', function (): void {
     $layout = g7b_ts_layout();
     T::same(1, count(g7b_ts_node($layout, 'gbuilder-admin-f-cta-bg')), 'CTA 색 입력');

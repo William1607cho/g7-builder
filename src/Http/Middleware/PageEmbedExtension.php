@@ -63,7 +63,8 @@ final class PageEmbedExtension
         $loopback = SeoRenderRequest::matches($request);
         // 안내는 사람 화면의 권한자에게만(봇 자기 호출은 비회원 — 붙이지 않음). 판정은 서버에서.
         $notice = ! $loopback && PageEmbedder::noticeAllowed(self::builderManager($request), $data);
-        $embed = $embedder->embed($data, $loopback ? Audience::guest() : Audience::caller(), $notice);
+        // the bot self-call also opens every FAQ answer
+        $embed = $embedder->embed($data, $loopback ? Audience::guest() : Audience::caller(), $notice, $loopback);
 
         if ($embed === null) {
             return $response;

@@ -30,11 +30,12 @@ trait AdminBlockGrid
         'hero' => 'panorama',
         'cta' => 'flag',
         'stats' => 'chart-line',
+        'faq' => 'circle-info',
     ];
 
     /** Groups shown in the grid, in this order */
     public const BLOCK_GROUPS = [
-        'text' => ['text', 'html', 'stats'],
+        'text' => ['text', 'html', 'faq', 'stats'],
         'board' => ['recent', 'popular', 'ticker', 'gallery', 'webzine'],
         // one "Image · text overlay" tile adds an image block; its form switches to the banner (hero) shape
         'media' => ['image'],

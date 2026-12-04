@@ -152,7 +152,8 @@
             "grid": "Feature grid",
             "hero": "Hero",
             "cta": "Call-to-action band",
-            "stats": "Number highlights"
+            "stats": "Number highlights",
+            "faq": "FAQ"
         },
         "boards": {
             "mode": {
@@ -285,6 +286,12 @@
                 "cols_mobile": "Columns (mobile)",
                 "style": "Style",
                 "animate": "Count up on load"
+            },
+            "faq": {
+                "items": "Questions and answers (1–30)",
+                "mode": "Opening",
+                "open_first": "Start with the first answer open",
+                "style": "Style"
             }
         },
         "item": {
@@ -327,6 +334,10 @@
                 "suffix": "After (8 chars)",
                 "label": "Label (80 chars)",
                 "icon": "Icon"
+            },
+            "faq": {
+                "q": "Question (200 chars)",
+                "a": "Answer (2000 chars, line breaks kept)"
             }
         },
         "list_range_button_buttons": "1 to 3 buttons. A button with an empty link or label is not drawn.",
@@ -334,6 +345,7 @@
         "list_range_hero_buttons": "0 to 2 buttons. A button with an empty link or label is not drawn.",
         "list_range_cta_buttons": "0 to 2 buttons. A button with an empty link or label is not drawn.",
         "list_range_stats_items": "1 to 6 items. An item whose number is 0 with no before, after or label text is not drawn. Numbers are shown with thousands separators (e.g. 1,234).",
+        "list_range_faq_items": "1 to 30 questions. An item with an empty question is not drawn. Answers are saved as plain text (line breaks kept). Search engines see every answer open.",
         "cta_bg_note": "The text and buttons turn white or black to match the band color. Unlike the section background, only this block's box is painted.",
         "stats_animate_note": "When on, the numbers count up from 0 once when the page loads. Visitors who prefer reduced motion and search engines see the final numbers only.",
         "option": {
@@ -422,6 +434,10 @@
                 "cols": {"2": "2 columns", "3": "3 columns", "4": "4 columns"},
                 "cols_mobile": {"1": "1 column", "2": "2 columns"},
                 "style": {"flat": "Flat", "card": "Card (background and border)"}
+            },
+            "faq": {
+                "mode": {"multi": "Several open", "single": "One open at a time"},
+                "style": {"line": "Lines", "card": "Card (background and border)"}
             }
         },
         "history_title": "History",

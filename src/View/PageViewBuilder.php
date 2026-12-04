@@ -160,6 +160,11 @@ final class PageViewBuilder
                     }
                 }
 
+                if ($view['type'] === 'faq') {
+                    // page-local open/closed state key of this block (a page piece adds its number in front — FaqState)
+                    $view['state_key'] = 'f-'.$view['id'];
+                }
+
                 if ($embed && $view['type'] === 'hero') {
                     // 페이지 제목(h1)과 겹치지 않게 템플릿의 히어로 제목은 h2(0.8.0)
                     $view['is_h1'] = false;
@@ -207,8 +212,8 @@ final class PageViewBuilder
 
     /**
      * Blocks without a box of their own around their letters: text, buttons, a hero without a background, a flat
-     * feature grid, flat number highlights. Cards (board lists, HTML, card grid and card numbers), images, a hero with a
-     * background, the call-to-action band (its own padded box) and the spacer go edge to edge.
+     * feature grid, flat number highlights, FAQ lines. Cards (board lists, HTML, card grid, card numbers, FAQ cards),
+     * images, a hero with a background, the call-to-action band (its own padded box) and the spacer go edge to edge.
      *
      * @param  array<string, mixed>  $view
      */
@@ -218,7 +223,7 @@ final class PageViewBuilder
             'text', 'button' => true,
             'hero' => ($view['has_bg_image'] ?? false) !== true && ($view['has_color'] ?? false) !== true,
             'grid' => ! str_contains((string) ($view['card_class'] ?? ''), 'gbuilder:p-5'),
-            'stats' => ($view['is_card'] ?? false) !== true,
+            'stats', 'faq' => ($view['is_card'] ?? false) !== true,
             default => false,
         };
     }

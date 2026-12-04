@@ -8,6 +8,7 @@ use Plugins\G7\Builder\Data\BlockDataCache;
 use Plugins\G7\Builder\Support\PreviewGate;
 use Plugins\G7\Builder\Support\SafeLog;
 use Plugins\G7\Builder\View\BlockDataService;
+use Plugins\G7\Builder\View\FaqState;
 use Plugins\G7\Builder\View\PresetPageService;
 use Plugins\G7\Builder\View\PublishedPageService;
 
@@ -66,7 +67,8 @@ class SeoHomeContextListener implements HookListenerInterface
             }
             // 게시판 블록 데이터도 같은 서비스로 채운다(봇 = 비회원 기준을 명시, 정렬·자르기는 서버에서 끝).
             $service = app(BlockDataService::class);
-            $view = $service->fill($view, 'home', (int) ($view['revision'] ?? 0), false, Audience::guest(), $tag);
+            // the bot page shows every FAQ answer open
+            $view = FaqState::openAll($service->fill($view, 'home', (int) ($view['revision'] ?? 0), false, Audience::guest(), $tag));
             $context[self::CONTEXT_KEY] = ['success' => true, 'data' => $view];
 
             // 1e: 로그인 봇이 `g` 없이 빈 칸을 그림 / 1e-2(4-4 #5): 블록 채우기가 예외로 끝나 빈 칸을 그림

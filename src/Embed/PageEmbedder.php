@@ -8,6 +8,7 @@ use Plugins\G7\Builder\Support\PageKeys;
 use Plugins\G7\Builder\Support\SafeLog;
 use Plugins\G7\Builder\View\BlockDataService;
 use Plugins\G7\Builder\View\EmbedPageService;
+use Plugins\G7\Builder\View\FaqState;
 use Throwable;
 
 /**
@@ -64,7 +65,7 @@ final class PageEmbedder
      * @param  array<string, mixed>  $data  페이지 공개 응답의 `data`
      * @return array{v: int, degraded: bool, segments: list<array<string, mixed>>}|null
      */
-    public function embed(array $data, Audience $audience, bool $notice = false): ?array
+    public function embed(array $data, Audience $audience, bool $notice = false, bool $bot = false): ?array
     {
         if (($data['content_mode'] ?? 'html') !== 'html' || ! is_string($data['content'] ?? null)) {
             return null;
@@ -95,6 +96,12 @@ final class PageEmbedder
             [$sections, $failed] = $done[$name];
             $degraded = $degraded || $failed;
 
+            // FAQ state keys get the piece number (1-based order in the body) — the same template twice keeps two states;
+            // the bot self-call opens every answer
+            $sections = FaqState::prefix($sections, 'e'.(count($segments) + 1));
+            if ($bot) {
+                $sections = FaqState::openSections($sections);
+            }
             $segment = ['type' => 'bundle', 'name' => $name, 'sections' => $sections];
             // 실패로 빈 자리가 된 것은 안내하지 않는다(없는 이름·게시본 없음만 — 안내 문구가 실패를 알리지 않게)
             if ($notice && $sections === [] && ! $failed) {
