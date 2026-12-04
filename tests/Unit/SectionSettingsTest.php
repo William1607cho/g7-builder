@@ -41,7 +41,7 @@ T::case('섹션 설정 — 여백 none·sm·md·lg, 폭 content·full, 모바일
     T::same(false, g7b_settings(['hide_mobile' => 1])['hide_mobile'], '정수 1 은 bool 아님 → false');
 });
 
-T::case('1b-1 데이터 호환 — 맥락 없는 판 1 은 판 2 로(폭 그대로), 옛 폭 값은 content, 없는 키는 기본값', function (): void {
+T::case('옛 데이터 호환 — 맥락 없는 판 1 은 판 2 로(폭 그대로), 옛 폭 값은 content, 없는 키는 기본값', function (): void {
     // 1b-1 시험 구성(단계 E 게시본)과 같은 모양
     $old = [
         '_meta' => ['version' => 1],

@@ -6,7 +6,7 @@ use Plugins\G7\Builder\Schema\IconSet;
 use Plugins\G7\Builder\Schema\SchemaMigrator;
 
 /**
- * home-widgets 홈 섹션 설정 → 빌더 구성(지금 스키마 판) 변환 — 순수 함수(1e).
+ * home-widgets 홈 섹션 설정 → 빌더 구성(지금 스키마 판) 변환 — 순수 함수.
  *
  * 대응(REPORT 4-1 표): 켜진 섹션 하나 = 빌더 섹션 하나(단 수 = 열 수, 열 하나에 블록 하나). 위젯 6종은 같은 이름의
  * 빌더 블록으로(제목·아이콘·개수·게시판 선택·인기글 기간·HTML). 꺼진 섹션과 알 수 없는 종류는 버린다(다른 블록으로 바꾸지 않는다).
@@ -18,7 +18,7 @@ use Plugins\G7\Builder\Schema\SchemaMigrator;
 final class HomeWidgetsConverter
 {
     /**
-     * 섹션 설정 — home-widgets 섹션(배경·폭 칸 없음, 칸 사이 1.5rem)에 가장 가까운 값(DECISIONS D-3).
+     * 섹션 설정 — home-widgets 섹션(배경·폭 칸 없음, 칸 사이 1.5rem)에 가장 가까운 값.
      * 0.9.0: home-widgets 영역 폭(홈 바깥 틀 안쪽, 최대 1216px)은 와이드(`outer`)다.
      */
     public const SECTION_SETTINGS = ['background' => '', 'padding' => 'sm', 'width' => 'outer', 'hide_mobile' => false];
