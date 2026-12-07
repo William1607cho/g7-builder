@@ -25,7 +25,7 @@ Upgrade from 0.9.0: requires core 7.2.0 or later. Run `plugin:update g7-builder 
 
 ### Admin screen
 - The add-block grid has the four new blocks (text group: FAQ and number highlights; layout group: call-to-action band and social links). Fields with a note show it under the field (band colour, count-up animation).
-- The five settings of a social link block (display, link target, size, border, alignment) are a table without borders — names on one line, dropdowns on the next: five columns when that group is 800px or wider, else three columns (three settings, then two). The note about mail links is the hover text of the "Open links in" name and part of that dropdown's name for screen readers. "Add item" under the social link rows is a large button.
+- The five settings of a social link block (display, link target, size, border, alignment) are a table without borders — names on one line, dropdowns on the next: five columns when that group is 800px or wider, else three columns (three settings, then two). That mail links stay in the same window is said by the choice itself ("New window (mail: same window)"), by the hover text of the "Open links in" name and by that dropdown's name for screen readers. A value too long for its column wraps inside the dropdown. "Add item" under the social link rows is a large button.
 
 ## [0.9.0] - 2026-12-04
 

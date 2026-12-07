@@ -103,6 +103,14 @@ T::case('새 블록 — SNS 세부 설정 5개: 보이지 않는 표 두 줄(윗
     T::same([['on', 'off'], "{{blk.props?.new_tab === false ? 'off' : 'on'}}"], [array_column($tab['props']['options'] ?? [], 'value'), $tab['props']['value'] ?? null], '「링크 열기」 드롭다운: 새 창 / 같은 창(값이 없으면 새 창)');
     T::true(str_contains(json_encode($tab['actions'] ?? []), "new_tab: \$event.target.value !== 'off'"), '저장 값은 그대로 참·거짓');
     T::same(true, BlockRegistry::defaults()->get('social')->fields()['new_tab']['default'], '기본값 새 창 그대로');
+    // a long choice wraps inside its dropdown instead of being cut with "…" (the admin dropdown cuts its value by default)
+    foreach ($pairs as $k => $node) {
+        if ($k % 2 === 1) {
+            $c = ' '.(string) ($node['props']['className'] ?? '').' ';
+            T::true(str_contains($c, ' gbuilder:[&>span]:whitespace-normal ') && str_contains($c, ' gbuilder:[&>span]:text-clip '), ($node['props']['data-testid'] ?? '').' 값이 길면 줄을 바꿈(말줄임 없음)');
+        }
+    }
+    T::true(str_contains($css, 'white-space: normal;') && str_contains($css, 'text-overflow: clip;'), '줄 바꿈 규칙이 빌드된 CSS 에 있음');
     T::same('bool', BlockRegistry::defaults()->get('social')->fields()['new_tab']['kind'], '저장 형식 그대로');
     // the mail note moved from a line of its own to the name's hover text and the dropdown's description
     T::same(0, count(g7b_ts_node($layout, 'gbuilder-admin-note-social-new_tab')), '메일 링크 안내 줄 없음');
@@ -111,7 +119,8 @@ T::case('새 블록 — SNS 세부 설정 5개: 보이지 않는 표 두 줄(윗
     $descId = "{{'gb-set-social-new_tab-desc-' + ci + '-' + bi}}";
     T::same(['$t:g7-builder.admin.social_new_tab_note', '$t:g7-builder.admin.social_new_tab_note', $descId, $descId], [$tabLabel['props']['title'] ?? null, $desc['text'] ?? null, $desc['props']['id'] ?? null, $tab['props']['aria-describedby'] ?? null], '안내는 칸 이름의 title 과 드롭다운 설명으로');
     T::true(str_contains((string) ($desc['props']['className'] ?? ''), 'gbuilder:sr-only'), '설명 글자는 화면에 보이지 않음');
-    foreach (['ko' => ['링크 열기', '새 창', '같은 창'], 'en' => ['Open links in', 'New window', 'Same window']] as $lang => [$name, $on, $off]) {
+    // the choice itself says that mail links stay in the same window — visible without a mouse (touch, keyboard)
+    foreach (['ko' => ['링크 열기', '새 창(메일은 같은 창)', '같은 창'], 'en' => ['Open links in', 'New window (mail: same window)', 'Same window']] as $lang => [$name, $on, $off]) {
         $l = json_decode((string) file_get_contents(dirname(__DIR__, 2)."/resources/lang/{$lang}.json"), true)['admin'] ?? [];
         T::same([$name, ['on' => $on, 'off' => $off]], [$l['field']['social']['new_tab'] ?? null, $l['option']['social']['new_tab'] ?? null], $lang.' 「링크 열기」 문구');
     }

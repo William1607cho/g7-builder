@@ -28,8 +28,11 @@ trait AdminSettingsRow
 
     private const C_SET_LABEL = 'gbuilder:self-end gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200';
 
-    /** compact dropdown: 12px letters while narrow, 14px once the group is one row */
-    private const C_SET_SELECT = 'gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100';
+    /**
+     * compact dropdown: 12px letters while narrow, 14px once the group is one row. The admin dropdown cuts its chosen
+     * value with "…"; here a value too long for its column wraps inside the dropdown instead (`[&>span]` is that value)
+     */
+    private const C_SET_SELECT = 'gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:[&>span]:whitespace-normal gbuilder:[&>span]:text-clip';
 
     /**
      * @param  array<string, array<string, mixed>>  $fields  the block's `row: settings` fields, in order (enum, or bool `as: choice`)

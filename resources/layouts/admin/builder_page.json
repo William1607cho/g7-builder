@@ -15889,7 +15889,7 @@
                    "type": "basic",
                    "name": "Select",
                    "props": {
-                    "className": "gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:@[800px]:px-2 gbuilder:@[800px]:text-sm",
+                    "className": "gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:[&>span]:whitespace-normal gbuilder:[&>span]:text-clip gbuilder:@[800px]:px-2 gbuilder:@[800px]:text-sm",
                     "value": "{{blk.props?.display ?? 'icon'}}",
                     "options": [
                      {
@@ -15930,7 +15930,7 @@
                    "type": "basic",
                    "name": "Select",
                    "props": {
-                    "className": "gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:@[800px]:px-2 gbuilder:@[800px]:text-sm",
+                    "className": "gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:[&>span]:whitespace-normal gbuilder:[&>span]:text-clip gbuilder:@[800px]:px-2 gbuilder:@[800px]:text-sm",
                     "value": "{{blk.props?.new_tab === false ? 'off' : 'on'}}",
                     "options": [
                      {
@@ -15971,7 +15971,7 @@
                    "type": "basic",
                    "name": "Select",
                    "props": {
-                    "className": "gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:@[800px]:px-2 gbuilder:@[800px]:text-sm",
+                    "className": "gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:[&>span]:whitespace-normal gbuilder:[&>span]:text-clip gbuilder:@[800px]:px-2 gbuilder:@[800px]:text-sm",
                     "value": "{{blk.props?.size ?? 'md'}}",
                     "options": [
                      {
@@ -16015,7 +16015,7 @@
                    "type": "basic",
                    "name": "Select",
                    "props": {
-                    "className": "gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:@[800px]:px-2 gbuilder:@[800px]:text-sm",
+                    "className": "gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:[&>span]:whitespace-normal gbuilder:[&>span]:text-clip gbuilder:@[800px]:px-2 gbuilder:@[800px]:text-sm",
                     "value": "{{blk.props?.shape ?? 'circle'}}",
                     "options": [
                      {
@@ -16059,7 +16059,7 @@
                    "type": "basic",
                    "name": "Select",
                    "props": {
-                    "className": "gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:@[800px]:px-2 gbuilder:@[800px]:text-sm",
+                    "className": "gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:[&>span]:whitespace-normal gbuilder:[&>span]:text-clip gbuilder:@[800px]:px-2 gbuilder:@[800px]:text-sm",
                     "value": "{{blk.props?.align ?? 'left'}}",
                     "options": [
                      {

@@ -483,7 +483,7 @@
             },
             "social": {
                 "display": {"icon": "아이콘만", "icon_label": "아이콘+이름"},
-                "new_tab": {"on": "새 창", "off": "같은 창"},
+                "new_tab": {"on": "새 창(메일은 같은 창)", "off": "같은 창"},
                 "size": {"sm": "작게", "md": "보통", "lg": "크게"},
                 "shape": {"circle": "원", "square": "사각", "none": "없음"},
                 "align": {"left": "왼쪽", "center": "가운데", "right": "오른쪽"}

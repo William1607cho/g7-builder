@@ -2084,6 +2084,16 @@
       order: 1;
     }
   }
+  .gbuilder\:\[\&\>span\]\:text-clip {
+    &>span {
+      text-overflow: clip;
+    }
+  }
+  .gbuilder\:\[\&\>span\]\:whitespace-normal {
+    &>span {
+      white-space: normal;
+    }
+  }
 }
 .gbuilder-w {
   --gbuilder-vw: calc(100vw - var(--gbuilder-sbw, 0px));
