@@ -63,7 +63,7 @@ T::case('새 블록 — SNS 세부 설정 5개: 보이지 않는 표 두 줄(윗
     T::true(str_contains((string) ($wrap[0]['props']['className'] ?? ''), 'gbuilder:@container'), '폭 기준은 묶음 자체(화면 폭이 아님 — 옆 메뉴에 따라 칸 폭이 달라진다)');
     $grid = $wrap[0]['children'][0] ?? [];
     $gc = (string) ($grid['props']['className'] ?? '');
-    T::true(str_contains($gc, 'gbuilder:grid ') && str_contains($gc, 'gbuilder:grid-cols-[repeat(3,auto)]') && str_contains($gc, 'gbuilder:@[800px]:grid-cols-5'), '좁으면 3열, 묶음 폭 800px 부터 5열');
+    T::true(str_contains($gc, 'gbuilder:grid ') && str_contains($gc, 'gbuilder:grid-cols-[repeat(3,auto)]') && str_contains($gc, 'gbuilder:@[800px]:grid-cols-[repeat(5,auto)] '), '좁으면 3열, 묶음 폭 800px 부터 5열(열 폭은 내용에 맞춤 — 긴 값 하나 때문에 줄이 바뀌지 않게)');
     T::same(1, count($wrap[0]['children']), '묶음 안은 격자 하나');
     $kids = $grid['children'] ?? [];
     foreach ($kids as $k) {
@@ -85,7 +85,7 @@ T::case('새 블록 — SNS 세부 설정 5개: 보이지 않는 표 두 줄(윗
     $css = (string) file_get_contents(dirname(__DIR__, 2).'/dist/css/plugin.css');
     T::same([1, 1, 1], [substr_count($css, '> :nth-child(n+7):nth-child(odd) {') + substr_count($css, '>:nth-child(n+7):nth-child(odd) {'), substr_count($css, ':nth-child(n+7):nth-child(even):nth-child(n) {'), substr_count($css, 'grid-template-columns: repeat(3,auto);')], '줄 자리 규칙이 빌드된 CSS 에 있음');
     T::true(str_contains($css, '>:nth-child(8) {') && str_contains($css, '>:nth-child(8):nth-child(n) {') && str_contains($css, 'grid-column-start: auto;'), '둘째 묶음 줄 시작 규칙(좁음 고정·넓음 풀림)이 CSS 에 있음');
-    T::true(preg_match('/@container \(width >= 800px\) \{\s*grid-template-columns: repeat\(5, minmax\(0, 1fr\)\);/', $css) === 1, '묶음 폭 800px 부터 5열 규칙이 CSS 에 있음');
+    T::true(preg_match('/@container \(width >= 800px\) \{\s*grid-template-columns: repeat\(5,auto\);/', $css) === 1, '묶음 폭 800px 부터 5열 규칙이 CSS 에 있음');
     T::true(str_contains($css, '.gbuilder\\:sr-only {') && str_contains($css, '.gbuilder\\:h-11 {') && str_contains($css, '.gbuilder\\:\\@container {'), '숨은 설명·단추 높이·컨테이너 클래스가 CSS 에 있음');
     foreach ($names as $i => $n) {
         $label = $pairs[2 * $i];

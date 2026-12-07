@@ -1571,9 +1571,9 @@
       --tw-ring-color: var(--gbuilder-color-blue-500);
     }
   }
-  .gbuilder\:\@\[800px\]\:grid-cols-5 {
+  .gbuilder\:\@\[800px\]\:grid-cols-\[repeat\(5\,auto\)\] {
     @container (width >= 800px) {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(5,auto);
     }
   }
   .gbuilder\:\@\[800px\]\:gap-x-3 {

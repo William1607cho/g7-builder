@@ -8,11 +8,13 @@ namespace G7BuilderDev;
  * Admin generator — a block's detail settings drawn as a table without borders: field names on one line, their
  * dropdowns on the next (fields declared with `row: settings` — social links).
  *
- * - Wide: all fields on one row of five equal columns. Narrow: three columns, so five fields read as two small tables
- *   (three, then two) whose columns line up — the second row is not stretched.
+ * - Wide: all fields on one row of five columns. Narrow: three columns, so five fields read as two small tables
+ *   (three, then two) whose columns line up — the second row is not stretched. Columns are as wide as their content
+ *   needs and share what is left over, so one long value ("New window (mail: same window)") does not wrap while the
+ *   short ones have room to spare.
  * - The switch is made on the width of the group itself (a container query), not of the window: the editor's width
  *   does not follow the window width (the side menu folds away on smaller windows and the editor gets wider again).
- *   800px is the narrowest group width at which the longest dropdown text ("Icon and name") is not cut in five columns.
+ *   800px is a group width at which the longest values of all five dropdowns fit on one line in both languages.
  * - The form sits at the depth limit, so there is no wrapper per field: the group is one grid whose children are the
  *   names and the dropdowns themselves, in reading order (name, dropdown, name, dropdown …). `order`, set from the
  *   grid by child place, puts them on their lines — narrow: names 1–3 / dropdowns 1–3 / names 4–5 / dropdowns 4–5;
@@ -104,7 +106,7 @@ trait AdminSettingsRow
             .' gbuilder:[&>:nth-child(8)]:col-start-1 '.$wide.'[&>:nth-child(8):nth-child(n)]:col-start-auto';
 
         return $this->div('gbuilder:@container', [
-            $this->div('gbuilder:grid gbuilder:grid-cols-[repeat(3,auto)] gbuilder:gap-x-2 gbuilder:gap-y-1 '.$wide.'grid-cols-5 '.$wide.'gap-x-3 '.$lines, [...$cells, ...$hints]),
+            $this->div('gbuilder:grid gbuilder:grid-cols-[repeat(3,auto)] gbuilder:gap-x-2 gbuilder:gap-y-1 '.$wide.'grid-cols-[repeat(5,auto)] '.$wide.'gap-x-3 '.$lines, [...$cells, ...$hints]),
         ], ['data-testid' => 'gbuilder-admin-set-'.$type], "{{blk.type === '{$type}'}}");
     }
 }
