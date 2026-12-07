@@ -37,8 +37,9 @@ trait AdminSettingsRow
      */
     private function settingsRow(string $type, array $fields): array
     {
-        if (count($fields) > 6) {
-            throw new \RuntimeException("설정 줄은 6칸까지: {$type}");
+        if (count($fields) !== 5) {
+            // the line rules below are written for five fields (five columns wide, three + two narrow)
+            throw new \RuntimeException("설정 줄은 5칸일 때만: {$type}");
         }
         $wide = 'gbuilder:@['.self::SETTINGS_WIDE.']:';
         $cells = [];
@@ -87,7 +88,10 @@ trait AdminSettingsRow
         $lines = 'gbuilder:[&>:nth-child(odd)]:order-1 gbuilder:[&>:nth-child(even)]:order-2'
             .' gbuilder:[&>:nth-child(n+7):nth-child(odd)]:order-3 gbuilder:[&>:nth-child(n+7):nth-child(even)]:order-4'
             // (one more `:nth-child(n)` so the wide rule outranks the narrow one whatever their order in the stylesheet)
-            .' '.$wide.'[&>:nth-child(n+7):nth-child(odd):nth-child(n)]:order-1 '.$wide.'[&>:nth-child(n+7):nth-child(even):nth-child(n)]:order-2';
+            .' '.$wide.'[&>:nth-child(n+7):nth-child(odd):nth-child(n)]:order-1 '.$wide.'[&>:nth-child(n+7):nth-child(even):nth-child(n)]:order-2'
+            // narrow: the second table has two names on a three-column line — its first dropdown (place 8) starts a
+            // new line instead of filling the empty third column beside the names
+            .' gbuilder:[&>:nth-child(8)]:col-start-1 '.$wide.'[&>:nth-child(8):nth-child(n)]:col-start-auto';
 
         return $this->div('gbuilder:@container', [
             $this->div('gbuilder:grid gbuilder:grid-cols-[repeat(3,auto)] gbuilder:gap-x-2 gbuilder:gap-y-1 '.$wide.'grid-cols-5 '.$wide.'gap-x-3 '.$lines, [...$cells, ...$hints]),

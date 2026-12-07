@@ -2038,6 +2038,18 @@
       padding-left: calc(var(--gbuilder-spacing) * 5);
     }
   }
+  .gbuilder\:\[\&\>\:nth-child\(8\)\]\:col-start-1 {
+    &>:nth-child(8) {
+      grid-column-start: 1;
+    }
+  }
+  .gbuilder\:\@\[800px\]\:\[\&\>\:nth-child\(8\)\:nth-child\(n\)\]\:col-start-auto {
+    @container (width >= 800px) {
+      &>:nth-child(8):nth-child(n) {
+        grid-column-start: auto;
+      }
+    }
+  }
   .gbuilder\:\[\&\>\:nth-child\(even\)\]\:order-2 {
     &>:nth-child(even) {
       order: 2;

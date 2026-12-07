@@ -77,6 +77,8 @@ T::case('새 블록 — SNS 세부 설정 5개: 보이지 않는 표 두 줄(윗
         'gbuilder:[&>:nth-child(odd)]:order-1', 'gbuilder:[&>:nth-child(even)]:order-2',
         'gbuilder:[&>:nth-child(n+7):nth-child(odd)]:order-3', 'gbuilder:[&>:nth-child(n+7):nth-child(even)]:order-4',
         'gbuilder:@[800px]:[&>:nth-child(n+7):nth-child(odd):nth-child(n)]:order-1', 'gbuilder:@[800px]:[&>:nth-child(n+7):nth-child(even):nth-child(n)]:order-2',
+        // the second narrow table's first dropdown starts its own line (not the empty third column beside the two names)
+        'gbuilder:[&>:nth-child(8)]:col-start-1', 'gbuilder:@[800px]:[&>:nth-child(8):nth-child(n)]:col-start-auto',
     ] as $rule) {
         T::true(isset($gt[$rule]), '줄 자리 규칙 '.$rule);
     }
