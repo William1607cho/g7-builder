@@ -41,6 +41,7 @@ final class AdminLayoutGenerator
     use AdminSketch;
     use AdminRepeatKinds;
     use AdminSectionTabs;
+    use AdminSettingsRow;
     use AdminTemplateList;
 
     public const LAYOUT_NAME = 'builder_page';
@@ -790,9 +791,16 @@ final class AdminLayoutGenerator
         $forms = [$this->shapeSwitch()];
 
         foreach ($this->blocks->names() as $type) {
+            $settings = [];
             foreach ($this->blocks->get($type)->fields() as $name => $field) {
                 if (($field['hidden'] ?? false) === true) {
                     // kept in the data, not shown (e.g. spacer height steps — the pixel field reads them)
+                    continue;
+                }
+                if (($field['row'] ?? '') === 'settings') {
+                    // drawn together after the block's other fields: names on one line, dropdowns on the next (AdminSettingsRow)
+                    $settings[$name] = $field;
+
                     continue;
                 }
                 $node = $this->field($type, $name, $field, "blk.props?.{$name}", fn (string $value): string => $this->mapBlock("{...b, props: {...b.props, {$name}: {$value}}}"), 7);
@@ -814,6 +822,9 @@ final class AdminLayoutGenerator
                     // 0.8.0 display context: outside home the hero title is drawn as h2 (the page title is the h1)
                     $forms[] = ['type' => 'basic', 'name' => 'P', 'if' => "{{blk.type === 'hero' && ".self::KEY." !== 'home'}}", 'props' => ['className' => self::C_MUTED, 'data-testid' => 'gbuilder-admin-hero-heading-note'], 'text' => self::LANG.'hero_h2_note'];
                 }
+            }
+            if ($settings !== []) {
+                $forms[] = $this->settingsRow($type, $settings);
             }
         }
 

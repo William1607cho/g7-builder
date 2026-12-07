@@ -298,7 +298,7 @@
             "social": {
                 "items": "Items (1–12)",
                 "display": "Display",
-                "new_tab": "Open in a new window",
+                "new_tab": "Open links in",
                 "size": "Size",
                 "shape": "Border",
                 "align": "Alignment"
@@ -483,6 +483,7 @@
             },
             "social": {
                 "display": {"icon": "Icon only", "icon_label": "Icon and name"},
+                "new_tab": {"on": "New window", "off": "Same window"},
                 "size": {"sm": "Small", "md": "Medium", "lg": "Large"},
                 "shape": {"circle": "Circle", "square": "Square", "none": "None"},
                 "align": {"left": "Left", "center": "Center", "right": "Right"}

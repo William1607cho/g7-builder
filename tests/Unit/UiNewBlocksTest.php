@@ -52,10 +52,70 @@ T::case('새 블록 — SNS 타일(배치, users)·약식 그림(버튼)·블록
     $layout = g7b_ts_layout();
     $display = g7b_ts_node($layout, 'gbuilder-admin-f-social-display');
     T::same(['Select', ['icon', 'icon_label']], [$display[0]['name'] ?? null, array_column($display[0]['props']['options'] ?? [], 'value')], '표시 방식 선택(아이콘만·아이콘+이름)');
-    $tab = g7b_ts_node($layout, 'gbuilder-admin-f-social-new_tab');
-    T::same(['Toggle', '{{blk.props?.new_tab === true}}'], [$tab[0]['name'] ?? null, $tab[0]['props']['checked'] ?? null], '새 창 스위치는 블록에 하나');
-    $note = g7b_ts_node($layout, 'gbuilder-admin-note-social-new_tab');
-    T::same("{{blk.type === 'social'}}", $note[0]['if'] ?? null, '메일 링크 안내는 SNS 블록에서만');
+});
+
+T::case('새 블록 — SNS 세부 설정 5개: 보이지 않는 표 두 줄(윗줄 칸 이름, 아랫줄 드롭다운), 넓으면 5칸 · 좁으면 3칸 + 2칸', function (): void {
+    $layout = g7b_ts_layout();
+    $names = ['display', 'new_tab', 'size', 'shape', 'align'];
+    $wrap = g7b_ts_node($layout, 'gbuilder-admin-set-social');
+    T::same(1, count($wrap), '설정 묶음 1개');
+    T::same("{{blk.type === 'social'}}", $wrap[0]['if'] ?? null, 'SNS 블록에서만');
+    T::true(str_contains((string) ($wrap[0]['props']['className'] ?? ''), 'gbuilder:@container'), '폭 기준은 묶음 자체(화면 폭이 아님 — 옆 메뉴에 따라 칸 폭이 달라진다)');
+    $grid = $wrap[0]['children'][0] ?? [];
+    $gc = (string) ($grid['props']['className'] ?? '');
+    T::true(str_contains($gc, 'gbuilder:grid ') && str_contains($gc, 'gbuilder:grid-cols-[repeat(3,auto)]') && str_contains($gc, 'gbuilder:@[800px]:grid-cols-5'), '좁으면 3열, 묶음 폭 800px 부터 5열');
+    T::same(1, count($wrap[0]['children']), '묶음 안은 격자 하나');
+    $kids = $grid['children'] ?? [];
+    foreach ($kids as $k) {
+        T::same(false, isset($k['children']), '격자의 자식은 모두 잎(깊이 상한)');
+    }
+    $pairs = array_values(array_filter($kids, static fn (array $k): bool => in_array($k['name'], ['Label', 'Select'], true)));
+    T::same(['Label', 'Select', 'Label', 'Select', 'Label', 'Select', 'Label', 'Select', 'Label', 'Select'], array_column($pairs, 'name'), '칸 이름 → 드롭다운 순서로 다섯 쌍(키보드는 왼쪽 → 오른쪽)');
+    foreach ($names as $i => $n) {
+        $label = $pairs[2 * $i];
+        $select = $pairs[2 * $i + 1];
+        T::same(['$t:g7-builder.admin.field.social.'.$n, 'gbuilder-admin-f-social-'.$n], [$label['text'] ?? null, $select['props']['data-testid'] ?? null], $n.' 칸 이름·드롭다운');
+        $id = "{{'gb-set-social-{$n}-' + ci + '-' + bi}}";
+        T::same([$id, $id], [$label['props']['id'] ?? null, $select['props']['aria-labelledby'] ?? null], $n.' 드롭다운 이름 = 칸 이름(label 연결)');
+        // narrow: rows are names 1–3 / dropdowns 1–3 / names 4–5 / dropdowns 4–5; wide: names / dropdowns
+        $row = intdiv($i, 3);
+        foreach ([[$label, 2 * $row + 1, 1], [$select, 2 * $row + 2, 2]] as [$node, $narrow, $wide]) {
+            $c = ' '.(string) ($node['props']['className'] ?? '').' ';
+            T::true(str_contains($c, " gbuilder:order-{$narrow} ") && str_contains($c, " gbuilder:@[800px]:order-{$wide} "), $n.' 줄 자리(좁음 '.$narrow.' · 넓음 '.$wide.')');
+        }
+        T::same(0, count(g7b_ts_node($layout, 'gbuilder-admin-f-social-'.$n)) - 1, $n.' 드롭다운은 하나(옛 세로 칸 없음)');
+    }
+    T::same(0, count(g7b_ts_find($wrap, 'name', 'Toggle')), '스위치 없음');
+    $tab = g7b_ts_node($layout, 'gbuilder-admin-f-social-new_tab')[0] ?? [];
+    T::same([['on', 'off'], "{{blk.props?.new_tab === false ? 'off' : 'on'}}"], [array_column($tab['props']['options'] ?? [], 'value'), $tab['props']['value'] ?? null], '「링크 열기」 드롭다운: 새 창 / 같은 창(값이 없으면 새 창)');
+    T::true(str_contains(json_encode($tab['actions'] ?? []), "new_tab: \$event.target.value !== 'off'"), '저장 값은 그대로 참·거짓');
+    T::same(true, BlockRegistry::defaults()->get('social')->fields()['new_tab']['default'], '기본값 새 창 그대로');
+    T::same('bool', BlockRegistry::defaults()->get('social')->fields()['new_tab']['kind'], '저장 형식 그대로');
+    // the mail note moved from a line of its own to the name's hover text and the dropdown's description
+    T::same(0, count(g7b_ts_node($layout, 'gbuilder-admin-note-social-new_tab')), '메일 링크 안내 줄 없음');
+    $tabLabel = $pairs[2];
+    $desc = g7b_ts_node($layout, 'gbuilder-admin-f-social-new_tab-desc')[0] ?? [];
+    $descId = "{{'gb-set-social-new_tab-desc-' + ci + '-' + bi}}";
+    T::same(['$t:g7-builder.admin.social_new_tab_note', '$t:g7-builder.admin.social_new_tab_note', $descId, $descId], [$tabLabel['props']['title'] ?? null, $desc['text'] ?? null, $desc['props']['id'] ?? null, $tab['props']['aria-describedby'] ?? null], '안내는 칸 이름의 title 과 드롭다운 설명으로');
+    T::true(str_contains((string) ($desc['props']['className'] ?? ''), 'gbuilder:sr-only'), '설명 글자는 화면에 보이지 않음');
+    foreach (['ko' => ['링크 열기', '새 창', '같은 창'], 'en' => ['Open links in', 'New window', 'Same window']] as $lang => [$name, $on, $off]) {
+        $l = json_decode((string) file_get_contents(dirname(__DIR__, 2)."/resources/lang/{$lang}.json"), true)['admin'] ?? [];
+        T::same([$name, ['on' => $on, 'off' => $off]], [$l['field']['social']['new_tab'] ?? null, $l['option']['social']['new_tab'] ?? null], $lang.' 「링크 열기」 문구');
+    }
+    // other blocks keep their one-field-per-line form
+    $faq = g7b_ts_node($layout, 'gbuilder-admin-f-faq-mode');
+    T::same(1, count($faq), '다른 블록의 칸은 그대로');
+    T::same(0, count(g7b_ts_node($layout, 'gbuilder-admin-set-faq')) + count(g7b_ts_node($layout, 'gbuilder-admin-set-stats')), '다른 블록에는 설정 묶음 없음');
+});
+
+T::case('새 블록 — SNS 「항목 추가」 단추: 두 줄 높이(44px)·글자 18px, 다른 목록의 단추는 그대로', function (): void {
+    $layout = g7b_ts_layout();
+    $c = ' '.(string) (g7b_ts_node($layout, 'gbuilder-admin-f-social-items-add')[0]['props']['className'] ?? '').' ';
+    T::true(str_contains($c, ' gbuilder:h-11 ') && str_contains($c, ' gbuilder:text-lg '), '높이 44px(22px 의 2배)·글자 18px(12px 의 1.5배)');
+    T::same(false, str_contains($c, ' gbuilder:text-xs ') || str_contains($c, ' gbuilder:py-0.5 '), '작은 단추 크기 클래스와 섞이지 않음');
+    T::true(str_contains($c, ' gbuilder:disabled:opacity-40 ') && str_contains($c, ' gbuilder:justify-center '), '흐림·가운데 글자');
+    $other = ' '.(string) (g7b_ts_node($layout, 'gbuilder-admin-f-faq-items-add')[0]['props']['className'] ?? '').' ';
+    T::true(str_contains($other, ' gbuilder:text-xs ') && ! str_contains($other, ' gbuilder:h-11 '), '다른 목록의 「항목 추가」는 그대로');
 });
 
 T::case('새 블록 — SNS 항목 한 줄: 아이콘 칸 + 이름·링크 두 줄 + 위·아래·삭제, 없앤 칸(고르기·기본 아이콘·항목별 새 창)', function (): void {

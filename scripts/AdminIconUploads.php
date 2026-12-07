@@ -53,6 +53,9 @@ trait AdminIconUploads
 
     private const C_TILE_BTN = 'gbuilder:row-start-1 gbuilder:inline-flex gbuilder:h-[26px] gbuilder:min-w-[26px] gbuilder:items-center gbuilder:justify-center gbuilder:rounded gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-2 gbuilder:text-xs gbuilder:text-gray-700 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-40 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200 gbuilder:dark:hover:bg-gray-700';
 
+    /** "Add item" under the rows: two lines high (44px) with 18px letters — twice the height and 1.5 times the letters of the small buttons */
+    private const C_TILE_ADD = 'gbuilder:inline-flex gbuilder:h-11 gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:text-lg gbuilder:text-gray-700 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-40 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200 gbuilder:dark:hover:bg-gray-700';
+
     /** hidden until the icon box is hovered or has keyboard focus */
     private const C_TILE_REVEAL = 'gbuilder:opacity-0 gbuilder:peer-hover/up:opacity-100 gbuilder:peer-focus-visible/up:opacity-100';
 
@@ -234,7 +237,7 @@ trait AdminIconUploads
 
         return [
             $row,
-            $this->button(self::C_BTN_SMALL, self::LANG.'list_add', [$this->edit($update("[...{$list}, ".$this->defaultsLiteral($item).']'), $tidy)], [
+            $this->button(self::C_TILE_ADD, self::LANG.'list_add', [$this->edit($update("[...{$list}, ".$this->defaultsLiteral($item).']'), $tidy)], [
                 'disabled' => "{{{$list}.length >= {$max} || {$busy}}}",
                 'title' => "{{{$busy} ? '".self::LANG."list_busy' : ({$list}.length >= {$max} ? '".self::LANG."list_max' : '')}}",
                 'data-testid' => "{$testid}-add",

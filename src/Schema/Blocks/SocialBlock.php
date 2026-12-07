@@ -78,11 +78,14 @@ final class SocialBlock implements BlockType
         return [
             // `row`: how the editor draws an item (icon box, then name over link — see the admin generator)
             'items' => ['kind' => 'list', 'item' => $item, 'min' => self::MIN, 'max' => self::MAX, 'default' => [$empty, $empty], 'row' => 'icon_tile'],
-            'display' => ['kind' => 'enum', 'values' => self::DISPLAY, 'default' => 'icon'],
-            'new_tab' => ['kind' => 'bool', 'default' => true, 'note' => 'social_new_tab_note'],
-            'size' => ['kind' => 'enum', 'values' => array_keys(self::SIZE), 'default' => 'md'],
-            'shape' => ['kind' => 'enum', 'values' => array_keys(self::SHAPE), 'default' => 'circle'],
-            'align' => ['kind' => 'enum', 'values' => array_keys(self::ALIGN), 'default' => 'left'],
+            // `row: settings`: the editor draws these five together — names on one line, dropdowns on the next.
+            // `as: choice`: a two-way dropdown (new window · same window) for a value stored as true/false;
+            // `hint`: the name's hover text and the dropdown's description
+            'display' => ['kind' => 'enum', 'values' => self::DISPLAY, 'default' => 'icon', 'row' => 'settings'],
+            'new_tab' => ['kind' => 'bool', 'default' => true, 'row' => 'settings', 'as' => 'choice', 'hint' => 'social_new_tab_note'],
+            'size' => ['kind' => 'enum', 'values' => array_keys(self::SIZE), 'default' => 'md', 'row' => 'settings'],
+            'shape' => ['kind' => 'enum', 'values' => array_keys(self::SHAPE), 'default' => 'circle', 'row' => 'settings'],
+            'align' => ['kind' => 'enum', 'values' => array_keys(self::ALIGN), 'default' => 'left', 'row' => 'settings'],
         ];
     }
 

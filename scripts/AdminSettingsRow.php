@@ -1,0 +1,90 @@
+<?php
+
+declare(strict_types=1);
+
+namespace G7BuilderDev;
+
+/**
+ * Admin generator — a block's detail settings drawn as a table without borders: field names on one line, their
+ * dropdowns on the next (fields declared with `row: settings` — social links).
+ *
+ * - Wide: all fields on one row of five equal columns. Narrow: three columns, so five fields read as two small tables
+ *   (three, then two) whose columns line up — the second row is not stretched.
+ * - The switch is made on the width of the group itself (a container query), not of the window: the editor's width
+ *   does not follow the window width (the side menu folds away on smaller windows and the editor gets wider again).
+ *   800px is the narrowest group width at which the longest dropdown text ("Icon and name") is not cut in five columns.
+ * - The form sits at the depth limit, so there is no wrapper per field: the group is one grid whose children are the
+ *   names and the dropdowns themselves, in reading order (name, dropdown, name, dropdown …). `order` puts them on
+ *   their lines — narrow: names 1–3 / dropdowns 1–3 / names 4–5 / dropdowns 4–5; wide: names / dropdowns.
+ * - Every dropdown is named by its field name (`aria-labelledby`). A yes/no field declared `as: choice` is drawn as a
+ *   two-way dropdown (stored as true/false as before). A field `hint` becomes the name's hover text and the
+ *   dropdown's description.
+ */
+trait AdminSettingsRow
+{
+    /** group width from which the settings are one row */
+    public const SETTINGS_WIDE = '800px';
+
+    private const C_SET_LABEL = 'gbuilder:self-end gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200';
+
+    /** compact dropdown: 12px letters while narrow, 14px once the group is one row */
+    private const C_SET_SELECT = 'gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100';
+
+    /**
+     * @param  array<string, array<string, mixed>>  $fields  the block's `row: settings` fields, in order (enum, or bool `as: choice`)
+     * @return array<string, mixed>
+     */
+    private function settingsRow(string $type, array $fields): array
+    {
+        $wide = 'gbuilder:@['.self::SETTINGS_WIDE.']:';
+        $cells = [];
+        $i = 0;
+
+        foreach ($fields as $name => $field) {
+            $row = intdiv($i, 3);
+            $i++;
+            $testid = "gbuilder-admin-f-{$type}-{$name}";
+            $id = "{{'gb-set-{$type}-{$name}-' + ci + '-' + bi}}";
+            $update = fn (string $value): string => $this->mapBlock("{...b, props: {...b.props, {$name}: {$value}}}");
+            $kind = (string) ($field['kind'] ?? '');
+
+            if ($kind === 'enum') {
+                $select = $this->select($type, (string) $name, (array) ($field['values'] ?? []), "{{blk.props?.{$name} ?? '".(string) ($field['default'] ?? '')."'}}", $update('$event.target.value'), $testid);
+            } elseif ($kind === 'bool' && ($field['as'] ?? '') === 'choice') {
+                // stored as true/false; a missing value reads as the default
+                $default = ($field['default'] ?? false) === true;
+                $select = $this->select($type, (string) $name, ['on', 'off'], $default ? "{{blk.props?.{$name} === false ? 'off' : 'on'}}" : "{{blk.props?.{$name} === true ? 'on' : 'off'}}", $update("\$event.target.value !== 'off'"), $testid);
+            } else {
+                throw new \RuntimeException("설정 줄에 둘 수 없는 칸 종류: {$type}.{$name} ({$kind})");
+            }
+
+            $label = [
+                'type' => 'basic',
+                'name' => 'Label',
+                'props' => ['id' => $id, 'className' => self::C_SET_LABEL.' gbuilder:order-'.(2 * $row + 1).' '.$wide.'order-1'],
+                'text' => self::LANG."field.{$type}.{$name}",
+            ];
+            $select['props']['className'] = self::C_SET_SELECT.' '.$wide.'px-2 '.$wide.'text-sm gbuilder:order-'.(2 * $row + 2).' '.$wide.'order-2';
+            $select['props']['aria-labelledby'] = $id;
+            $desc = null;
+
+            if (is_string($field['hint'] ?? null)) {
+                $descId = "{{'gb-set-{$type}-{$name}-desc-' + ci + '-' + bi}}";
+                $label['props']['title'] = self::LANG.$field['hint'];
+                $select['props']['aria-describedby'] = $descId;
+                // read by assistive technology only; out of the grid's flow
+                $desc = ['type' => 'basic', 'name' => 'Span', 'props' => ['id' => $descId, 'className' => 'gbuilder:sr-only', 'data-testid' => $testid.'-desc'], 'text' => self::LANG.$field['hint']];
+            }
+
+            $cells[] = $label;
+            $cells[] = $select;
+            if ($desc !== null) {
+                $cells[] = $desc;
+            }
+        }
+
+        return $this->div('gbuilder:@container', [
+            $this->div('gbuilder:grid gbuilder:grid-cols-[repeat(3,auto)] gbuilder:gap-x-2 gbuilder:gap-y-1 '.$wide.'grid-cols-5 '.$wide.'gap-x-3', $cells),
+        ], ['data-testid' => 'gbuilder-admin-set-'.$type], "{{blk.type === '{$type}'}}");
+    }
+}

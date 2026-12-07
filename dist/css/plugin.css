@@ -103,6 +103,17 @@
   .gbuilder\:invisible {
     visibility: hidden;
   }
+  .gbuilder\:sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+  }
   .gbuilder\:absolute {
     position: absolute;
   }
@@ -141,6 +152,18 @@
   }
   .gbuilder\:z-30 {
     z-index: 30;
+  }
+  .gbuilder\:order-1 {
+    order: 1;
+  }
+  .gbuilder\:order-2 {
+    order: 2;
+  }
+  .gbuilder\:order-3 {
+    order: 3;
+  }
+  .gbuilder\:order-4 {
+    order: 4;
   }
   .gbuilder\:\[grid-column\:var\(--gbuilder-sk-c\)\/span_var\(--gbuilder-sk-s\)\] {
     grid-column: var(--gbuilder-sk-c)/span var(--gbuilder-sk-s);
@@ -336,6 +359,9 @@
   .gbuilder\:h-10 {
     height: calc(var(--gbuilder-spacing) * 10);
   }
+  .gbuilder\:h-11 {
+    height: calc(var(--gbuilder-spacing) * 11);
+  }
   .gbuilder\:h-12 {
     height: calc(var(--gbuilder-spacing) * 12);
   }
@@ -498,6 +524,9 @@
   .gbuilder\:grid-cols-\[56px_minmax\(0\,1fr\)_auto_auto_auto\] {
     grid-template-columns: 56px minmax(0,1fr) auto auto auto;
   }
+  .gbuilder\:grid-cols-\[repeat\(3\,auto\)\] {
+    grid-template-columns: repeat(3,auto);
+  }
   .gbuilder\:grid-cols-\[repeat\(auto-fill\,minmax\(6rem\,1fr\)\)\] {
     grid-template-columns: repeat(auto-fill,minmax(6rem,1fr));
   }
@@ -598,6 +627,9 @@
   }
   .gbuilder\:self-center {
     align-self: center;
+  }
+  .gbuilder\:self-end {
+    align-self: flex-end;
   }
   .gbuilder\:self-start {
     align-self: flex-start;
@@ -1549,6 +1581,37 @@
   .gbuilder\:data-\[selected\=true\]\:ring-blue-500 {
     &[data-selected="true"] {
       --tw-ring-color: var(--gbuilder-color-blue-500);
+    }
+  }
+  .gbuilder\:\@\[800px\]\:order-1 {
+    @container (width >= 800px) {
+      order: 1;
+    }
+  }
+  .gbuilder\:\@\[800px\]\:order-2 {
+    @container (width >= 800px) {
+      order: 2;
+    }
+  }
+  .gbuilder\:\@\[800px\]\:grid-cols-5 {
+    @container (width >= 800px) {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+  .gbuilder\:\@\[800px\]\:gap-x-3 {
+    @container (width >= 800px) {
+      column-gap: calc(var(--gbuilder-spacing) * 3);
+    }
+  }
+  .gbuilder\:\@\[800px\]\:px-2 {
+    @container (width >= 800px) {
+      padding-inline: calc(var(--gbuilder-spacing) * 2);
+    }
+  }
+  .gbuilder\:\@\[800px\]\:text-sm {
+    @container (width >= 800px) {
+      font-size: var(--gbuilder-text-sm);
+      line-height: var(--tw-leading, var(--gbuilder-text-sm--line-height));
     }
   }
   .gbuilder\:\@xs\:grid-cols-2 {

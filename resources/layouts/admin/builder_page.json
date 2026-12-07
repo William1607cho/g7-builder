@@ -15821,7 +15821,7 @@
                  "name": "Button",
                  "props": {
                   "type": "button",
-                  "className": "gbuilder:inline-flex gbuilder:items-center gbuilder:rounded gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:text-gray-700 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-40 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200 gbuilder:dark:hover:bg-gray-700",
+                  "className": "gbuilder:inline-flex gbuilder:h-11 gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:text-lg gbuilder:text-gray-700 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-40 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200 gbuilder:dark:hover:bg-gray-700",
                   "disabled": "{{(blk.props?.items ?? []).length >= 12 || (_local.gbIconBusy ?? null) !== null}}",
                   "title": "{{(_local.gbIconBusy ?? null) !== null ? '$t:g7-builder.admin.list_busy' : ((blk.props?.items ?? []).length >= 12 ? '$t:g7-builder.admin.list_max' : '')}}",
                   "data-testid": "gbuilder-admin-f-social-items-add"
@@ -15863,255 +15863,246 @@
               {
                "type": "basic",
                "name": "Div",
-               "props": {
-                "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-1"
-               },
-               "children": [
-                {
-                 "type": "basic",
-                 "name": "Label",
-                 "props": {
-                  "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
-                 },
-                 "text": "$t:g7-builder.admin.field.social.display"
-                },
-                {
-                 "type": "basic",
-                 "name": "Select",
-                 "props": {
-                  "className": "gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100",
-                  "value": "{{blk.props?.display ?? 'icon'}}",
-                  "options": [
-                   {
-                    "value": "icon",
-                    "label": "$t:g7-builder.admin.option.social.display.icon"
-                   },
-                   {
-                    "value": "icon_label",
-                    "label": "$t:g7-builder.admin.option.social.display.icon_label"
-                   }
-                  ],
-                  "data-testid": "gbuilder-admin-f-social-display"
-                 },
-                 "actions": [
-                  {
-                   "type": "change",
-                   "handler": "setState",
-                   "params": {
-                    "target": "local",
-                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, display: $event.target.value}}) : b)}) : c)}) : x)}}",
-                    "dirty": true
-                   }
-                  }
-                 ]
-                }
-               ],
-               "if": "{{blk.type === 'social'}}"
-              },
-              {
-               "type": "basic",
-               "name": "Div",
-               "props": {
-                "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-1"
-               },
-               "children": [
-                {
-                 "type": "basic",
-                 "name": "Label",
-                 "props": {
-                  "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
-                 },
-                 "text": "$t:g7-builder.admin.field.social.new_tab"
-                },
-                {
-                 "type": "composite",
-                 "name": "Toggle",
-                 "props": {
-                  "checked": "{{blk.props?.new_tab === true}}",
-                  "size": "sm",
-                  "ariaLabel": "$t:g7-builder.admin.field.social.new_tab",
-                  "data-testid": "gbuilder-admin-f-social-new_tab"
-                 },
-                 "actions": [
-                  {
-                   "type": "change",
-                   "handler": "setState",
-                   "params": {
-                    "target": "local",
-                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, new_tab: $event.target.checked === true}}) : b)}) : c)}) : x)}}",
-                    "dirty": true
-                   }
-                  }
-                 ]
-                }
-               ],
-               "if": "{{blk.type === 'social'}}"
-              },
-              {
-               "type": "basic",
-               "name": "P",
                "if": "{{blk.type === 'social'}}",
                "props": {
-                "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400",
-                "data-testid": "gbuilder-admin-note-social-new_tab"
-               },
-               "text": "$t:g7-builder.admin.social_new_tab_note"
-              },
-              {
-               "type": "basic",
-               "name": "Div",
-               "props": {
-                "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-1"
+                "className": "gbuilder:@container",
+                "data-testid": "gbuilder-admin-set-social"
                },
                "children": [
                 {
                  "type": "basic",
-                 "name": "Label",
+                 "name": "Div",
                  "props": {
-                  "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
+                  "className": "gbuilder:grid gbuilder:grid-cols-[repeat(3,auto)] gbuilder:gap-x-2 gbuilder:gap-y-1 gbuilder:@[800px]:grid-cols-5 gbuilder:@[800px]:gap-x-3"
                  },
-                 "text": "$t:g7-builder.admin.field.social.size"
-                },
-                {
-                 "type": "basic",
-                 "name": "Select",
-                 "props": {
-                  "className": "gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100",
-                  "value": "{{blk.props?.size ?? 'md'}}",
-                  "options": [
-                   {
-                    "value": "sm",
-                    "label": "$t:g7-builder.admin.option.social.size.sm"
-                   },
-                   {
-                    "value": "md",
-                    "label": "$t:g7-builder.admin.option.social.size.md"
-                   },
-                   {
-                    "value": "lg",
-                    "label": "$t:g7-builder.admin.option.social.size.lg"
-                   }
-                  ],
-                  "data-testid": "gbuilder-admin-f-social-size"
-                 },
-                 "actions": [
+                 "children": [
                   {
-                   "type": "change",
-                   "handler": "setState",
-                   "params": {
-                    "target": "local",
-                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, size: $event.target.value}}) : b)}) : c)}) : x)}}",
-                    "dirty": true
-                   }
+                   "type": "basic",
+                   "name": "Label",
+                   "props": {
+                    "id": "{{'gb-set-social-display-' + ci + '-' + bi}}",
+                    "className": "gbuilder:self-end gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200 gbuilder:order-1 gbuilder:@[800px]:order-1"
+                   },
+                   "text": "$t:g7-builder.admin.field.social.display"
+                  },
+                  {
+                   "type": "basic",
+                   "name": "Select",
+                   "props": {
+                    "className": "gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:@[800px]:px-2 gbuilder:@[800px]:text-sm gbuilder:order-2 gbuilder:@[800px]:order-2",
+                    "value": "{{blk.props?.display ?? 'icon'}}",
+                    "options": [
+                     {
+                      "value": "icon",
+                      "label": "$t:g7-builder.admin.option.social.display.icon"
+                     },
+                     {
+                      "value": "icon_label",
+                      "label": "$t:g7-builder.admin.option.social.display.icon_label"
+                     }
+                    ],
+                    "data-testid": "gbuilder-admin-f-social-display",
+                    "aria-labelledby": "{{'gb-set-social-display-' + ci + '-' + bi}}"
+                   },
+                   "actions": [
+                    {
+                     "type": "change",
+                     "handler": "setState",
+                     "params": {
+                      "target": "local",
+                      "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, display: $event.target.value}}) : b)}) : c)}) : x)}}",
+                      "dirty": true
+                     }
+                    }
+                   ]
+                  },
+                  {
+                   "type": "basic",
+                   "name": "Label",
+                   "props": {
+                    "id": "{{'gb-set-social-new_tab-' + ci + '-' + bi}}",
+                    "className": "gbuilder:self-end gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200 gbuilder:order-1 gbuilder:@[800px]:order-1",
+                    "title": "$t:g7-builder.admin.social_new_tab_note"
+                   },
+                   "text": "$t:g7-builder.admin.field.social.new_tab"
+                  },
+                  {
+                   "type": "basic",
+                   "name": "Select",
+                   "props": {
+                    "className": "gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:@[800px]:px-2 gbuilder:@[800px]:text-sm gbuilder:order-2 gbuilder:@[800px]:order-2",
+                    "value": "{{blk.props?.new_tab === false ? 'off' : 'on'}}",
+                    "options": [
+                     {
+                      "value": "on",
+                      "label": "$t:g7-builder.admin.option.social.new_tab.on"
+                     },
+                     {
+                      "value": "off",
+                      "label": "$t:g7-builder.admin.option.social.new_tab.off"
+                     }
+                    ],
+                    "data-testid": "gbuilder-admin-f-social-new_tab",
+                    "aria-labelledby": "{{'gb-set-social-new_tab-' + ci + '-' + bi}}",
+                    "aria-describedby": "{{'gb-set-social-new_tab-desc-' + ci + '-' + bi}}"
+                   },
+                   "actions": [
+                    {
+                     "type": "change",
+                     "handler": "setState",
+                     "params": {
+                      "target": "local",
+                      "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, new_tab: $event.target.value !== 'off'}}) : b)}) : c)}) : x)}}",
+                      "dirty": true
+                     }
+                    }
+                   ]
+                  },
+                  {
+                   "type": "basic",
+                   "name": "Span",
+                   "props": {
+                    "id": "{{'gb-set-social-new_tab-desc-' + ci + '-' + bi}}",
+                    "className": "gbuilder:sr-only",
+                    "data-testid": "gbuilder-admin-f-social-new_tab-desc"
+                   },
+                   "text": "$t:g7-builder.admin.social_new_tab_note"
+                  },
+                  {
+                   "type": "basic",
+                   "name": "Label",
+                   "props": {
+                    "id": "{{'gb-set-social-size-' + ci + '-' + bi}}",
+                    "className": "gbuilder:self-end gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200 gbuilder:order-1 gbuilder:@[800px]:order-1"
+                   },
+                   "text": "$t:g7-builder.admin.field.social.size"
+                  },
+                  {
+                   "type": "basic",
+                   "name": "Select",
+                   "props": {
+                    "className": "gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:@[800px]:px-2 gbuilder:@[800px]:text-sm gbuilder:order-2 gbuilder:@[800px]:order-2",
+                    "value": "{{blk.props?.size ?? 'md'}}",
+                    "options": [
+                     {
+                      "value": "sm",
+                      "label": "$t:g7-builder.admin.option.social.size.sm"
+                     },
+                     {
+                      "value": "md",
+                      "label": "$t:g7-builder.admin.option.social.size.md"
+                     },
+                     {
+                      "value": "lg",
+                      "label": "$t:g7-builder.admin.option.social.size.lg"
+                     }
+                    ],
+                    "data-testid": "gbuilder-admin-f-social-size",
+                    "aria-labelledby": "{{'gb-set-social-size-' + ci + '-' + bi}}"
+                   },
+                   "actions": [
+                    {
+                     "type": "change",
+                     "handler": "setState",
+                     "params": {
+                      "target": "local",
+                      "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, size: $event.target.value}}) : b)}) : c)}) : x)}}",
+                      "dirty": true
+                     }
+                    }
+                   ]
+                  },
+                  {
+                   "type": "basic",
+                   "name": "Label",
+                   "props": {
+                    "id": "{{'gb-set-social-shape-' + ci + '-' + bi}}",
+                    "className": "gbuilder:self-end gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200 gbuilder:order-3 gbuilder:@[800px]:order-1"
+                   },
+                   "text": "$t:g7-builder.admin.field.social.shape"
+                  },
+                  {
+                   "type": "basic",
+                   "name": "Select",
+                   "props": {
+                    "className": "gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:@[800px]:px-2 gbuilder:@[800px]:text-sm gbuilder:order-4 gbuilder:@[800px]:order-2",
+                    "value": "{{blk.props?.shape ?? 'circle'}}",
+                    "options": [
+                     {
+                      "value": "circle",
+                      "label": "$t:g7-builder.admin.option.social.shape.circle"
+                     },
+                     {
+                      "value": "square",
+                      "label": "$t:g7-builder.admin.option.social.shape.square"
+                     },
+                     {
+                      "value": "none",
+                      "label": "$t:g7-builder.admin.option.social.shape.none"
+                     }
+                    ],
+                    "data-testid": "gbuilder-admin-f-social-shape",
+                    "aria-labelledby": "{{'gb-set-social-shape-' + ci + '-' + bi}}"
+                   },
+                   "actions": [
+                    {
+                     "type": "change",
+                     "handler": "setState",
+                     "params": {
+                      "target": "local",
+                      "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, shape: $event.target.value}}) : b)}) : c)}) : x)}}",
+                      "dirty": true
+                     }
+                    }
+                   ]
+                  },
+                  {
+                   "type": "basic",
+                   "name": "Label",
+                   "props": {
+                    "id": "{{'gb-set-social-align-' + ci + '-' + bi}}",
+                    "className": "gbuilder:self-end gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200 gbuilder:order-3 gbuilder:@[800px]:order-1"
+                   },
+                   "text": "$t:g7-builder.admin.field.social.align"
+                  },
+                  {
+                   "type": "basic",
+                   "name": "Select",
+                   "props": {
+                    "className": "gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:@[800px]:px-2 gbuilder:@[800px]:text-sm gbuilder:order-4 gbuilder:@[800px]:order-2",
+                    "value": "{{blk.props?.align ?? 'left'}}",
+                    "options": [
+                     {
+                      "value": "left",
+                      "label": "$t:g7-builder.admin.option.social.align.left"
+                     },
+                     {
+                      "value": "center",
+                      "label": "$t:g7-builder.admin.option.social.align.center"
+                     },
+                     {
+                      "value": "right",
+                      "label": "$t:g7-builder.admin.option.social.align.right"
+                     }
+                    ],
+                    "data-testid": "gbuilder-admin-f-social-align",
+                    "aria-labelledby": "{{'gb-set-social-align-' + ci + '-' + bi}}"
+                   },
+                   "actions": [
+                    {
+                     "type": "change",
+                     "handler": "setState",
+                     "params": {
+                      "target": "local",
+                      "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, align: $event.target.value}}) : b)}) : c)}) : x)}}",
+                      "dirty": true
+                     }
+                    }
+                   ]
                   }
                  ]
                 }
-               ],
-               "if": "{{blk.type === 'social'}}"
-              },
-              {
-               "type": "basic",
-               "name": "Div",
-               "props": {
-                "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-1"
-               },
-               "children": [
-                {
-                 "type": "basic",
-                 "name": "Label",
-                 "props": {
-                  "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
-                 },
-                 "text": "$t:g7-builder.admin.field.social.shape"
-                },
-                {
-                 "type": "basic",
-                 "name": "Select",
-                 "props": {
-                  "className": "gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100",
-                  "value": "{{blk.props?.shape ?? 'circle'}}",
-                  "options": [
-                   {
-                    "value": "circle",
-                    "label": "$t:g7-builder.admin.option.social.shape.circle"
-                   },
-                   {
-                    "value": "square",
-                    "label": "$t:g7-builder.admin.option.social.shape.square"
-                   },
-                   {
-                    "value": "none",
-                    "label": "$t:g7-builder.admin.option.social.shape.none"
-                   }
-                  ],
-                  "data-testid": "gbuilder-admin-f-social-shape"
-                 },
-                 "actions": [
-                  {
-                   "type": "change",
-                   "handler": "setState",
-                   "params": {
-                    "target": "local",
-                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, shape: $event.target.value}}) : b)}) : c)}) : x)}}",
-                    "dirty": true
-                   }
-                  }
-                 ]
-                }
-               ],
-               "if": "{{blk.type === 'social'}}"
-              },
-              {
-               "type": "basic",
-               "name": "Div",
-               "props": {
-                "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-1"
-               },
-               "children": [
-                {
-                 "type": "basic",
-                 "name": "Label",
-                 "props": {
-                  "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
-                 },
-                 "text": "$t:g7-builder.admin.field.social.align"
-                },
-                {
-                 "type": "basic",
-                 "name": "Select",
-                 "props": {
-                  "className": "gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100",
-                  "value": "{{blk.props?.align ?? 'left'}}",
-                  "options": [
-                   {
-                    "value": "left",
-                    "label": "$t:g7-builder.admin.option.social.align.left"
-                   },
-                   {
-                    "value": "center",
-                    "label": "$t:g7-builder.admin.option.social.align.center"
-                   },
-                   {
-                    "value": "right",
-                    "label": "$t:g7-builder.admin.option.social.align.right"
-                   }
-                  ],
-                  "data-testid": "gbuilder-admin-f-social-align"
-                 },
-                 "actions": [
-                  {
-                   "type": "change",
-                   "handler": "setState",
-                   "params": {
-                    "target": "local",
-                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, align: $event.target.value}}) : b)}) : c)}) : x)}}",
-                    "dirty": true
-                   }
-                  }
-                 ]
-                }
-               ],
-               "if": "{{blk.type === 'social'}}"
+               ]
               }
              ]
             },
