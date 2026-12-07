@@ -153,18 +153,6 @@
   .gbuilder\:z-30 {
     z-index: 30;
   }
-  .gbuilder\:order-1 {
-    order: 1;
-  }
-  .gbuilder\:order-2 {
-    order: 2;
-  }
-  .gbuilder\:order-3 {
-    order: 3;
-  }
-  .gbuilder\:order-4 {
-    order: 4;
-  }
   .gbuilder\:\[grid-column\:var\(--gbuilder-sk-c\)\/span_var\(--gbuilder-sk-s\)\] {
     grid-column: var(--gbuilder-sk-c)/span var(--gbuilder-sk-s);
   }
@@ -1583,16 +1571,6 @@
       --tw-ring-color: var(--gbuilder-color-blue-500);
     }
   }
-  .gbuilder\:\@\[800px\]\:order-1 {
-    @container (width >= 800px) {
-      order: 1;
-    }
-  }
-  .gbuilder\:\@\[800px\]\:order-2 {
-    @container (width >= 800px) {
-      order: 2;
-    }
-  }
   .gbuilder\:\@\[800px\]\:grid-cols-5 {
     @container (width >= 800px) {
       grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -2058,6 +2036,40 @@
   .gbuilder\:\[\&_ul\]\:pl-5 {
     & ul {
       padding-left: calc(var(--gbuilder-spacing) * 5);
+    }
+  }
+  .gbuilder\:\[\&\>\:nth-child\(even\)\]\:order-2 {
+    &>:nth-child(even) {
+      order: 2;
+    }
+  }
+  .gbuilder\:\[\&\>\:nth-child\(n\+7\)\:nth-child\(even\)\]\:order-4 {
+    &>:nth-child(n+7):nth-child(even) {
+      order: 4;
+    }
+  }
+  .gbuilder\:\@\[800px\]\:\[\&\>\:nth-child\(n\+7\)\:nth-child\(even\)\:nth-child\(n\)\]\:order-2 {
+    @container (width >= 800px) {
+      &>:nth-child(n+7):nth-child(even):nth-child(n) {
+        order: 2;
+      }
+    }
+  }
+  .gbuilder\:\[\&\>\:nth-child\(n\+7\)\:nth-child\(odd\)\]\:order-3 {
+    &>:nth-child(n+7):nth-child(odd) {
+      order: 3;
+    }
+  }
+  .gbuilder\:\@\[800px\]\:\[\&\>\:nth-child\(n\+7\)\:nth-child\(odd\)\:nth-child\(n\)\]\:order-1 {
+    @container (width >= 800px) {
+      &>:nth-child(n+7):nth-child(odd):nth-child(n) {
+        order: 1;
+      }
+    }
+  }
+  .gbuilder\:\[\&\>\:nth-child\(odd\)\]\:order-1 {
+    &>:nth-child(odd) {
+      order: 1;
     }
   }
 }

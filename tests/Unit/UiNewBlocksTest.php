@@ -69,20 +69,26 @@ T::case('새 블록 — SNS 세부 설정 5개: 보이지 않는 표 두 줄(윗
     foreach ($kids as $k) {
         T::same(false, isset($k['children']), '격자의 자식은 모두 잎(깊이 상한)');
     }
-    $pairs = array_values(array_filter($kids, static fn (array $k): bool => in_array($k['name'], ['Label', 'Select'], true)));
-    T::same(['Label', 'Select', 'Label', 'Select', 'Label', 'Select', 'Label', 'Select', 'Label', 'Select'], array_column($pairs, 'name'), '칸 이름 → 드롭다운 순서로 다섯 쌍(키보드는 왼쪽 → 오른쪽)');
+    T::same(['Label', 'Select', 'Label', 'Select', 'Label', 'Select', 'Label', 'Select', 'Label', 'Select', 'Span'], array_column($kids, 'name'), '칸 이름 → 드롭다운 순서로 다섯 쌍(키보드는 왼쪽 → 오른쪽), 숨은 설명은 맨 끝(쌍의 자리 1~10 을 밀지 않게)');
+    $pairs = array_slice($kids, 0, 10);
+    // lines are set from the grid by child place — the dropdown's own classes do not reach its outer box
+    $gt = array_flip(explode(' ', $gc));
+    foreach ([
+        'gbuilder:[&>:nth-child(odd)]:order-1', 'gbuilder:[&>:nth-child(even)]:order-2',
+        'gbuilder:[&>:nth-child(n+7):nth-child(odd)]:order-3', 'gbuilder:[&>:nth-child(n+7):nth-child(even)]:order-4',
+        'gbuilder:@[800px]:[&>:nth-child(n+7):nth-child(odd):nth-child(n)]:order-1', 'gbuilder:@[800px]:[&>:nth-child(n+7):nth-child(even):nth-child(n)]:order-2',
+    ] as $rule) {
+        T::true(isset($gt[$rule]), '줄 자리 규칙 '.$rule);
+    }
+    $css = (string) file_get_contents(dirname(__DIR__, 2).'/dist/css/plugin.css');
+    T::same([1, 1, 1], [substr_count($css, '> :nth-child(n+7):nth-child(odd) {') + substr_count($css, '>:nth-child(n+7):nth-child(odd) {'), substr_count($css, ':nth-child(n+7):nth-child(even):nth-child(n) {'), substr_count($css, 'grid-template-columns: repeat(3,auto);')], '줄 자리 규칙이 빌드된 CSS 에 있음');
     foreach ($names as $i => $n) {
         $label = $pairs[2 * $i];
         $select = $pairs[2 * $i + 1];
         T::same(['$t:g7-builder.admin.field.social.'.$n, 'gbuilder-admin-f-social-'.$n], [$label['text'] ?? null, $select['props']['data-testid'] ?? null], $n.' 칸 이름·드롭다운');
         $id = "{{'gb-set-social-{$n}-' + ci + '-' + bi}}";
         T::same([$id, $id], [$label['props']['id'] ?? null, $select['props']['aria-labelledby'] ?? null], $n.' 드롭다운 이름 = 칸 이름(label 연결)');
-        // narrow: rows are names 1–3 / dropdowns 1–3 / names 4–5 / dropdowns 4–5; wide: names / dropdowns
-        $row = intdiv($i, 3);
-        foreach ([[$label, 2 * $row + 1, 1], [$select, 2 * $row + 2, 2]] as [$node, $narrow, $wide]) {
-            $c = ' '.(string) ($node['props']['className'] ?? '').' ';
-            T::true(str_contains($c, " gbuilder:order-{$narrow} ") && str_contains($c, " gbuilder:@[800px]:order-{$wide} "), $n.' 줄 자리(좁음 '.$narrow.' · 넓음 '.$wide.')');
-        }
+        T::same(0, preg_match('/(^|[ :])order-\d/', (string) ($label['props']['className'] ?? '').' '.(string) ($select['props']['className'] ?? '')), $n.' 부품 자신에는 줄 자리 클래스 없음');
         T::same(0, count(g7b_ts_node($layout, 'gbuilder-admin-f-social-'.$n)) - 1, $n.' 드롭다운은 하나(옛 세로 칸 없음)');
     }
     T::same(0, count(g7b_ts_find($wrap, 'name', 'Toggle')), '스위치 없음');

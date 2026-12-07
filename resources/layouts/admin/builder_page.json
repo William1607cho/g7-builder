@@ -15873,7 +15873,7 @@
                  "type": "basic",
                  "name": "Div",
                  "props": {
-                  "className": "gbuilder:grid gbuilder:grid-cols-[repeat(3,auto)] gbuilder:gap-x-2 gbuilder:gap-y-1 gbuilder:@[800px]:grid-cols-5 gbuilder:@[800px]:gap-x-3"
+                  "className": "gbuilder:grid gbuilder:grid-cols-[repeat(3,auto)] gbuilder:gap-x-2 gbuilder:gap-y-1 gbuilder:@[800px]:grid-cols-5 gbuilder:@[800px]:gap-x-3 gbuilder:[&>:nth-child(odd)]:order-1 gbuilder:[&>:nth-child(even)]:order-2 gbuilder:[&>:nth-child(n+7):nth-child(odd)]:order-3 gbuilder:[&>:nth-child(n+7):nth-child(even)]:order-4 gbuilder:@[800px]:[&>:nth-child(n+7):nth-child(odd):nth-child(n)]:order-1 gbuilder:@[800px]:[&>:nth-child(n+7):nth-child(even):nth-child(n)]:order-2"
                  },
                  "children": [
                   {
@@ -15881,7 +15881,7 @@
                    "name": "Label",
                    "props": {
                     "id": "{{'gb-set-social-display-' + ci + '-' + bi}}",
-                    "className": "gbuilder:self-end gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200 gbuilder:order-1 gbuilder:@[800px]:order-1"
+                    "className": "gbuilder:self-end gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
                    },
                    "text": "$t:g7-builder.admin.field.social.display"
                   },
@@ -15889,7 +15889,7 @@
                    "type": "basic",
                    "name": "Select",
                    "props": {
-                    "className": "gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:@[800px]:px-2 gbuilder:@[800px]:text-sm gbuilder:order-2 gbuilder:@[800px]:order-2",
+                    "className": "gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:@[800px]:px-2 gbuilder:@[800px]:text-sm",
                     "value": "{{blk.props?.display ?? 'icon'}}",
                     "options": [
                      {
@@ -15921,7 +15921,7 @@
                    "name": "Label",
                    "props": {
                     "id": "{{'gb-set-social-new_tab-' + ci + '-' + bi}}",
-                    "className": "gbuilder:self-end gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200 gbuilder:order-1 gbuilder:@[800px]:order-1",
+                    "className": "gbuilder:self-end gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200",
                     "title": "$t:g7-builder.admin.social_new_tab_note"
                    },
                    "text": "$t:g7-builder.admin.field.social.new_tab"
@@ -15930,7 +15930,7 @@
                    "type": "basic",
                    "name": "Select",
                    "props": {
-                    "className": "gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:@[800px]:px-2 gbuilder:@[800px]:text-sm gbuilder:order-2 gbuilder:@[800px]:order-2",
+                    "className": "gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:@[800px]:px-2 gbuilder:@[800px]:text-sm",
                     "value": "{{blk.props?.new_tab === false ? 'off' : 'on'}}",
                     "options": [
                      {
@@ -15960,20 +15960,10 @@
                   },
                   {
                    "type": "basic",
-                   "name": "Span",
-                   "props": {
-                    "id": "{{'gb-set-social-new_tab-desc-' + ci + '-' + bi}}",
-                    "className": "gbuilder:sr-only",
-                    "data-testid": "gbuilder-admin-f-social-new_tab-desc"
-                   },
-                   "text": "$t:g7-builder.admin.social_new_tab_note"
-                  },
-                  {
-                   "type": "basic",
                    "name": "Label",
                    "props": {
                     "id": "{{'gb-set-social-size-' + ci + '-' + bi}}",
-                    "className": "gbuilder:self-end gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200 gbuilder:order-1 gbuilder:@[800px]:order-1"
+                    "className": "gbuilder:self-end gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
                    },
                    "text": "$t:g7-builder.admin.field.social.size"
                   },
@@ -15981,7 +15971,7 @@
                    "type": "basic",
                    "name": "Select",
                    "props": {
-                    "className": "gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:@[800px]:px-2 gbuilder:@[800px]:text-sm gbuilder:order-2 gbuilder:@[800px]:order-2",
+                    "className": "gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:@[800px]:px-2 gbuilder:@[800px]:text-sm",
                     "value": "{{blk.props?.size ?? 'md'}}",
                     "options": [
                      {
@@ -16017,7 +16007,7 @@
                    "name": "Label",
                    "props": {
                     "id": "{{'gb-set-social-shape-' + ci + '-' + bi}}",
-                    "className": "gbuilder:self-end gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200 gbuilder:order-3 gbuilder:@[800px]:order-1"
+                    "className": "gbuilder:self-end gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
                    },
                    "text": "$t:g7-builder.admin.field.social.shape"
                   },
@@ -16025,7 +16015,7 @@
                    "type": "basic",
                    "name": "Select",
                    "props": {
-                    "className": "gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:@[800px]:px-2 gbuilder:@[800px]:text-sm gbuilder:order-4 gbuilder:@[800px]:order-2",
+                    "className": "gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:@[800px]:px-2 gbuilder:@[800px]:text-sm",
                     "value": "{{blk.props?.shape ?? 'circle'}}",
                     "options": [
                      {
@@ -16061,7 +16051,7 @@
                    "name": "Label",
                    "props": {
                     "id": "{{'gb-set-social-align-' + ci + '-' + bi}}",
-                    "className": "gbuilder:self-end gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200 gbuilder:order-3 gbuilder:@[800px]:order-1"
+                    "className": "gbuilder:self-end gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
                    },
                    "text": "$t:g7-builder.admin.field.social.align"
                   },
@@ -16069,7 +16059,7 @@
                    "type": "basic",
                    "name": "Select",
                    "props": {
-                    "className": "gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:@[800px]:px-2 gbuilder:@[800px]:text-sm gbuilder:order-4 gbuilder:@[800px]:order-2",
+                    "className": "gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-1.5 gbuilder:py-1.5 gbuilder:text-xs gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:@[800px]:px-2 gbuilder:@[800px]:text-sm",
                     "value": "{{blk.props?.align ?? 'left'}}",
                     "options": [
                      {
@@ -16099,6 +16089,16 @@
                      }
                     }
                    ]
+                  },
+                  {
+                   "type": "basic",
+                   "name": "Span",
+                   "props": {
+                    "id": "{{'gb-set-social-new_tab-desc-' + ci + '-' + bi}}",
+                    "className": "gbuilder:sr-only",
+                    "data-testid": "gbuilder-admin-f-social-new_tab-desc"
+                   },
+                   "text": "$t:g7-builder.admin.social_new_tab_note"
                   }
                  ]
                 }

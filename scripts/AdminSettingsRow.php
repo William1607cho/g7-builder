@@ -14,8 +14,9 @@ namespace G7BuilderDev;
  *   does not follow the window width (the side menu folds away on smaller windows and the editor gets wider again).
  *   800px is the narrowest group width at which the longest dropdown text ("Icon and name") is not cut in five columns.
  * - The form sits at the depth limit, so there is no wrapper per field: the group is one grid whose children are the
- *   names and the dropdowns themselves, in reading order (name, dropdown, name, dropdown …). `order` puts them on
- *   their lines — narrow: names 1–3 / dropdowns 1–3 / names 4–5 / dropdowns 4–5; wide: names / dropdowns.
+ *   names and the dropdowns themselves, in reading order (name, dropdown, name, dropdown …). `order`, set from the
+ *   grid by child place, puts them on their lines — narrow: names 1–3 / dropdowns 1–3 / names 4–5 / dropdowns 4–5;
+ *   wide: names / dropdowns.
  * - Every dropdown is named by its field name (`aria-labelledby`). A yes/no field declared `as: choice` is drawn as a
  *   two-way dropdown (stored as true/false as before). A field `hint` becomes the name's hover text and the
  *   dropdown's description.
@@ -36,13 +37,14 @@ trait AdminSettingsRow
      */
     private function settingsRow(string $type, array $fields): array
     {
+        if (count($fields) > 6) {
+            throw new \RuntimeException("설정 줄은 6칸까지: {$type}");
+        }
         $wide = 'gbuilder:@['.self::SETTINGS_WIDE.']:';
         $cells = [];
-        $i = 0;
+        $hints = [];
 
         foreach ($fields as $name => $field) {
-            $row = intdiv($i, 3);
-            $i++;
             $testid = "gbuilder-admin-f-{$type}-{$name}";
             $id = "{{'gb-set-{$type}-{$name}-' + ci + '-' + bi}}";
             $update = fn (string $value): string => $this->mapBlock("{...b, props: {...b.props, {$name}: {$value}}}");
@@ -61,30 +63,34 @@ trait AdminSettingsRow
             $label = [
                 'type' => 'basic',
                 'name' => 'Label',
-                'props' => ['id' => $id, 'className' => self::C_SET_LABEL.' gbuilder:order-'.(2 * $row + 1).' '.$wide.'order-1'],
+                'props' => ['id' => $id, 'className' => self::C_SET_LABEL],
                 'text' => self::LANG."field.{$type}.{$name}",
             ];
-            $select['props']['className'] = self::C_SET_SELECT.' '.$wide.'px-2 '.$wide.'text-sm gbuilder:order-'.(2 * $row + 2).' '.$wide.'order-2';
+            $select['props']['className'] = self::C_SET_SELECT.' '.$wide.'px-2 '.$wide.'text-sm';
             $select['props']['aria-labelledby'] = $id;
-            $desc = null;
 
             if (is_string($field['hint'] ?? null)) {
                 $descId = "{{'gb-set-{$type}-{$name}-desc-' + ci + '-' + bi}}";
                 $label['props']['title'] = self::LANG.$field['hint'];
                 $select['props']['aria-describedby'] = $descId;
-                // read by assistive technology only; out of the grid's flow
-                $desc = ['type' => 'basic', 'name' => 'Span', 'props' => ['id' => $descId, 'className' => 'gbuilder:sr-only', 'data-testid' => $testid.'-desc'], 'text' => self::LANG.$field['hint']];
+                // read by assistive technology only; out of the grid's flow, and kept after the pairs so their places stay 1…2n
+                $hints[] = ['type' => 'basic', 'name' => 'Span', 'props' => ['id' => $descId, 'className' => 'gbuilder:sr-only', 'data-testid' => $testid.'-desc'], 'text' => self::LANG.$field['hint']];
             }
 
             $cells[] = $label;
             $cells[] = $select;
-            if ($desc !== null) {
-                $cells[] = $desc;
-            }
         }
 
+        // The lines are set from the grid by child place (names are the odd children, dropdowns the even ones): the
+        // admin template's dropdown passes only width classes on to its outer box, so a class on the dropdown itself
+        // cannot place it. Narrow: places 1–6 → lines 1·2, places 7… → lines 3·4. Wide: names line 1, dropdowns line 2.
+        $lines = 'gbuilder:[&>:nth-child(odd)]:order-1 gbuilder:[&>:nth-child(even)]:order-2'
+            .' gbuilder:[&>:nth-child(n+7):nth-child(odd)]:order-3 gbuilder:[&>:nth-child(n+7):nth-child(even)]:order-4'
+            // (one more `:nth-child(n)` so the wide rule outranks the narrow one whatever their order in the stylesheet)
+            .' '.$wide.'[&>:nth-child(n+7):nth-child(odd):nth-child(n)]:order-1 '.$wide.'[&>:nth-child(n+7):nth-child(even):nth-child(n)]:order-2';
+
         return $this->div('gbuilder:@container', [
-            $this->div('gbuilder:grid gbuilder:grid-cols-[repeat(3,auto)] gbuilder:gap-x-2 gbuilder:gap-y-1 '.$wide.'grid-cols-5 '.$wide.'gap-x-3', $cells),
+            $this->div('gbuilder:grid gbuilder:grid-cols-[repeat(3,auto)] gbuilder:gap-x-2 gbuilder:gap-y-1 '.$wide.'grid-cols-5 '.$wide.'gap-x-3 '.$lines, [...$cells, ...$hints]),
         ], ['data-testid' => 'gbuilder-admin-set-'.$type], "{{blk.type === '{$type}'}}");
     }
 }
