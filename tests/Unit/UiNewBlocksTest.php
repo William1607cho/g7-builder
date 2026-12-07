@@ -110,7 +110,8 @@ T::case('새 블록 — SNS 세부 설정 5개: 보이지 않는 표 두 줄(윗
             T::true(str_contains($c, ' gbuilder:[&>span]:whitespace-normal ') && str_contains($c, ' gbuilder:[&>span]:text-clip '), ($node['props']['data-testid'] ?? '').' 값이 길면 줄을 바꿈(말줄임 없음)');
         }
     }
-    T::true(str_contains($css, 'white-space: normal;') && str_contains($css, 'text-overflow: clip;'), '줄 바꿈 규칙이 빌드된 CSS 에 있음');
+    T::true(preg_match('/\.gbuilder\\\\:\\\\\[\\\\&\\\\>span\\\\\]\\\\:whitespace-normal \{\s*&>span \{\s*white-space: normal;/', $css) === 1
+        && preg_match('/\.gbuilder\\\\:\\\\\[\\\\&\\\\>span\\\\\]\\\\:text-clip \{\s*&>span \{\s*text-overflow: clip;/', $css) === 1, '줄 바꿈 규칙이 빌드된 CSS 에 있음(값 span 선택자까지)');
     T::same('bool', BlockRegistry::defaults()->get('social')->fields()['new_tab']['kind'], '저장 형식 그대로');
     // the mail note moved from a line of its own to the name's hover text and the dropdown's description
     T::same(0, count(g7b_ts_node($layout, 'gbuilder-admin-note-social-new_tab')), '메일 링크 안내 줄 없음');

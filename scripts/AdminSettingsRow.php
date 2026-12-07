@@ -14,7 +14,8 @@ namespace G7BuilderDev;
  *   short ones have room to spare.
  * - The switch is made on the width of the group itself (a container query), not of the window: the editor's width
  *   does not follow the window width (the side menu folds away on smaller windows and the editor gets wider again).
- *   800px is a group width at which the longest values of all five dropdowns fit on one line in both languages.
+ *   800px is a group width at which the longest values of all five dropdowns fit on one line (measured in Korean;
+ *   by letter widths the English ones need about 760px). A value that still does not fit wraps inside its dropdown.
  * - The form sits at the depth limit, so there is no wrapper per field: the group is one grid whose children are the
  *   names and the dropdowns themselves, in reading order (name, dropdown, name, dropdown …). `order`, set from the
  *   grid by child place, puts them on their lines — narrow: names 1–3 / dropdowns 1–3 / names 4–5 / dropdowns 4–5;
