@@ -22,13 +22,13 @@
    ```
 4. 설치만으로는 홈 화면이 바뀌지 않습니다(발행본이 없으면 빌더는 아무것도 그리지 않습니다). 관리자 메뉴 「페이지 빌더」에서 초안을 만들고 발행합니다.
 - **0.9.0 에서 올리기(0.10.0):** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.10.0.zip --force --allow-unsigned` 를 **같은 zip 으로 두 번** 실행합니다(새 라우트·바뀐 리스너·요청 한도는 두 번째 실행에서 들어갑니다). 마이그레이션은 없고, 발행된 구성과 방문자 화면은 그대로입니다. 업데이트만으로 바뀌는 것은 동봉 프리셋 「상업 랜딩형」·「포트폴리오형」입니다 — 공개 미리보기(`/?preset=landing`·`portfolio`)와 덮어쓰지 않은 프리셋 칸의 「초안에 적용」 결과에 새 블록이 들어갑니다. 올린 뒤 화면이 이상하면 그 템플릿을 다시 발행하세요. 0.8.0 이하에서 바로 올릴 때는 올리기 전 판 이후의 아래 주의(0.9.0·0.8.0, 0.7.0 이면 0.7.0 주의도)가 함께 적용되고, 같은 zip 으로 두 번 실행하는 것은 같습니다.
-- **0.8.0 에서 올리기:** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.9.0.zip --force --allow-unsigned` 를 **한 번** 실행합니다(새 리스너·라우트·마이그레이션 없음).
+- **0.8.0 에서 0.9.0 으로 올리기(지난 판 기록):** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.9.0.zip --force --allow-unsigned` 를 **한 번** 실행합니다(새 리스너·라우트·마이그레이션 없음). 0.10.0 zip 으로 바로 올릴 때는 위 줄대로 **두 번** 실행합니다.
 - **0.8.0 에서 올릴 때 주의(0.9.0) — 업데이트만으로 화면이 바뀝니다:**
   - 홈의 「본문 폭」 섹션은 「와이드」(최대 1216px)로 읽혀 보이는 폭이 그대로입니다. 「전체 폭」 섹션은 창 너비 끝까지 넓어지고, 섹션 안 블록의 바깥 모서리가 사각형이 됩니다.
   - 일반 페이지에 넣은 템플릿의 「본문 폭」 섹션은 688px 에서 최대 896px 로 넓어집니다. 그런 페이지는 글 카드의 흰 배경이 없어지고(되돌리는 설정 없음), 맨 위 제목·판 번호·발행일이 화면에서 숨겨집니다(제목 숨김만 템플릿 설정 「연결된 페이지의 제목 숨기기」로 끌 수 있음).
   - 권한 관리 화면의 권한 묶음 이름이 「페이지 빌더」로 바뀝니다(권한·역할 배정은 그대로).
   - 올린 뒤 화면이 이상하면 그 템플릿을 다시 발행하세요. 0.9.0 에서 한 번이라도 저장한 구성은 0.8.0 이 읽지 못하므로, 되돌릴 수 있게 하려면 올리기 전에 빌더 데이터를 백업하세요.
-- **0.6.3·0.7.x 에서 올리기:** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.9.0.zip --force --allow-unsigned` 를 **같은 zip 으로 두 번** 실행합니다(0.8.0 에서 `plugin.php`·리스너·관리자 라우트가 바뀌어, 새 리스너·라우트는 두 번째 실행에서 훅 캐시에 들어갑니다). 마이그레이션은 없습니다. 위 0.9.0 주의와 아래 0.8.0 주의가 함께 적용됩니다.
+- **0.6.3·0.7.x 에서 올리기(0.10.0 zip 도 같음):** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.9.0.zip --force --allow-unsigned` 를 **같은 zip 으로 두 번** 실행합니다(0.8.0 에서 `plugin.php`·리스너·관리자 라우트가 바뀌어, 새 리스너·라우트는 두 번째 실행에서 훅 캐시에 들어갑니다). 마이그레이션은 없습니다. 위 0.9.0 주의와 아래 0.8.0 주의가 함께 적용됩니다.
 - **0.7.x 에서 올릴 때 주의(0.8.0):**
   - 이력은 템플릿마다 종류와 관계없이 합쳐 최근 5개입니다(전에는 발행 10개 + 백업 종류마다 5개). 올리는 것만으로는 아무것도 지우지 않고, 그 템플릿에 다음 이력 줄이 생길 때 오래된 것부터 5개까지 줄어듭니다.
   - 프리셋이 슬롯 4개가 되었습니다(처음에는 기본 프리셋 4종).
@@ -88,7 +88,7 @@ g7-home-widgets 0.5.0 홈 섹션을 쓰던 사이트는 아래 순서로 옮깁�
 - **SNS 아이콘 올리기**(빌더 권한):
   - SNS 항목은 한 줄입니다: 왼쪽 아이콘 칸(누르면 파일 고르기 창, 올린 뒤에는 그 아이콘), 오른쪽에 이름과 링크, 끝에 위·아래·삭제. 아이콘 칸에 마우스를 올리거나 키보드 초점이 가면 「바꾸기」·「지우기」가 보입니다(「지우기」는 그 항목에서만 빼고 파일은 남깁니다). 받지 않는 파일은 줄 아래에 사유가 한 줄로 나옵니다. 한 번에 한 파일만 올립니다 — 올리는 동안 다른 아이콘 칸은 파일을 받지 않고 위·아래·삭제·「항목 추가」는 흐려지며(이유 표시), 그 사이에 친 글자는 그대로 남습니다. 터치 화면에서는 「지우기」가 늘 보입니다.
   - PNG·WebP·JPG 만, 256KB·가로세로 512px 이하, 파일 이름 확장자·내용 형식·그림 머리 형식이 모두 같아야 함(SVG 거부). 같은 그림을 다시 올리면 이미 있는 파일을 다시 씁니다.
-  - 받은 파일은 늘 다시 인코딩합니다(Imagick, 없으면 GD) — 메타데이터·그림 뒤 덧붙은 내용이 사라지고 한 장면만 남습니다. 서버가 그 형식을 다시 인코딩할 수 없으면 받지 않습니다.
+  - 받은 파일은 늘 다시 인코딩합니다(Imagick, 없으면 GD) — 메타데이터·그림 뒤 덧붙은 내용이 사라집니다. 여러 장면이 든 그림(움직이는 WebP 등)과 서버가 다시 인코딩할 수 없는 형식은 받지 않고, 다시 인코딩한 결과도 같은 한도 안이어야 합니다.
   - 저장 자리: 코어 플러그인 저장소 `storage/app/plugins/g7-builder/icons/`, 이름 = 다시 인코딩한 내용의 해시 32자 + 형식(같은 파일을 다시 올리면 같은 파일을 다시 씀). 업데이트·끄기·제거(기본)에는 남고, 제거 때 「데이터도 함께 삭제」를 고르면 플러그인 저장소와 함께 지워집니다(기본 로컬 저장소일 때). 백업할 때 이 폴더를 넣으세요.
   - 요청 한도: 올리기 사용자당 분당 30, 공개 읽기 IP 당 분당 600.
   - 방문자는 `GET /api/plugins/g7-builder/icons/<이름>`(이름 꼴 고정)으로 받습니다 — `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'; sandbox`, 찾은 파일만 1년 공개 캐시(`immutable`). 지운 아이콘도 브라우저·엣지 캐시에는 기한까지 남을 수 있습니다(부적절한 그림을 지울 때는 엣지 캐시도 비우세요).
@@ -114,7 +114,7 @@ g7-home-widgets 0.5.0 홈 섹션을 쓰던 사이트는 아래 순서로 옮깁�
 ## 관리자 화면
 - 메뉴 「페이지 빌더」 → `/admin/plugins/g7-builder/pages`(플러그인 목록의 표시 이름은 「윌리엄 페이지 빌더」)
 - 권한 `g7-builder.pages.manage` 하나(편집·발행·초안 미리보기 공통). 기본 부여 역할은 **admin 하나**입니다. 다른 역할에 주려면 역할 관리 화면에서 직접 줍니다.
-- 머리 줄은 모든 화면에서 같습니다: 제목 「페이지 빌더」 · 작은 글씨 「by William」 · 「빌더 홈」 · 「프리셋」(누르면 프리셋 카드가 펼쳐지고 다시 누르면 접힘). 「빌더 홈」은 보던 템플릿을 고른 채 목록으로 돌아가고 펼친 프리셋 칸을 접습니다. 편집 중 저장하지 않은 변경이 있으면 막힙니다.
+- 머리 줄은 모든 화면에서 같습니다: 제목 「페이지 빌더」 · 작은 글씨 「by William」 · 「빌더 홈」 · 「프리셋」(누르면 프리셋 카드가 펼쳐지고 다시 누르면 접힘) · 「올린 아이콘」(누르면 올린 아이콘 카드가 펼쳐짐). 「빌더 홈」은 보던 템플릿을 고른 채 목록으로 돌아가고 펼친 프리셋 칸을 접습니다. 편집 중 저장하지 않은 변경이 있으면 막힙니다.
 - 화면은 두 단계입니다.
   - **목록**: 머리 줄 아래 빌더 템플릿 박스(홈이 맨 앞, 끝에 「+」 박스 — 새 템플릿 만들기). 박스를 누르면 그 템플릿이 골라지고 테두리만 바뀝니다. 모든 박스 아래쪽 같은 자리에 「미리보기 · 편집 · 삭제」가 늘 있고, 그 자리에서 쓸 수 없는 단추는 흐리게 두며 마우스를 올리면 이유가 나옵니다(홈은 삭제 불가, 미리보기는 지금 홈만 `/?draft=1`). 박스에는 이름과 상태 알약(「발행됨」 초록·「초안 있음」 노랑·「발행본 없음」 회색, 발행본과 다른 초안이 있으면 「발행됨 · 초안 있음」·「발행본 없음 · 초안 있음」처럼 둘 다)이 보입니다. 목록을 불러오지 못하면 홈 박스만 남기고 안내 한 줄을 냅니다. 박스 아래(푸터 위)에는 글로만 된 「사용 안내」 6줄이 늘 펼쳐져 있습니다.
   - **편집**: 템플릿 이름과 같은 상태 알약(템플릿이면 코드·「코드 복사」·「표시 이름 바꾸기」), 오른쪽 끝에 「초안을 템플릿으로 발행」(좁은 화면에서는 다음 줄). 맨 아래 고정 줄은 오른쪽 정렬로 「더보기」(위로 펼침 — 「초안 버리기」·「이력」)·「미리보기」(지금은 홈만, 템플릿에서는 흐림)·「초안 저장」. 오른쪽 80px은 코어 레이아웃 편집 단추 자리로 비워 둡니다.
@@ -313,8 +313,9 @@ published layouts and visitor pages are unchanged; the bundled landing and portf
 "Apply to draft" from a slot that was not overwritten). 0.10.0 adds four blocks — call-to-action band, number highlights, FAQ and social links —
 and icon uploads for the social links (PNG, WebP, JPG up to 256 KB and 512 px, always encoded again, stored in
 `storage/app/plugins/g7-builder/icons/`, never deleted automatically).
-Upgrading from 0.8.0 needs core 7.2.0 or later and `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` run once (no migration).
-Pages change on update alone: sections now have three widths (full width = the window, wide up to 1216px, content width up to 896px);
+Upgrading from 0.8.0 or older straight to 0.10.0 needs the same two runs, and the notes below apply too
+(going from 0.8.0 to 0.9.0 needed core 7.2.0 or later and one run, no migration).
+From 0.8.0, pages change on update alone: sections now have three widths (full width = the window, wide up to 1216px, content width up to 896px);
 home content-width sections are read as wide and keep their look, full-width sections span the window with square block corners,
 and regular pages holding a template show its content-width sections up to 896px wide (was 688px), drop the white text card
 background (no setting for it) and hide the page title (template setting "Hide the title of linked pages" turns off the title hiding only). Publish the template again if a screen looks wrong,
