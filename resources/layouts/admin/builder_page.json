@@ -15517,6 +15517,14 @@
                          "params": {
                           "dataSourceId": "gbuilderIcons"
                          }
+                        },
+                        {
+                         "handler": "g7-builder.reveal",
+                         "params": {
+                          "testid": "{{'gbuilder-admin-f-social-items-image-' + (ii + 1) + '-upload'}}",
+                          "focus": true,
+                          "idle": true
+                         }
                         }
                        ],
                        "onError": [
@@ -15529,6 +15537,14 @@
                            "at": "{{(blk.id + ':' + ii)}}",
                            "msg": "{{error.message}}"
                           }
+                         }
+                        },
+                        {
+                         "handler": "g7-builder.reveal",
+                         "params": {
+                          "testid": "{{'gbuilder-admin-f-social-items-image-' + (ii + 1) + '-upload'}}",
+                          "focus": true,
+                          "idle": true
                          }
                         }
                        ]

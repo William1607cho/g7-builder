@@ -97,10 +97,14 @@ T::case('새 블록 — SNS 아이콘 칸: 누르면 파일 고르기(PNG·WebP�
     [$busy, $call] = $seq['actions'] ?? [[], []];
     T::same(['setState', "{{{$key}}}", true], [$busy['handler'] ?? null, $busy['params']['gbIconBusy'] ?? null, array_key_exists('gbIconErr', $busy['params'] ?? []) && $busy['params']['gbIconErr'] === null], '먼저 진행 표시를 켜고 앞 오류를 지움');
     T::same(['apiCall', '/api/plugins/g7-builder/admin/icons', 'multipart/form-data', 'POST', '{{$event.target.files[0]}}'], [$call['handler'] ?? null, $call['target'] ?? null, $call['params']['contentType'] ?? null, $call['params']['method'] ?? null, $call['params']['body']['icon'] ?? null], '고른 파일을 바로 올림(파일을 지역 상태에 두지 않음, 올리는 길은 그대로)');
-    T::same(['setState', 'refetchDataSource'], array_column($call['onSuccess'] ?? [], 'handler'), '성공: 그 항목에 주소 넣고 목록 다시 읽기');
+    T::same(['setState', 'refetchDataSource', 'g7-builder.reveal'], array_column($call['onSuccess'] ?? [], 'handler'), '성공: 그 항목에 주소 넣고 목록 다시 읽기, 칸으로 초점 돌려놓기');
+    $focus = ['testid' => "{{'gbuilder-admin-f-social-items-image-' + (ii + 1) + '-upload'}}", 'focus' => true, 'idle' => true];
+    T::same([$focus, $focus], [$call['onSuccess'][2]['params'] ?? null, $call['onError'][1]['params'] ?? null], '다시 그려진 칸으로 초점(다른 곳에 초점이 있으면 건드리지 않음)');
+    $js = (string) file_get_contents(dirname(__DIR__, 2).'/resources/js/main.js');
+    T::true(str_contains($js, "params.idle === true && active && active !== document.body") && str_contains((string) file_get_contents(dirname(__DIR__, 2).'/dist/js/plugin.iife.js'), 'params.idle === true && active'), '초점 핸들러: 초점이 어디에도 없을 때만(원본·생성물)');
     $ok = $call['onSuccess'][0]['params'] ?? [];
     T::true(str_contains((string) ($ok['sections'] ?? ''), 'image: response.data.url') && ($ok['dirty'] ?? null) === true && array_key_exists('gbIconBusy', $ok) && $ok['gbIconBusy'] === null, '항목 값 = 받은 주소, 진행 표시 끔');
-    T::same(['setState'], array_column($call['onError'] ?? [], 'handler'), '실패: 알림창이 아니라 줄 아래 오류');
+    T::same(['setState', 'g7-builder.reveal'], array_column($call['onError'] ?? [], 'handler'), '실패: 알림창이 아니라 줄 아래 오류');
     $bad = $call['onError'][0]['params'] ?? [];
     T::same([true, "{{{$key}}}", '{{error.message}}'], [array_key_exists('gbIconBusy', $bad) && $bad['gbIconBusy'] === null, $bad['gbIconErr']['at'] ?? null, $bad['gbIconErr']['msg'] ?? null], '오류 = 서버가 준 사유(형식·크기·픽셀 상한)');
     $err = g7b_ts_node($layout, $id.'-error');

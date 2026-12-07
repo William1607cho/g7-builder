@@ -75,6 +75,8 @@ trait AdminIconUploads
         $key = "(blk.id + ':' + ii)";
         $tid = "{$testid}-image-{{ii + 1}}";
         $link = "String(it.href ?? '').trim().toLowerCase()";
+        // the file input is drawn again after an upload and loses keyboard focus: give it back, unless focus has moved on
+        $refocus = ['handler' => 'g7-builder.reveal', 'params' => ['testid' => "{{'{$testid}-image-' + (ii + 1) + '-upload'}}", 'focus' => true, 'idle' => true]];
 
         $upload = [
             'type' => 'basic',
@@ -104,9 +106,11 @@ trait AdminIconUploads
                         'onSuccess' => [
                             ['handler' => 'setState', 'params' => ['target' => 'local', 'sections' => '{{'.$set('image', 'response.data.url').'}}', 'dirty' => true, 'gbIconBusy' => null]],
                             ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'gbuilderIcons']],
+                            $refocus,
                         ],
                         'onError' => [
                             ['handler' => 'setState', 'params' => ['target' => 'local', 'gbIconBusy' => null, 'gbIconErr' => ['at' => "{{{$key}}}", 'msg' => '{{error.message}}']]],
+                            $refocus,
                         ],
                     ],
                 ],

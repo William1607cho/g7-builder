@@ -91,6 +91,8 @@
      * up to MAX_FRAMES frames; not found resolves false (nothing else happens). No network, no state writes.
      * With focus it also waits until no dialog is open: the engine Modal gives focus back to its opener when it
      * unmounts, which would undo a focus set while the dialog is still closing.
+     * With `params.idle` it acts only while keyboard focus is nowhere (the icon box of a social link item is redrawn
+     * after an upload and loses focus): focus goes back to it without centring the page.
      */
     var REVEAL_RULE = /^gbuilder-admin-[a-z0-9-]{1,80}$/;
     var MAX_FRAMES = 60;
@@ -126,8 +128,17 @@
                 window.requestAnimationFrame(function () {
                     window.setTimeout(function () {
                         var target = document.querySelector('[data-testid="' + id + '"]') || el;
+                        var active = document.activeElement;
 
-                        target.scrollIntoView({ block: params.focus === true ? 'center' : 'nearest', inline: 'nearest' });
+                        // `idle`: only when keyboard focus is nowhere (a control that was redrawn lost it) — someone who has
+                        // moved on to another field keeps their place, and the page does not jump
+                        if (params.idle === true && active && active !== document.body && active !== document.documentElement) {
+                            resolve(false);
+
+                            return;
+                        }
+
+                        target.scrollIntoView({ block: params.focus === true && params.idle !== true ? 'center' : 'nearest', inline: 'nearest' });
 
                         if (params.focus === true) {
                             if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) {
