@@ -70,7 +70,7 @@ T::case('새 블록 — SNS 항목 한 줄: 아이콘 칸 + 이름·링크 두 �
     $name = g7b_ts_node($row, $id.'-label-{{ii + 1}}');
     T::same(['Input', 40, '$t:g7-builder.admin.social_name_ph', '$t:g7-builder.admin.social_name_ph'], [$name[0]['name'] ?? null, $name[0]['props']['maxLength'] ?? null, $name[0]['props']['placeholder'] ?? null, $name[0]['props']['aria-label'] ?? null], '이름 입력(40자, 안내는 칸 안 자리표시)');
     $href = g7b_ts_node($row, $id.'-href-{{ii + 1}}');
-    T::same(['Input', '$t:g7-builder.admin.social_link_ph', '$t:g7-builder.admin.social_link_ph'], [$href[0]['name'] ?? null, $href[0]['props']['placeholder'] ?? null, $href[0]['props']['aria-label'] ?? null], '링크 입력(안내는 칸 안 자리표시)');
+    T::same(['Input', '$t:g7-builder.admin.social_link_ph', '$t:g7-builder.admin.social_link_label'], [$href[0]['name'] ?? null, $href[0]['props']['placeholder'] ?? null, $href[0]['props']['aria-label'] ?? null], '링크 입력(안내는 칸 안 자리표시)');
     T::same(0, count(array_filter($row[0]['children'], static fn (array $n): bool => str_starts_with((string) ($n['text'] ?? ''), '$t:g7-builder.admin.item.social.'))), '칸 이름 글자는 줄에 없음');
     foreach (['-image-{{ii + 1}}', '-icon-{{ii + 1}}', '-new_tab-{{ii + 1}}'] as $gone) {
         T::same(0, count(g7b_ts_node($layout, $id.$gone)), '없앤 칸 '.$gone);
@@ -86,24 +86,35 @@ T::case('새 블록 — SNS 아이콘 칸: 누르면 파일 고르기(PNG·WebP�
     $layout = g7b_ts_layout();
     $id = 'gbuilder-admin-f-social-items-image-{{ii + 1}}';
     $key = "(blk.id + ':' + ii)";
-    $up = g7b_ts_node($layout, $id.'-upload');
+    $busyNow = '(_local.gbIconBusy ?? null) !== null';
+    $up = g7b_ts_node($layout, $id.'-upload-{{ci + 1}}-{{bi + 1}}');
+    T::same(1, count($up), '파일 입력 1개(시험 id 에 열·블록 자리 — 한 화면에 SNS 블록이 둘이어도 겹치지 않음)');
     $p = $up[0]['props'] ?? [];
     T::same(['Input', 'file', '.png,.webp,.jpg,.jpeg', '$t:g7-builder.admin.icon_upload_hint'], [$up[0]['name'] ?? null, $p['type'] ?? null, $p['accept'] ?? null, $p['title'] ?? null], '칸 = 파일 입력(형식·크기 안내는 title)');
     T::same("{{String(it.image ?? '') === '' ? '\$t:g7-builder.admin.icon_upload' : '\$t:g7-builder.admin.icon_replace'}}", $p['aria-label'] ?? null, '이름: 비었으면 「아이콘 올리기」, 있으면 「아이콘 바꾸기」');
     T::true(str_contains((string) ($p['className'] ?? ''), 'gbuilder:opacity-0') && str_contains((string) $p['className'], 'gbuilder:size-14') && str_contains((string) $p['className'], 'gbuilder:peer/up'), '56px 칸 전체가 눌리는 투명 입력');
-    T::same("{{_local.gbIconBusy !== {$key}}}", $up[0]['if'] ?? null, '올리는 동안에는 입력을 뺐다가 다시 그림(같은 파일을 다시 골라도 올라가게)');
+    T::same("{{!({$busyNow})}}", $up[0]['if'] ?? null, '올리는 동안에는 모든 칸의 입력을 뺐다가 다시 그림(한 번에 하나, 같은 파일을 다시 골라도 올라가게)');
     $seq = $up[0]['actions'][0] ?? [];
     T::same(['change', 'sequence', '{{($event.target.files ?? []).length > 0}}'], [$seq['type'] ?? null, $seq['handler'] ?? null, $seq['if'] ?? null], '파일을 골랐을 때만');
     [$busy, $call] = $seq['actions'] ?? [[], []];
     T::same(['setState', "{{{$key}}}", true], [$busy['handler'] ?? null, $busy['params']['gbIconBusy'] ?? null, array_key_exists('gbIconErr', $busy['params'] ?? []) && $busy['params']['gbIconErr'] === null], '먼저 진행 표시를 켜고 앞 오류를 지움');
     T::same(['apiCall', '/api/plugins/g7-builder/admin/icons', 'multipart/form-data', 'POST', '{{$event.target.files[0]}}'], [$call['handler'] ?? null, $call['target'] ?? null, $call['params']['contentType'] ?? null, $call['params']['method'] ?? null, $call['params']['body']['icon'] ?? null], '고른 파일을 바로 올림(파일을 지역 상태에 두지 않음, 올리는 길은 그대로)');
-    T::same(['setState', 'refetchDataSource', 'g7-builder.reveal'], array_column($call['onSuccess'] ?? [], 'handler'), '성공: 그 항목에 주소 넣고 목록 다시 읽기, 칸으로 초점 돌려놓기');
-    $focus = ['testid' => "{{'gbuilder-admin-f-social-items-image-' + (ii + 1) + '-upload'}}", 'focus' => true, 'idle' => true];
-    T::same([$focus, $focus], [$call['onSuccess'][2]['params'] ?? null, $call['onError'][1]['params'] ?? null], '다시 그려진 칸으로 초점(다른 곳에 초점이 있으면 건드리지 않음)');
+    T::same(['g7-builder.setIcon', 'setState', 'refetchDataSource', 'g7-builder.reveal'], array_column($call['onSuccess'] ?? [], 'handler'), '성공: 그 항목에 주소 넣기 → 진행 표시 끔 → 목록 다시 읽기 → 칸으로 초점');
+    $focus = ['testid' => "{{'gbuilder-admin-f-social-items-image-' + (ii + 1) + '-upload-' + (ci + 1) + '-' + (bi + 1)}}", 'focus' => true, 'idle' => true];
+    T::same([$focus, $focus], [$call['onSuccess'][3]['params'] ?? null, $call['onError'][1]['params'] ?? null], '다시 그려진 칸으로 초점(다른 곳에 초점이 있으면 건드리지 않음)');
     $js = (string) file_get_contents(dirname(__DIR__, 2).'/resources/js/main.js');
-    T::true(str_contains($js, "params.idle === true && active && active !== document.body") && str_contains((string) file_get_contents(dirname(__DIR__, 2).'/dist/js/plugin.iife.js'), 'params.idle === true && active'), '초점 핸들러: 초점이 어디에도 없을 때만(원본·생성물)');
+    $dist = (string) file_get_contents(dirname(__DIR__, 2).'/dist/js/plugin.iife.js');
+    T::true(str_contains($js, "params.idle === true && active && active !== document.body") && str_contains($dist, 'params.idle === true && active'), '초점 핸들러: 초점이 어디에도 없을 때만(원본·생성물)');
     $ok = $call['onSuccess'][0]['params'] ?? [];
-    T::true(str_contains((string) ($ok['sections'] ?? ''), 'image: response.data.url') && ($ok['dirty'] ?? null) === true && array_key_exists('gbIconBusy', $ok) && $ok['gbIconBusy'] === null, '항목 값 = 받은 주소, 진행 표시 끔');
+    T::same(['{{blk.id}}', '{{ii}}', '{{response.data.url}}'], [$ok['block'] ?? null, $ok['at'] ?? null, $ok['url'] ?? null], '주소는 블록 id·항목 자리로 지금 편집 중인 값에 넣음');
+    T::same(false, str_contains(json_encode($call['onSuccess'] ?? []), 'image: response.data.url'), '올리기 전 화면 상태로 구성 전체를 덮어쓰지 않음(올리는 사이의 편집을 되돌리지 않게)');
+    T::same([['target' => 'local', 'gbIconBusy' => null]], [$call['onSuccess'][1]['params'] ?? null], '진행 표시만 끔(다른 값은 건드리지 않음)');
+    foreach ([$js, $dist] as $src) {
+        T::true(str_contains($src, "registerHandler(ID + '.setIcon', setIcon") && str_contains($src, 'state.getLocal()') && str_contains($src, "b.id !== p.block || b.type !== 'social'") && str_contains($src, '!ICON_URL.test(p.url)'), '핸들러: 지금 상태에서 그 SNS 블록의 그 항목만, 올린 아이콘 주소 꼴만');
+        T::same(1, substr_count($src, 'state.setLocal('), '핸들러가 쓰는 곳은 한 군데');
+        T::true(str_contains($src, 'state.setLocal({ sections: next, dirty: true })'), '쓰는 값은 구성과 편집 표시뿐');
+    }
+    T::true(in_array('g7-builder.setIcon', AdminLayoutGenerator::ALLOWED_HANDLERS, true), '허용 핸들러 목록');
     T::same(['setState', 'g7-builder.reveal'], array_column($call['onError'] ?? [], 'handler'), '실패: 알림창이 아니라 줄 아래 오류');
     $bad = $call['onError'][0]['params'] ?? [];
     T::same([true, "{{{$key}}}", '{{error.message}}'], [array_key_exists('gbIconBusy', $bad) && $bad['gbIconBusy'] === null, $bad['gbIconErr']['at'] ?? null, $bad['gbIconErr']['msg'] ?? null], '오류 = 서버가 준 사유(형식·크기·픽셀 상한)');
@@ -121,14 +132,21 @@ T::case('새 블록 — SNS 아이콘 칸: 누르면 파일 고르기(PNG·WebP�
     T::same(["{{String(it.image ?? '') !== ''}}", '$t:g7-builder.admin.icon_replace_short', 'true'], [$rep[0]['if'] ?? null, $rep[0]['text'] ?? null, $rep[0]['props']['aria-hidden'] ?? null], '「바꾸기」 글자(칸을 누르는 것과 같은 동작이라 장식)');
     $clr = g7b_ts_node($layout, $id.'-clear');
     T::same(['Button', "{{String(it.image ?? '') !== ''}}", '$t:g7-builder.admin.icon_clear', '$t:g7-builder.admin.icon_clear_label'], [$clr[0]['name'] ?? null, $clr[0]['if'] ?? null, $clr[0]['text'] ?? null, $clr[0]['props']['aria-label'] ?? null], '「지우기」 단추');
-    $set = $clr[0]['actions'][0]['params'] ?? [];
-    T::true(str_contains((string) ($set['sections'] ?? ''), "image: ''") && ($set['dirty'] ?? null) === true, '지우기는 항목의 연결만 푼다');
+    T::same('$t:g7-builder.admin.icon_clear_label', $clr[0]['props']['title'] ?? null, '파일이 남는다는 안내는 마우스 설명(title)에도');
+    $steps = $clr[0]['actions'][0]['actions'] ?? [];
+    T::same(['click', 'sequence', ['setState', 'g7-builder.reveal']], [$clr[0]['actions'][0]['type'] ?? null, $clr[0]['actions'][0]['handler'] ?? null, array_column($steps, 'handler')], '지우기: 항목 값 비움 → 칸으로 초점(단추가 사라지므로)');
+    $set = $steps[0]['params'] ?? [];
+    T::true(str_contains((string) ($set['sections'] ?? ''), "image: ''") && ($set['dirty'] ?? null) === true && array_key_exists('gbIconErr', $set) && $set['gbIconErr'] === null, '지우기는 항목의 연결만 푼다(남은 오류 줄도 치움)');
+    T::same($focus, $steps[1]['params'] ?? null, '지운 뒤 초점은 그 칸');
     T::same(0, count(g7b_ts_find($clr, 'handler', 'apiCall')) + count(g7b_ts_find($clr, 'handler', 'openModal')), '지우기는 파일을 지우지 않음(서버 호출·확인 창 없음)');
     foreach ([$rep[0], $clr[0]] as $n) {
         $c = (string) ($n['props']['className'] ?? '');
-        T::true(str_contains($c, 'gbuilder:opacity-0') && str_contains($c, 'gbuilder:peer-hover/up:opacity-100') && str_contains($c, 'gbuilder:peer-focus-visible/up:opacity-100') && str_contains($c, 'gbuilder:pointer-coarse:opacity-100'), '마우스를 올리거나 초점이 가면 보임(터치 화면은 늘 보임)');
+        T::true(str_contains($c, 'gbuilder:opacity-0') && str_contains($c, 'gbuilder:peer-hover/up:opacity-100') && str_contains($c, 'gbuilder:peer-focus-visible/up:opacity-100'), '마우스를 올리거나 초점이 가면 보임');
     }
-    T::true(str_contains((string) $clr[0]['props']['className'], 'gbuilder:focus-visible:opacity-100') && str_contains((string) $clr[0]['props']['className'], 'gbuilder:hover:opacity-100'), '지우기 단추는 자기에게 초점·마우스가 와도 보임');
+    $cc = (string) $clr[0]['props']['className'];
+    T::true(str_contains($cc, 'gbuilder:focus-visible:opacity-100') && str_contains($cc, 'gbuilder:hover:opacity-100'), '지우기 단추는 자기에게 초점·마우스가 와도 보임');
+    T::true(str_contains($cc, 'gbuilder:any-pointer-coarse:opacity-100') && str_contains($cc, 'gbuilder:h-6 '), '손가락을 쓸 수 있는 화면에서는 「지우기」가 늘 보임, 높이 24px');
+    T::same(false, str_contains((string) $rep[0]['props']['className'], 'coarse'), '「바꾸기」 덮개는 터치 화면에서 늘 켜지지 않음(아이콘을 가리지 않게)');
 });
 
 T::case('새 블록 — SNS 항목 단추: 위·아래·삭제(쓸 수 없으면 흐림 + 이유), 항목 추가, 한 줄 도움말', function (): void {
@@ -140,26 +158,31 @@ T::case('새 블록 — SNS 항목 단추: 위·아래·삭제(쓸 수 없으면
         'down' => ['↓', "{{ii >= {$list}.length - 1}}", 'move_down', 'list_last'],
         'remove' => ['$t:g7-builder.admin.remove', "{{{$list}.length <= 1}}", 'remove', 'list_min'],
     ];
+    $busy = '(_local.gbIconBusy ?? null) !== null';
+    $L = '$t:g7-builder.admin.';
     foreach ($want as $k => [$text, $off, $label, $why]) {
         $b = g7b_ts_node($layout, "{$id}-{$k}-{{ii + 1}}");
-        $L = '$t:g7-builder.admin.';
         $cond = substr($off, 2, -2);
-        T::same(['Button', $text, $off], [$b[0]['name'] ?? null, $b[0]['text'] ?? null, $b[0]['props']['disabled'] ?? null], $k.' 단추');
-        T::same("{{{$cond} ? '{$L}{$why}' : '{$L}{$label}'}}", $b[0]['props']['title'] ?? null, $k.' 흐릴 때 이유(title)');
-        T::same("{{{$cond} ? '{$L}{$label}_off.{$why}' : '{$L}{$label}'}}", $b[0]['props']['aria-label'] ?? null, $k.' 이름에도 이유');
+        T::same(['Button', $text, "{{{$cond} || {$busy}}}"], [$b[0]['name'] ?? null, $b[0]['text'] ?? null, $b[0]['props']['disabled'] ?? null], $k.' 단추(아이콘을 올리는 동안에도 흐림 — 항목 자리가 바뀌지 않게)');
+        T::same("{{{$busy} ? '{$L}list_busy' : ({$cond} ? '{$L}{$why}' : '{$L}{$label}')}}", $b[0]['props']['title'] ?? null, $k.' 흐릴 때 이유(title)');
+        T::same("{{{$busy} ? '{$L}{$label}_off.list_busy' : ({$cond} ? '{$L}{$label}_off.{$why}' : '{$L}{$label}')}}", $b[0]['props']['aria-label'] ?? null, $k.' 이름에도 이유');
         T::true(str_contains((string) ($b[0]['props']['className'] ?? ''), 'gbuilder:disabled:opacity-40'), $k.' 흐림');
+        $prm = $b[0]['actions'][0]['params'] ?? [];
+        T::true(array_key_exists('gbIconErr', $prm) && $prm['gbIconErr'] === null, $k.' 항목이 움직이면 남은 오류 줄을 치움(자리로 묶여 있어 다른 항목 아래에 붙지 않게)');
     }
     $add = g7b_ts_node($layout, $id.'-add');
-    T::same(['$t:g7-builder.admin.list_add', "{{{$list}.length >= 12}}", "{{{$list}.length >= 12 ? '\$t:g7-builder.admin.list_max' : ''}}"], [$add[0]['text'] ?? null, $add[0]['props']['disabled'] ?? null, $add[0]['props']['title'] ?? null], '항목 추가(12개면 흐림 + 이유)');
+    T::same(['$t:g7-builder.admin.list_add', "{{{$list}.length >= 12 || {$busy}}}", "{{{$busy} ? '{$L}list_busy' : ({$list}.length >= 12 ? '{$L}list_max' : '')}}"], [$add[0]['text'] ?? null, $add[0]['props']['disabled'] ?? null, $add[0]['props']['title'] ?? null], '항목 추가(12개거나 올리는 중이면 흐림 + 이유)');
+    T::true(array_key_exists('gbIconErr', $add[0]['actions'][0]['params'] ?? []), '항목 추가도 남은 오류 줄을 치움');
+    T::same('$t:g7-builder.admin.social_link_label', g7b_ts_node($layout, $id.'-href-{{ii + 1}}')[0]['props']['aria-label'] ?? null, '링크 입력의 이름은 「링크(…)」');
     T::true(str_contains(json_encode($add[0]['actions'] ?? [], JSON_UNESCAPED_UNICODE), "{label: \\\"\\\", href: \\\"\\\", image: \\\"\\\"}"), '새 항목은 세 칸');
     foreach (['ko', 'en'] as $lang) {
         $l = json_decode((string) file_get_contents(dirname(__DIR__, 2)."/resources/lang/{$lang}.json"), true)['admin'] ?? [];
         T::same(false, str_contains((string) ($l['list_range_social_items'] ?? "\n"), "\n") || mb_strlen((string) $l['list_range_social_items']) > 90, $lang.' 도움말은 한 줄');
-        foreach (['social_name_ph', 'social_link_ph', 'icon_upload', 'icon_replace', 'icon_replace_short', 'icon_clear', 'icon_clear_label', 'icon_uploading', 'icon_upload_hint', 'list_first', 'list_last', 'list_min', 'list_max', 'social_new_tab_note'] as $k) {
+        foreach (['social_name_ph', 'social_link_ph', 'icon_upload', 'icon_replace', 'icon_replace_short', 'icon_clear', 'icon_clear_label', 'icon_uploading', 'icon_upload_hint', 'list_first', 'list_last', 'list_min', 'list_max', 'list_busy', 'social_link_label', 'social_new_tab_note'] as $k) {
             T::true(is_string($l[$k] ?? null) && $l[$k] !== '', $lang.' '.$k);
         }
         foreach (['move_up_off', 'move_down_off', 'remove_off'] as $k) {
-            T::true(is_array($l[$k] ?? null) && $l[$k] !== [], $lang.' '.$k);
+            T::true(is_array($l[$k] ?? null) && is_string($l[$k]['list_busy'] ?? null) && count($l[$k]) === 2, $lang.' '.$k);
         }
         T::same(['items', 'display', 'new_tab', 'size', 'shape', 'align'], array_keys($l['field']['social'] ?? []), $lang.' 블록 칸 이름');
         T::same(['icon', 'icon_label'], array_keys($l['option']['social']['display'] ?? []), $lang.' 표시 방식 선택지');

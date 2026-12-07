@@ -71,7 +71,7 @@ final class AdminLayoutGenerator
     private const C_ICON_PREVIEW = 'gbuilder:size-5 gbuilder:shrink-0 gbuilder:text-gray-700 gbuilder:dark:text-gray-200';
 
     /** 이 화면이 쓰는 엔진 핸들러(코어 기본 핸들러만 — 확장 핸들러는 0) */
-    public const ALLOWED_HANDLERS = ['setState', 'apiCall', 'openModal', 'closeModal', 'refetchDataSource', 'toast', 'sequence', 'showErrorPage', 'navigate', 'g7-builder.copyCode', 'g7-builder.reveal'];
+    public const ALLOWED_HANDLERS = ['setState', 'apiCall', 'openModal', 'closeModal', 'refetchDataSource', 'toast', 'sequence', 'showErrorPage', 'navigate', 'g7-builder.copyCode', 'g7-builder.reveal', 'g7-builder.setIcon'];
 
     private const S = '(_local.sections ?? pageDraft?.data?.config?.sections ?? [])';
 

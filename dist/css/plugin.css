@@ -202,8 +202,8 @@
   .gbuilder\:-mt-3 {
     margin-top: calc(var(--gbuilder-spacing) * -3);
   }
-  .gbuilder\:mt-9 {
-    margin-top: calc(var(--gbuilder-spacing) * 9);
+  .gbuilder\:mt-8 {
+    margin-top: calc(var(--gbuilder-spacing) * 8);
   }
   .gbuilder\:mt-auto {
     margin-top: auto;
@@ -976,8 +976,8 @@
   .gbuilder\:pb-4 {
     padding-bottom: calc(var(--gbuilder-spacing) * 4);
   }
-  .gbuilder\:pb-5 {
-    padding-bottom: calc(var(--gbuilder-spacing) * 5);
+  .gbuilder\:pb-6 {
+    padding-bottom: calc(var(--gbuilder-spacing) * 6);
   }
   .gbuilder\:pl-1\.5 {
     padding-left: calc(var(--gbuilder-spacing) * 1.5);
@@ -1930,8 +1930,8 @@
       }
     }
   }
-  .gbuilder\:pointer-coarse\:opacity-100 {
-    @media (pointer: coarse) {
+  .gbuilder\:any-pointer-coarse\:opacity-100 {
+    @media (any-pointer: coarse) {
       opacity: 100%;
     }
   }

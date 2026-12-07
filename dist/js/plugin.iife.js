@@ -1,6 +1,6 @@
 /*
  * g7-builder 화면 스크립트 — 아이콘 확장 컴포넌트 `g7-builder.Icon` 과 관리자 핸들러 `g7-builder.copyCode`(코드 복사)·
- * `g7-builder.reveal`(새 블록·새 탭으로 초점·스크롤)을 등록하고, 섹션 폭 계산용 스크롤바 폭 변수(0.9.0)를 둔다.
+ * `g7-builder.reveal`(새 블록·새 탭으로 초점·스크롤)·`g7-builder.setIcon`(올린 아이콘 주소를 항목에 넣기)을 등록하고, 섹션 폭 계산용 스크롤바 폭 변수(0.9.0)를 둔다.
  *
  * - 엔진 7.2.0 확장 컴포넌트 자가 등록(`G7Core.getComponentRegistry().registerExtensionComponent`, 코어 번들 hello_module 선례).
  *   등록은 첫 렌더보다 먼저 끝난다(코어가 확장 번들 로드를 초기 라우트 처리 전에 기다린다).
@@ -222,6 +222,67 @@
         });
     }
 
+    /*
+     * 0.10.0: admin handler `g7-builder.setIcon` — after an icon upload, puts the returned address on one social link
+     * item of the layout **as it is being edited now**. The upload takes a moment and the page state an action sees is
+     * the one from when the file was picked, so writing the whole layout back from there would undo what was typed
+     * meanwhile. Params: `block` (block id), `at` (item place), `url` (uploaded icon address — that shape only),
+     * `sections` (the layout as loaded, used only while nothing has been edited yet). Touches nothing but that one
+     * item's `image` and the unsaved mark; no network. A block or item that is no longer there resolves false.
+     */
+    var ICON_URL = /^\/api\/plugins\/g7-builder\/icons\/[a-f0-9]{32}\.(?:png|webp|jpg)$/;
+
+    function setIcon(action) {
+        var p = action && action.params ? action.params : {};
+        var state = window.G7Core && window.G7Core.state ? window.G7Core.state : null;
+        var at = Number(p.at);
+
+        if (!state || !state.getLocal || !state.setLocal || typeof p.block !== 'string' || p.block === ''
+            || typeof p.url !== 'string' || !ICON_URL.test(p.url) || at !== Math.floor(at) || at < 0) {
+            return false;
+        }
+
+        var local = state.getLocal() || {};
+        var sections = Array.isArray(local.sections) ? local.sections : (Array.isArray(p.sections) ? p.sections : null);
+        var done = false;
+
+        if (!sections) {
+            return false;
+        }
+
+        var next = sections.map(function (s) {
+            if (done || !s || !Array.isArray(s.columns)) {
+                return s;
+            }
+
+            return Object.assign({}, s, { columns: s.columns.map(function (c) {
+                if (done || !c || !Array.isArray(c.blocks)) {
+                    return c;
+                }
+
+                return Object.assign({}, c, { blocks: c.blocks.map(function (b) {
+                    var items = b && b.props ? b.props.items : null;
+
+                    if (done || !b || b.id !== p.block || b.type !== 'social' || !Array.isArray(items) || !items[at]) {
+                        return b;
+                    }
+                    done = true;
+
+                    return Object.assign({}, b, { props: Object.assign({}, b.props, { items: items.map(function (x, k) {
+                        return k === at ? Object.assign({}, x, { image: p.url }) : x;
+                    }) }) });
+                }) });
+            }) });
+        });
+
+        if (!done) {
+            return false;
+        }
+        state.setLocal({ sections: next, dirty: true });
+
+        return true;
+    }
+
     function registerHandler() {
         var core = window.G7Core;
         var dispatcher = core && core.getActionDispatcher ? core.getActionDispatcher() : null;
@@ -232,6 +293,7 @@
 
         dispatcher.registerHandler(ID + '.copyCode', copyCode, { category: 'plugin', source: ID });
         dispatcher.registerHandler(ID + '.reveal', reveal, { category: 'plugin', source: ID });
+        dispatcher.registerHandler(ID + '.setIcon', setIcon, { category: 'plugin', source: ID });
 
         return true;
     }

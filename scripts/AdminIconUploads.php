@@ -53,8 +53,11 @@ trait AdminIconUploads
 
     private const C_TILE_BTN = 'gbuilder:row-start-1 gbuilder:inline-flex gbuilder:h-[26px] gbuilder:min-w-[26px] gbuilder:items-center gbuilder:justify-center gbuilder:rounded gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-2 gbuilder:text-xs gbuilder:text-gray-700 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-40 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200 gbuilder:dark:hover:bg-gray-700';
 
-    /** hidden until the icon box is hovered or has keyboard focus; always there on touch screens */
-    private const C_TILE_REVEAL = 'gbuilder:opacity-0 gbuilder:peer-hover/up:opacity-100 gbuilder:peer-focus-visible/up:opacity-100 gbuilder:pointer-coarse:opacity-100';
+    /** hidden until the icon box is hovered or has keyboard focus */
+    private const C_TILE_REVEAL = 'gbuilder:opacity-0 gbuilder:peer-hover/up:opacity-100 gbuilder:peer-focus-visible/up:opacity-100';
+
+    /** "Clear" is always there where a finger may be used (no hover to bring it up); the "Replace" cover is not — it would hide the icon */
+    private const C_TILE_TOUCH = 'gbuilder:any-pointer-coarse:opacity-100';
 
     /**
      * Item rows of a list drawn as "icon box · name over link · up, down, remove" (`row: icon_tile` — social links).
@@ -75,21 +78,26 @@ trait AdminIconUploads
         $key = "(blk.id + ':' + ii)";
         $tid = "{$testid}-image-{{ii + 1}}";
         $link = "String(it.href ?? '').trim().toLowerCase()";
+        // one upload at a time: while a file is on its way no other icon box takes a file and the items stay where they are
+        $busy = '(_local.gbIconBusy ?? null) !== null';
         // the file input is drawn again after an upload and loses keyboard focus: give it back, unless focus has moved on
-        $refocus = ['handler' => 'g7-builder.reveal', 'params' => ['testid' => "{{'{$testid}-image-' + (ii + 1) + '-upload'}}", 'focus' => true, 'idle' => true]];
+        // (the id carries the column and block place — two social blocks can be on screen at once)
+        $refocus = ['handler' => 'g7-builder.reveal', 'params' => ['testid' => "{{'{$testid}-image-' + (ii + 1) + '-upload-' + (ci + 1) + '-' + (bi + 1)}}", 'focus' => true, 'idle' => true]];
+        // a change to the items takes a left-over upload error with it (it is tied to the item's place)
+        $tidy = ['gbIconErr' => null];
 
         $upload = [
             'type' => 'basic',
             'name' => 'Input',
             // taken out while a file is on its way and drawn again after: a fresh input sends a change even for the same file
-            'if' => "{{_local.gbIconBusy !== {$key}}}",
+            'if' => "{{!({$busy})}}",
             'props' => [
                 'type' => 'file',
                 'accept' => '.png,.webp,.jpg,.jpeg',
                 'className' => self::C_TILE_CELL.' gbuilder:peer/up gbuilder:relative gbuilder:z-10 gbuilder:size-14 gbuilder:cursor-pointer gbuilder:opacity-0',
                 'aria-label' => "{{{$img} === '' ? '".self::LANG."icon_upload' : '".self::LANG."icon_replace'}}",
                 'title' => self::LANG.'icon_upload_hint',
-                'data-testid' => $tid.'-upload',
+                'data-testid' => $tid.'-upload-{{ci + 1}}-{{bi + 1}}',
             ],
             'actions' => [[
                 'type' => 'change',
@@ -104,7 +112,10 @@ trait AdminIconUploads
                         'target' => self::ICONS_API,
                         'params' => ['method' => 'POST', 'contentType' => 'multipart/form-data', 'body' => ['icon' => '{{$event.target.files[0]}}']],
                         'onSuccess' => [
-                            ['handler' => 'setState', 'params' => ['target' => 'local', 'sections' => '{{'.$set('image', 'response.data.url').'}}', 'dirty' => true, 'gbIconBusy' => null]],
+                            // the address goes onto the item of the layout as it is now — the page state seen here is the one
+                            // from when the file was picked, and writing the layout back from it would undo later typing
+                            ['handler' => 'g7-builder.setIcon', 'params' => ['block' => '{{blk.id}}', 'at' => '{{ii}}', 'url' => '{{response.data.url}}', 'sections' => '{{'.self::S.'}}']],
+                            ['handler' => 'setState', 'params' => ['target' => 'local', 'gbIconBusy' => null]],
                             ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'gbuilderIcons']],
                             $refocus,
                         ],
@@ -117,26 +128,42 @@ trait AdminIconUploads
             ]],
         ];
 
-        $clear = $this->button(
-            self::C_TILE_CELL.' gbuilder:peer/rm gbuilder:relative gbuilder:z-30 gbuilder:mt-9 gbuilder:h-5 gbuilder:w-14 gbuilder:rounded-b-md gbuilder:bg-red-700 gbuilder:text-[11px] gbuilder:font-medium gbuilder:text-white gbuilder:hover:bg-red-800 gbuilder:hover:opacity-100 gbuilder:focus-visible:opacity-100 gbuilder:focus-visible:outline-none gbuilder:focus-visible:ring-2 gbuilder:focus-visible:ring-blue-500 '.self::C_TILE_REVEAL,
-            self::LANG.'icon_clear',
-            // only the item lets go of the icon; the file stays in "Uploaded icons"
-            [$this->edit($set('image', "''"))],
-            ['aria-label' => self::LANG.'icon_clear_label', 'data-testid' => $tid.'-clear']
-        );
-        $clear = ['type' => $clear['type'], 'name' => $clear['name'], 'if' => "{{{$img} !== ''}}"] + $clear;
+        $clear = [
+            'type' => 'basic',
+            'name' => 'Button',
+            'if' => "{{{$img} !== ''}}",
+            'props' => [
+                'type' => 'button',
+                // the bottom 24px of the box
+                'className' => self::C_TILE_CELL.' gbuilder:peer/rm gbuilder:relative gbuilder:z-30 gbuilder:mt-8 gbuilder:h-6 gbuilder:w-14 gbuilder:rounded-b-md gbuilder:bg-red-700 gbuilder:text-[11px] gbuilder:font-medium gbuilder:text-white gbuilder:hover:bg-red-800 gbuilder:hover:opacity-100 gbuilder:focus-visible:opacity-100 gbuilder:focus-visible:outline-none gbuilder:focus-visible:ring-2 gbuilder:focus-visible:ring-blue-500 '.self::C_TILE_REVEAL.' '.self::C_TILE_TOUCH,
+                'aria-label' => self::LANG.'icon_clear_label',
+                'title' => self::LANG.'icon_clear_label',
+                'data-testid' => $tid.'-clear',
+            ],
+            'actions' => [[
+                'type' => 'click',
+                'handler' => 'sequence',
+                'actions' => [
+                    // only the item lets go of the icon; the file stays in "Uploaded icons"
+                    ['handler' => 'setState', 'params' => ['target' => 'local', 'sections' => '{{'.$set('image', "''").'}}', 'dirty' => true] + $tidy],
+                    // the button goes away with the icon: keyboard focus moves to the icon box
+                    $refocus,
+                ],
+            ]],
+            'text' => self::LANG.'icon_clear',
+        ];
 
         $nameInput = $this->input('Input', ['type' => 'text', 'maxLength' => (int) ($item['label']['max'] ?? 40), 'placeholder' => self::LANG.'social_name_ph', 'aria-label' => self::LANG.'social_name_ph'], "{{it.label ?? ''}}", $set('label', '$event.target.value'), "{$testid}-label-{{ii + 1}}");
         $nameInput['props']['className'] = self::C_TILE_INPUT.' gbuilder:col-start-2 gbuilder:row-start-1';
-        $linkInput = $this->input('Input', ['type' => 'text', 'inputMode' => 'url', 'maxLength' => 2048, 'spellCheck' => 'false', 'placeholder' => self::LANG.'social_link_ph', 'aria-label' => self::LANG.'social_link_ph'], "{{it.href ?? ''}}", $set('href', '$event.target.value'), "{$testid}-href-{{ii + 1}}");
+        $linkInput = $this->input('Input', ['type' => 'text', 'inputMode' => 'url', 'maxLength' => 2048, 'spellCheck' => 'false', 'placeholder' => self::LANG.'social_link_ph', 'aria-label' => self::LANG.'social_link_label'], "{{it.href ?? ''}}", $set('href', '$event.target.value'), "{$testid}-href-{{ii + 1}}");
         $linkInput['props']['className'] = self::C_TILE_INPUT.' gbuilder:col-span-4 gbuilder:col-start-2 gbuilder:row-start-2';
 
-        // a button that cannot be used is dimmed and says why (hover text and its name)
-        $move = function (string $k, string $text, string $label, string $off, string $why, string $col, string $sections) use ($testid): array {
-            return $this->button(self::C_TILE_BTN.' '.$col, $text, [$this->edit($sections)], [
-                'disabled' => "{{{$off}}}",
-                'title' => "{{{$off} ? '".self::LANG.$why."' : '".self::LANG.$label."'}}",
-                'aria-label' => "{{{$off} ? '".self::LANG.$label.'_off.'.$why."' : '".self::LANG.$label."'}}",
+        // a button that cannot be used is dimmed and says why (hover text and its name) — also while an icon is uploading
+        $move = function (string $k, string $text, string $label, string $off, string $why, string $col, string $sections) use ($testid, $busy, $tidy): array {
+            return $this->button(self::C_TILE_BTN.' '.$col, $text, [$this->edit($sections, $tidy)], [
+                'disabled' => "{{{$off} || {$busy}}}",
+                'title' => "{{{$busy} ? '".self::LANG."list_busy' : ({$off} ? '".self::LANG.$why."' : '".self::LANG.$label."')}}",
+                'aria-label' => "{{{$busy} ? '".self::LANG.$label."_off.list_busy' : ({$off} ? '".self::LANG.$label.'_off.'.$why."' : '".self::LANG.$label."')}}",
                 'data-testid' => "{$testid}-{$k}-{{ii + 1}}",
             ]);
         };
@@ -166,7 +193,7 @@ trait AdminIconUploads
                 'if' => "{{{$img} !== ''}}",
                 // pressing the box is "replace"; this is only its visible word
                 'props' => [
-                    'className' => self::C_TILE_CELL.' gbuilder:pointer-events-none gbuilder:z-20 gbuilder:flex gbuilder:size-14 gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:bg-gray-900/85 gbuilder:pb-5 gbuilder:text-[11px] gbuilder:font-medium gbuilder:text-white gbuilder:peer-hover/rm:opacity-100 gbuilder:peer-focus-visible/rm:opacity-100 '.self::C_TILE_REVEAL,
+                    'className' => self::C_TILE_CELL.' gbuilder:pointer-events-none gbuilder:z-20 gbuilder:flex gbuilder:size-14 gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:bg-gray-900/85 gbuilder:pb-6 gbuilder:text-[11px] gbuilder:font-medium gbuilder:text-white gbuilder:peer-hover/rm:opacity-100 gbuilder:peer-focus-visible/rm:opacity-100 '.self::C_TILE_REVEAL,
                     'aria-hidden' => 'true',
                     'data-testid' => $tid.'-replace',
                 ],
@@ -207,9 +234,9 @@ trait AdminIconUploads
 
         return [
             $row,
-            $this->button(self::C_BTN_SMALL, self::LANG.'list_add', [$this->edit($update("[...{$list}, ".$this->defaultsLiteral($item).']'))], [
-                'disabled' => "{{{$list}.length >= {$max}}}",
-                'title' => "{{{$list}.length >= {$max} ? '".self::LANG."list_max' : ''}}",
+            $this->button(self::C_BTN_SMALL, self::LANG.'list_add', [$this->edit($update("[...{$list}, ".$this->defaultsLiteral($item).']'), $tidy)], [
+                'disabled' => "{{{$list}.length >= {$max} || {$busy}}}",
+                'title' => "{{{$busy} ? '".self::LANG."list_busy' : ({$list}.length >= {$max} ? '".self::LANG."list_max' : '')}}",
                 'data-testid' => "{$testid}-add",
             ]),
             $this->text('P', self::C_MUTED, self::LANG.'list_max', "{{{$list}.length >= {$max}}}"),
