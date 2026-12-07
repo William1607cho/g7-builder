@@ -202,6 +202,10 @@ final class AdminLayoutGenerator
         if (($node['handler'] ?? null) === 'setState' && is_array($node['params'] ?? null) && array_key_exists('sections', $node['params'])) {
             if ($node['params']['sections'] === null) {
                 $node['params']['gbOpts'] = null;
+                // 0.10.0: a reload also drops the icon upload marks — an upload still on its way then finds no mark
+                // and leaves the newly loaded layout alone (`g7-builder.setIcon`), and no old error line stays behind
+                $node['params']['gbIconBusy'] = null;
+                $node['params']['gbIconErr'] = null;
             } elseif ($node['params']['sections'] === '{{result.data?.config?.sections ?? null}}') {
                 $node['params']['gbOpts'] = '{{result.data?.config?.options ?? null}}';
             }

@@ -115,6 +115,17 @@ T::case('새 블록 — SNS 아이콘 칸: 누르면 파일 고르기(PNG·WebP�
         T::true(str_contains($src, 'state.setLocal({ sections: next, dirty: true })'), '쓰는 값은 구성과 편집 표시뿐');
     }
     T::true(in_array('g7-builder.setIcon', AdminLayoutGenerator::ALLOWED_HANDLERS, true), '허용 핸들러 목록');
+    // another layout loaded while a file is on its way (mode, template, discard, restore, preset, publish): the upload mark
+    // goes with it, and the handler writes only while the mark is still this item's
+    foreach ([$js, $dist] as $src) {
+        T::true(str_contains($src, "if (local.gbIconBusy !== p.block + ':' + at) {"), '핸들러: 이 항목의 올리기 표식이 남아 있을 때만 씀');
+    }
+    $resets = array_values(array_filter(g7b_ts_find($layout, 'handler', 'setState'), static fn (array $a): bool => is_array($a['params'] ?? null) && array_key_exists('sections', $a['params']) && $a['params']['sections'] === null));
+    T::true(count($resets) >= 6, '구성을 다시 읽는 곳(모드·템플릿·버리기·되돌리기·프리셋·발행 등) '.count($resets).'곳');
+    foreach ($resets as $r) {
+        $prm = $r['params'];
+        T::true(array_key_exists('gbIconBusy', $prm) && $prm['gbIconBusy'] === null && array_key_exists('gbIconErr', $prm) && $prm['gbIconErr'] === null, '구성을 다시 읽을 때 올리기 표식·오류 줄도 치움');
+    }
     T::same(['setState', 'g7-builder.reveal'], array_column($call['onError'] ?? [], 'handler'), '실패: 알림창이 아니라 줄 아래 오류');
     $bad = $call['onError'][0]['params'] ?? [];
     T::same([true, "{{{$key}}}", '{{error.message}}'], [array_key_exists('gbIconBusy', $bad) && $bad['gbIconBusy'] === null, $bad['gbIconErr']['at'] ?? null, $bad['gbIconErr']['msg'] ?? null], '오류 = 서버가 준 사유(형식·크기·픽셀 상한)');

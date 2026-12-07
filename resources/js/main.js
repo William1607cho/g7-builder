@@ -161,8 +161,9 @@
      * item of the layout **as it is being edited now**. The upload takes a moment and the page state an action sees is
      * the one from when the file was picked, so writing the whole layout back from there would undo what was typed
      * meanwhile. Params: `block` (block id), `at` (item place), `url` (uploaded icon address — that shape only),
-     * `sections` (the layout as loaded, used only while nothing has been edited yet). Touches nothing but that one
-     * item's `image` and the unsaved mark; no network. A block or item that is no longer there resolves false.
+     * `sections` (the layout as loaded, used only while nothing has been edited yet). Acts only while the page still
+     * carries this item's upload mark (`gbIconBusy`, cleared whenever another layout is loaded). Touches nothing but
+     * that one item's `image` and the unsaved mark; no network. A block or item that is no longer there resolves false.
      */
     var ICON_URL = /^\/api\/plugins\/g7-builder\/icons\/[a-f0-9]{32}\.(?:png|webp|jpg)$/;
 
@@ -177,6 +178,13 @@
         }
 
         var local = state.getLocal() || {};
+
+        // the upload mark is this item's while its upload runs; loading another layout (mode, template, discard, restore,
+        // preset, publish) clears it — then the address belongs to a layout that is no longer on screen
+        if (local.gbIconBusy !== p.block + ':' + at) {
+            return false;
+        }
+
         var sections = Array.isArray(local.sections) ? local.sections : (Array.isArray(p.sections) ? p.sections : null);
         var done = false;
 

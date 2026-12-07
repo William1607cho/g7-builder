@@ -1025,7 +1025,9 @@
                "params": {
                 "target": "$parent._local",
                 "sections": null,
-                "gbOpts": null
+                "gbOpts": null,
+                "gbIconBusy": null,
+                "gbIconErr": null
                }
               },
               {
@@ -1171,7 +1173,9 @@
                 "sections": null,
                 "dirty": false,
                 "saveErrors": null,
-                "gbOpts": null
+                "gbOpts": null,
+                "gbIconBusy": null,
+                "gbIconErr": null
                }
               },
               {
@@ -1309,7 +1313,9 @@
                 "sections": null,
                 "dirty": false,
                 "saveErrors": null,
-                "gbOpts": null
+                "gbOpts": null,
+                "gbIconBusy": null,
+                "gbIconErr": null
                }
               },
               {
@@ -1467,7 +1473,9 @@
                 "saveErrors": null,
                 "saveNotes": [],
                 "showHistory": true,
-                "gbOpts": null
+                "gbOpts": null,
+                "gbIconBusy": null,
+                "gbIconErr": null
                }
               },
               {
@@ -3303,7 +3311,9 @@
                 "sections": null,
                 "dirty": false,
                 "saveErrors": null,
-                "gbOpts": null
+                "gbOpts": null,
+                "gbIconBusy": null,
+                "gbIconErr": null
                }
               },
               {
@@ -4759,7 +4769,9 @@
                  "showHistory": false,
                  "gbLinkPage": "",
                  "gbLinkWhere": "end",
-                 "gbOpts": null
+                 "gbOpts": null,
+                 "gbIconBusy": null,
+                 "gbIconErr": null
                 }
                },
                {
@@ -4982,7 +4994,9 @@
                    "showHistory": false,
                    "gbLinkPage": "",
                    "gbLinkWhere": "end",
-                   "gbOpts": null
+                   "gbOpts": null,
+                   "gbIconBusy": null,
+                   "gbIconErr": null
                   }
                  },
                  {
@@ -5318,7 +5332,9 @@
                    "showHistory": false,
                    "gbLinkPage": "",
                    "gbLinkWhere": "end",
-                   "gbOpts": null
+                   "gbOpts": null,
+                   "gbIconBusy": null,
+                   "gbIconErr": null
                   }
                  },
                  {
@@ -5631,7 +5647,9 @@
                  "saveNotes": [],
                  "showMore": false,
                  "gbTabSec": "",
-                 "gbOpts": null
+                 "gbOpts": null,
+                 "gbIconBusy": null,
+                 "gbIconErr": null
                 }
                },
                {
@@ -5678,7 +5696,9 @@
                  "saveNotes": [],
                  "showMore": false,
                  "gbTabSec": "",
-                 "gbOpts": null
+                 "gbOpts": null,
+                 "gbIconBusy": null,
+                 "gbIconErr": null
                 }
                },
                {
@@ -5751,7 +5771,9 @@
                  "sections": null,
                  "dirty": false,
                  "saveErrors": null,
-                 "gbOpts": null
+                 "gbOpts": null,
+                 "gbIconBusy": null,
+                 "gbIconErr": null
                 }
                },
                {
