@@ -1,10 +1,10 @@
 # Changelog
 
-## [0.10.0] - Unreleased
+## [0.10.0] - 2026-12-07
 
 Four new blocks — call-to-action band, number highlights, FAQ and social links — and icon uploads for the social links. No migration; published layouts and visitor pages are unchanged. The bundled landing and portfolio presets change on update (their public preview at `/?preset=<id>` and "Apply to draft" from a preset slot that was not overwritten now include the new blocks).
 
-Upgrade from 0.9.0: requires core 7.2.0 or later. Run `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` twice with the same zip (new routes, a changed listener and rate limiters are picked up on the second run). Upgrading directly from 0.8.0 or older: the same two runs, and every upgrade note since your version (0.9.0, 0.8.0, …) applies too.
+Upgrade from 0.9.0: requires core 7.2.0 or later. Run `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` twice with the same zip (new routes, a changed listener and rate limiters are picked up on the second run). If a page looks wrong after the update, publish its template again. Upgrading directly from 0.8.0 or older: the same two runs, and every upgrade note since your version (0.9.0, 0.8.0, …) applies too.
 
 ### New blocks
 - **Call-to-action band** (`cta`): a coloured box of its own with a title (80), body (300, line breaks kept) and 0–2 buttons (same fields and link checks as the button block). Any colour (default dark blue); the letters and buttons take white or black, whichever contrasts more. Text area width inside the band: content, wide or full; alignment left or centre; padding small, medium or large. The title is always an `h2`.

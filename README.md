@@ -3,7 +3,7 @@
 그누보드7 홈 화면 본문을 **섹션 → 열 → 블록** 구성(JSON)으로 그리는 플러그인입니다.
 발행한 구성만 방문자 화면과 검색 봇 화면에 나옵니다.
 
-> 지금 판은 **0.10.0**(미출시) 입니다. 같은 블록 구성을 **빌더 템플릿**으로 만들어 일반 페이지 본문에 코드 한 줄로 넣을 수 있습니다(아래 「일반 페이지 본문에 넣기」). 블록은 16종입니다 — 텍스트(`text`), home-widgets 0.5.0 위젯을 옮긴
+> 지금 판은 **0.10.0** 입니다. 같은 블록 구성을 **빌더 템플릿**으로 만들어 일반 페이지 본문에 코드 한 줄로 넣을 수 있습니다(아래 「일반 페이지 본문에 넣기」). 블록은 16종입니다 — 텍스트(`text`), home-widgets 0.5.0 위젯을 옮긴
 > 최근 게시물(`recent`)·인기글(`popular`)·뉴스 티커(`ticker`)·HTML 직접 입력(`html`)·갤러리 최근글(`gallery`)·웹진 최근글(`webzine`),
 > 랜딩 블록 간격·구분선(`spacer`)·버튼(`button`)·이미지(`image`)·기능 소개 격자(`grid`)·히어로(`hero`)·행동 유도 띠(`cta`)·숫자 강조(`stats`)·자주 묻는 질문(`faq`)·SNS 링크(`social`).
 
@@ -13,15 +13,15 @@
 - 선택: g7-image-delivery(썸네일 변환본, 공개 계약 `ThumbnailVariants::lookup`), g7-webzine-addon(웹진 카드, 공개 계약 `WebzineCards` — 없으면 웹진 블록은 최근 게시물로 그린다), g7-light-wiki(위키 게시판 글은 분류를 뺀다)
 
 ## 설치
-1. [Releases](https://github.com/William1607cho/g7-builder/releases)에서 `v0.9.0` 소스 zip(`https://github.com/William1607cho/g7-builder/archive/refs/tags/v0.9.0.zip`)을 받습니다.
-2. 압축을 풀면 최상위 폴더가 `g7-builder-0.9.0/` 입니다. 그 안의 내용을 그누보드7 앱 루트의 `plugins/_pending/g7-builder/` 에 둡니다.
+1. [Releases](https://github.com/William1607cho/g7-builder/releases)에서 `v0.10.0` 소스 zip(`https://github.com/William1607cho/g7-builder/archive/refs/tags/v0.10.0.zip`)을 받습니다.
+2. 압축을 풀면 최상위 폴더가 `g7-builder-0.10.0/` 입니다. 그 안의 내용을 그누보드7 앱 루트의 `plugins/_pending/g7-builder/` 에 둡니다.
 3. 앱 루트에서 설치하고 켭니다.
    ```bash
    php artisan plugin:install g7-builder
    php artisan plugin:activate g7-builder
    ```
 4. 설치만으로는 홈 화면이 바뀌지 않습니다(발행본이 없으면 빌더는 아무것도 그리지 않습니다). 관리자 메뉴 「페이지 빌더」에서 초안을 만들고 발행합니다.
-- **0.9.0 에서 올리기(0.10.0):** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.10.0.zip --force --allow-unsigned` 를 **같은 zip 으로 두 번** 실행합니다(새 라우트·바뀐 리스너·요청 한도는 두 번째 실행에서 들어갑니다). 마이그레이션은 없고, 발행된 구성과 방문자 화면은 그대로입니다. 업데이트만으로 바뀌는 것은 동봉 프리셋 「상업 랜딩형」·「포트폴리오형」입니다 — 공개 미리보기(`/?preset=landing`·`portfolio`)와 덮어쓰지 않은 프리셋 칸의 「초안에 적용」 결과에 새 블록이 들어갑니다. 0.8.0 이하에서 바로 올릴 때는 올리기 전 판 이후의 아래 주의(0.9.0·0.8.0, 0.7.0 이면 0.7.0 주의도)가 함께 적용되고, 같은 zip 으로 두 번 실행하는 것은 같습니다.
+- **0.9.0 에서 올리기(0.10.0):** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.10.0.zip --force --allow-unsigned` 를 **같은 zip 으로 두 번** 실행합니다(새 라우트·바뀐 리스너·요청 한도는 두 번째 실행에서 들어갑니다). 마이그레이션은 없고, 발행된 구성과 방문자 화면은 그대로입니다. 업데이트만으로 바뀌는 것은 동봉 프리셋 「상업 랜딩형」·「포트폴리오형」입니다 — 공개 미리보기(`/?preset=landing`·`portfolio`)와 덮어쓰지 않은 프리셋 칸의 「초안에 적용」 결과에 새 블록이 들어갑니다. 올린 뒤 화면이 이상하면 그 템플릿을 다시 발행하세요. 0.8.0 이하에서 바로 올릴 때는 올리기 전 판 이후의 아래 주의(0.9.0·0.8.0, 0.7.0 이면 0.7.0 주의도)가 함께 적용되고, 같은 zip 으로 두 번 실행하는 것은 같습니다.
 - **0.8.0 에서 올리기:** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.9.0.zip --force --allow-unsigned` 를 **한 번** 실행합니다(새 리스너·라우트·마이그레이션 없음).
 - **0.8.0 에서 올릴 때 주의(0.9.0) — 업데이트만으로 화면이 바뀝니다:**
   - 홈의 「본문 폭」 섹션은 「와이드」(최대 1216px)로 읽혀 보이는 폭이 그대로입니다. 「전체 폭」 섹션은 창 너비 끝까지 넓어지고, 섹션 안 블록의 바깥 모서리가 사각형이 됩니다.
@@ -306,7 +306,7 @@ MIT. 동봉 아이콘은 Font Awesome Free 6.4.0(CC BY 4.0) — `resources/icons
 
 ## English summary
 William Page Builder draws the Gnuboard7 home page body from a published section/column/block layout (JSON).
-Only the published layout reaches visitors and search bots. This is version 0.10.0 (unreleased): the same blocks can also be built as
+Only the published layout reaches visitors and search bots. This is version 0.10.0: the same blocks can also be built as
 **builder templates** and placed into a regular page body with one line of code (`[빌더페이지내용:<name>]`).
 Upgrading from 0.9.0 needs `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` run twice with the same zip (no migration;
 published layouts and visitor pages are unchanged; the bundled landing and portfolio presets change — their public preview and
