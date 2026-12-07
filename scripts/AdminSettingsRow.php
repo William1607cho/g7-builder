@@ -18,8 +18,8 @@ namespace G7BuilderDev;
  *   grid by child place, puts them on their lines — narrow: names 1–3 / dropdowns 1–3 / names 4–5 / dropdowns 4–5;
  *   wide: names / dropdowns.
  * - Every dropdown is named by its field name (`aria-labelledby`). A yes/no field declared `as: choice` is drawn as a
- *   two-way dropdown (stored as true/false as before). A field `hint` becomes the name's hover text and the
- *   dropdown's description.
+ *   two-way dropdown (stored as true/false as before). A field `hint` becomes the name's hover text, the dropdown's
+ *   description and — because that description lands on a box that never has focus — part of the dropdown's name.
  */
 trait AdminSettingsRow
 {
@@ -46,6 +46,10 @@ trait AdminSettingsRow
         $hints = [];
 
         foreach ($fields as $name => $field) {
+            if (isset($field['note']) || isset($field['show_when'])) {
+                // these are drawn by the one-field-per-line form only; here they would be dropped without a word
+                throw new \RuntimeException("설정 줄의 칸에는 note·show_when 을 둘 수 없음: {$type}.{$name}");
+            }
             $testid = "gbuilder-admin-f-{$type}-{$name}";
             $id = "{{'gb-set-{$type}-{$name}-' + ci + '-' + bi}}";
             $update = fn (string $value): string => $this->mapBlock("{...b, props: {...b.props, {$name}: {$value}}}");
@@ -74,6 +78,9 @@ trait AdminSettingsRow
                 $descId = "{{'gb-set-{$type}-{$name}-desc-' + ci + '-' + bi}}";
                 $label['props']['title'] = self::LANG.$field['hint'];
                 $select['props']['aria-describedby'] = $descId;
+                // the admin template's dropdown puts `aria-describedby` on its outer box, which never has focus — so
+                // the hint is also part of the button's name (name, hint, chosen value) and is read on focus
+                $select['props']['aria-labelledby'] = "{{'gb-set-{$type}-{$name}-' + ci + '-' + bi + ' gb-set-{$type}-{$name}-desc-' + ci + '-' + bi}}";
                 // read by assistive technology only; out of the grid's flow, and kept after the pairs so their places stay 1…2n
                 $hints[] = ['type' => 'basic', 'name' => 'Span', 'props' => ['id' => $descId, 'className' => 'gbuilder:sr-only', 'data-testid' => $testid.'-desc'], 'text' => self::LANG.$field['hint']];
             }

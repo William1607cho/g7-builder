@@ -15943,7 +15943,7 @@
                      }
                     ],
                     "data-testid": "gbuilder-admin-f-social-new_tab",
-                    "aria-labelledby": "{{'gb-set-social-new_tab-' + ci + '-' + bi}}",
+                    "aria-labelledby": "{{'gb-set-social-new_tab-' + ci + '-' + bi + ' gb-set-social-new_tab-desc-' + ci + '-' + bi}}",
                     "aria-describedby": "{{'gb-set-social-new_tab-desc-' + ci + '-' + bi}}"
                    },
                    "actions": [

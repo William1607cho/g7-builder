@@ -84,12 +84,17 @@ T::case('새 블록 — SNS 세부 설정 5개: 보이지 않는 표 두 줄(윗
     }
     $css = (string) file_get_contents(dirname(__DIR__, 2).'/dist/css/plugin.css');
     T::same([1, 1, 1], [substr_count($css, '> :nth-child(n+7):nth-child(odd) {') + substr_count($css, '>:nth-child(n+7):nth-child(odd) {'), substr_count($css, ':nth-child(n+7):nth-child(even):nth-child(n) {'), substr_count($css, 'grid-template-columns: repeat(3,auto);')], '줄 자리 규칙이 빌드된 CSS 에 있음');
+    T::true(str_contains($css, '>:nth-child(8) {') && str_contains($css, '>:nth-child(8):nth-child(n) {') && str_contains($css, 'grid-column-start: auto;'), '둘째 묶음 줄 시작 규칙(좁음 고정·넓음 풀림)이 CSS 에 있음');
+    T::true(preg_match('/@container \(width >= 800px\) \{\s*grid-template-columns: repeat\(5, minmax\(0, 1fr\)\);/', $css) === 1, '묶음 폭 800px 부터 5열 규칙이 CSS 에 있음');
+    T::true(str_contains($css, '.gbuilder\\:sr-only {') && str_contains($css, '.gbuilder\\:h-11 {') && str_contains($css, '.gbuilder\\:\\@container {'), '숨은 설명·단추 높이·컨테이너 클래스가 CSS 에 있음');
     foreach ($names as $i => $n) {
         $label = $pairs[2 * $i];
         $select = $pairs[2 * $i + 1];
         T::same(['$t:g7-builder.admin.field.social.'.$n, 'gbuilder-admin-f-social-'.$n], [$label['text'] ?? null, $select['props']['data-testid'] ?? null], $n.' 칸 이름·드롭다운');
         $id = "{{'gb-set-social-{$n}-' + ci + '-' + bi}}";
-        T::same([$id, $id], [$label['props']['id'] ?? null, $select['props']['aria-labelledby'] ?? null], $n.' 드롭다운 이름 = 칸 이름(label 연결)');
+        // the mail hint is read as part of the name too (name, hint, value): the dropdown's description sits on a box without focus
+        $named = $n === 'new_tab' ? "{{'gb-set-social-new_tab-' + ci + '-' + bi + ' gb-set-social-new_tab-desc-' + ci + '-' + bi}}" : $id;
+        T::same([$id, $named], [$label['props']['id'] ?? null, $select['props']['aria-labelledby'] ?? null], $n.' 드롭다운 이름 = 칸 이름(label 연결)');
         T::same(0, preg_match('/(^|[ :])order-\d/', (string) ($label['props']['className'] ?? '').' '.(string) ($select['props']['className'] ?? '')), $n.' 부품 자신에는 줄 자리 클래스 없음');
         T::same(0, count(g7b_ts_node($layout, 'gbuilder-admin-f-social-'.$n)) - 1, $n.' 드롭다운은 하나(옛 세로 칸 없음)');
     }
