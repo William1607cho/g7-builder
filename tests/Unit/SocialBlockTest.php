@@ -10,8 +10,9 @@ use Plugins\G7\Builder\Support\PageEditor;
 use Plugins\G7\Builder\View\PageViewBuilder;
 
 /*
- * Social links — 1–12 items: name, link (https or mailto only), an uploaded icon or one of the bundled icons, new window.
- * No brand logos are bundled; an item without an icon shows its name. Size, border shape and alignment are block fields.
+ * Social links — 1–12 items: name, link (https or mailto only) and an uploaded icon. No brand logos are bundled; an item
+ * without an icon shows its name. Display (icon only · icon and name), new window, size, border shape and alignment are
+ * block fields.
  */
 
 /** @return array<string, mixed> view of one social block in a section with the given settings */
@@ -38,55 +39,102 @@ T::case('SNS — 링크 규칙: https·mailto 만(사이트 경로·http·tel·j
     }
 });
 
-T::case('SNS — 스키마(항목 1~12, 이름 40, 링크 검사기, 올린 아이콘 주소 꼴, 묶음 아이콘, 새 창 기본, 크기·테두리·정렬)', function (): void {
+T::case('SNS — 스키마(항목 1~12: 이름 40·링크 검사기·올린 아이콘 주소 꼴 / 블록: 표시 방식·새 창·크기·테두리·정렬)', function (): void {
     T::true(BlockRegistry::defaults()->has('social'), '등록부에 social');
     $b = g7b_one_block(['type' => 'social', 'props' => []]);
     T::same(2, count($b['props']['items']), '기본 항목 2개');
-    T::same(['label' => '', 'href' => '', 'image' => '', 'icon' => '', 'new_tab' => true], $b['props']['items'][0], '항목 기본값(새 창)');
+    T::same(['label' => '', 'href' => '', 'image' => ''], $b['props']['items'][0], '항목 기본값(이름·링크·아이콘만)');
+    T::same(['icon', true], [$b['props']['display'], $b['props']['new_tab']], '기본 표시 방식 아이콘만·새 창');
     T::same(['md', 'circle', 'left'], [$b['props']['size'], $b['props']['shape'], $b['props']['align']], '기본 크기·원·왼쪽');
     T::same(12, count(g7b_one_block(['type' => 'social', 'props' => ['items' => array_fill(0, 20, ['label' => 'x'])]])['props']['items']), '상한 12');
     $x = g7b_one_block(['type' => 'social', 'props' => ['items' => [[
-        'label' => '<b>유튜브</b>'.str_repeat('가', 50), 'href' => 'http://youtube.com', 'image' => 'https://evil.test/a.png', 'icon' => 'nope', 'new_tab' => 'no',
-    ]], 'size' => 'xl', 'shape' => 'star', 'align' => 'top']]);
+        'label' => '<b>유튜브</b>'.str_repeat('가', 50), 'href' => 'http://youtube.com', 'image' => 'https://evil.test/a.png',
+    ]], 'display' => 'big', 'new_tab' => 'no', 'size' => 'xl', 'shape' => 'star', 'align' => 'top']]);
     $it = $x['props']['items'][0];
-    T::same([40, '', '', '', true], [mb_strlen($it['label']), $it['href'], $it['image'], $it['icon'], $it['new_tab']], '이름 40·http 거부·외부 이미지 거부·목록 밖 아이콘·새 창 기본');
-    T::same(['md', 'circle', 'left'], [$x['props']['size'], $x['props']['shape'], $x['props']['align']], '목록 밖 → 기본');
+    T::same([40, '', ''], [mb_strlen($it['label']), $it['href'], $it['image']], '이름 40·http 거부·외부 이미지 거부');
+    T::same(['icon', true, 'md', 'circle', 'left'], [$x['props']['display'], $x['props']['new_tab'], $x['props']['size'], $x['props']['shape'], $x['props']['align']], '목록 밖 → 기본');
+    T::same(['icon_label', false], array_values(array_intersect_key(g7b_one_block(['type' => 'social', 'props' => ['display' => 'icon_label', 'new_tab' => false]])['props'], ['display' => 1, 'new_tab' => 1])), '아이콘+이름·같은 창 받음');
     T::same(G7B_ICON, g7b_one_block(['type' => 'social', 'props' => ['items' => [['image' => G7B_ICON]]]])['props']['items'][0]['image'], '올린 아이콘 주소 받음');
 });
 
-T::case('SNS — 화면 데이터(이름·링크 없는 항목 뺌, 올린 아이콘 > 묶음 아이콘 > 이름 글자, 새 창 rel, aria-label)', function (): void {
+T::case('SNS — 옛 저장 값(항목의 기본 아이콘·항목별 새 창)은 오류·안내 없이 버리고 새 규칙으로 그린다', function (): void {
+    $old = ['items' => [
+        ['label' => '메일', 'href' => 'mailto:me@example.com', 'image' => '', 'icon' => 'envelope', 'new_tab' => false],
+        ['label' => '웹', 'href' => 'https://example.com/', 'image' => G7B_ICON, 'icon' => 'globe', 'new_tab' => false],
+    ], 'size' => 'md', 'shape' => 'circle', 'align' => 'left'];
+    $doc = ['_meta' => ['version' => 2], 'sections' => [['id' => 's1', 'columns' => [['id' => 'c1', 'blocks' => [['id' => 'b1', 'type' => 'social', 'props' => $old]]]]]]];
+    $r = (new PageSanitizer(BlockRegistry::defaults()))->sanitize($doc);
+    T::same([true, []], [$r->ok, $r->notes], '정제 통과, 안내 없음');
+    $props = $r->config['sections'][0]['columns'][0]['blocks'][0]['props'];
+    T::same([['label', 'href', 'image'], ['label', 'href', 'image']], array_map('array_keys', $props['items']), '항목에는 세 칸만 남음');
+    T::same(['icon', true], [$props['display'], $props['new_tab']], '블록 칸은 기본값');
+    T::same(2, $r->config['_meta']['version'], '저장 판 그대로');
+    // the stored form is read as it is too (pages published before this change are drawn without saving again)
+    $v = BlockRegistry::defaults()->get('social')->view($old);
+    [$mail, $web] = $v['items'];
+    T::same([false, true, '_self'], [$mail['has_image'], $mail['show_label'], $mail['target']], '기본 아이콘만 있던 항목 → 이름 글자');
+    T::same([true, false, '_blank', 'noopener noreferrer'], [$web['has_image'], $web['show_label'], $web['target'], $web['rel']], '항목별 「같은 창」은 버림 → 블록 기본(새 창)');
+    T::same(false, array_key_exists('icon', $web) || array_key_exists('has_icon', $web), '화면 데이터에 기본 아이콘 칸 없음');
+});
+
+T::case('SNS — 화면 데이터(이름·링크 없는 항목 뺌, 아이콘 없으면 이름 글자, aria-label·title, 크기·테두리·정렬·톤)', function (): void {
     $blk = BlockRegistry::defaults()->get('social');
     $v = $blk->view(['items' => [
-        ['label' => '유튜브', 'href' => 'https://youtube.com/@me', 'image' => G7B_ICON, 'icon' => 'video', 'new_tab' => true],
-        ['label' => '메일', 'href' => 'mailto:me@example.com', 'image' => '', 'icon' => 'envelope', 'new_tab' => false],
-        ['label' => '카카오톡', 'href' => 'https://open.kakao.com/x', 'image' => '', 'icon' => '', 'new_tab' => true],
-        ['label' => '', 'href' => 'https://x.test', 'image' => '', 'icon' => ''],
-        ['label' => '링크 없음', 'href' => '', 'image' => '', 'icon' => ''],
+        ['label' => '유튜브', 'href' => 'https://youtube.com/@me', 'image' => G7B_ICON],
+        ['label' => '카카오톡', 'href' => 'https://open.kakao.com/x', 'image' => ''],
+        ['label' => '', 'href' => 'https://x.test', 'image' => ''],
+        ['label' => '링크 없음', 'href' => '', 'image' => ''],
         ['label' => '위험', 'href' => 'javascript:alert(1)'],
     ], 'size' => 'lg', 'shape' => 'square', 'align' => 'center']);
-    T::same(3, count($v['items']), '이름·링크 있는 것만(출력 때 링크 다시 검사)');
-    [$a, $b, $c] = $v['items'];
-    T::same([true, false, false, G7B_ICON, '유튜브'], [$a['has_image'], $a['has_icon'], $a['has_text'], $a['image'], $a['label']], '올린 아이콘이 우선');
-    T::same([false, true, false, 'envelope'], [$b['has_image'], $b['has_icon'], $b['has_text'], $b['icon']], '묶음 아이콘');
-    T::same([false, false, true], [$c['has_image'], $c['has_icon'], $c['has_text']], '아이콘 없음 → 이름 글자');
-    T::same(['_blank', 'noopener noreferrer'], [$a['target'], $a['rel']], '새 창 rel');
-    T::same(['_self', ''], [$b['target'], $b['rel']], '같은 창');
-    $m = $blk->view(['items' => [['label' => '메일', 'href' => 'mailto:me@example.com', 'new_tab' => true]]])['items'][0];
-    T::same(['_self', ''], [$m['target'], $m['rel']], '메일 링크는 새 창을 골라도 같은 창(빈 창 없음)');
-    $m = $blk->view(['items' => [['label' => '메일', 'href' => 'MAILTO:me@example.com', 'new_tab' => true]]])['items'];
-    T::same('_self', $m[0]['target'] ?? '_self', '대문자 MAILTO: 도 같은 창');
-    T::same(['유튜브', '메일'], [$a['aria'], $b['aria']], 'aria-label = 이름');
-    T::true(str_contains($v['link_class'], 'gbuilder:size-12') && str_contains($v['link_class'], 'gbuilder:rounded-md'), '크게·사각 테두리');
-    T::true(str_contains($v['text_link_class'], 'gbuilder:h-12') && ! str_contains($v['text_link_class'], 'gbuilder:size-12'), '이름 글자 항목은 높이만 같고 폭은 글자만큼');
+    T::same(2, count($v['items']), '이름·링크 있는 것만(출력 때 링크 다시 검사)');
+    [$a, $c] = $v['items'];
+    T::same([true, false, G7B_ICON, '유튜브', '유튜브', '유튜브', '유튜브'], [$a['has_image'], $a['show_label'], $a['image'], $a['label'], $a['aria'], $a['title'], $a['img_alt']], '아이콘만: 이름은 aria-label·title·img alt 로');
+    T::same([false, true, '카카오톡', ''], [$c['has_image'], $c['show_label'], $c['aria'], $c['title']], '아이콘 없음 → 이름 글자(보이는 이름이라 title 없음)');
+    T::true(str_contains($a['class'], 'gbuilder:size-12') && str_contains($a['class'], 'gbuilder:rounded-md'), '크게·사각 테두리');
+    T::true(str_contains($c['class'], 'gbuilder:h-12') && ! str_contains($c['class'], 'gbuilder:size-12'), '이름 글자 항목은 높이만 같고 폭은 글자만큼');
+    T::true(str_contains($a['img_class'], 'gbuilder:size-full'), '아이콘만: 그림이 상자를 채움');
     T::true(str_contains($v['list_class'], 'gbuilder:justify-center'), '가운데 정렬');
-    T::true(str_contains($blk->view(['items' => [['label' => 'a', 'href' => 'https://a.test']], 'shape' => 'circle'])['link_class'], 'gbuilder:rounded-full'), '원');
-    T::same(false, str_contains($blk->view(['items' => [['label' => 'a', 'href' => 'https://a.test']], 'shape' => 'none'])['link_class'], 'gbuilder:border'), '테두리 없음');
-    $dark = $blk->view(['items' => [['label' => 'a', 'href' => 'https://a.test']]], Contrast::ON_DARK);
-    T::true(str_contains($dark['link_class'], 'gbuilder:text-white'), '어두운 섹션 → 흰 톤');
+    $one = ['items' => [['label' => 'a', 'href' => 'https://a.test', 'image' => G7B_ICON]]];
+    T::true(str_contains($blk->view($one + ['shape' => 'circle'])['items'][0]['class'], 'gbuilder:rounded-full'), '원');
+    T::same(false, str_contains($blk->view($one + ['shape' => 'none'])['items'][0]['class'], 'gbuilder:border'), '테두리 없음');
+    T::true(str_contains($blk->view($one, Contrast::ON_DARK)['items'][0]['class'], 'gbuilder:text-white'), '어두운 섹션 → 흰 톤');
     T::same(false, $blk->view(['items' => [['label' => '', 'href' => '']]])['has_items'], '그릴 항목 없음');
 });
 
-T::case('SNS — 전체 폭: 글자 옆 여백(바깥 틀), 방문자 레이아웃 노드(링크 aria-label·img alt·봇용 숨은 이름)', function (): void {
+T::case('SNS — 표시 방식 두 가지(아이콘만 · 아이콘+이름)', function (): void {
+    $blk = BlockRegistry::defaults()->get('social');
+    $items = ['items' => [
+        ['label' => '유튜브', 'href' => 'https://youtube.com/@me', 'image' => G7B_ICON],
+        ['label' => '블로그', 'href' => 'https://example.com/', 'image' => ''],
+    ], 'size' => 'md'];
+    [$i1, $i2] = $blk->view($items + ['display' => 'icon'])['items'];
+    [$p1, $p2] = $blk->view($items + ['display' => 'icon_label'])['items'];
+    T::same([false, true], [$i1['show_label'], $i2['show_label']], '아이콘만: 아이콘 있는 항목은 이름을 그리지 않음');
+    T::same([true, true], [$p1['show_label'], $p2['show_label']], '아이콘+이름: 모두 이름을 그림');
+    T::same(['', '', '유튜브'], [$p1['img_alt'], $p1['title'], $p1['aria']], '아이콘+이름: 그림은 장식(alt 빈 값), 이름은 보이는 글자와 aria-label');
+    T::true(str_contains($p1['class'], 'gbuilder:h-10') && str_contains($p1['class'], 'gbuilder:gap-2') && ! str_contains($p1['class'], 'gbuilder:size-10'), '아이콘+이름: 높이는 같고 폭은 내용만큼');
+    T::true(! str_contains($p1['img_class'], 'gbuilder:size-full') && str_contains($p1['img_class'], 'gbuilder:shrink-0'), '아이콘+이름: 그림은 글자 옆 작은 크기');
+    T::same($i2['class'], $p2['class'], '아이콘 없는 항목은 두 방식에서 같음');
+    T::same('icon', $blk->view($items + ['display' => 'nope'])['items'][0]['show_label'] === false ? 'icon' : 'icon_label', '모르는 값 → 아이콘만');
+});
+
+T::case('SNS — 새 창은 블록 설정 하나(켬: rel 붙임, 끔: 같은 창), 메일 링크는 늘 같은 창', function (): void {
+    $blk = BlockRegistry::defaults()->get('social');
+    $items = ['items' => [
+        ['label' => '웹', 'href' => 'https://example.com/', 'image' => ''],
+        ['label' => '메일', 'href' => 'mailto:me@example.com', 'image' => ''],
+        ['label' => '메일2', 'href' => 'MAILTO:me@example.com', 'image' => ''],
+    ]];
+    foreach ([$blk->view($items), $blk->view($items + ['new_tab' => true])] as $v) {
+        T::same(['_blank', 'noopener noreferrer'], [$v['items'][0]['target'], $v['items'][0]['rel']], '켬(기본) → 새 창 + rel');
+        T::same([['_self', ''], ['_self', '']], [[$v['items'][1]['target'], $v['items'][1]['rel']], [$v['items'][2]['target'], $v['items'][2]['rel']]], '메일 링크는 같은 창(대문자도)');
+    }
+    $off = $blk->view($items + ['new_tab' => false])['items'];
+    T::same([['_self', ''], ['_self', '']], [[$off[0]['target'], $off[0]['rel']], [$off[1]['target'], $off[1]['rel']]], '끔 → 모두 같은 창, rel 없음');
+    T::same('_blank', $blk->view($items + ['new_tab' => 'no'])['items'][0]['target'], '참·거짓이 아닌 값 → 기본(새 창)');
+});
+
+T::case('SNS — 전체 폭: 글자 옆 여백(바깥 틀), 방문자 레이아웃 노드(링크 aria-label·title·img alt·이름 글자)', function (): void {
     T::true(str_contains(g7b_social_view(['width' => 'full'], ['items' => [['label' => 'a', 'href' => 'https://a.test']]])['wrap_class'], 'gbuilder-fb'), '전체 폭 옆 여백');
     $json = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/resources/extensions/home.json'), true);
     $found = [];
@@ -105,12 +153,16 @@ T::case('SNS — 전체 폭: 글자 옆 여백(바깥 틀), 방문자 레이아�
     T::same(1, count($found), 'social 노드 1개(목록)');
     $a = $found[0]['children'][0] ?? [];
     T::same(['A', 'sc'], [$a['name'] ?? null, $a['iteration']['item_var'] ?? null], '항목은 링크 반복');
-    T::same(['{{sc.href}}', '{{sc.target}}', '{{sc.rel}}', '{{sc.aria}}'], [$a['props']['href'] ?? null, $a['props']['target'] ?? null, $a['props']['rel'] ?? null, $a['props']['aria-label'] ?? null], '링크 속성');
+    T::same(['{{sc.href}}', '{{sc.target}}', '{{sc.rel}}', '{{sc.aria}}', '{{sc.title}}', '{{sc.class}}'], [$a['props']['href'] ?? null, $a['props']['target'] ?? null, $a['props']['rel'] ?? null, $a['props']['aria-label'] ?? null, $a['props']['title'] ?? null, $a['props']['className'] ?? null], '링크 속성');
     $names = array_column($a['children'] ?? [], 'name');
-    T::same(['Img', 'g7-builder.Icon', 'Span', 'Span'], $names, '올린 아이콘 img·묶음 아이콘·이름 글자·숨은 이름');
-    T::same(['{{sc.image}}', '{{sc.label}}'], [$a['children'][0]['props']['src'] ?? null, $a['children'][0]['props']['alt'] ?? null], 'img 대체 글 = 이름');
-    T::same('{{sc.has_icon === true}}', $a['children'][3]['if'] ?? null, '숨은 이름은 묶음 아이콘 항목에만(봇은 아이콘 글자를 못 읽음)');
-    T::true(str_contains((string) ($a['children'][3]['props']['className'] ?? ''), 'gbuilder:sr-only'), '숨은 이름 클래스');
+    T::same(['Img', 'Span'], $names, '올린 아이콘 img·이름 글자(묶음 아이콘 없음)');
+    T::same(['{{sc.has_image === true}}', '{{sc.image}}', '{{sc.img_alt}}', '{{sc.img_class}}'], [$a['children'][0]['if'] ?? null, $a['children'][0]['props']['src'] ?? null, $a['children'][0]['props']['alt'] ?? null, $a['children'][0]['props']['className'] ?? null], 'img: 대체 글은 화면 데이터가 정함(아이콘만 = 이름, 아이콘+이름 = 빈 값)');
+    T::same(['{{sc.show_label === true}}', '{{sc.label}}'], [$a['children'][1]['if'] ?? null, $a['children'][1]['text'] ?? null], '이름 글자는 보일 때만');
+    $show = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/resources/extensions/page-show.json'), true);
+    $found = [];
+    $walk($show);
+    T::same(1, count($found), '일반 페이지 삽입 레이아웃에도 같은 노드');
+    T::same($a, $found[0]['children'][0] ?? [], '두 레이아웃의 SNS 링크 노드가 같음');
 });
 
 final class G7bIconFiles implements IconFiles

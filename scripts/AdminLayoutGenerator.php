@@ -58,8 +58,8 @@ final class AdminLayoutGenerator
     /** 이 화면이 쓰는 부품(관리자 템플릿 sirsoft-admin_basic + 빌더 확장 컴포넌트 아이콘 미리보기) */
     public const ALLOWED_COMPONENTS = [
         // Ol·Li: the list guide (both registered in sirsoft-admin_basic components.json)
-        // FileInput: uploaded icons (the admin template's file picker, as in the global font plugin settings)
-        'basic' => ['Div', 'Span', 'P', 'H1', 'H2', 'H3', 'H4', 'Button', 'A', 'Input', 'Textarea', 'Select', 'Label', 'Img', 'Ol', 'Li', 'FileInput'],
+        // Input also serves as the file input of the social link icon box (`type: file`)
+        'basic' => ['Div', 'Span', 'P', 'H1', 'H2', 'H3', 'H4', 'Button', 'A', 'Input', 'Textarea', 'Select', 'Label', 'Img', 'Ol', 'Li'],
         'composite' => ['Toggle', 'Modal', 'g7-builder.Icon'],
     ];
 

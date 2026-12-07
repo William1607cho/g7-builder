@@ -7,15 +7,17 @@ use Plugins\G7\Builder\Schema\IconRef;
 use Plugins\G7\Builder\Schema\LinkUrl;
 
 /**
- * `social` — social links: 1–12 items, each a name (40), a link (https or mailto only, {@see LinkUrl::SOCIAL}), an
- * uploaded icon ({@see IconRef}) or one of the bundled icons, and "new window" (on by default — `rel="noopener noreferrer"`).
+ * `social` — social links: 1–12 items, each a name (40), a link (https or mailto only, {@see LinkUrl::SOCIAL}) and an
+ * uploaded icon ({@see IconRef}).
  *
- * - No brand logos are bundled. The picture is the uploaded icon when there is one, else the bundled icon, else the
- *   item shows its name as text. Every link is named by the item name (`aria-label`); an uploaded icon's `alt` is the
- *   name too, and a bundled icon (drawn by script) carries the name as hidden text for pages without scripts.
- * - Block fields: size (small · medium · large), border (circle · square · none), alignment. Colours are neutral, or the
- *   section background tone on a coloured section.
- * Items without a name or a valid link are not drawn (the link is checked again here).
+ * - No brand logos are bundled: every picture is an uploaded icon. An item without one shows its name as text.
+ * - Block fields: display (icon only · icon and name), new window (on by default — `rel="noopener noreferrer"`; a mail
+ *   link always stays in the same window), size (small · medium · large), border (circle · square · none), alignment.
+ *   Colours are neutral, or the section background tone on a coloured section.
+ * - Every link is named by the item name (`aria-label`). Where the name is not drawn (icon only), it is also the link
+ *   `title` and the picture's `alt`; next to a drawn name the picture is decoration (`alt` empty).
+ * Items without a name or a valid link are not drawn (the link is checked again here). Item keys that are not fields
+ * (stored by earlier unreleased builds: a bundled icon, a per-item new window) are dropped when saved and ignored here.
  */
 final class SocialBlock implements BlockType
 {
@@ -23,11 +25,17 @@ final class SocialBlock implements BlockType
 
     public const MAX = 12;
 
+    public const DISPLAY = ['icon', 'icon_label'];
+
     private const SIZE = ['sm' => 'gbuilder:size-8', 'md' => 'gbuilder:size-10', 'lg' => 'gbuilder:size-12'];
 
     private const HEIGHT = ['sm' => 'gbuilder:h-8 gbuilder:px-3 gbuilder:text-xs', 'md' => 'gbuilder:h-10 gbuilder:px-4 gbuilder:text-sm', 'lg' => 'gbuilder:h-12 gbuilder:px-5 gbuilder:text-base'];
 
-    private const GLYPH = ['sm' => 'gbuilder:size-4', 'md' => 'gbuilder:size-5', 'lg' => 'gbuilder:size-6'];
+    /** icon and name side by side: same height as the others, less padding on the icon side */
+    private const PAIR = ['sm' => 'gbuilder:h-8 gbuilder:gap-1.5 gbuilder:pl-1.5 gbuilder:pr-3 gbuilder:text-xs', 'md' => 'gbuilder:h-10 gbuilder:gap-2 gbuilder:pl-2 gbuilder:pr-4 gbuilder:text-sm', 'lg' => 'gbuilder:h-12 gbuilder:gap-2 gbuilder:pl-2 gbuilder:pr-5 gbuilder:text-base'];
+
+    /** the icon next to a name */
+    private const PAIR_IMG = ['sm' => 'gbuilder:size-5', 'md' => 'gbuilder:size-6', 'lg' => 'gbuilder:size-8'];
 
     private const SHAPE = [
         'circle' => 'gbuilder:rounded-full',
@@ -64,13 +72,14 @@ final class SocialBlock implements BlockType
             'label' => ['kind' => 'text', 'max' => 40, 'default' => ''],
             'href' => ['kind' => 'social_link', 'default' => ''],
             'image' => ['kind' => 'upload_icon', 'default' => ''],
-            'icon' => ['kind' => 'icon', 'default' => ''],
-            'new_tab' => ['kind' => 'bool', 'default' => true],
         ];
-        $empty = ['label' => '', 'href' => '', 'image' => '', 'icon' => '', 'new_tab' => true];
+        $empty = ['label' => '', 'href' => '', 'image' => ''];
 
         return [
-            'items' => ['kind' => 'list', 'item' => $item, 'min' => self::MIN, 'max' => self::MAX, 'default' => [$empty, $empty]],
+            // `row`: how the editor draws an item (icon box, then name over link — see the admin generator)
+            'items' => ['kind' => 'list', 'item' => $item, 'min' => self::MIN, 'max' => self::MAX, 'default' => [$empty, $empty], 'row' => 'icon_tile'],
+            'display' => ['kind' => 'enum', 'values' => self::DISPLAY, 'default' => 'icon'],
+            'new_tab' => ['kind' => 'bool', 'default' => true, 'note' => 'social_new_tab_note'],
             'size' => ['kind' => 'enum', 'values' => array_keys(self::SIZE), 'default' => 'md'],
             'shape' => ['kind' => 'enum', 'values' => array_keys(self::SHAPE), 'default' => 'circle'],
             'align' => ['kind' => 'enum', 'values' => array_keys(self::ALIGN), 'default' => 'left'],
@@ -82,8 +91,16 @@ final class SocialBlock implements BlockType
         $size = isset(self::SIZE[$props['size'] ?? '']) ? $props['size'] : 'md';
         $shape = isset(self::SHAPE[$props['shape'] ?? '']) ? $props['shape'] : 'circle';
         $align = isset(self::ALIGN[$props['align'] ?? '']) ? $props['align'] : 'left';
+        $withName = ($props['display'] ?? 'icon') === 'icon_label';
+        $openNew = ! (($props['new_tab'] ?? true) === false);
         $toneKey = isset(self::TONE[$tone ?? '']) ? (string) $tone : '';
         $colour = self::TONE[$toneKey].($shape === 'none' ? '' : ' '.self::BORDER[$toneKey]);
+        $base = trim(self::LINK.' '.self::SHAPE[$shape]).' '.$colour;
+        // a picture item is a square box; a name item keeps the same height and is as wide as its name
+        $boxClass = $base.' '.self::SIZE[$size];
+        $textClass = $base.' '.self::HEIGHT[$size];
+        $pairClass = $base.' '.self::PAIR[$size];
+        $pairImg = trim(self::PAIR_IMG[$size].' gbuilder:shrink-0 gbuilder:object-cover '.self::SHAPE[$shape]);
         $items = [];
 
         foreach (is_array($props['items'] ?? null) ? $props['items'] : [] as $item) {
@@ -96,31 +113,26 @@ final class SocialBlock implements BlockType
                 continue;
             }
             $image = IconRef::clean($item['image'] ?? '');
-            $icon = $image === '' && is_string($item['icon'] ?? null) ? $item['icon'] : '';
+            $hasImage = $image !== '';
+            $showLabel = ! $hasImage || $withName;
             // a mail link opens the mail program, never an empty window
-            $newTab = ($item['new_tab'] ?? true) === true && ! str_starts_with(strtolower($href), 'mailto:');
+            $newTab = $openNew && ! str_starts_with(strtolower($href), 'mailto:');
             $items[] = [
-                'label' => $label, 'aria' => $label, 'href' => $href,
+                'label' => $label, 'aria' => $label, 'title' => $showLabel ? '' : $label, 'href' => $href,
                 'target' => $newTab ? '_blank' : '_self',
                 'rel' => $newTab ? 'noopener noreferrer' : '',
-                'image' => $image, 'has_image' => $image !== '',
-                'icon' => $icon, 'has_icon' => $icon !== '',
-                'has_text' => $image === '' && $icon === '',
+                'image' => $image, 'has_image' => $hasImage, 'show_label' => $showLabel,
+                'class' => ! $hasImage ? $textClass : ($withName ? $pairClass : $boxClass),
+                'img_class' => $withName ? $pairImg : 'gbuilder:size-full gbuilder:object-cover',
+                'img_alt' => $showLabel ? '' : $label,
             ];
         }
-
-        $base = trim(self::LINK.' '.self::SHAPE[$shape]).' '.$colour;
 
         return [
             'wrap_class' => 'gbuilder:w-full',
             'has_items' => $items !== [],
             'items' => $items,
             'list_class' => 'gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-3 '.self::ALIGN[$align],
-            // a picture item is a square box; a name item keeps the same height and is as wide as its name
-            'link_class' => $base.' '.self::SIZE[$size],
-            'text_link_class' => $base.' '.self::HEIGHT[$size],
-            'img_class' => 'gbuilder:size-full gbuilder:object-cover',
-            'glyph_class' => self::GLYPH[$size].' gbuilder:shrink-0',
         ];
     }
 }

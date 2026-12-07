@@ -8,6 +8,7 @@
     --gbuilder-color-red-300: oklch(80.8% 0.114 19.571);
     --gbuilder-color-red-600: oklch(57.7% 0.245 27.325);
     --gbuilder-color-red-700: oklch(50.5% 0.213 27.518);
+    --gbuilder-color-red-800: oklch(44.4% 0.177 26.899);
     --gbuilder-color-orange-500: oklch(70.5% 0.213 47.604);
     --gbuilder-color-amber-50: oklch(98.7% 0.022 95.277);
     --gbuilder-color-amber-100: oklch(96.2% 0.059 95.617);
@@ -102,17 +103,6 @@
   .gbuilder\:invisible {
     visibility: hidden;
   }
-  .gbuilder\:sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border-width: 0;
-  }
   .gbuilder\:absolute {
     position: absolute;
   }
@@ -149,20 +139,47 @@
   .gbuilder\:z-20 {
     z-index: 20;
   }
+  .gbuilder\:z-30 {
+    z-index: 30;
+  }
   .gbuilder\:\[grid-column\:var\(--gbuilder-sk-c\)\/span_var\(--gbuilder-sk-s\)\] {
     grid-column: var(--gbuilder-sk-c)/span var(--gbuilder-sk-s);
+  }
+  .gbuilder\:col-span-4 {
+    grid-column: span 4 / span 4;
   }
   .gbuilder\:col-span-full {
     grid-column: 1 / -1;
   }
+  .gbuilder\:col-start-1 {
+    grid-column-start: 1;
+  }
   .gbuilder\:col-start-2 {
     grid-column-start: 2;
+  }
+  .gbuilder\:col-start-3 {
+    grid-column-start: 3;
+  }
+  .gbuilder\:col-start-4 {
+    grid-column-start: 4;
+  }
+  .gbuilder\:col-start-5 {
+    grid-column-start: 5;
   }
   .gbuilder\:\[grid-row\:var\(--gbuilder-sk-r\)\] {
     grid-row: var(--gbuilder-sk-r);
   }
+  .gbuilder\:row-span-2 {
+    grid-row: span 2 / span 2;
+  }
   .gbuilder\:row-span-3 {
     grid-row: span 3 / span 3;
+  }
+  .gbuilder\:row-start-1 {
+    grid-row-start: 1;
+  }
+  .gbuilder\:row-start-2 {
+    grid-row-start: 2;
   }
   .gbuilder\:m-0 {
     margin: calc(var(--gbuilder-spacing) * 0);
@@ -184,6 +201,9 @@
   }
   .gbuilder\:-mt-3 {
     margin-top: calc(var(--gbuilder-spacing) * -3);
+  }
+  .gbuilder\:mt-9 {
+    margin-top: calc(var(--gbuilder-spacing) * 9);
   }
   .gbuilder\:mt-auto {
     margin-top: auto;
@@ -287,6 +307,10 @@
     width: calc(var(--gbuilder-spacing) * 12);
     height: calc(var(--gbuilder-spacing) * 12);
   }
+  .gbuilder\:size-14 {
+    width: calc(var(--gbuilder-spacing) * 14);
+    height: calc(var(--gbuilder-spacing) * 14);
+  }
   .gbuilder\:size-full {
     width: 100%;
     height: 100%;
@@ -320,6 +344,9 @@
   }
   .gbuilder\:h-32 {
     height: calc(var(--gbuilder-spacing) * 32);
+  }
+  .gbuilder\:h-\[26px\] {
+    height: 26px;
   }
   .gbuilder\:h-\[var\(--gbuilder-sp\,3rem\)\] {
     height: var(--gbuilder-sp,3rem);
@@ -414,6 +441,9 @@
   .gbuilder\:min-w-48 {
     min-width: calc(var(--gbuilder-spacing) * 48);
   }
+  .gbuilder\:min-w-\[26px\] {
+    min-width: 26px;
+  }
   .gbuilder\:flex-1 {
     flex: 1;
   }
@@ -464,6 +494,9 @@
   }
   .gbuilder\:grid-cols-\[5rem_minmax\(0\,1fr\)\] {
     grid-template-columns: 5rem minmax(0,1fr);
+  }
+  .gbuilder\:grid-cols-\[56px_minmax\(0\,1fr\)_auto_auto_auto\] {
+    grid-template-columns: 56px minmax(0,1fr) auto auto auto;
   }
   .gbuilder\:grid-cols-\[repeat\(auto-fill\,minmax\(6rem\,1fr\)\)\] {
     grid-template-columns: repeat(auto-fill,minmax(6rem,1fr));
@@ -537,6 +570,9 @@
   .gbuilder\:gap-6 {
     gap: calc(var(--gbuilder-spacing) * 6);
   }
+  .gbuilder\:gap-x-2 {
+    column-gap: calc(var(--gbuilder-spacing) * 2);
+  }
   .gbuilder\:gap-x-3 {
     column-gap: calc(var(--gbuilder-spacing) * 3);
   }
@@ -559,6 +595,9 @@
     :where(& > :not(:last-child)) {
       border-color: var(--gbuilder-color-gray-100);
     }
+  }
+  .gbuilder\:self-center {
+    align-self: center;
   }
   .gbuilder\:self-start {
     align-self: flex-start;
@@ -607,6 +646,10 @@
   .gbuilder\:rounded-t-md {
     border-top-left-radius: var(--gbuilder-radius-md);
     border-top-right-radius: var(--gbuilder-radius-md);
+  }
+  .gbuilder\:rounded-b-md {
+    border-bottom-right-radius: var(--gbuilder-radius-md);
+    border-bottom-left-radius: var(--gbuilder-radius-md);
   }
   .gbuilder\:border {
     border-style: var(--tw-border-style);
@@ -705,6 +748,9 @@
   .gbuilder\:border-gray-400 {
     border-color: var(--gbuilder-color-gray-400);
   }
+  .gbuilder\:border-gray-500 {
+    border-color: var(--gbuilder-color-gray-500);
+  }
   .gbuilder\:border-gray-900 {
     border-color: var(--gbuilder-color-gray-900);
   }
@@ -789,6 +835,12 @@
   .gbuilder\:bg-gray-900 {
     background-color: var(--gbuilder-color-gray-900);
   }
+  .gbuilder\:bg-gray-900\/85 {
+    background-color: var(--gbuilder-color-gray-900);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--gbuilder-color-gray-900) 85%, transparent);
+    }
+  }
   .gbuilder\:bg-green-100 {
     background-color: var(--gbuilder-color-green-100);
   }
@@ -797,6 +849,9 @@
   }
   .gbuilder\:bg-red-600 {
     background-color: var(--gbuilder-color-red-600);
+  }
+  .gbuilder\:bg-red-700 {
+    background-color: var(--gbuilder-color-red-700);
   }
   .gbuilder\:bg-transparent {
     background-color: transparent;
@@ -906,11 +961,29 @@
   .gbuilder\:ps-5 {
     padding-inline-start: calc(var(--gbuilder-spacing) * 5);
   }
+  .gbuilder\:pr-3 {
+    padding-right: calc(var(--gbuilder-spacing) * 3);
+  }
+  .gbuilder\:pr-4 {
+    padding-right: calc(var(--gbuilder-spacing) * 4);
+  }
+  .gbuilder\:pr-5 {
+    padding-right: calc(var(--gbuilder-spacing) * 5);
+  }
   .gbuilder\:pr-20 {
     padding-right: calc(var(--gbuilder-spacing) * 20);
   }
   .gbuilder\:pb-4 {
     padding-bottom: calc(var(--gbuilder-spacing) * 4);
+  }
+  .gbuilder\:pb-5 {
+    padding-bottom: calc(var(--gbuilder-spacing) * 5);
+  }
+  .gbuilder\:pl-1\.5 {
+    padding-left: calc(var(--gbuilder-spacing) * 1.5);
+  }
+  .gbuilder\:pl-2 {
+    padding-left: calc(var(--gbuilder-spacing) * 2);
   }
   .gbuilder\:pl-4 {
     padding-left: calc(var(--gbuilder-spacing) * 4);
@@ -968,6 +1041,9 @@
   }
   .gbuilder\:text-\[0\.9375rem\] {
     font-size: 0.9375rem;
+  }
+  .gbuilder\:text-\[11px\] {
+    font-size: 11px;
   }
   .gbuilder\:leading-\[1\.7\] {
     --tw-leading: 1.7;
@@ -1104,6 +1180,9 @@
   .gbuilder\:underline-offset-4 {
     text-underline-offset: 4px;
   }
+  .gbuilder\:opacity-0 {
+    opacity: 0%;
+  }
   .gbuilder\:opacity-40 {
     opacity: 40%;
   }
@@ -1172,6 +1251,53 @@
   .gbuilder\:group-focus-visible\:text-\[color\:var\(--color-primary-700\,\#ab4b2b\)\] {
     &:is(:where(.gbuilder\:group):focus-visible *) {
       color: var(--color-primary-700,#ab4b2b);
+    }
+  }
+  .gbuilder\:peer-hover\/rm\:opacity-100 {
+    &:is(:where(.gbuilder\:peer\/rm):hover ~ *) {
+      @media (hover: hover) {
+        opacity: 100%;
+      }
+    }
+  }
+  .gbuilder\:peer-hover\/up\:border-blue-600 {
+    &:is(:where(.gbuilder\:peer\/up):hover ~ *) {
+      @media (hover: hover) {
+        border-color: var(--gbuilder-color-blue-600);
+      }
+    }
+  }
+  .gbuilder\:peer-hover\/up\:opacity-100 {
+    &:is(:where(.gbuilder\:peer\/up):hover ~ *) {
+      @media (hover: hover) {
+        opacity: 100%;
+      }
+    }
+  }
+  .gbuilder\:peer-focus-visible\/rm\:opacity-100 {
+    &:is(:where(.gbuilder\:peer\/rm):focus-visible ~ *) {
+      opacity: 100%;
+    }
+  }
+  .gbuilder\:peer-focus-visible\/up\:opacity-100 {
+    &:is(:where(.gbuilder\:peer\/up):focus-visible ~ *) {
+      opacity: 100%;
+    }
+  }
+  .gbuilder\:peer-focus-visible\/up\:ring-2 {
+    &:is(:where(.gbuilder\:peer\/up):focus-visible ~ *) {
+      --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+      box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    }
+  }
+  .gbuilder\:peer-focus-visible\/up\:ring-blue-500 {
+    &:is(:where(.gbuilder\:peer\/up):focus-visible ~ *) {
+      --tw-ring-color: var(--gbuilder-color-blue-500);
+    }
+  }
+  .gbuilder\:placeholder\:text-gray-500 {
+    &::placeholder {
+      color: var(--gbuilder-color-gray-500);
     }
   }
   .gbuilder\:hover\:border-blue-400 {
@@ -1257,6 +1383,13 @@
       }
     }
   }
+  .gbuilder\:hover\:bg-red-800 {
+    &:hover {
+      @media (hover: hover) {
+        background-color: var(--gbuilder-color-red-800);
+      }
+    }
+  }
   .gbuilder\:hover\:text-blue-800 {
     &:hover {
       @media (hover: hover) {
@@ -1269,6 +1402,18 @@
       @media (hover: hover) {
         text-decoration-line: underline;
       }
+    }
+  }
+  .gbuilder\:hover\:opacity-100 {
+    &:hover {
+      @media (hover: hover) {
+        opacity: 100%;
+      }
+    }
+  }
+  .gbuilder\:focus-visible\:opacity-100 {
+    &:focus-visible {
+      opacity: 100%;
     }
   }
   .gbuilder\:focus-visible\:ring-2 {
@@ -1461,6 +1606,11 @@
       border-color: var(--gbuilder-color-blue-700);
     }
   }
+  .gbuilder\:dark\:border-gray-400 {
+    &:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
+      border-color: var(--gbuilder-color-gray-400);
+    }
+  }
   .gbuilder\:dark\:border-gray-500 {
     &:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
       border-color: var(--gbuilder-color-gray-500);
@@ -1646,6 +1796,13 @@
       }
     }
   }
+  .gbuilder\:dark\:placeholder\:text-gray-400 {
+    &:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
+      &::placeholder {
+        color: var(--gbuilder-color-gray-400);
+      }
+    }
+  }
   .gbuilder\:dark\:hover\:border-blue-400 {
     &:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
       &:hover {
@@ -1771,6 +1928,11 @@
       &[data-selected="true"] {
         --tw-ring-color: var(--gbuilder-color-blue-400);
       }
+    }
+  }
+  .gbuilder\:pointer-coarse\:opacity-100 {
+    @media (pointer: coarse) {
+      opacity: 100%;
     }
   }
   .gbuilder\:\[\&_a\]\:text-blue-700 {

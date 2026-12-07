@@ -222,25 +222,21 @@
                                         {
                                             "label": "메일 보내기",
                                             "href": "mailto:hello@example.com",
-                                            "image": "",
-                                            "icon": "envelope",
-                                            "new_tab": false
+                                            "image": ""
                                         },
                                         {
                                             "label": "웹사이트",
                                             "href": "https://example.com/",
-                                            "image": "",
-                                            "icon": "globe",
-                                            "new_tab": true
+                                            "image": ""
                                         },
                                         {
                                             "label": "작업 노트",
                                             "href": "https://example.com/notes",
-                                            "image": "",
-                                            "icon": "",
-                                            "new_tab": true
+                                            "image": ""
                                         }
                                     ],
+                                    "display": "icon",
+                                    "new_tab": true,
                                     "size": "md",
                                     "shape": "circle",
                                     "align": "left"

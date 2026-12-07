@@ -297,6 +297,8 @@
             },
             "social": {
                 "items": "항목(1~12개)",
+                "display": "표시 방식",
+                "new_tab": "새 창으로 열기",
                 "size": "크기",
                 "shape": "테두리",
                 "align": "정렬"
@@ -346,13 +348,6 @@
             "faq": {
                 "q": "질문(200자)",
                 "a": "답(2000자, 줄바꿈 유지)"
-            },
-            "social": {
-                "label": "이름(40자)",
-                "href": "링크(https:// 또는 mailto:)",
-                "image": "올린 아이콘",
-                "icon": "기본 아이콘",
-                "new_tab": "새 창"
             }
         },
         "list_range_button_buttons": "버튼은 1~3개입니다. 링크나 글자가 비어 있는 버튼은 그리지 않습니다.",
@@ -361,11 +356,25 @@
         "list_range_cta_buttons": "버튼은 0~2개입니다. 링크나 글자가 비어 있는 버튼은 그리지 않습니다.",
         "list_range_stats_items": "항목은 1~6개입니다. 숫자가 0이고 앞·뒤 글자와 설명이 모두 빈 항목은 그리지 않습니다. 숫자는 천 단위로 끊어 보입니다(예: 1,234).",
         "list_range_faq_items": "질문과 답은 1~30개입니다. 질문이나 답이 빈 항목은 그리지 않습니다. 답은 글자만 저장됩니다(줄바꿈 유지). 검색엔진에는 모든 답이 펼친 채로 보입니다.",
-        "list_range_social_items": "항목은 1~12개입니다. 이름이나 링크가 빈 항목은 그리지 않습니다. 그림은 올린 아이콘 → 기본 아이콘 → 이름 글자 순으로 보입니다. 서비스 로고는 함께 들어 있지 않으니 아이콘 이미지를 올려 쓰세요(PNG·WebP·JPG, 256KB·512px 까지).",
+        "list_range_social_items": "이름과 링크가 모두 있는 항목만 보입니다. 아이콘이 없으면 이름 글자로 보입니다.",
         "social_link_rejected": "https:// 또는 mailto: 주소만 됩니다 — 저장하면 빈 값이 됩니다.",
+        "social_name_ph": "표시될 이름",
+        "social_link_ph": "https://… 또는 mailto:…",
+        "social_new_tab_note": "메일 링크(mailto:)는 늘 같은 창에서 열립니다.",
         "icon_upload": "아이콘 올리기",
-        "icon_upload_hint": "PNG·WebP·JPG",
-        "uploaded_icon_pick": "올린 아이콘에서 고르기",
+        "icon_replace": "아이콘 바꾸기",
+        "icon_replace_short": "바꾸기",
+        "icon_clear": "지우기",
+        "icon_clear_label": "이 항목에서 아이콘 빼기(파일은 「올린 아이콘」에 남습니다)",
+        "icon_uploading": "올리는 중…",
+        "icon_upload_hint": "PNG·WebP·JPG, 256KB·512px 까지",
+        "list_first": "첫 항목입니다",
+        "list_last": "마지막 항목입니다",
+        "list_min": "더 줄일 수 없습니다(최소 개수)",
+        "list_max": "더 넣을 수 없습니다(최대 개수)",
+        "move_up_off": {"list_first": "위로 — 첫 항목이라 쓸 수 없습니다"},
+        "move_down_off": {"list_last": "아래로 — 마지막 항목이라 쓸 수 없습니다"},
+        "remove_off": {"list_min": "삭제 — 최소 개수라 쓸 수 없습니다"},
         "icons_title": "올린 아이콘",
         "icons_hint": "SNS 아이콘 블록에 올린 그림입니다. 자동으로 지워지지 않으며, 지우기는 여기서 한 개씩만 합니다.",
         "icons_empty": "올린 아이콘이 없습니다.",
@@ -471,6 +480,7 @@
                 "style": {"line": "줄", "card": "카드(배경·테두리)"}
             },
             "social": {
+                "display": {"icon": "아이콘만", "icon_label": "아이콘+이름"},
                 "size": {"sm": "작게", "md": "보통", "lg": "크게"},
                 "shape": {"circle": "원", "square": "사각", "none": "없음"},
                 "align": {"left": "왼쪽", "center": "가운데", "right": "오른쪽"}

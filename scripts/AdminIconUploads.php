@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace G7BuilderDev;
 
 /**
- * Admin generator — uploaded icons (social links): the item controls, the "Uploaded icons" list and its delete dialog.
+ * Admin generator — uploaded icons (social links): the item row, the "Uploaded icons" list and its delete dialog.
  *
- * - Item field `upload_icon` (leaves only — the item row sits at the depth limit): preview of the chosen icon,
- *   "Upload icon" (the file goes to the server as soon as it is picked — not through page state — and the item gets the
- *   returned address), "Pick an uploaded icon" (select over the uploaded list; the empty choice clears it).
- * - Item field `social_link`: address input with the https / mailto hint and the "not allowed" line.
+ * - Item row (list field with `row: icon_tile`): one grid row per item — a 56px icon box, the name over the link, and
+ *   up / down / remove at the end. The row sits at the depth limit, so every part is a leaf and the icon box is several
+ *   leaves stacked in one grid cell: a transparent file input over the whole box (pressing it opens the file dialog; the
+ *   file goes to the server as soon as it is picked — not through page state — and the item gets the returned address),
+ *   the dashed frame with "＋", the picture once there is one, "Replace" and "Clear" shown on hover or keyboard focus,
+ *   and the progress mark. A refused file shows the server's reason on one line under the row.
  * - List card (header button "Uploaded icons"): every icon with its use — published, draft or preset slot / history
  *   only / not used. Delete is by hand only: dimmed with the reason while in use (the reason line keeps its place, so
  *   pressing buttons never moves anything); history-only asks again with a warning.
@@ -41,71 +43,173 @@ trait AdminIconUploads
         ];
     }
 
+    /** item row: icon box · name over link · up, down, remove (two 26px lines and a 4px gap = the 56px icon box) */
+    private const C_TILE_ROW = 'gbuilder:grid gbuilder:grid-cols-[56px_minmax(0,1fr)_auto_auto_auto] gbuilder:items-center gbuilder:gap-x-2 gbuilder:gap-y-1 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-200 gbuilder:p-2 gbuilder:dark:border-gray-700';
+
+    /** every part of the icon box sits in the first column across both lines */
+    private const C_TILE_CELL = 'gbuilder:col-start-1 gbuilder:row-start-1 gbuilder:row-span-2 gbuilder:self-center';
+
+    private const C_TILE_INPUT = 'gbuilder:h-[26px] gbuilder:w-full gbuilder:min-w-0 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-2 gbuilder:py-0 gbuilder:text-sm gbuilder:text-gray-900 gbuilder:placeholder:text-gray-500 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:dark:placeholder:text-gray-400';
+
+    private const C_TILE_BTN = 'gbuilder:row-start-1 gbuilder:inline-flex gbuilder:h-[26px] gbuilder:min-w-[26px] gbuilder:items-center gbuilder:justify-center gbuilder:rounded gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-2 gbuilder:text-xs gbuilder:text-gray-700 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-40 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200 gbuilder:dark:hover:bg-gray-700';
+
+    /** hidden until the icon box is hovered or has keyboard focus; always there on touch screens */
+    private const C_TILE_REVEAL = 'gbuilder:opacity-0 gbuilder:peer-hover/up:opacity-100 gbuilder:peer-focus-visible/up:opacity-100 gbuilder:pointer-coarse:opacity-100';
+
     /**
-     * @param  callable(string): string  $set  new value expression → new sections expression
+     * Item rows of a list drawn as "icon box · name over link · up, down, remove" (`row: icon_tile` — social links).
+     *
+     * @param  array<string, mixed>  $field  `kind: list` field with the item fields label · href · image
+     * @param  callable(string): string  $update  new list expression → new sections expression
      * @return list<array<string, mixed>>
      */
-    private function uploadIconControls(string $valueExpr, callable $set, string $testid): array
+    private function iconTileList(string $scope, string $name, array $field, string $valueExpr, callable $update, string $testid): array
     {
-        $state = static fn (string $value): array => ['handler' => 'setState', 'params' => ['target' => 'local', 'sections' => '{{'.$set($value).'}}', 'dirty' => true]];
+        $list = "({$valueExpr} ?? [])";
+        $min = (int) ($field['min'] ?? 0);
+        $max = (int) ($field['max'] ?? 0);
+        $item = is_array($field['item'] ?? null) ? $field['item'] : [];
+        $set = fn (string $sub, string $value): string => $update("{$list}.map((x, k) => k === ii ? {...x, {$sub}: {$value}} : x)");
+        $img = "String(it.image ?? '')";
+        // which item is uploading or was refused — the block and the item's place
+        $key = "(blk.id + ':' + ii)";
+        $tid = "{$testid}-image-{{ii + 1}}";
+        $link = "String(it.href ?? '').trim().toLowerCase()";
 
-        return [
+        $upload = [
+            'type' => 'basic',
+            'name' => 'Input',
+            // taken out while a file is on its way and drawn again after: a fresh input sends a change even for the same file
+            'if' => "{{_local.gbIconBusy !== {$key}}}",
+            'props' => [
+                'type' => 'file',
+                'accept' => '.png,.webp,.jpg,.jpeg',
+                'className' => self::C_TILE_CELL.' gbuilder:peer/up gbuilder:relative gbuilder:z-10 gbuilder:size-14 gbuilder:cursor-pointer gbuilder:opacity-0',
+                'aria-label' => "{{{$img} === '' ? '".self::LANG."icon_upload' : '".self::LANG."icon_replace'}}",
+                'title' => self::LANG.'icon_upload_hint',
+                'data-testid' => $tid.'-upload',
+            ],
+            'actions' => [[
+                'type' => 'change',
+                // closing the file dialog without a file sends nothing
+                'if' => '{{($event.target.files ?? []).length > 0}}',
+                'handler' => 'sequence',
+                'actions' => [
+                    ['handler' => 'setState', 'params' => ['target' => 'local', 'gbIconBusy' => "{{{$key}}}", 'gbIconErr' => null]],
+                    [
+                        'handler' => 'apiCall',
+                        'auth_required' => true,
+                        'target' => self::ICONS_API,
+                        'params' => ['method' => 'POST', 'contentType' => 'multipart/form-data', 'body' => ['icon' => '{{$event.target.files[0]}}']],
+                        'onSuccess' => [
+                            ['handler' => 'setState', 'params' => ['target' => 'local', 'sections' => '{{'.$set('image', 'response.data.url').'}}', 'dirty' => true, 'gbIconBusy' => null]],
+                            ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'gbuilderIcons']],
+                        ],
+                        'onError' => [
+                            ['handler' => 'setState', 'params' => ['target' => 'local', 'gbIconBusy' => null, 'gbIconErr' => ['at' => "{{{$key}}}", 'msg' => '{{error.message}}']]],
+                        ],
+                    ],
+                ],
+            ]],
+        ];
+
+        $clear = $this->button(
+            self::C_TILE_CELL.' gbuilder:peer/rm gbuilder:relative gbuilder:z-30 gbuilder:mt-9 gbuilder:h-5 gbuilder:w-14 gbuilder:rounded-b-md gbuilder:bg-red-700 gbuilder:text-[11px] gbuilder:font-medium gbuilder:text-white gbuilder:hover:bg-red-800 gbuilder:hover:opacity-100 gbuilder:focus-visible:opacity-100 gbuilder:focus-visible:outline-none gbuilder:focus-visible:ring-2 gbuilder:focus-visible:ring-blue-500 '.self::C_TILE_REVEAL,
+            self::LANG.'icon_clear',
+            // only the item lets go of the icon; the file stays in "Uploaded icons"
+            [$this->edit($set('image', "''"))],
+            ['aria-label' => self::LANG.'icon_clear_label', 'data-testid' => $tid.'-clear']
+        );
+        $clear = ['type' => $clear['type'], 'name' => $clear['name'], 'if' => "{{{$img} !== ''}}"] + $clear;
+
+        $nameInput = $this->input('Input', ['type' => 'text', 'maxLength' => (int) ($item['label']['max'] ?? 40), 'placeholder' => self::LANG.'social_name_ph', 'aria-label' => self::LANG.'social_name_ph'], "{{it.label ?? ''}}", $set('label', '$event.target.value'), "{$testid}-label-{{ii + 1}}");
+        $nameInput['props']['className'] = self::C_TILE_INPUT.' gbuilder:col-start-2 gbuilder:row-start-1';
+        $linkInput = $this->input('Input', ['type' => 'text', 'inputMode' => 'url', 'maxLength' => 2048, 'spellCheck' => 'false', 'placeholder' => self::LANG.'social_link_ph', 'aria-label' => self::LANG.'social_link_ph'], "{{it.href ?? ''}}", $set('href', '$event.target.value'), "{$testid}-href-{{ii + 1}}");
+        $linkInput['props']['className'] = self::C_TILE_INPUT.' gbuilder:col-span-4 gbuilder:col-start-2 gbuilder:row-start-2';
+
+        // a button that cannot be used is dimmed and says why (hover text and its name)
+        $move = function (string $k, string $text, string $label, string $off, string $why, string $col, string $sections) use ($testid): array {
+            return $this->button(self::C_TILE_BTN.' '.$col, $text, [$this->edit($sections)], [
+                'disabled' => "{{{$off}}}",
+                'title' => "{{{$off} ? '".self::LANG.$why."' : '".self::LANG.$label."'}}",
+                'aria-label' => "{{{$off} ? '".self::LANG.$label.'_off.'.$why."' : '".self::LANG.$label."'}}",
+                'data-testid' => "{$testid}-{$k}-{{ii + 1}}",
+            ]);
+        };
+
+        $row = $this->div(self::C_TILE_ROW, [
+            $upload,
+            $clear,
+            [
+                'type' => 'basic',
+                'name' => 'Span',
+                'props' => [
+                    'className' => self::C_TILE_CELL.' gbuilder:pointer-events-none gbuilder:flex gbuilder:size-14 gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:border gbuilder:border-dashed gbuilder:border-gray-500 gbuilder:bg-white gbuilder:text-2xl gbuilder:text-gray-600 gbuilder:peer-hover/up:border-blue-600 gbuilder:peer-focus-visible/up:ring-2 gbuilder:peer-focus-visible/up:ring-blue-500 gbuilder:dark:border-gray-400 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-300',
+                    'aria-hidden' => 'true',
+                    'data-testid' => $tid.'-frame',
+                ],
+                'text' => "{{{$img} === '' ? '＋' : ''}}",
+            ],
             [
                 'type' => 'basic',
                 'name' => 'Img',
-                'if' => "{{String({$valueExpr} ?? '') !== ''}}",
-                'props' => ['src' => "{{{$valueExpr}}}", 'alt' => '', 'className' => self::C_ICON_THUMB, 'data-testid' => $testid.'-preview'],
+                'if' => "{{{$img} !== ''}}",
+                'props' => ['src' => '{{it.image}}', 'alt' => '', 'className' => self::C_TILE_CELL.' gbuilder:pointer-events-none gbuilder:size-14 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:object-contain gbuilder:dark:border-gray-600', 'data-testid' => $tid.'-preview'],
             ],
             [
                 'type' => 'basic',
-                'name' => 'FileInput',
+                'name' => 'Span',
+                'if' => "{{{$img} !== ''}}",
+                // pressing the box is "replace"; this is only its visible word
                 'props' => [
-                    'accept' => '.png,.webp,.jpg,.jpeg',
-                    'buttonText' => self::LANG.'icon_upload',
-                    'placeholder' => self::LANG.'icon_upload_hint',
-                    'className' => 'gbuilder:min-w-0',
-                    'data-testid' => $testid.'-upload',
+                    'className' => self::C_TILE_CELL.' gbuilder:pointer-events-none gbuilder:z-20 gbuilder:flex gbuilder:size-14 gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:bg-gray-900/85 gbuilder:pb-5 gbuilder:text-[11px] gbuilder:font-medium gbuilder:text-white gbuilder:peer-hover/rm:opacity-100 gbuilder:peer-focus-visible/rm:opacity-100 '.self::C_TILE_REVEAL,
+                    'aria-hidden' => 'true',
+                    'data-testid' => $tid.'-replace',
                 ],
-                'actions' => [[
-                    'type' => 'change',
-                    // clearing the file choice sends a change with no file — nothing to upload then
-                    'if' => '{{$event?.target?.value != null}}',
-                    'handler' => 'apiCall',
-                    'auth_required' => true,
-                    'target' => self::ICONS_API,
-                    'params' => ['method' => 'POST', 'contentType' => 'multipart/form-data', 'body' => ['icon' => '{{$event.target.value}}']],
-                    'onSuccess' => [
-                        $state('response.data.url'),
-                        ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'gbuilderIcons']],
-                    ],
-                    'onError' => [['handler' => 'toast', 'params' => ['type' => 'error', 'message' => '{{error.message}}']]],
-                ]],
+                'text' => self::LANG.'icon_replace_short',
             ],
             [
                 'type' => 'basic',
-                'name' => 'Select',
+                'name' => 'Span',
+                'if' => "{{_local.gbIconBusy === {$key}}}",
                 'props' => [
-                    'className' => self::C_INPUT,
-                    'value' => "{{{$valueExpr} ?? ''}}",
-                    'options' => "{{[{value: '', label: '—'}].concat((gbuilderIcons?.data?.icons ?? []).map((i) => ({value: i.url, label: i.name})))}}",
-                    'aria-label' => self::LANG.'uploaded_icon_pick',
-                    'data-testid' => $testid,
+                    'className' => self::C_TILE_CELL.' gbuilder:z-30 gbuilder:flex gbuilder:size-14 gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:text-[11px] gbuilder:text-gray-700 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200',
+                    'role' => 'status',
+                    'data-testid' => $tid.'-busy',
                 ],
-                'actions' => [$this->edit($set('$event.target.value'), [], 'change')],
+                'text' => self::LANG.'icon_uploading',
             ],
-        ];
-    }
-
-    /**
-     * @return list<array<string, mixed>>
-     */
-    private function socialLinkControls(string $valueExpr, callable $set, string $testid): array
-    {
-        $v = "String({$valueExpr} ?? '').trim().toLowerCase()";
+            $nameInput,
+            $linkInput,
+            $move('up', '↑', 'move_up', 'ii === 0', 'list_first', 'gbuilder:col-start-3', $update("ii > 0 ? {$list}.map((x, k) => k === ii - 1 ? {$list}[ii] : (k === ii ? {$list}[ii - 1] : x)) : {$list}")),
+            $move('down', '↓', 'move_down', "ii >= {$list}.length - 1", 'list_last', 'gbuilder:col-start-4', $update("ii < {$list}.length - 1 ? {$list}.map((x, k) => k === ii + 1 ? {$list}[ii] : (k === ii ? {$list}[ii + 1] : x)) : {$list}")),
+            $move('remove', self::LANG.'remove', 'remove', "{$list}.length <= {$min}", 'list_min', 'gbuilder:col-start-5', $update("{$list}.filter((x, k) => k !== ii)")),
+            [
+                'type' => 'basic',
+                'name' => 'P',
+                'if' => "{{!({$link} === '' || {$link}.startsWith('https://') || {$link}.startsWith('mailto:'))}}",
+                'props' => ['className' => self::C_WARN.' gbuilder:col-span-full', 'data-testid' => "{$testid}-href-{{ii + 1}}-rejected"],
+                'text' => self::LANG.'social_link_rejected',
+            ],
+            [
+                'type' => 'basic',
+                'name' => 'P',
+                'if' => "{{_local.gbIconErr?.at === {$key}}}",
+                'props' => ['className' => self::C_ERR.' gbuilder:col-span-full', 'role' => 'alert', 'data-testid' => $tid.'-error'],
+                'text' => '{{_local.gbIconErr?.msg}}',
+            ],
+        ], ['data-testid' => "{$testid}-item-{{ii + 1}}"]);
+        $row['iteration'] = ['source' => "{{{$list}}}", 'item_var' => 'it', 'index_var' => 'ii'];
 
         return [
-            $this->input('Input', ['type' => 'text', 'inputMode' => 'url', 'maxLength' => 2048, 'spellCheck' => 'false', 'placeholder' => 'https://'], "{{{$valueExpr} ?? ''}}", $set('$event.target.value'), $testid),
-            $this->text('P', self::C_WARN, self::LANG.'social_link_rejected', "{{!({$v} === '' || {$v}.startsWith('https://') || {$v}.startsWith('mailto:'))}}"),
+            $row,
+            $this->button(self::C_BTN_SMALL, self::LANG.'list_add', [$this->edit($update("[...{$list}, ".$this->defaultsLiteral($item).']'))], [
+                'disabled' => "{{{$list}.length >= {$max}}}",
+                'title' => "{{{$list}.length >= {$max} ? '".self::LANG."list_max' : ''}}",
+                'data-testid' => "{$testid}-add",
+            ]),
+            $this->text('P', self::C_MUTED, self::LANG.'list_max', "{{{$list}.length >= {$max}}}"),
+            $this->text('P', self::C_MUTED, self::LANG.'list_range_'.$scope.'_'.$name),
         ];
     }
 

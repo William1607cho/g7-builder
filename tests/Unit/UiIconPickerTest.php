@@ -44,10 +44,10 @@ function g7b_ip_modal(): array
     return [];
 }
 
-T::case('아이콘 칸 전수 — 게시판 계열 6종 블록 아이콘 + 버튼·히어로·CTA 버튼·격자·숫자 강조·SNS 항목 아이콘, 선택 상자 0', function (): void {
+T::case('아이콘 칸 전수 — 게시판 계열 6종 블록 아이콘 + 버튼·히어로·CTA 버튼·격자·숫자 강조 항목 아이콘(SNS 항목은 올린 아이콘만), 선택 상자 0', function (): void {
     $fields = g7b_ip_fields();
     $names = array_map(static fn (array $f): string => $f[0].'.'.$f[1], $fields);
-    T::same(['recent.icon', 'popular.icon', 'ticker.icon', 'html.icon', 'gallery.icon', 'webzine.icon', 'button.buttons', 'grid.items', 'hero.buttons', 'cta.buttons', 'stats.items', 'social.items'], $names, '아이콘 칸 12곳(등록부 순서)');
+    T::same(['recent.icon', 'popular.icon', 'ticker.icon', 'html.icon', 'gallery.icon', 'webzine.icon', 'button.buttons', 'grid.items', 'hero.buttons', 'cta.buttons', 'stats.items'], $names, '아이콘 칸 11곳(등록부 순서)');
     $json = g7b_ts_json();
     T::same(0, substr_count($json, '"options":"{{_local.gbIcons'), '아이콘 선택 상자 0(옛 드롭다운 없음)');
     T::same(0, substr_count($json, '"value":"","label":"$t:g7-builder.admin.none"'), '「없음」 선택지 목록 0');

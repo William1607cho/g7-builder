@@ -1669,7 +1669,8 @@
                                                                         "target": "{{sc.target}}",
                                                                         "rel": "{{sc.rel}}",
                                                                         "aria-label": "{{sc.aria}}",
-                                                                        "className": "{{sc.has_text === true ? blk.text_link_class : blk.link_class}}",
+                                                                        "title": "{{sc.title}}",
+                                                                        "className": "{{sc.class}}",
                                                                         "data-testid": "gbuilder-social-link"
                                                                     },
                                                                     "children": [
@@ -1679,34 +1680,16 @@
                                                                             "if": "{{sc.has_image === true}}",
                                                                             "props": {
                                                                                 "src": "{{sc.image}}",
-                                                                                "alt": "{{sc.label}}",
+                                                                                "alt": "{{sc.img_alt}}",
                                                                                 "loading": "lazy",
                                                                                 "decoding": "async",
-                                                                                "className": "{{blk.img_class}}"
-                                                                            }
-                                                                        },
-                                                                        {
-                                                                            "type": "composite",
-                                                                            "name": "g7-builder.Icon",
-                                                                            "if": "{{sc.has_icon === true}}",
-                                                                            "props": {
-                                                                                "name": "{{sc.icon}}",
-                                                                                "className": "{{blk.glyph_class}}"
+                                                                                "className": "{{sc.img_class}}"
                                                                             }
                                                                         },
                                                                         {
                                                                             "type": "basic",
                                                                             "name": "Span",
-                                                                            "if": "{{sc.has_text === true}}",
-                                                                            "text": "{{sc.label}}"
-                                                                        },
-                                                                        {
-                                                                            "type": "basic",
-                                                                            "name": "Span",
-                                                                            "if": "{{sc.has_icon === true}}",
-                                                                            "props": {
-                                                                                "className": "gbuilder:sr-only"
-                                                                            },
+                                                                            "if": "{{sc.show_label === true}}",
                                                                             "text": "{{sc.label}}"
                                                                         }
                                                                     ]
