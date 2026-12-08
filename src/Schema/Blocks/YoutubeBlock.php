@@ -18,6 +18,9 @@ use Plugins\G7\Builder\Schema\YoutubeUrl;
  *   pixels ({@see HEIGHT_MIN}–{@see HEIGHT_MAX}). With a set height the video stays as wide as the block and is
  *   centred up and down: a block flatter than the video cuts it at the top and bottom, a taller one leaves the black
  *   of the box above and below. The thumbnail and the player follow the same rule, so pressing play moves nothing.
+ *   When the video is cut, the player's bar is cut with it (the admin form says so); the player still takes its
+ *   keyboard keys once it has focus, which it gets when play is pressed. A bot, which draws no player, gets the box
+ *   at the default height whatever was set.
  * - Start time in seconds (0 = the one in the address, if any). No autoplay field.
  * - Title: the name of the player frame and of the play button (empty: a default from the language file).
  * - Bots get the thumbnail, a link to the video and the caption — no frame.
@@ -36,8 +39,11 @@ final class YoutubeBlock implements BlockType
 
     public const HEIGHT_DEFAULT = 400;
 
-    /** Shown in the admin form only while the video is not upright (the shape field, or a shorts address) */
-    private const UPRIGHT = "(blk.props?.aspect ?? 'wide') === 'tall' || String(blk.props?.url ?? '').includes('/shorts/')";
+    /**
+     * Shown in the admin form only while the video is not upright (the shape field, or a shorts address — looked for
+     * in the path only, before any `?`).
+     */
+    private const UPRIGHT = "(blk.props?.aspect ?? 'wide') === 'tall' || String(blk.props?.url ?? '').split('?')[0].includes('/shorts/')";
 
     /** shape => ratio */
     private const RATIO = [

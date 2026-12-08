@@ -31,7 +31,7 @@ T::case('유튜브 블록 — 저장: 주소는 앞뒤만 정리, 받지 않는 
     $h = FieldSanitizer::sanitizeAll($f, ['url' => 'https://youtu.be/dQw4w9WgXcQ']);
     T::same(['auto', 400], [$h['height_mode'], $h['height']], '높이 칸이 없는 옛 블록 = 영상에 맞춤(직접 입력 기본 400)');
     // (digits typed as text are read as the number, like every number field)
-    foreach ([[159, 400], [160, 160], [1200, 1200], [1201, 400], ['900', 900], [400.5, 400], ['400px', 400], [null, 400]] as [$in, $want]) {
+    foreach ([[159, 400], [160, 160], [1200, 1200], [1201, 400], ['900', 900], [900.5, 400], ['900px', 400], [null, 400]] as [$in, $want]) {
         T::same(['fixed', $want], array_values(array_intersect_key(FieldSanitizer::sanitizeAll($f, ['height_mode' => 'fixed', 'height' => $in]), ['height_mode' => 1, 'height' => 1])), '직접 입력 160~1200px 정수만: '.json_encode($in));
     }
     T::same('auto', FieldSanitizer::sanitizeAll($f, ['height_mode' => 'full'])['height_mode'], '모르는 높이 방식은 영상에 맞춤');
@@ -116,6 +116,13 @@ T::case('유튜브 블록 — 높이: 영상에 맞춤(폭에 맞춘 비율) / �
     $raw = (new YoutubeBlock)->view(['url' => $url, 'height_mode' => 'fixed', 'height' => '900']);
     T::same('400px', $raw['height_px'], '높이가 정수가 아니면 기본 400');
     T::same('', (new YoutubeBlock)->view(['url' => $url, 'height_mode' => 'x', 'height' => 900])['height_px'], '모르는 방식은 영상에 맞춤');
+    // a playlist (no thumbnail) takes a height like a video
+    $list = g7b_mb_view('youtube', ['url' => 'https://www.youtube.com/playlist?list=PL1234567890abcdef', 'height_mode' => 'fixed', 'height' => 500]);
+    T::same(['500px', false, true], [$list['height_px'], $list['has_thumb'], str_contains($list['player_class'], 'gbuilder:top-1/2')], '재생목록 + 직접 입력');
+    // the map block draws as it did (the same page component and the same form builder are used by both)
+    $map = g7b_mb_view('map', ['code' => G7B_MB_MAP, 'height' => 300]);
+    T::same(['300px', 'gbuilder:absolute gbuilder:inset-0 gbuilder:size-full gbuilder:border-0', true], [$map['height_px'], $map['player_class'], str_contains($map['card_class'], 'gbuilder:h-[var(--gbuilder-map-h,400px)]')], '지도 블록 화면 데이터는 그대로');
+    T::same(['height_mode' => 'auto', 'height' => 400], array_intersect_key(FieldSanitizer::sanitizeAll((new YoutubeBlock)->fields(), []), ['height_mode' => 1, 'height' => 1]), '새 블록의 기본값');
     // a block stored before the height fields existed (read without going through the form's defaults)
     $old = (new YoutubeBlock)->view(['url' => $url, 'aspect' => 'wide', 'start' => 0, 'title' => '', 'caption' => '']);
     T::same(['', true], [$old['height_px'], str_contains($old['box_class'], 'gbuilder:aspect-video')], '높이 칸이 없는 옛 블록은 영상에 맞춤');
@@ -348,7 +355,8 @@ T::case('관리자 칸 — 유튜브 높이: 「영상에 맞춤 / 직접 입력
 
         return null;
     };
-    $upright = "((blk.props?.aspect ?? 'wide') === 'tall' || String(blk.props?.url ?? '').includes('/shorts/'))";
+    // (the shorts mark is looked for in the path only: a `/shorts/` inside a parameter does not hide the fields)
+    $upright = "((blk.props?.aspect ?? 'wide') === 'tall' || String(blk.props?.url ?? '').split('?')[0].includes('/shorts/'))";
     $mode = g7b_one_node($tree, 'gbuilder-admin-f-youtube-height_mode');
     T::same(['Select', ['auto', 'fixed'], "{{blk.props?.height_mode ?? 'auto'}}"], [$mode['name'] ?? null, array_column($mode['props']['options'] ?? [], 'value'), $mode['props']['value'] ?? null], '높이 방식: 두 가지, 기본 영상에 맞춤');
     T::same("{{blk.type === 'youtube' && !{$upright}}}", $holder($tree, 'gbuilder-admin-f-youtube-height_mode')['if'] ?? null, '세로 영상(모양 세로·쇼츠 주소)에는 높이 칸 없음');

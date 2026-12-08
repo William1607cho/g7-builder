@@ -182,7 +182,7 @@
         "youtube_hint": "Paste the address of a YouTube video, short or live stream, or of a playlist. At first only the thumbnail and a play button show; the player opens when it is pressed. A shorts address is always shown upright. What was read shows below once you leave the field.",
         "youtube_empty": "YouTube placeholder — the address is empty, so nothing is drawn on the page.",
         "youtube_height_note": "On a wide window, a height that is too low cuts the video at the top and bottom (the player bar may be hidden); a height with room to spare leaves black bands.",
-        "youtube_start_note":"0 uses the start time written in the address (or the beginning). Not used for a playlist. The title names the play button and the player; empty means “Video”.",
+        "youtube_start_note": "0 uses the start time written in the address (or the beginning). Not used for a playlist. The title names the play button and the player; empty means “Video”.",
         "map_hint": "In Google Maps choose “Share → Embed a map → Copy HTML” and paste the code as it is. Only the map address is stored; size and corners are set in the fields below. An empty title means “Map”. What was read shows below once you leave the field.",
         "map_empty": "Map placeholder — the map code is empty, so nothing is drawn on the page.",
         "list_add": "Add item",

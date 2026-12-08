@@ -65,8 +65,9 @@ final class PageViewBuilder
     public const HIDE_TITLE = 'gbuilder-ht';
 
     /**
-     * 0.9.0 full width: the outer box of every block is square — the block wrapper, the picture of an image block and
-     * the cards of a card grid (builder CSS `gbuilder-sq`: no rounded corners). Small parts inside a block keep theirs.
+     * 0.9.0 full width: the outer box of every block is square — the block wrapper, the picture of an image block, the
+     * cards of a card grid and the box of a wide YouTube video (builder CSS `gbuilder-sq`: no rounded corners). Small
+     * parts inside a block keep theirs.
      */
     public const SQUARE = 'gbuilder-sq';
 

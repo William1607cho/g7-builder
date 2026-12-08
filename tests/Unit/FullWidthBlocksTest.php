@@ -92,6 +92,10 @@ T::case('전체 폭 — 유튜브·지도: 캡션만 바깥 틀 여백, 지도�
     $tall = g7b_fb_block('youtube', 'full', ['url' => 'https://www.youtube.com/shorts/aBcDeFgHiJk']);
     T::true(str_contains($tall['box_class'], 'gbuilder:max-w-[360px]') && str_contains($tall['box_class'], 'gbuilder:aspect-[9/16]'), '세로 영상은 전체 폭에서도 360px 까지');
     T::same([false, true], [str_contains($tall['box_class'], PageViewBuilder::SQUARE), str_contains($tall['box_class'], 'gbuilder:rounded-xl')], '세로 영상은 가운데 놓여 둥근 모서리 그대로');
+    $byShape = g7b_fb_block('youtube', 'full', G7B_FB_YT + ['aspect' => 'tall']);
+    T::same([false, true], [str_contains($byShape['box_class'], PageViewBuilder::SQUARE), str_contains($byShape['box_class'], 'gbuilder:max-w-[360px]')], '모양 칸으로 세로를 골라도 같음');
+    $classic = g7b_fb_block('youtube', 'full', G7B_FB_YT + ['aspect' => 'classic']);
+    T::same([true, 0], [str_contains($classic['box_class'], PageViewBuilder::SQUARE), preg_match('/gbuilder:max-w-/', $classic['box_class'])], '4:3 도 창 끝까지·사각');
 });
 
 T::case('전체 폭 아닌 섹션 — 블록 화면 데이터 그대로(바깥 틀 여백 없음)', function (): void {
