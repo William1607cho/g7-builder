@@ -40,8 +40,11 @@ trait AdminImageUploads
 
     private const C_IMG_ROW = 'gbuilder:grid gbuilder:grid-cols-[repeat(3,32px)_minmax(0,1fr)] gbuilder:@md:grid-cols-[112px_minmax(0,1fr)_repeat(3,26px)] gbuilder:items-center gbuilder:gap-x-2 gbuilder:gap-y-1 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-200 gbuilder:p-2 gbuilder:dark:border-gray-700';
 
-    /** every part of the preview box sits at the start across the four lines */
-    private const C_IMG_CELL = 'gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center';
+    /**
+     * every part of the preview box sits at the start across the four lines (a span class sets start and end
+     * together, so the wide layout names its start again after its span)
+     */
+    private const C_IMG_CELL = 'gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:@md:col-start-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center';
 
     private const C_IMG_WORDS = 'gbuilder:min-w-0 gbuilder:text-xs gbuilder:text-gray-600 gbuilder:@md:col-start-2 gbuilder:@md:truncate gbuilder:dark:text-gray-400';
 
@@ -284,7 +287,7 @@ trait AdminImageUploads
             [
                 'type' => 'basic',
                 'name' => 'P',
-                'props' => ['className' => self::C_IMG_WORDS.' gbuilder:col-start-4 gbuilder:row-start-3 gbuilder:row-span-2 gbuilder:self-start gbuilder:@md:row-span-1 gbuilder:@md:self-center', 'data-testid' => $tid.'-state'],
+                'props' => ['className' => self::C_IMG_WORDS.' gbuilder:col-start-4 gbuilder:row-start-3 gbuilder:row-span-2 gbuilder:self-start gbuilder:@md:row-span-1 gbuilder:@md:row-start-3 gbuilder:@md:self-center', 'data-testid' => $tid.'-state'],
                 // which picture the block shows: the uploaded one, the one at the address, or none
                 'text' => "{{{$up} !== '' ? '".self::LANG."image_state.upload' : ({$shown} !== '' ? '".self::LANG."image_state.address' : '".self::LANG."image_state.none')}}",
             ],

@@ -12107,7 +12107,7 @@
                    "props": {
                     "type": "file",
                     "accept": ".png,.webp,.jpg,.jpeg",
-                    "className": "gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:peer/up gbuilder:relative gbuilder:z-10 gbuilder:size-28 gbuilder:cursor-pointer gbuilder:opacity-0",
+                    "className": "gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:@md:col-start-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:peer/up gbuilder:relative gbuilder:z-10 gbuilder:size-28 gbuilder:cursor-pointer gbuilder:opacity-0",
                     "aria-label": "{{String(blk.props?.upload ?? '') === '' ? '$t:g7-builder.admin.image_upload' : '$t:g7-builder.admin.image_replace'}}",
                     "title": "$t:g7-builder.admin.image_upload_hint",
                     "data-testid": "gbuilder-admin-f-image-upload-upload-{{ci + 1}}-{{bi + 1}}"
@@ -12201,7 +12201,7 @@
                    "if": "{{String(blk.props?.upload ?? '') !== ''}}",
                    "props": {
                     "type": "button",
-                    "className": "gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:peer/rm gbuilder:relative gbuilder:z-30 gbuilder:mt-[88px] gbuilder:h-6 gbuilder:w-28 gbuilder:rounded-b-md gbuilder:bg-red-700 gbuilder:text-[11px] gbuilder:font-medium gbuilder:text-white gbuilder:hover:bg-red-800 gbuilder:hover:opacity-100 gbuilder:focus-visible:opacity-100 gbuilder:focus-visible:outline-none gbuilder:focus-visible:ring-2 gbuilder:focus-visible:ring-blue-500 gbuilder:opacity-0 gbuilder:peer-hover/up:opacity-100 gbuilder:peer-focus-visible/up:opacity-100 gbuilder:any-pointer-coarse:opacity-100",
+                    "className": "gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:@md:col-start-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:peer/rm gbuilder:relative gbuilder:z-30 gbuilder:mt-[88px] gbuilder:h-6 gbuilder:w-28 gbuilder:rounded-b-md gbuilder:bg-red-700 gbuilder:text-[11px] gbuilder:font-medium gbuilder:text-white gbuilder:hover:bg-red-800 gbuilder:hover:opacity-100 gbuilder:focus-visible:opacity-100 gbuilder:focus-visible:outline-none gbuilder:focus-visible:ring-2 gbuilder:focus-visible:ring-blue-500 gbuilder:opacity-0 gbuilder:peer-hover/up:opacity-100 gbuilder:peer-focus-visible/up:opacity-100 gbuilder:any-pointer-coarse:opacity-100",
                     "aria-label": "$t:g7-builder.admin.image_clear_label",
                     "title": "$t:g7-builder.admin.image_clear_label",
                     "data-testid": "gbuilder-admin-f-image-upload-clear"
@@ -12237,7 +12237,7 @@
                    "type": "basic",
                    "name": "Span",
                    "props": {
-                    "className": "gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:pointer-events-none gbuilder:flex gbuilder:size-28 gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:border gbuilder:border-dashed gbuilder:border-gray-500 gbuilder:bg-white gbuilder:text-3xl gbuilder:text-gray-600 gbuilder:peer-hover/up:border-blue-600 gbuilder:peer-focus-visible/up:ring-2 gbuilder:peer-focus-visible/up:ring-blue-500 gbuilder:dark:border-gray-400 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-300",
+                    "className": "gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:@md:col-start-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:pointer-events-none gbuilder:flex gbuilder:size-28 gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:border gbuilder:border-dashed gbuilder:border-gray-500 gbuilder:bg-white gbuilder:text-3xl gbuilder:text-gray-600 gbuilder:peer-hover/up:border-blue-600 gbuilder:peer-focus-visible/up:ring-2 gbuilder:peer-focus-visible/up:ring-blue-500 gbuilder:dark:border-gray-400 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-300",
                     "aria-hidden": "true",
                     "data-testid": "gbuilder-admin-f-image-upload-frame"
                    },
@@ -12250,7 +12250,7 @@
                    "props": {
                     "src": "{{(String(blk.props?.upload ?? '') !== '' ? String(blk.props?.upload ?? '') : ((String(blk.props?.src ?? '').trim().startsWith('/') && !String(blk.props?.src ?? '').trim().startsWith('//')) || String(blk.props?.src ?? '').trim().toLowerCase().startsWith('https://') ? String(blk.props?.src ?? '').trim() : ''))}}",
                     "alt": "",
-                    "className": "{{String(blk.props?.upload ?? '') !== '' && ((gbuilderImages?.data?.images ?? []).filter((x) => x.url === String(blk.props?.upload ?? ''))[0]?.has_square === true) ? 'gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:pointer-events-none gbuilder:size-28 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:dark:border-gray-600 gbuilder:object-cover ' + (Number(blk.props?.focus ?? 5) === 1 ? 'gbuilder:object-top-left' : (Number(blk.props?.focus ?? 5) === 2 ? 'gbuilder:object-top' : (Number(blk.props?.focus ?? 5) === 3 ? 'gbuilder:object-top-right' : (Number(blk.props?.focus ?? 5) === 4 ? 'gbuilder:object-left' : (Number(blk.props?.focus ?? 5) === 6 ? 'gbuilder:object-right' : (Number(blk.props?.focus ?? 5) === 7 ? 'gbuilder:object-bottom-left' : (Number(blk.props?.focus ?? 5) === 8 ? 'gbuilder:object-bottom' : (Number(blk.props?.focus ?? 5) === 9 ? 'gbuilder:object-bottom-right' : 'gbuilder:object-center')))))))) : 'gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:pointer-events-none gbuilder:size-28 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:dark:border-gray-600 gbuilder:object-contain'}}",
+                    "className": "{{String(blk.props?.upload ?? '') !== '' && ((gbuilderImages?.data?.images ?? []).filter((x) => x.url === String(blk.props?.upload ?? ''))[0]?.has_square === true) ? 'gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:@md:col-start-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:pointer-events-none gbuilder:size-28 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:dark:border-gray-600 gbuilder:object-cover ' + (Number(blk.props?.focus ?? 5) === 1 ? 'gbuilder:object-top-left' : (Number(blk.props?.focus ?? 5) === 2 ? 'gbuilder:object-top' : (Number(blk.props?.focus ?? 5) === 3 ? 'gbuilder:object-top-right' : (Number(blk.props?.focus ?? 5) === 4 ? 'gbuilder:object-left' : (Number(blk.props?.focus ?? 5) === 6 ? 'gbuilder:object-right' : (Number(blk.props?.focus ?? 5) === 7 ? 'gbuilder:object-bottom-left' : (Number(blk.props?.focus ?? 5) === 8 ? 'gbuilder:object-bottom' : (Number(blk.props?.focus ?? 5) === 9 ? 'gbuilder:object-bottom-right' : 'gbuilder:object-center')))))))) : 'gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:@md:col-start-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:pointer-events-none gbuilder:size-28 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:dark:border-gray-600 gbuilder:object-contain'}}",
                     "data-testid": "gbuilder-admin-f-image-upload-preview"
                    }
                   },
@@ -12259,7 +12259,7 @@
                    "name": "Span",
                    "if": "{{(String(blk.props?.upload ?? '') !== '' ? String(blk.props?.upload ?? '') : ((String(blk.props?.src ?? '').trim().startsWith('/') && !String(blk.props?.src ?? '').trim().startsWith('//')) || String(blk.props?.src ?? '').trim().toLowerCase().startsWith('https://') ? String(blk.props?.src ?? '').trim() : '')) !== ''}}",
                    "props": {
-                    "className": "gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:pointer-events-none gbuilder:z-20 gbuilder:flex gbuilder:size-28 gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:bg-gray-900/85 gbuilder:pb-6 gbuilder:text-xs gbuilder:font-medium gbuilder:text-white gbuilder:peer-hover/rm:opacity-100 gbuilder:peer-focus-visible/rm:opacity-100 gbuilder:opacity-0 gbuilder:peer-hover/up:opacity-100 gbuilder:peer-focus-visible/up:opacity-100",
+                    "className": "gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:@md:col-start-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:pointer-events-none gbuilder:z-20 gbuilder:flex gbuilder:size-28 gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:bg-gray-900/85 gbuilder:pb-6 gbuilder:text-xs gbuilder:font-medium gbuilder:text-white gbuilder:peer-hover/rm:opacity-100 gbuilder:peer-focus-visible/rm:opacity-100 gbuilder:opacity-0 gbuilder:peer-hover/up:opacity-100 gbuilder:peer-focus-visible/up:opacity-100",
                     "aria-hidden": "true",
                     "data-testid": "gbuilder-admin-f-image-upload-replace"
                    },
@@ -12270,7 +12270,7 @@
                    "name": "Span",
                    "if": "{{_local.gbImgBusy === (blk.id + ':upload')}}",
                    "props": {
-                    "className": "gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:z-30 gbuilder:flex gbuilder:size-28 gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:text-xs gbuilder:text-gray-700 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200",
+                    "className": "gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:@md:col-start-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:z-30 gbuilder:flex gbuilder:size-28 gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:text-xs gbuilder:text-gray-700 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200",
                     "role": "status",
                     "data-testid": "gbuilder-admin-f-image-upload-busy"
                    },
@@ -12353,7 +12353,7 @@
                    "type": "basic",
                    "name": "P",
                    "props": {
-                    "className": "gbuilder:min-w-0 gbuilder:text-xs gbuilder:text-gray-600 gbuilder:@md:col-start-2 gbuilder:@md:truncate gbuilder:dark:text-gray-400 gbuilder:col-start-4 gbuilder:row-start-3 gbuilder:row-span-2 gbuilder:self-start gbuilder:@md:row-span-1 gbuilder:@md:self-center",
+                    "className": "gbuilder:min-w-0 gbuilder:text-xs gbuilder:text-gray-600 gbuilder:@md:col-start-2 gbuilder:@md:truncate gbuilder:dark:text-gray-400 gbuilder:col-start-4 gbuilder:row-start-3 gbuilder:row-span-2 gbuilder:self-start gbuilder:@md:row-span-1 gbuilder:@md:row-start-3 gbuilder:@md:self-center",
                     "data-testid": "gbuilder-admin-f-image-upload-state"
                    },
                    "text": "{{String(blk.props?.upload ?? '') !== '' ? '$t:g7-builder.admin.image_state.upload' : ((String(blk.props?.upload ?? '') !== '' ? String(blk.props?.upload ?? '') : ((String(blk.props?.src ?? '').trim().startsWith('/') && !String(blk.props?.src ?? '').trim().startsWith('//')) || String(blk.props?.src ?? '').trim().toLowerCase().startsWith('https://') ? String(blk.props?.src ?? '').trim() : '')) !== '' ? '$t:g7-builder.admin.image_state.address' : '$t:g7-builder.admin.image_state.none')}}"
@@ -14687,7 +14687,7 @@
                    "props": {
                     "type": "file",
                     "accept": ".png,.webp,.jpg,.jpeg",
-                    "className": "gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:peer/up gbuilder:relative gbuilder:z-10 gbuilder:size-28 gbuilder:cursor-pointer gbuilder:opacity-0",
+                    "className": "gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:@md:col-start-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:peer/up gbuilder:relative gbuilder:z-10 gbuilder:size-28 gbuilder:cursor-pointer gbuilder:opacity-0",
                     "aria-label": "{{String(blk.props?.bg_upload ?? '') === '' ? '$t:g7-builder.admin.image_upload' : '$t:g7-builder.admin.image_replace'}}",
                     "title": "$t:g7-builder.admin.image_upload_hint",
                     "data-testid": "gbuilder-admin-f-hero-bg_upload-upload-{{ci + 1}}-{{bi + 1}}"
@@ -14781,7 +14781,7 @@
                    "if": "{{String(blk.props?.bg_upload ?? '') !== ''}}",
                    "props": {
                     "type": "button",
-                    "className": "gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:peer/rm gbuilder:relative gbuilder:z-30 gbuilder:mt-[88px] gbuilder:h-6 gbuilder:w-28 gbuilder:rounded-b-md gbuilder:bg-red-700 gbuilder:text-[11px] gbuilder:font-medium gbuilder:text-white gbuilder:hover:bg-red-800 gbuilder:hover:opacity-100 gbuilder:focus-visible:opacity-100 gbuilder:focus-visible:outline-none gbuilder:focus-visible:ring-2 gbuilder:focus-visible:ring-blue-500 gbuilder:opacity-0 gbuilder:peer-hover/up:opacity-100 gbuilder:peer-focus-visible/up:opacity-100 gbuilder:any-pointer-coarse:opacity-100",
+                    "className": "gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:@md:col-start-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:peer/rm gbuilder:relative gbuilder:z-30 gbuilder:mt-[88px] gbuilder:h-6 gbuilder:w-28 gbuilder:rounded-b-md gbuilder:bg-red-700 gbuilder:text-[11px] gbuilder:font-medium gbuilder:text-white gbuilder:hover:bg-red-800 gbuilder:hover:opacity-100 gbuilder:focus-visible:opacity-100 gbuilder:focus-visible:outline-none gbuilder:focus-visible:ring-2 gbuilder:focus-visible:ring-blue-500 gbuilder:opacity-0 gbuilder:peer-hover/up:opacity-100 gbuilder:peer-focus-visible/up:opacity-100 gbuilder:any-pointer-coarse:opacity-100",
                     "aria-label": "$t:g7-builder.admin.image_clear_label",
                     "title": "$t:g7-builder.admin.image_clear_label",
                     "data-testid": "gbuilder-admin-f-hero-bg_upload-clear"
@@ -14817,7 +14817,7 @@
                    "type": "basic",
                    "name": "Span",
                    "props": {
-                    "className": "gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:pointer-events-none gbuilder:flex gbuilder:size-28 gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:border gbuilder:border-dashed gbuilder:border-gray-500 gbuilder:bg-white gbuilder:text-3xl gbuilder:text-gray-600 gbuilder:peer-hover/up:border-blue-600 gbuilder:peer-focus-visible/up:ring-2 gbuilder:peer-focus-visible/up:ring-blue-500 gbuilder:dark:border-gray-400 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-300",
+                    "className": "gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:@md:col-start-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:pointer-events-none gbuilder:flex gbuilder:size-28 gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:border gbuilder:border-dashed gbuilder:border-gray-500 gbuilder:bg-white gbuilder:text-3xl gbuilder:text-gray-600 gbuilder:peer-hover/up:border-blue-600 gbuilder:peer-focus-visible/up:ring-2 gbuilder:peer-focus-visible/up:ring-blue-500 gbuilder:dark:border-gray-400 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-300",
                     "aria-hidden": "true",
                     "data-testid": "gbuilder-admin-f-hero-bg_upload-frame"
                    },
@@ -14830,7 +14830,7 @@
                    "props": {
                     "src": "{{(String(blk.props?.bg_upload ?? '') !== '' ? String(blk.props?.bg_upload ?? '') : ((String(blk.props?.bg_image ?? '').trim().startsWith('/') && !String(blk.props?.bg_image ?? '').trim().startsWith('//')) || String(blk.props?.bg_image ?? '').trim().toLowerCase().startsWith('https://') ? String(blk.props?.bg_image ?? '').trim() : ''))}}",
                     "alt": "",
-                    "className": "{{String(blk.props?.bg_upload ?? '') !== '' && ((gbuilderImages?.data?.images ?? []).filter((x) => x.url === String(blk.props?.bg_upload ?? ''))[0]?.has_square === true) ? 'gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:pointer-events-none gbuilder:size-28 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:dark:border-gray-600 gbuilder:object-cover ' + (Number(blk.props?.bg_focus ?? 5) === 1 ? 'gbuilder:object-top-left' : (Number(blk.props?.bg_focus ?? 5) === 2 ? 'gbuilder:object-top' : (Number(blk.props?.bg_focus ?? 5) === 3 ? 'gbuilder:object-top-right' : (Number(blk.props?.bg_focus ?? 5) === 4 ? 'gbuilder:object-left' : (Number(blk.props?.bg_focus ?? 5) === 6 ? 'gbuilder:object-right' : (Number(blk.props?.bg_focus ?? 5) === 7 ? 'gbuilder:object-bottom-left' : (Number(blk.props?.bg_focus ?? 5) === 8 ? 'gbuilder:object-bottom' : (Number(blk.props?.bg_focus ?? 5) === 9 ? 'gbuilder:object-bottom-right' : 'gbuilder:object-center')))))))) : 'gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:pointer-events-none gbuilder:size-28 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:dark:border-gray-600 gbuilder:object-contain'}}",
+                    "className": "{{String(blk.props?.bg_upload ?? '') !== '' && ((gbuilderImages?.data?.images ?? []).filter((x) => x.url === String(blk.props?.bg_upload ?? ''))[0]?.has_square === true) ? 'gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:@md:col-start-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:pointer-events-none gbuilder:size-28 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:dark:border-gray-600 gbuilder:object-cover ' + (Number(blk.props?.bg_focus ?? 5) === 1 ? 'gbuilder:object-top-left' : (Number(blk.props?.bg_focus ?? 5) === 2 ? 'gbuilder:object-top' : (Number(blk.props?.bg_focus ?? 5) === 3 ? 'gbuilder:object-top-right' : (Number(blk.props?.bg_focus ?? 5) === 4 ? 'gbuilder:object-left' : (Number(blk.props?.bg_focus ?? 5) === 6 ? 'gbuilder:object-right' : (Number(blk.props?.bg_focus ?? 5) === 7 ? 'gbuilder:object-bottom-left' : (Number(blk.props?.bg_focus ?? 5) === 8 ? 'gbuilder:object-bottom' : (Number(blk.props?.bg_focus ?? 5) === 9 ? 'gbuilder:object-bottom-right' : 'gbuilder:object-center')))))))) : 'gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:@md:col-start-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:pointer-events-none gbuilder:size-28 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:dark:border-gray-600 gbuilder:object-contain'}}",
                     "data-testid": "gbuilder-admin-f-hero-bg_upload-preview"
                    }
                   },
@@ -14839,7 +14839,7 @@
                    "name": "Span",
                    "if": "{{(String(blk.props?.bg_upload ?? '') !== '' ? String(blk.props?.bg_upload ?? '') : ((String(blk.props?.bg_image ?? '').trim().startsWith('/') && !String(blk.props?.bg_image ?? '').trim().startsWith('//')) || String(blk.props?.bg_image ?? '').trim().toLowerCase().startsWith('https://') ? String(blk.props?.bg_image ?? '').trim() : '')) !== ''}}",
                    "props": {
-                    "className": "gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:pointer-events-none gbuilder:z-20 gbuilder:flex gbuilder:size-28 gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:bg-gray-900/85 gbuilder:pb-6 gbuilder:text-xs gbuilder:font-medium gbuilder:text-white gbuilder:peer-hover/rm:opacity-100 gbuilder:peer-focus-visible/rm:opacity-100 gbuilder:opacity-0 gbuilder:peer-hover/up:opacity-100 gbuilder:peer-focus-visible/up:opacity-100",
+                    "className": "gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:@md:col-start-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:pointer-events-none gbuilder:z-20 gbuilder:flex gbuilder:size-28 gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:bg-gray-900/85 gbuilder:pb-6 gbuilder:text-xs gbuilder:font-medium gbuilder:text-white gbuilder:peer-hover/rm:opacity-100 gbuilder:peer-focus-visible/rm:opacity-100 gbuilder:opacity-0 gbuilder:peer-hover/up:opacity-100 gbuilder:peer-focus-visible/up:opacity-100",
                     "aria-hidden": "true",
                     "data-testid": "gbuilder-admin-f-hero-bg_upload-replace"
                    },
@@ -14850,7 +14850,7 @@
                    "name": "Span",
                    "if": "{{_local.gbImgBusy === (blk.id + ':bg_upload')}}",
                    "props": {
-                    "className": "gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:z-30 gbuilder:flex gbuilder:size-28 gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:text-xs gbuilder:text-gray-700 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200",
+                    "className": "gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:@md:col-start-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center gbuilder:z-30 gbuilder:flex gbuilder:size-28 gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:text-xs gbuilder:text-gray-700 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200",
                     "role": "status",
                     "data-testid": "gbuilder-admin-f-hero-bg_upload-busy"
                    },
@@ -14933,7 +14933,7 @@
                    "type": "basic",
                    "name": "P",
                    "props": {
-                    "className": "gbuilder:min-w-0 gbuilder:text-xs gbuilder:text-gray-600 gbuilder:@md:col-start-2 gbuilder:@md:truncate gbuilder:dark:text-gray-400 gbuilder:col-start-4 gbuilder:row-start-3 gbuilder:row-span-2 gbuilder:self-start gbuilder:@md:row-span-1 gbuilder:@md:self-center",
+                    "className": "gbuilder:min-w-0 gbuilder:text-xs gbuilder:text-gray-600 gbuilder:@md:col-start-2 gbuilder:@md:truncate gbuilder:dark:text-gray-400 gbuilder:col-start-4 gbuilder:row-start-3 gbuilder:row-span-2 gbuilder:self-start gbuilder:@md:row-span-1 gbuilder:@md:row-start-3 gbuilder:@md:self-center",
                     "data-testid": "gbuilder-admin-f-hero-bg_upload-state"
                    },
                    "text": "{{String(blk.props?.bg_upload ?? '') !== '' ? '$t:g7-builder.admin.image_state.upload' : ((String(blk.props?.bg_upload ?? '') !== '' ? String(blk.props?.bg_upload ?? '') : ((String(blk.props?.bg_image ?? '').trim().startsWith('/') && !String(blk.props?.bg_image ?? '').trim().startsWith('//')) || String(blk.props?.bg_image ?? '').trim().toLowerCase().startsWith('https://') ? String(blk.props?.bg_image ?? '').trim() : '')) !== '' ? '$t:g7-builder.admin.image_state.address' : '$t:g7-builder.admin.image_state.none')}}"
