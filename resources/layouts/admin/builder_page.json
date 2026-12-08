@@ -17780,7 +17780,7 @@
                 {
                  "type": "basic",
                  "name": "P",
-                 "if": "{{(_local.gbMedia?.at === (blk.id + ':url') && _local.gbMedia?.value === String(blk.props?.url ?? '')) && _local.gbMedia?.state === 'ok'}}",
+                 "if": "{{(_local.gbMedia?.at === (blk.id + ':url') && String(_local.gbMedia?.value ?? '').trim() === String(blk.props?.url ?? '').trim()) && _local.gbMedia?.state === 'ok'}}",
                  "props": {
                   "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-green-700 gbuilder:dark:text-green-400",
                   "role": "status",
@@ -17791,7 +17791,7 @@
                 {
                  "type": "basic",
                  "name": "P",
-                 "if": "{{(_local.gbMedia?.at === (blk.id + ':url') && _local.gbMedia?.value === String(blk.props?.url ?? '')) && _local.gbMedia?.state !== 'ok'}}",
+                 "if": "{{(_local.gbMedia?.at === (blk.id + ':url') && String(_local.gbMedia?.value ?? '').trim() === String(blk.props?.url ?? '').trim()) && _local.gbMedia?.state !== 'ok'}}",
                  "props": {
                   "className": "gbuilder:text-sm gbuilder:text-amber-700 gbuilder:dark:text-amber-300",
                   "role": "status",
@@ -18098,7 +18098,7 @@
                 {
                  "type": "basic",
                  "name": "P",
-                 "if": "{{(_local.gbMedia?.at === (blk.id + ':code') && _local.gbMedia?.value === String(blk.props?.code ?? '')) && _local.gbMedia?.state === 'ok'}}",
+                 "if": "{{(_local.gbMedia?.at === (blk.id + ':code') && String(_local.gbMedia?.value ?? '').trim() === String(blk.props?.code ?? '').trim()) && _local.gbMedia?.state === 'ok'}}",
                  "props": {
                   "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-green-700 gbuilder:dark:text-green-400",
                   "role": "status",
@@ -18109,7 +18109,7 @@
                 {
                  "type": "basic",
                  "name": "P",
-                 "if": "{{(_local.gbMedia?.at === (blk.id + ':code') && _local.gbMedia?.value === String(blk.props?.code ?? '')) && _local.gbMedia?.state !== 'ok'}}",
+                 "if": "{{(_local.gbMedia?.at === (blk.id + ':code') && String(_local.gbMedia?.value ?? '').trim() === String(blk.props?.code ?? '').trim()) && _local.gbMedia?.state !== 'ok'}}",
                  "props": {
                   "className": "gbuilder:text-sm gbuilder:text-amber-700 gbuilder:dark:text-amber-300",
                   "role": "status",

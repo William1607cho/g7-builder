@@ -112,13 +112,13 @@
     var MAP_HEIGHT = /^[2-8][0-9]{2}px$/;
     var YT_ALLOW = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
 
-    function embedText(value, fallback) {
+    function embedText(value, fallback, last) {
         if (typeof value === 'string' && value !== '') {
             return value;
         }
 
-        // a language key that was not resolved is not shown
-        return typeof fallback === 'string' && fallback.indexOf('$t:') !== 0 ? fallback : '';
+        // a language key that was not resolved is not shown: the last resort is a plain word, never no name at all
+        return typeof fallback === 'string' && fallback !== '' && fallback.indexOf('$t:') !== 0 ? fallback : last;
     }
 
     function embedClass(value) {
@@ -132,24 +132,27 @@
             return null;
         }
 
-        var played = React.useState(false);
-        var broken = React.useState(false);
+        // what was pressed and which thumbnail failed are kept as the addresses themselves: when this node is given
+        // another video, it starts again as a button with its own thumbnail
+        var played = React.useState('');
+        var broken = React.useState('');
         var frame = React.useRef(null);
+        // `address`, not `src`: a bot that draws this node as a plain box must not get it as an attribute
+        var src = typeof props.address === 'string' ? props.address : '';
+        var playing = props.kind === 'youtube' && src !== '' && played[0] === src;
 
         React.useEffect(function () {
-            if (played[0] && frame.current) {
+            if (playing && frame.current) {
                 try {
                     frame.current.focus();
                 } catch (e) {
                     /* focus is a convenience */
                 }
             }
-        }, [played[0]]);
+        }, [playing]);
 
         var h = React.createElement;
-        // `address`, not `src`: a bot that draws this node as a plain box must not get it as an attribute
-        var src = typeof props.address === 'string' ? props.address : '';
-        var title = embedText(props.title, props.fallbackTitle);
+        var title = embedText(props.title, props.fallbackTitle, props.kind === 'map' ? 'Map' : 'Video');
         var box = {
             id: props.id,
             className: embedClass(props.className),
@@ -161,8 +164,9 @@
                 return null;
             }
 
-            if (typeof props.height === 'string' && MAP_HEIGHT.test(props.height)) {
-                box.style = { '--gbuilder-map-h': props.height };
+            // `mapHeight`, not `height`: a bot would carry `height` over as an attribute of its plain box
+            if (typeof props.mapHeight === 'string' && MAP_HEIGHT.test(props.mapHeight)) {
+                box.style = { '--gbuilder-map-h': props.mapHeight };
             }
 
             return h('div', box, h('iframe', {
@@ -179,7 +183,7 @@
             return null;
         }
 
-        if (played[0]) {
+        if (playing) {
             box['data-gbuilder-playing'] = '1';
 
             return h('div', box, h('iframe', {
@@ -193,18 +197,18 @@
             }));
         }
 
-        var play = embedText(props.playLabel, '');
-        var thumb = typeof props.thumb === 'string' && YT_THUMB.test(props.thumb) && !broken[0] ? props.thumb : '';
+        var play = embedText(props.playLabel, '', 'Play');
+        var thumb = typeof props.thumb === 'string' && YT_THUMB.test(props.thumb) && broken[0] !== props.thumb ? props.thumb : '';
 
         return h('div', box, h(
             'button',
             {
                 type: 'button',
                 className: embedClass(props.buttonClass),
-                'aria-label': (play + (play !== '' && title !== '' ? ': ' : '') + title) || undefined,
+                'aria-label': play + ': ' + title,
                 'data-testid': 'gbuilder-youtube-play',
                 onClick: function () {
-                    played[1](true);
+                    played[1](src);
                 }
             },
             thumb !== '' ? h('img', {
@@ -216,7 +220,7 @@
                 referrerPolicy: 'no-referrer',
                 className: embedClass(props.thumbClass),
                 onError: function () {
-                    broken[1](true);
+                    broken[1](thumb);
                 }
             }) : null,
             h('span', { key: 'mark', className: embedClass(props.badgeClass), 'aria-hidden': 'true' }, h(

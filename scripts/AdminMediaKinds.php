@@ -30,7 +30,8 @@ trait AdminMediaKinds
         $youtube = $kind === 'youtube';
         $value = "String({$valueExpr} ?? '')";
         $key = "(blk.id + ':{$name}')";
-        $mine = "(_local.gbMedia?.at === {$key} && _local.gbMedia?.value === {$value})";
+        // compared without the ends: the value may come back trimmed
+        $mine = "(_local.gbMedia?.at === {$key} && String(_local.gbMedia?.value ?? '').trim() === {$value}.trim())";
 
         $input = $youtube
             ? $this->input('Input', ['type' => 'text', 'inputMode' => 'url', 'maxLength' => 2048, 'spellCheck' => 'false', 'placeholder' => 'https://youtu.be/…'], "{{{$valueExpr} ?? ''}}", $update('$event.target.value'), $testid)

@@ -1387,7 +1387,7 @@
                                                                             "if": "{{blk.has_thumb === true}}",
                                                                             "props": {
                                                                                 "src": "{{blk.thumb}}",
-                                                                                "alt": "{{blk.frame_title}}",
+                                                                                "alt": "",
                                                                                 "className": "{{blk.thumb_class}}",
                                                                                 "loading": "lazy"
                                                                             }
@@ -1410,7 +1410,7 @@
                                                                 "address": "{{blk.src}}",
                                                                 "title": "{{blk.frame_title}}",
                                                                 "fallbackTitle": "$t:g7-builder.page.map",
-                                                                "height": "{{blk.height_px}}",
+                                                                "mapHeight": "{{blk.height_px}}",
                                                                 "className": "{{blk.card_class}}",
                                                                 "playerClass": "{{blk.player_class}}",
                                                                 "data-testid": "gbuilder-map"

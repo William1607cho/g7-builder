@@ -41,7 +41,7 @@ return [
     'media_youtube_playlist' => '읽은 결과: 재생목록 — 썸네일 없이 재생 단추만 보입니다',
     'media_youtube_bad_empty' => '주소가 비었거나 너무 깁니다 — 저장하면 빈 값이 됩니다.',
     'media_youtube_bad_text' => '주소에 쓸 수 없는 글자(공백·한글·역슬래시·HTML 엔티티 등)가 있습니다 — 저장하면 빈 값이 됩니다.',
-    'media_youtube_bad_scheme' => 'https:// 로 시작하는 유튜브 주소가 아닙니다 — 저장하면 빈 값이 됩니다.',
+    'media_youtube_bad_scheme' => 'https:// 나 http:// 로 시작하는 유튜브 주소가 아닙니다 — 저장하면 빈 값이 됩니다.',
     'media_youtube_bad_authority' => '주소에 사용자 정보나 포트가 있습니다 — 저장하면 빈 값이 됩니다.',
     'media_youtube_bad_host' => '유튜브 주소가 아닙니다(youtube.com · youtu.be 만) — 저장하면 빈 값이 됩니다.',
     'media_youtube_bad_shape' => '영상이나 재생목록 주소가 아닙니다(채널·검색 주소 등은 받지 않습니다) — 저장하면 빈 값이 됩니다.',

@@ -41,7 +41,7 @@ return [
     'media_youtube_playlist' => 'Read as: a playlist — shown with the play button only, no thumbnail',
     'media_youtube_bad_empty' => 'The address is empty or too long — it is saved as empty.',
     'media_youtube_bad_text' => 'The address has letters that cannot be used (spaces, non-ASCII letters, a backslash, HTML entities) — it is saved as empty.',
-    'media_youtube_bad_scheme' => 'Not a YouTube address starting with https:// — it is saved as empty.',
+    'media_youtube_bad_scheme' => 'Not a YouTube address starting with https:// or http:// — it is saved as empty.',
     'media_youtube_bad_authority' => 'The address has user information or a port — it is saved as empty.',
     'media_youtube_bad_host' => 'Not a YouTube address (youtube.com and youtu.be only) — it is saved as empty.',
     'media_youtube_bad_shape' => 'Not the address of a video or a playlist (channel and search addresses are not taken) — it is saved as empty.',

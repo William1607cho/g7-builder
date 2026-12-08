@@ -117,6 +117,13 @@ T::case('유튜브 주소 — 거부', function (): void {
         T::same([false, 'empty'], array_slice(array_values(YoutubeUrl::parse($bad)), 0, 2), '글자가 아닌 값 #'.$i);
     }
     T::same(43200, YoutubeUrl::parse('https://youtu.be/dQw4w9WgXcQ?t=12h')['start'], '꼭 12시간은 받음');
+    // 받는 쪽 끝값
+    $long = 'https://youtu.be/dQw4w9WgXcQ?x=';
+    T::same([true, false], [YoutubeUrl::parse($long.str_repeat('a', 2048 - strlen($long)))['ok'], YoutubeUrl::parse($long.str_repeat('a', 2049 - strlen($long)))['ok']], '주소 길이 꼭 2048 은 받고 2049 는 거부');
+    T::same([true, true], [YoutubeUrl::parse('https://www.youtube.com/playlist?list=PL')['ok'], YoutubeUrl::parse('https://www.youtube.com/playlist?list='.str_repeat('a', 64))['ok']], '재생목록 id 2자·64자');
+    T::same(G7B_YT.'dQw4w9WgXcQ', YoutubeUrl::parse('HTTPS://YOUTU.BE/dQw4w9WgXcQ')['embed'], '체계·호스트 대문자');
+    T::same([false, 'text'], array_slice(array_values(YoutubeUrl::parse("https://youtu.be/dQw4w9WgXcQ?x=\xFF")), 0, 2), 'UTF-8 이 아닌 바이트');
+    T::same([false, 'text'], array_slice(array_values(YoutubeUrl::parse("\xFFhttps://youtu.be/dQw4w9WgXcQ")), 0, 2), '맨 앞의 UTF-8 이 아닌 바이트');
     T::same(3661, YoutubeUrl::parse('https://youtu.be/dQw4w9WgXcQ?t=1h1m1s')['start'], '시·분·초');
     T::same(0, YoutubeUrl::parse('https://youtu.be/dQw4w9WgXcQ?t=0')['start'], '0초');
     T::same([5, 5], [YoutubeUrl::parse('https://youtu.be/dQw4w9WgXcQ?t=5&start=9')['start'], YoutubeUrl::parse('https://youtu.be/dQw4w9WgXcQ?start=9&t=5')['start']], 't 와 start 가 함께면 t');
@@ -171,6 +178,14 @@ T::case('구글 지도 — 받는 꼴: 퍼가기 주소 하나, 또는 그 ifram
         T::same(1, preg_match('#^https://www\.google\.com/maps/embed\?pb=[A-Za-z0-9!%._~:+\-]{1,1800}$#D', $r['src']), "#{$i} 다시 만든 주소 꼴(질의는 pb 하나)");
     }
     T::same(G7B_GM, MapEmbed::clean(g7b_gm_iframe()), '저장 값 = 다시 만든 주소(붙여 넣은 글자가 아님)');
+    // 받는 쪽 끝값
+    $p = MapEmbed::PREFIX;
+    T::same([true, false], [MapEmbed::parse($p.str_repeat('a', MapEmbed::MAX_PB))['ok'], MapEmbed::parse($p.str_repeat('a', MapEmbed::MAX_PB + 1))['ok']], 'pb 꼭 1800자는 받고 1801자는 거부');
+    $fill = '<iframe src="'.$p.'!1m0" title="';
+    $exact = $fill.str_repeat('a', MapEmbed::MAX_INPUT - strlen($fill) - 2).'">';
+    T::same([MapEmbed::MAX_INPUT, true, false], [strlen($exact), MapEmbed::parse($exact)['ok'], MapEmbed::parse(str_replace('title="', 'title="a', $exact))['ok']], '입력 꼭 4096자는 받고 4097자는 거부');
+    // 퍼센트로 적힌 글자는 풀지 않고 그대로 둔다(주소 속 글자로만 남는다)
+    T::same($p.'!1s%22%3C%0A%26%23', MapEmbed::clean($p.'!1s%22%3C%0A%26%23'), '퍼센트 인코딩은 풀지 않음');
     T::same(G7B_GM, MapEmbed::clean(MapEmbed::clean(g7b_gm_iframe())), '다시 넣어도 같은 값');
 });
 
@@ -209,6 +224,12 @@ T::case('구글 지도 — 거부', function (): void {
         ['<iframe src="'.G7B_GM.'></iframe>', 'markup', '끝나지 않은 따옴표'],
         ['<iframes src="'.G7B_GM.'"></iframes>', 'markup', 'iframe 이 아닌 이름'],
         ['<iframes src="'.G7B_GM.'">', 'markup', 'iframe 이 아닌 이름(닫는 태그 없음)'],
+        ['<iframe src='.G7B_GM.'>', 'markup', '따옴표 없는 주소(= 에서 끊김)'],
+        ['<!-- x --><iframe src="'.G7B_GM.'">', 'markup', '앞의 주석'],
+        ['<iframe/src="'.G7B_GM.'">', 'markup', '빗금으로 이은 속성'],
+        ['<iframe src="'.G7B_GM.'"></iframe x>', 'markup', '닫는 태그의 다른 글자'],
+        ['<iframe &#115;rc="'.G7B_GM.'">', 'markup', '엔티티로 적은 속성 이름'],
+        ['https://www.google.com/maps?q=Seoul', 'path', '지도 검색 주소'],
         ['<iframe-x src="'.G7B_GM.'">', 'markup', 'iframe 으로 시작하는 다른 이름'],
         ['<iframe src="data:text/html,<script>alert(1)</script>"></iframe>', 'scheme', 'data:'],
         ['<iframe src="//www.google.com/maps/embed?pb=!1m1"></iframe>', 'scheme', '체계 없는 주소'],

@@ -44,6 +44,11 @@ T::case('유튜브 블록 — 화면 데이터: 재생 주소·보러 가는 주
     T::same(['소개', '설명', true, '소개'], [$v['frame_title'], $v['caption'], $v['has_caption'], $v['link_text']], '제목·캡션·봇 링크 글자');
     T::same(['YouTube', 'Google Maps', '오시는 길'], [g7b_mb_view('youtube', ['url' => 'https://youtu.be/dQw4w9WgXcQ'])['link_text'], g7b_mb_view('map', ['code' => G7B_MB_MAP])['link_text'], g7b_mb_view('map', ['code' => G7B_MB_MAP, 'title' => '오시는 길'])['link_text']], '제목이 없으면 봇 링크 글자는 서비스 이름');
     T::same(false, str_contains(json_encode($v), 'autoplay'), '입력의 다른 매개변수는 어디에도 없음');
+    // 받는 주소의 질의·조각에 든 글자는 저장 값에는 남지만 화면 데이터에는 한 글자도 가지 않는다
+    $odd = 'https://youtu.be/dQw4w9WgXcQ?a="><svg/onload=alert(1)>#{{x}}';
+    T::same($odd, FieldSanitizer::sanitizeAll((new YoutubeBlock)->fields(), ['url' => $odd])['url'], '저장 값은 넣은 주소 그대로');
+    $json = json_encode(g7b_mb_view('youtube', ['url' => $odd]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    T::same([0, 0, 0, 0], [substr_count($json, 'svg'), substr_count($json, 'onload'), substr_count($json, '{{'), substr_count($json, '">')], '화면 데이터에는 없음');
     T::true(str_contains($v['box_class'], 'gbuilder:aspect-video') && str_contains($v['box_class'], 'gbuilder:max-w-[1216px]'), '가로 16:9, 와이드 폭까지');
 
     T::same('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=7', g7b_mb_view('youtube', ['url' => 'https://youtu.be/dQw4w9WgXcQ?t=42', 'start' => 7])['embed'], '시작 시각 칸이 주소의 것보다 먼저');
@@ -184,7 +189,12 @@ T::case('레이아웃 — 유튜브·지도는 g7-builder.Embed 안에 봇용 �
         T::same(2, count($nodes), $file.': Embed 노드 둘');
         [$yt, $map] = $nodes;
         T::same(['composite', "{{blk.type === 'youtube' && blk.has_video === true}}", 'youtube', '{{blk.embed}}', '{{blk.thumb}}'], [$yt['type'], $yt['if'], $yt['props']['kind'], $yt['props']['address'], $yt['props']['thumb']], $file.': 유튜브 노드');
-        T::same(['composite', "{{blk.type === 'map' && blk.has_map === true}}", 'map', '{{blk.src}}', '{{blk.height_px}}'], [$map['type'], $map['if'], $map['props']['kind'], $map['props']['address'], $map['props']['height']], $file.': 지도 노드');
+        T::same(['composite', "{{blk.type === 'map' && blk.has_map === true}}", 'map', '{{blk.src}}', '{{blk.height_px}}'], [$map['type'], $map['if'], $map['props']['kind'], $map['props']['address'], $map['props']['mapHeight']], $file.': 지도 노드');
+        // 봇 변환기가 상자의 속성으로 옮기는 이름(src·href·height·width·alt)으로는 값을 넘기지 않는다
+        foreach (['src', 'href', 'height', 'width', 'alt'] as $attr) {
+            T::same([false, false], [array_key_exists($attr, $yt['props']), array_key_exists($attr, $map['props'])], $file.': Embed prop 에 '.$attr.' 없음');
+        }
+        T::same('', $yt['children'][0]['children'][0]['props']['alt'], $file.': 링크 안 썸네일은 빈 대체 글(링크 글자가 이름)');
         // 봇은 모르는 컴포넌트를 상자로 그리며 src·href 같은 속성을 그대로 옮긴다: 프레임 주소를 그런 이름으로 넘기지 않는다
         T::same([false, false], [array_key_exists('src', $yt['props']) || array_key_exists('href', $yt['props']), array_key_exists('src', $map['props']) || array_key_exists('href', $map['props'])], $file.': 프레임 주소는 src·href 이름으로 넘기지 않음');
         T::same(['{{blk.link_text}}', '{{blk.link_text}}'], [$yt['children'][0]['children'][1]['text'], $map['children'][0]['text']], $file.': 봇 링크의 글자는 화면 데이터 값');
@@ -206,7 +216,11 @@ T::case('화면 스크립트 — Embed: 서버가 만드는 꼴의 주소만 프
         T::true(str_contains($src, 'if (src.length > MAP_SRC_MAX || !MAP_SRC.test(src)) {') && str_contains($src, "if (props.kind !== 'youtube' || !YT_SRC.test(src)) {"), $file.': 주소 꼴 검사 뒤에만 그림');
         T::true(str_contains($src, 'var MAP_SRC_MAX = '.(strlen(Plugins\G7\Builder\Schema\MapEmbed::PREFIX) + Plugins\G7\Builder\Schema\MapEmbed::MAX_PB).';'), $file.': 지도 주소 길이 상한 = 서버와 같음');
         T::same(2, substr_count($src, "h('iframe', {"), $file.': 프레임을 만드는 곳은 둘(지도, 누른 뒤의 유튜브)');
-        T::true(strpos($src, 'if (played[0]) {') < strpos($src, "allow: YT_ALLOW") && strpos($src, "allow: YT_ALLOW") < strpos($src, "'data-testid': 'gbuilder-youtube-play'"), $file.': 유튜브 프레임은 누른 상태에서만');
+        T::true(strpos($src, 'if (playing) {') < strpos($src, "allow: YT_ALLOW") && strpos($src, "allow: YT_ALLOW") < strpos($src, "'data-testid': 'gbuilder-youtube-play'"), $file.': 유튜브 프레임은 누른 상태에서만');
+        // 누른 것은 주소로 기억한다: 같은 노드에 다른 영상이 오면 다시 단추부터
+        T::true(str_contains($src, "var played = React.useState('');") && str_contains($src, "var playing = props.kind === 'youtube' && src !== '' && played[0] === src;") && str_contains($src, 'played[1](src);'), $file.': 누른 상태 = 누른 주소');
+        T::true(str_contains($src, "broken[0] !== props.thumb") && str_contains($src, 'broken[1](thumb);'), $file.': 실패한 썸네일도 주소로 기억');
+        T::true(str_contains($src, "props.kind === 'map' ? 'Map' : 'Video'") && str_contains($src, "embedText(props.playLabel, '', 'Play')") && str_contains($src, "'aria-label': play + ': ' + title,"), $file.': 번역 키가 풀리지 않아도 이름이 비지 않음');
         T::same(0, substr_count($src, 'dangerouslySetInnerHTML') + substr_count($src, 'innerHTML') + substr_count($src, 'document.write'), $file.': HTML 글자 넣기 없음');
         T::true(str_contains($src, "referrerPolicy: 'no-referrer',") && str_contains($src, "loading: 'lazy',"), $file.': 썸네일은 참조 주소 없이·늦게');
     }
@@ -257,7 +271,7 @@ T::case('관리자 칸 — 유튜브·지도 칸: 입력, 칸을 벗어나면 �
         T::same(["{{(blk.id + ':{$name}')}}", '{{response.data.value}}', '{{response.data.state}}', '{{response.message}}'], [$set['at'], $set['value'], $set['state'], $set['message']], "{$type}: 답을 그 칸 것으로 적음");
         foreach (['ok', 'bad'] as $which) {
             $line = g7b_one_node(json_decode($layout, true, 64, JSON_THROW_ON_ERROR), "gbuilder-admin-f-{$type}-{$name}-{$which}");
-            T::true(str_contains($line['if'], "_local.gbMedia?.at === (blk.id + ':{$name}')") && str_contains($line['if'], "_local.gbMedia?.value === String(blk.props?.{$name} ?? '')"), "{$type} {$which}: 그 칸·그 값일 때만");
+            T::true(str_contains($line['if'], "_local.gbMedia?.at === (blk.id + ':{$name}')") && str_contains($line['if'], "String(_local.gbMedia?.value ?? '').trim() === String(blk.props?.{$name} ?? '').trim()"), "{$type} {$which}: 그 칸·그 값일 때만(앞뒤 공백은 빼고 견줌)");
             T::same(['status', '{{_local.gbMedia?.message}}'], [$line['props']['role'], $line['text']], "{$type} {$which}: 문구");
         }
     }
