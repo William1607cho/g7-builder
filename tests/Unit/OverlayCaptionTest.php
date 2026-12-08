@@ -38,7 +38,7 @@ T::case('진하기·세로 위치 — 허용 밖 값은 기본값', function ():
     }
 });
 
-T::case('칸 선언 — 세로 위치·진하기 두 칸(선택 칸, 겹침일 때만 보임)', function (): void {
+T::case('칸 선언 — 세로 위치·진하기 두 칸(선택 표식·보임 조건은 달라고 할 때만)', function (): void {
     $plain = OverlayCaption::fields();
     T::same([['kind', 'values', 'default'], ['kind', 'values', 'default']], [array_keys($plain['caption_v']), array_keys($plain['overlay'])], '목록 항목용: 선택 표식·조건 없음');
     T::same(['x', 'y'], OverlayCaption::fields(['x', 'y'])['overlay']['show_when'], '조건은 준 그대로');

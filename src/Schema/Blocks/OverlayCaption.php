@@ -51,7 +51,7 @@ final class OverlayCaption
     }
 
     /**
-     * The two optional fields of an overlay caption: vertical place and layer strength.
+     * The two fields of an overlay caption: vertical place and layer strength.
      *
      * @param  array{0: string, 1: string}|null  $showWhen  admin form only: the fields show while this field has this
      *                                                      value (block fields; items of a list leave it out)
