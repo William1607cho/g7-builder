@@ -21,6 +21,7 @@ namespace Plugins\G7\Builder\Schema;
  *   ['kind' => 'list', 'item' => [칸 선언…], 'min' => 1, 'max' => 3, 'default' => [항목…]]   // 반복 항목(1d-1)
  *   ['kind' => 'social_link', 'default' => '']   // https·mailto 만({@see LinkUrl::SOCIAL})
  *   ['kind' => 'upload_icon', 'default' => '']   // 올린 아이콘 주소 꼴만({@see IconRef})
+ *   ['kind' => 'upload_image', 'default' => '']  // reference to an uploaded image, that shape only ({@see ImageRef})
  *
  * 허용 목록 밖의 값·타입이 틀린 값은 기본값으로 바꾼다. 모르는 키는 {@see sanitizeAll()} 이 버린다.
  */
@@ -56,6 +57,7 @@ final class FieldSanitizer
             'image' => LinkUrl::clean($value, LinkUrl::IMAGE),
             'social_link' => LinkUrl::clean($value, LinkUrl::SOCIAL),
             'upload_icon' => IconRef::clean($value),
+            'upload_image' => ImageRef::clean($value),
             'list' => self::items($field, $value),
             default => $default,
         };

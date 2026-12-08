@@ -3,6 +3,7 @@
 namespace Plugins\G7\Builder\Support;
 
 use Plugins\G7\Builder\Schema\IconRef;
+use Plugins\G7\Builder\Schema\ImageRef;
 use Plugins\G7\Builder\Schema\PageSanitizer;
 use Plugins\G7\Builder\Schema\SchemaMigrator;
 use Plugins\G7\Builder\Store\PageRepository;
@@ -24,12 +25,14 @@ final class PageEditor
 
     /**
      * @param  IconFiles|null  $icons  uploaded icon files — restoring history drops addresses of icons deleted since
+     * @param  ImageFiles|null  $images  uploaded image files — the same for image references
      */
     public function __construct(
         private readonly PageRepository $store,
         private readonly PageSanitizer $sanitizer,
         private readonly Invalidator $invalidator,
         private readonly ?IconFiles $icons = null,
+        private readonly ?ImageFiles $images = null,
     ) {}
 
     /**
@@ -281,6 +284,10 @@ final class PageEditor
 
         // an icon deleted since that history was written: its item shows its name (address emptied)
         $config = $this->icons === null ? $result->config : IconRef::dropMissing($result->config, $this->icons->exists(...));
+        // the same for an uploaded image deleted since: its place shows the empty image note (reference emptied)
+        if ($this->images !== null) {
+            $config = ImageRef::dropMissing($config, $this->images->exists(...));
+        }
 
         // 0.8.0: the restored draft replaces the draft — based on the published revision now
         $this->store->replaceDraft($pageKey, $config, SchemaMigrator::CURRENT, $userId);

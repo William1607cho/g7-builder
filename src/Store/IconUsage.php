@@ -2,28 +2,23 @@
 
 namespace Plugins\G7\Builder\Store;
 
-use Illuminate\Support\Facades\DB;
 use Plugins\G7\Builder\Schema\IconRef;
 
 /**
- * Where uploaded icons are used — read only.
+ * Where uploaded icons are used — read only ({@see RefUsage} with the icon address collector).
  *
- * - current: a published layout, a draft or a preset slot names the icon (`builder_pages`, status draft · published · preset)
- * - history: only a history row names it (`builder_page_history`)
+ * - current: a published layout, a draft or a preset slot names the icon
+ * - history: only a history row names it
  * - unused: nothing names it
  * Layouts are read as stored and searched for icon addresses anywhere ({@see IconRef::collect()}).
  */
 final class IconUsage
 {
-    public const CURRENT = 'current';
+    public const CURRENT = RefUsage::CURRENT;
 
-    public const HISTORY = 'history';
+    public const HISTORY = RefUsage::HISTORY;
 
-    public const UNUSED = 'unused';
-
-    private const PAGES = 'builder_pages';
-
-    private const LIVE_STATUSES = ['draft', 'published', 'preset'];
+    public const UNUSED = RefUsage::UNUSED;
 
     /**
      * @param  list<string>  $names
@@ -31,31 +26,6 @@ final class IconUsage
      */
     public function of(array $names): array
     {
-        $current = $this->collect(DB::table(self::PAGES)->whereIn('status', self::LIVE_STATUSES)->pluck('config')->all());
-        $history = $this->collect(DB::table(PageHistory::TABLE)->pluck('config')->all());
-        $out = [];
-
-        foreach ($names as $name) {
-            $out[$name] = isset($current[$name]) ? self::CURRENT : (isset($history[$name]) ? self::HISTORY : self::UNUSED);
-        }
-
-        return $out;
-    }
-
-    /**
-     * @param  list<mixed>  $configs  stored layout JSON strings
-     * @return array<string, true>
-     */
-    private function collect(array $configs): array
-    {
-        $found = [];
-        foreach ($configs as $json) {
-            $config = is_string($json) ? json_decode($json, true) : null;
-            foreach (IconRef::collect($config) as $name) {
-                $found[$name] = true;
-            }
-        }
-
-        return $found;
+        return (new RefUsage)->of($names, IconRef::collect(...));
     }
 }

@@ -259,7 +259,8 @@ trait AdminIconUploads
             'name' => 'Button',
             'props' => ['type' => 'button', 'className' => self::C_BTN, 'aria-expanded' => '{{_local.showIcons === true}}', 'data-testid' => 'gbuilder-admin-icons-toggle'],
             'actions' => [['type' => 'click', 'handler' => 'setState', 'params' => ['target' => 'local', 'showIcons' => '{{_local.showIcons !== true}}']]],
-            'text' => self::LANG.'icons_title',
+            // one button for both kinds of uploaded files: icons and images (AdminImageUploads)
+            'text' => self::LANG.'files_title',
         ];
     }
 
@@ -297,12 +298,16 @@ trait AdminIconUploads
             ],
         ]);
         $row['iteration'] = ['source' => '{{gbuilderIcons?.data?.icons ?? []}}', 'item_var' => 'ic'];
+        // "Uploaded files": the icons tab (first) and the images tab (AdminImageUploads)
+        $onIcons = '_local.filesImages !== true';
 
         return $this->div(self::C_CARD, [
-            $this->text('H3', self::C_H3, self::LANG.'icons_title'),
-            $this->text('P', self::C_MUTED, self::LANG.'icons_hint'),
-            $this->text('P', self::C_MUTED, self::LANG.'icons_empty', '{{(gbuilderIcons?.data?.icons?.length ?? 0) === 0}}'),
-            $this->div('gbuilder:flex gbuilder:flex-col gbuilder:gap-2', [$row]),
+            $this->text('H3', self::C_H3, self::LANG.'files_title'),
+            $this->filesTabs(),
+            $this->text('P', self::C_MUTED, self::LANG.'icons_hint', "{{{$onIcons}}}"),
+            $this->text('P', self::C_MUTED, self::LANG.'icons_empty', "{{{$onIcons} && (gbuilderIcons?.data?.icons?.length ?? 0) === 0}}"),
+            $this->div('gbuilder:flex gbuilder:flex-col gbuilder:gap-2', [$row], ['data-testid' => 'gbuilder-admin-icons-list'], "{{{$onIcons}}}"),
+            ...$this->imagesTab(),
         ], ['data-testid' => 'gbuilder-admin-icons'], '{{_local.showIcons === true}}');
     }
 

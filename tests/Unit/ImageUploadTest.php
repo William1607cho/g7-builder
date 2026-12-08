@@ -1,0 +1,354 @@
+<?php
+
+use Plugins\G7\Builder\Schema\ImageRef;
+use Plugins\G7\Builder\Store\RefUsage;
+use Plugins\G7\Builder\Support\ImageFileStore;
+use Plugins\G7\Builder\Support\ImageHeader;
+use Plugins\G7\Builder\Schema\ImageSizes;
+use Plugins\G7\Builder\Support\ImageUpload;
+use Plugins\G7\Builder\Support\ImageUploadFlow;
+
+/*
+ * Uploaded images: PNG, WebP and JPEG whose extension and content agree, at most 5 MB and 40 million pixels (read from
+ * the file header before anything is decoded). SVG, moving images and files with anything after the image are refused.
+ * Every upload is stored as resized copies only: 1280 wide, 2560 wide (when the original is wider than 1280) and
+ * 640 × 640 squares cut at nine places (when the largest copy is at least 640 on its short side). Never larger than
+ * the original. The server names the files from the content and the original size.
+ * The real encoders need image extensions this test container lacks — they are checked on a server that has them.
+ */
+
+/** A PNG made of chunks only (header parsing reads sizes without decoding pixels). */
+function g7b_png_bytes(int $w, int $h, string $extra = '', string $after = ''): string
+{
+    $chunk = static fn (string $type, string $data): string => pack('N', strlen($data)).$type.$data.pack('N', crc32($type.$data));
+
+    return "\x89PNG\r\n\x1a\n".$chunk('IHDR', pack('NNCCCCC', $w, $h, 8, 2, 0, 0, 0)).$extra.$chunk('IDAT', (string) gzcompress("\0\0\0\0"))
+        .$chunk('IEND', '').$after;
+}
+
+/** A WebP container with an extended header (canvas size, flags) and one more chunk. */
+function g7b_webp_x(int $w, int $h, int $flags, string $chunkType = 'VP8 ', string $after = ''): string
+{
+    $vp8x = 'VP8X'.pack('V', 10).chr($flags)."\0\0\0".substr(pack('V', $w - 1), 0, 3).substr(pack('V', $h - 1), 0, 3);
+    $body = 'WEBP'.$vp8x.$chunkType.pack('V', 4)."\0\0\0\0";
+
+    return 'RIFF'.pack('V', strlen($body)).$body.$after;
+}
+
+T::case('머리 정보 — 디코딩 없이 형식·가로·세로를 읽는다(PNG·JPEG·WebP)', function (): void {
+    foreach ([['png', G7B_PNG], ['jpg', G7B_JPG], ['webp', G7B_WEBP]] as [$type, $b64]) {
+        $h = ImageHeader::read(base64_decode($b64));
+        T::same([$type, 4, 3, false, false], [$h['type'] ?? null, $h['width'] ?? null, $h['height'] ?? null, $h['animated'] ?? null, $h['trailing'] ?? null], $type);
+    }
+    $big = ImageHeader::read(g7b_png_bytes(8000, 6000));
+    T::same(['png', 8000, 6000], [$big['type'], $big['width'], $big['height']], '작은 파일에 적힌 큰 크기도 그대로 읽음');
+    T::same([9000, 7000, false], array_slice(array_values(ImageHeader::read(g7b_webp_x(9000, 7000, 0))), 1, 3), 'WebP 확장 머리의 캔버스 크기');
+    foreach (['', 'GIF89a', '<svg xmlns="http://www.w3.org/2000/svg"/>', "\x89PNG\r\n\x1a\n", substr(base64_decode(G7B_JPG), 0, 20), 'RIFF'.pack('V', 4).'WAVE'] as $i => $bad) {
+        T::same(null, ImageHeader::read($bad), '읽을 수 없는 머리 #'.$i);
+    }
+});
+
+T::case('머리 정보 — 움직이는 이미지와 이미지 뒤에 붙은 내용을 알아본다', function (): void {
+    $actl = pack('N', 8).'acTL'.pack('NN', 2, 0).pack('N', crc32('acTL'.pack('NN', 2, 0)));
+    T::same(true, ImageHeader::read(g7b_png_bytes(4, 3, $actl))['animated'], '움직이는 PNG');
+    T::same(true, ImageHeader::read(g7b_webp_x(4, 3, 0x02))['animated'], '움직이는 WebP(표식)');
+    T::same(true, ImageHeader::read(g7b_webp_x(4, 3, 0, 'ANMF'))['animated'], '움직이는 WebP(프레임 조각)');
+    T::same(false, ImageHeader::read(g7b_webp_x(4, 3, 0x10))['animated'], '투명도 표식은 움직임이 아님');
+    T::same(true, ImageHeader::read(g7b_png_bytes(4, 3, '', '<?php echo 1;'))['trailing'], 'PNG 뒤 덧붙임');
+    T::same(true, ImageHeader::read(base64_decode(G7B_PNG).'x')['trailing'], 'PNG 뒤 한 글자');
+    T::same(true, ImageHeader::read(base64_decode(G7B_JPG).'TAIL')['trailing'], 'JPEG 뒤 덧붙임');
+    T::same(true, ImageHeader::read(base64_decode(G7B_WEBP).'TAIL')['trailing'], 'WebP 뒤 덧붙임');
+    T::same(true, ImageHeader::read(g7b_webp_x(4, 3, 0, 'VP8 ', 'zz'))['trailing'], 'WebP 확장 머리 뒤 덧붙임');
+});
+
+/** The 4 × 3 sample JPEG with a camera orientation written into it. */
+function g7b_jpg_turned(int $orientation, bool $bigEndian = false): string
+{
+    $jpg = base64_decode(G7B_JPG);
+    $tiff = $bigEndian
+        ? "MM\0*".pack('N', 8).pack('n', 1).pack('nnNnn', 0x0112, 3, 1, $orientation, 0).pack('N', 0)
+        : "II*\0".pack('V', 8).pack('v', 1).pack('vvVvv', 0x0112, 3, 1, $orientation, 0).pack('V', 0);
+    $app1 = "Exif\0\0".$tiff;
+
+    return substr($jpg, 0, 2)."\xFF\xE1".pack('n', strlen($app1) + 2).$app1.substr($jpg, 2);
+}
+
+T::case('카메라 방향 — 옆으로 저장된 사진은 세운 크기로 본다', function (): void {
+    foreach ([1 => [4, 3], 3 => [4, 3], 6 => [3, 4], 8 => [3, 4], 5 => [3, 4]] as $o => $size) {
+        foreach ([false, true] as $be) {
+            $bytes = g7b_jpg_turned($o, $be);
+            T::same($o, ImageHeader::read($bytes)['orientation'], "방향 {$o} 읽기".($be ? '(큰 끝)' : ''));
+            $r = ImageUpload::inspect($bytes, 'jpg');
+            T::same([true, $size[0], $size[1], $o], [$r['ok'], $r['width'], $r['height'], $r['orientation']], "방향 {$o} 크기");
+        }
+    }
+    T::same(1, ImageHeader::read(g7b_jpg_turned(9))['orientation'], '없는 방향 값 → 그대로');
+    T::same(1, ImageHeader::read(base64_decode(G7B_PNG))['orientation'], 'PNG 는 늘 그대로');
+});
+
+T::case('업로드 검사 — 받는 것: PNG·WebP·JPEG(확장자와 내용이 맞을 때)', function (): void {
+    foreach ([['png', G7B_PNG], ['jpg', G7B_JPG], ['jpeg', G7B_JPG], ['webp', G7B_WEBP], ['JPG', G7B_JPG]] as [$ext, $b64]) {
+        $r = ImageUpload::inspect(base64_decode($b64), $ext);
+        T::same([true, null, 4, 3], [$r['ok'], $r['reason'], $r['width'], $r['height']], $ext.' 받음');
+    }
+    T::same('jpg', ImageUpload::inspect(base64_decode(G7B_JPG), 'jpeg')['type'], 'jpeg → jpg');
+    T::same([5242880, 40000000], [ImageUpload::MAX_BYTES, ImageUpload::MAX_PIXELS], '5MB · 4천만 화소');
+});
+
+T::case('업로드 검사 — 거부: SVG·바꾼 확장자·5MB 초과·화소 초과·움직이는 이미지·덧붙인 내용', function (): void {
+    $svg = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>';
+    $png = base64_decode(G7B_PNG);
+    $cases = [
+        ['svg', $svg, 'type'],
+        ['png', $svg, 'content'],
+        ['jpg', $png, 'mismatch'],
+        ['png', base64_decode(G7B_WEBP), 'mismatch'],
+        ['gif', $png, 'type'],
+        ['', $png, 'type'],
+        ['png', '', 'empty'],
+        ['png', $png.str_repeat("\0", ImageUpload::MAX_BYTES), 'too_large'],
+        ['png', g7b_png_bytes(8000, 5001), 'too_many_pixels'],
+        ['png', g7b_png_bytes(40001, 1000), 'too_many_pixels'],
+        ['webp', g7b_webp_x(9000, 7000, 0), 'too_many_pixels'],
+        ['webp', g7b_webp_x(4, 3, 0x02), 'animated'],
+        ['png', $png.'<?php echo 1;', 'trailing'],
+        ['jpg', base64_decode(G7B_JPG).'TAIL', 'trailing'],
+        ['php', '<?php echo 1;', 'type'],
+        ['png', "GIF89a\x01\x00\x01\x00", 'content'],
+    ];
+    foreach ($cases as $i => [$ext, $bytes, $why]) {
+        $r = ImageUpload::inspect($bytes, $ext);
+        T::same([false, $why], [$r['ok'], $r['reason']], "#{$i} {$ext} 거부({$why})");
+    }
+    T::same(true, ImageUpload::inspect(g7b_png_bytes(8000, 5000), 'png')['reason'] !== 'too_many_pixels', '꼭 4천만 화소는 화소 수로는 거부하지 않음');
+});
+
+T::case('크기 계획 — 1280·2560·정방형, 원본보다 크게 만들지 않는다', function (): void {
+    $p = ImageSizes::plan(4000, 3000);
+    T::same([[1280, 960], [2560, 1920], true, [2560, 1920]], [$p['l'], $p['x'], $p['square'], $p['source']], '큰 가로 사진');
+    $p = ImageSizes::plan(2000, 1000);
+    T::same([[1280, 640], [2000, 1000], true], [$p['l'], $p['x'], $p['square']], '2560보다 작으면 큰 벌은 원본 크기');
+    $p = ImageSizes::plan(1280, 720);
+    T::same([[1280, 720], null, true], [$p['l'], $p['x'], $p['square']], '1280 이하면 큰 벌 없음');
+    $p = ImageSizes::plan(600, 400);
+    T::same([[600, 400], null, false], [$p['l'], $p['x'], $p['square']], '640보다 작으면 정방형 없음·원본 크기 한 벌');
+    $p = ImageSizes::plan(3000, 4000);
+    T::same([[1280, 1707], [2560, 3413], true], [$p['l'], $p['x'], $p['square']], '세로 사진(가로 기준)');
+    $p = ImageSizes::plan(4000, 700);
+    T::same([[1280, 224], [2560, 448], false], [$p['l'], $p['x'], $p['square']], '긴 띠: 가장 큰 벌의 짧은 변이 640 미만이면 정방형 없음');
+    $p = ImageSizes::plan(640, 640);
+    T::same([[640, 640], null, true], [$p['l'], $p['x'], $p['square']], '꼭 640');
+    $p = ImageSizes::plan(30000, 1);
+    T::same([[1280, 1], [2560, 1]], [$p['l'], $p['x']], '높이는 1 아래로 내려가지 않음');
+    T::same([640, 1280, 2560], [ImageSizes::SQUARE, ImageSizes::BASE, ImageSizes::LARGE], '기준 크기');
+});
+
+T::case('정방형 자르기 — 3×3 아홉 곳, 기본은 가운데', function (): void {
+    T::same([1, 2, 3, 4, 5, 6, 7, 8, 9], ImageSizes::FOCI, '아홉 곳');
+    T::same(5, ImageSizes::DEFAULT_FOCUS, '기본 가운데');
+    $wide = array_map(static fn (int $f): array => ImageSizes::cropBox(2000, 1000, $f), ImageSizes::FOCI);
+    T::same([[0, 0, 1000], [500, 0, 1000], [1000, 0, 1000], [0, 0, 1000], [500, 0, 1000], [1000, 0, 1000], [0, 0, 1000], [500, 0, 1000], [1000, 0, 1000]], $wide, '가로 사진: 왼쪽·가운데·오른쪽');
+    $tall = array_map(static fn (int $f): array => ImageSizes::cropBox(1000, 2000, $f), ImageSizes::FOCI);
+    T::same([[0, 0, 1000], [0, 0, 1000], [0, 0, 1000], [0, 500, 1000], [0, 500, 1000], [0, 500, 1000], [0, 1000, 1000], [0, 1000, 1000], [0, 1000, 1000]], $tall, '세로 사진: 위·가운데·아래');
+    T::same([0, 0, 800], ImageSizes::cropBox(800, 800, 9), '정방형은 그대로');
+    T::same(ImageSizes::cropBox(2000, 1000, 5), ImageSizes::cropBox(2000, 1000, 0), '밖 값 → 가운데');
+    T::same([['left', 'top'], ['center', 'center'], ['right', 'bottom']], [ImageSizes::position(1), ImageSizes::position(5), ImageSizes::position(9)], '자리 이름');
+});
+
+T::case('참조 — 서버가 지은 이름 꼴만 받는다(내용 해시 + 원본 크기 + 형식)', function (): void {
+    $hex = str_repeat('a', 32);
+    $base = ImageRef::baseName($hex, 4000, 3000, 'webp');
+    T::same($hex.'-4000x3000.webp', $base, '기준 이름');
+    T::same(ImageRef::PREFIX.$base, ImageRef::clean(ImageRef::PREFIX.$base), '참조 = 1280 벌 주소');
+    foreach ([
+        '', null, 5, ['x'], '/a.png', 'https://example.com/a.png', ImageRef::PREFIX.$hex.'.webp', ImageRef::PREFIX.$base.'?x=1',
+        ImageRef::PREFIX.$hex.'-0x3000.webp', ImageRef::PREFIX.$hex.'-4000x3000.gif', ImageRef::PREFIX.$hex.'-4000x3000-x.webp',
+        ImageRef::PREFIX.$hex.'-4000x3000-s5.webp', ImageRef::PREFIX.'../'.$base, ImageRef::PREFIX.strtoupper($hex).'-4000x3000.webp',
+        ImageRef::PREFIX.$hex.'-400000x3000.webp', ' '.ImageRef::PREFIX.$base, ImageRef::PREFIX.$hex.'-9000x9000.webp',
+    ] as $i => $bad) {
+        T::same('', ImageRef::clean($bad), '참조 아님 #'.$i);
+    }
+    $p = ImageRef::parse($hex.'-4000x3000-s7.webp');
+    T::same([$hex, 4000, 3000, 's7', 'webp', $base], [$p['hex'], $p['width'], $p['height'], $p['variant'], $p['ext'], $p['base']], '벌 이름 풀기');
+    T::same(null, ImageRef::parse($hex.'-4000x3000-s0.webp'), '없는 자리');
+    T::same(null, ImageRef::parse($hex.'-4000x3000-y.webp'), '없는 벌');
+    T::same(null, ImageRef::parse($hex.'-600x400-x.webp'), '그 크기에는 없는 큰 벌');
+    T::same(null, ImageRef::parse($hex.'-600x400-s5.webp'), '그 크기에는 없는 정방형');
+});
+
+T::case('참조 — 벌 이름·그림 재료를 순수 계산으로 낸다', function (): void {
+    $hex = str_repeat('b', 32);
+    $base = ImageRef::baseName($hex, 4000, 3000, 'webp');
+    $names = ImageRef::fileNames($base);
+    T::same(11, count($names), '1280 + 2560 + 정방형 아홉');
+    T::same([$base, $hex.'-4000x3000-x.webp', $hex.'-4000x3000-s1.webp', $hex.'-4000x3000-s9.webp'], [$names[0], $names[1], $names[2], $names[10]], '이름');
+    T::same([ImageRef::baseName($hex, 600, 400, 'jpg')], ImageRef::fileNames(ImageRef::baseName($hex, 600, 400, 'jpg')), '작은 이미지는 한 벌');
+    T::same([], ImageRef::fileNames('nope'), '이름 꼴이 아니면 없음');
+
+    $pic = ImageRef::picture(ImageRef::PREFIX.$base, 3);
+    T::same([ImageRef::PREFIX.$base, 1280, 960], [$pic['src'], $pic['width'], $pic['height']], '기본 = 1280 벌');
+    T::same(ImageRef::PREFIX.$base.' 1280w, '.ImageRef::PREFIX.$hex.'-4000x3000-x.webp 2560w', $pic['srcset'], '넓은 화면: 1280·2560');
+    T::same([true, ImageRef::PREFIX.$hex.'-4000x3000-s3.webp', 640], [$pic['has_square'], $pic['square_src'], $pic['square_size']], '휴대폰: 고른 자리의 정방형');
+    T::same(ImageRef::PREFIX.$hex.'-4000x3000-s5.webp', ImageRef::picture(ImageRef::PREFIX.$base, 'x')['square_src'], '밖 값 → 가운데');
+    $small = ImageRef::picture(ImageRef::PREFIX.ImageRef::baseName($hex, 600, 400, 'png'), 5);
+    T::same([false, '', 600, 400, ''], [$small['has_square'], $small['square_src'], $small['width'], $small['height'], $small['srcset']], '작은 이미지: 정방형·srcset 없음');
+    T::same(null, ImageRef::picture('/a.png', 5), '참조가 아니면 없음');
+});
+
+T::case('참조 — 구성 어디서든 찾고, 파일이 없는 참조는 비운다', function (): void {
+    $a = ImageRef::PREFIX.ImageRef::baseName(str_repeat('a', 32), 800, 600, 'webp');
+    $b = ImageRef::PREFIX.ImageRef::baseName(str_repeat('b', 32), 900, 600, 'jpg');
+    $config = ['sections' => [['columns' => [['blocks' => [['props' => ['upload' => $a, 'src' => '/x.png']], ['props' => ['items' => [['upload' => $b], ['upload' => $a]]]]]]]]]];
+    T::same([substr($a, strlen(ImageRef::PREFIX)), substr($b, strlen(ImageRef::PREFIX))], ImageRef::collect($config), '처음 본 차례, 중복 없음');
+    T::same([], ImageRef::collect(['x' => '/api/plugins/g7-builder/icons/'.str_repeat('a', 32).'.png']), '아이콘 주소는 이미지가 아님');
+    $kept = ImageRef::dropMissing($config, static fn (string $name): bool => str_starts_with($name, 'a'));
+    T::same([$a, '/x.png', '', $a], [
+        $kept['sections'][0]['columns'][0]['blocks'][0]['props']['upload'], $kept['sections'][0]['columns'][0]['blocks'][0]['props']['src'],
+        $kept['sections'][0]['columns'][0]['blocks'][1]['props']['items'][0]['upload'], $kept['sections'][0]['columns'][0]['blocks'][1]['props']['items'][1]['upload'],
+    ], '없는 파일의 참조만 빈 값');
+});
+
+/** in-memory image files for the flow tests */
+final class G7bFakeImageFiles implements ImageFileStore
+{
+    /** @var array<string, array<string, string>> base name => file name => bytes */
+    public array $sets = [];
+
+    public bool $failPut = false;
+
+    public function exists(string $base): bool
+    {
+        return isset($this->sets[$base]);
+    }
+
+    public function put(string $base, array $files): array
+    {
+        if ($this->failPut) {
+            throw new RuntimeException('disk');
+        }
+        $reused = isset($this->sets[$base]);
+        if (! $reused) {
+            $this->sets[$base] = $files;
+        }
+
+        return ['name' => $base, 'url' => ImageRef::PREFIX.$base, 'reused' => $reused];
+    }
+
+    public function delete(string $base): bool
+    {
+        if (! isset($this->sets[$base])) {
+            return false;
+        }
+        unset($this->sets[$base]);
+
+        return true;
+    }
+}
+
+/** A fake encoder: makes header-only PNG files of exactly the planned sizes. */
+function g7b_fake_make(array &$calls = []): callable
+{
+    return static function (string $bytes, string $type, array $plan) use (&$calls): array {
+        $calls[] = $type;
+        $files = ['l' => g7b_png_bytes($plan['l'][0], $plan['l'][1])];
+        if ($plan['x'] !== null) {
+            $files['x'] = g7b_png_bytes($plan['x'][0], $plan['x'][1]);
+        }
+        if ($plan['square']) {
+            foreach (ImageSizes::FOCI as $f) {
+                $files['s'.$f] = g7b_png_bytes(ImageSizes::SQUARE, ImageSizes::SQUARE);
+            }
+        }
+
+        return ['ext' => 'png', 'files' => $files];
+    };
+}
+
+T::case('올리기 흐름 — 검사 → 벌 만들기 → 벌마다 다시 검사 → 저장(원본은 저장하지 않는다)', function (): void {
+    $store = new G7bFakeImageFiles;
+    $flow = new ImageUploadFlow($store);
+    $calls = [];
+    $src = g7b_png_bytes(4000, 3000);
+    $r = $flow->upload($src, 'png', g7b_fake_make($calls));
+    $base = ImageRef::baseName(substr(hash('sha256', $src), 0, 32), 4000, 3000, 'png');
+    T::same([201, 'image_uploaded', $base, ImageRef::PREFIX.$base, false], [$r['status'], $r['message'], $r['data']['name'], $r['data']['url'], $r['data']['reused']], '새 이미지');
+    T::same(ImageRef::fileNames($base), array_keys($store->sets[$base]), '저장한 파일 = 계획한 벌 이름 그대로');
+    T::same(false, in_array($src, $store->sets[$base], true), '원본 바이트는 저장하지 않음');
+    T::same([4000, 3000, true], [$r['data']['width'], $r['data']['height'], $r['data']['has_square']], '원본 크기·정방형 유무');
+
+    $again = $flow->upload($src, 'png', g7b_fake_make($calls));
+    T::same([200, 'image_reused', true], [$again['status'], $again['message'], $again['data']['reused']], '같은 내용 → 다시 씀');
+    T::same(['png'], $calls, '다시 쓸 때는 벌을 다시 만들지 않음');
+
+    $small = $flow->upload(g7b_png_bytes(600, 400), 'png', g7b_fake_make());
+    T::same([201, 1, false], [$small['status'], count($store->sets[$small['data']['name']]), $small['data']['has_square']], '작은 이미지: 한 벌');
+});
+
+T::case('올리기 흐름 — 거부와 실패', function (): void {
+    $store = new G7bFakeImageFiles;
+    $flow = new ImageUploadFlow($store);
+    $src = g7b_png_bytes(2000, 1000);
+    foreach ([['svg', '<svg/>', 'type'], ['png', g7b_png_bytes(8000, 6000), 'too_many_pixels'], ['png', $src.'x', 'trailing']] as [$ext, $bytes, $why]) {
+        $r = $flow->upload($bytes, $ext, g7b_fake_make());
+        T::same([422, 'image_rejected_'.$why], [$r['status'], $r['message']], '검사 거부: '.$why);
+    }
+    T::same([422, 'image_rejected_unsupported'], array_slice(array_values($flow->upload($src, 'png', static fn (): ?array => null)), 0, 2), '만들 수 없는 서버');
+    $wrongSize = static function (string $b, string $t, array $plan): array {
+        $out = g7b_fake_make()($b, $t, $plan);
+        $out['files']['x'] = g7b_png_bytes(3000, 1500);
+
+        return $out;
+    };
+    T::same([422, 'image_rejected_content'], array_slice(array_values($flow->upload($src, 'png', $wrongSize)), 0, 2), '계획과 다른 크기의 벌');
+    $missing = static function (string $b, string $t, array $plan): array {
+        $out = g7b_fake_make()($b, $t, $plan);
+        unset($out['files']['s4']);
+
+        return $out;
+    };
+    T::same([422, 'image_rejected_content'], array_slice(array_values($flow->upload($src, 'png', $missing)), 0, 2), '빠진 벌');
+    $extra = static function (string $b, string $t, array $plan): array {
+        $out = g7b_fake_make()($b, $t, $plan);
+        $out['files']['orig'] = $b;
+
+        return $out;
+    };
+    T::same([422, 'image_rejected_content'], array_slice(array_values($flow->upload($src, 'png', $extra)), 0, 2), '계획에 없는 파일');
+    $otherType = static function (string $b, string $t, array $plan): array {
+        $out = g7b_fake_make()($b, $t, $plan);
+        $out['ext'] = 'webp';
+
+        return $out;
+    };
+    T::same([422, 'image_rejected_content'], array_slice(array_values($flow->upload($src, 'png', $otherType)), 0, 2), '형식 이름과 내용이 다른 벌');
+    $badExt = static function (string $b, string $t, array $plan): array {
+        $out = g7b_fake_make()($b, $t, $plan);
+        $out['ext'] = 'gif';
+
+        return $out;
+    };
+    T::same([422, 'image_rejected_content'], array_slice(array_values($flow->upload($src, 'png', $badExt)), 0, 2), '받지 않는 저장 형식');
+    $seen = [];
+    $flow->upload(g7b_jpg_turned(6), 'jpg', static function (string $b, string $t, array $plan, int $o) use (&$seen): ?array {
+        $seen = [$t, $plan['l'], $o];
+
+        return null;
+    });
+    T::same(['jpg', [3, 4], 6], $seen, '벌 만들기에 세운 크기와 방향을 넘김');
+    T::same([], $store->sets, '거부된 것은 아무것도 저장하지 않음');
+    $store->failPut = true;
+    $r = $flow->upload($src, 'png', g7b_fake_make());
+    T::same([500, 'image_save_failed', true], [$r['status'], $r['message'], $r['error'] instanceof Throwable], '저장 실패');
+});
+
+T::case('지우기 흐름 — 쓰는 이미지는 못 지우고, 이력에만 있으면 확인을 받는다', function (): void {
+    $store = new G7bFakeImageFiles;
+    $flow = new ImageUploadFlow($store);
+    $name = $flow->upload(g7b_png_bytes(800, 600), 'png', g7b_fake_make())['data']['name'];
+    T::same([404, 'image_not_found'], array_slice(array_values($flow->delete('nope', RefUsage::UNUSED, false)), 0, 2), '없는 이미지');
+    T::same([409, 'image_in_use'], array_slice(array_values($flow->delete($name, RefUsage::CURRENT, true)), 0, 2), '쓰는 중');
+    T::same([409, 'image_history_confirm'], array_slice(array_values($flow->delete($name, RefUsage::HISTORY, false)), 0, 2), '이력에만 — 확인 전');
+    T::same(true, $store->exists($name), '아직 있음');
+    T::same([200, 'image_deleted'], array_slice(array_values($flow->delete($name, RefUsage::HISTORY, true)), 0, 2), '이력에만 — 확인 뒤');
+    T::same(false, $store->exists($name), '지워짐');
+});

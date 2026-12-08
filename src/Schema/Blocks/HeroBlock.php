@@ -59,6 +59,8 @@ final class HeroBlock implements BlockType
             // show_when: admin form only (the field shows while the background kind matches) — stored data unchanged
             'bg_color' => ['kind' => 'color', 'default' => '', 'show_when' => ['background', 'color']],
             'bg_image' => ['kind' => 'image', 'default' => '', 'show_when' => ['background', 'image']],
+            // an uploaded background image (used instead of the address) and the place its square copy is cut at
+            ...UploadedPicture::fields('bg_image', 'bg_', ['background', 'image']),
             'overlay' => ['kind' => 'enum', 'values' => self::OVERLAYS, 'default' => OverlayCaption::DEFAULT_LAYER, 'show_when' => ['background', 'image']],
         ];
     }
@@ -67,7 +69,8 @@ final class HeroBlock implements BlockType
     {
         $str = static fn (string $k): string => is_string($props[$k] ?? null) ? $props[$k] : '';
         $mode = $str('background');
-        $image = $mode === 'image' ? LinkUrl::clean($props['bg_image'] ?? '', LinkUrl::IMAGE) : '';
+        $pic = $mode === 'image' ? UploadedPicture::view($props['bg_upload'] ?? null, $props['bg_focus'] ?? null) : null;
+        $image = $pic !== null ? $pic['src'] : ($mode === 'image' ? LinkUrl::clean($props['bg_image'] ?? '', LinkUrl::IMAGE) : '');
         $color = $mode === 'color' && preg_match('/^#[0-9a-f]{6}$/', $str('bg_color')) === 1 ? $str('bg_color') : '';
         $own = $image !== '' ? Contrast::ON_DARK : ($color !== '' ? Contrast::toneFor($color) : $tone);
         [$eyebrowTone, $titleTone, $subTone] = self::TONE[$own ?? ''] ?? self::TONE[''];
@@ -78,8 +81,13 @@ final class HeroBlock implements BlockType
         $buttons = ButtonItems::view($props['buttons'] ?? [], $own);
         $base = 'gbuilder:relative gbuilder:z-10 gbuilder:flex gbuilder:flex-col gbuilder:justify-center gbuilder:gap-4 '.self::ALIGN[$align];
 
-        return [
-            'wrap_class' => 'gbuilder:relative gbuilder:isolate gbuilder:w-full gbuilder:overflow-hidden'.($hasBg ? ' gbuilder:rounded-xl' : ''),
+        // an uploaded background with a square copy: the banner is 1:1 on narrow screens (taller content still grows it)
+        $narrow = $pic !== null && $pic['square'] !== '' ? ' gbuilder:max-md:aspect-square' : '';
+        // an uploaded background adds its picture data; a background by address keeps its screen data exactly as before
+        $uploaded = $pic !== null ? ['has_bg_picture' => true, 'pic' => ['loading' => 'eager'] + $pic] : [];
+
+        return $uploaded + [
+            'wrap_class' => 'gbuilder:relative gbuilder:isolate gbuilder:w-full gbuilder:overflow-hidden'.($hasBg ? ' gbuilder:rounded-xl' : '').$narrow,
             'has_content' => $str('title') !== '' || $str('eyebrow') !== '' || $str('subtitle') !== '' || $buttons !== [],
             'content_class' => $base.' '.self::HEIGHT[$height].' '.($hasBg ? 'gbuilder:px-8 gbuilder:py-12' : 'gbuilder:py-8'),
             'content_mobile_class' => $base.' '.self::HEIGHT_MOBILE[$height].' '.($hasBg ? 'gbuilder:px-4 gbuilder:py-8' : 'gbuilder:py-6'),

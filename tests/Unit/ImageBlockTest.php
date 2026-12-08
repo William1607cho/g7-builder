@@ -69,8 +69,17 @@ T::case('4-5 이미지 — overlay: lazy·async, 빈 주소면 노드 없음', f
         }
     };
     $walk($node ?? []);
-    T::same(2, count($imgs), 'Img 2개(링크 있음·없음)');
-    T::same(['lazy', 'lazy'], array_column($imgs, 'loading'), 'loading=lazy');
-    T::same(['async', 'async'], array_column($imgs, 'decoding'), 'decoding=async');
-    T::same(['{{blk.alt}}', '{{blk.alt}}'], array_column($imgs, 'alt'), '대체 글은 서버 값');
+    T::same(4, count($imgs), 'Img 4개(링크 있음·없음 × 주소 이미지·올린 이미지)');
+    // an image by address: the two nodes as before; an uploaded image: the same node inside a picture, loading from the server
+    $byAddress = array_values(array_filter($imgs, static fn (array $p): bool => $p['src'] === '{{blk.src}}'));
+    $uploaded = array_values(array_filter($imgs, static fn (array $p): bool => $p['src'] !== '{{blk.src}}'));
+    T::same([2, 2], [count($byAddress), count($uploaded)], '주소 이미지 2 · 올린 이미지 2');
+    T::same(['lazy', 'lazy'], array_column($byAddress, 'loading'), 'loading=lazy');
+    T::same([['src', 'alt', 'loading', 'decoding', 'className'], ['src', 'alt', 'loading', 'decoding', 'className']], array_map('array_keys', $byAddress), '주소 이미지 노드는 옛 속성 그대로');
+    T::same(['async', 'async', 'async', 'async'], array_column($imgs, 'decoding'), 'decoding=async');
+    T::same(['{{blk.alt}}', '{{blk.alt}}', '{{blk.alt}}', '{{blk.alt}}'], array_column($imgs, 'alt'), '대체 글은 서버 값');
+    foreach ($uploaded as $p) {
+        T::same(["{{blk.pic?.loading ?? 'lazy'}}", "{{blk.pic?.priority ?? 'auto'}}", "{{blk.pic?.width ?? 0}}", "{{blk.pic?.height ?? 0}}", "{{blk.pic?.srcset ?? ''}}", "{{blk.pic?.sizes ?? ''}}"],
+            [$p['loading'], $p['fetchPriority'], $p['width'], $p['height'], $p['srcSet'], $p['sizes']], '올린 이미지: 불러오기·우선순위·가로세로·폭 목록은 서버 값');
+    }
 });

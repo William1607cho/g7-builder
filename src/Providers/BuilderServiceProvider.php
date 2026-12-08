@@ -27,6 +27,8 @@ use Plugins\G7\Builder\Store\PageStore;
 use Plugins\G7\Builder\Support\CorePageGateway;
 use Plugins\G7\Builder\Support\IconFiles;
 use Plugins\G7\Builder\Support\IconStore;
+use Plugins\G7\Builder\Support\ImageFiles;
+use Plugins\G7\Builder\Support\ImageStore;
 use Plugins\G7\Builder\Support\Invalidator;
 use Plugins\G7\Builder\Support\PageGateway;
 use Plugins\G7\Builder\Support\PageInvalidator;
@@ -54,7 +56,13 @@ class BuilderServiceProvider extends BasePluginServiceProvider
      */
     protected array $storageServices = [
         IconStore::class,
+        ImageStore::class,
     ];
+
+    /** named rate limiters of the image routes */
+    public const IMAGE_READ_LIMIT = 'g7-builder-images';
+
+    public const IMAGE_UPLOAD_LIMIT = 'g7-builder-image-upload';
 
     public function register(): void
     {
@@ -75,6 +83,8 @@ class BuilderServiceProvider extends BasePluginServiceProvider
         $this->app->scoped(PresetSlots::class);
         // uploaded icons: whether a file is still there (restoring history drops addresses of deleted icons)
         $this->app->bind(IconFiles::class, IconStore::class);
+        // uploaded images: the same for references to images deleted since
+        $this->app->bind(ImageFiles::class, ImageStore::class);
 
         if ($this->app->runningInConsole()) {
             $this->commands([
@@ -108,5 +118,9 @@ class BuilderServiceProvider extends BasePluginServiceProvider
         // Rate limits of their own for the icon routes (an unnamed throttle shares its counter with other unnamed ones)
         RateLimiter::for(self::ICON_READ_LIMIT, static fn (Request $r): Limit => Limit::perMinute(600)->by((string) $r->ip()));
         RateLimiter::for(self::ICON_UPLOAD_LIMIT, static fn (Request $r): Limit => Limit::perMinute(30)->by('u'.(string) ($r->user()?->getAuthIdentifier() ?? $r->ip())));
+        // Images: a page may hold many pictures, so reading is wider than for icons; an upload decodes and encodes a large
+        // picture, so uploading is narrower
+        RateLimiter::for(self::IMAGE_READ_LIMIT, static fn (Request $r): Limit => Limit::perMinute(1200)->by('i'.(string) $r->ip()));
+        RateLimiter::for(self::IMAGE_UPLOAD_LIMIT, static fn (Request $r): Limit => Limit::perMinute(12)->by('iu'.(string) ($r->user()?->getAuthIdentifier() ?? $r->ip())));
     }
 }

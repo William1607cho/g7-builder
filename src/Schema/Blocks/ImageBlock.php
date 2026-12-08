@@ -7,6 +7,8 @@ use Plugins\G7\Builder\Schema\LinkUrl;
 
 /**
  * `image` — 이미지 한 장(1d-1). 이미지는 주소 입력(사이트 경로·https 만 — 결정 D-6, 업로드 보류).
+ * An uploaded image ({@see UploadedPicture}) is shown instead of the address when one is set: a `<picture>` with the
+ * stored copies, 1:1 on narrow screens.
  *
  * 칸: 이미지 주소, 대체 글(120자, 「장식 이미지」면 빈 대체 글), 캡션(120자), 링크(검사기), 맞춤(원본 비율·채우기),
  * 둥근 모서리 단계, 정렬, 최대 폭. `<img>` 는 `loading="lazy"`·`decoding="async"`.
@@ -57,6 +59,8 @@ final class ImageBlock implements BlockType
     {
         return [
             'src' => ['kind' => 'image', 'default' => ''],
+            // an uploaded image (shown instead of the address) and the place its square copy is cut at
+            ...UploadedPicture::fields('src'),
             'alt' => ['kind' => 'text', 'max' => self::TEXT_MAX, 'default' => ''],
             'decorative' => ['kind' => 'bool', 'default' => false],
             // caption: below the image (default, as before) or over it — optional fields (older blocks unchanged)
@@ -75,7 +79,8 @@ final class ImageBlock implements BlockType
 
     public function view(array $props, ?string $tone = null): array
     {
-        $src = LinkUrl::clean($props['src'] ?? '', LinkUrl::IMAGE);
+        $pic = UploadedPicture::view($props['upload'] ?? null, $props['focus'] ?? null);
+        $src = $pic !== null ? $pic['src'] : LinkUrl::clean($props['src'] ?? '', LinkUrl::IMAGE);
         $href = LinkUrl::clean($props['href'] ?? '', LinkUrl::LINK);
         $alt = is_string($props['alt'] ?? null) ? $props['alt'] : '';
         $caption = is_string($props['caption'] ?? null) ? $props['caption'] : '';
@@ -99,7 +104,16 @@ final class ImageBlock implements BlockType
             'caption_class' => 'gbuilder:m-0 gbuilder:text-sm '.(self::CAPTION_COLOR[$tone ?? ''] ?? self::CAPTION_COLOR['']),
         ];
 
-        return self::captionView($view, $props, $tone, $radius);
+        $view = self::captionView($view, $props, $tone, $radius);
+        if ($pic === null) {
+            // an image by address: screen data exactly as before
+            return $view;
+        }
+        if ($pic['square'] !== '') {
+            $view['img_class'] .= ' '.UploadedPicture::NARROW_SQUARE;
+        }
+
+        return $view + ['has_picture' => true, 'pic' => $pic];
     }
 
     /**

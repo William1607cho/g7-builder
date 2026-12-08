@@ -186,11 +186,20 @@
   .gbuilder\:row-span-3 {
     grid-row: span 3 / span 3;
   }
+  .gbuilder\:row-span-4 {
+    grid-row: span 4 / span 4;
+  }
   .gbuilder\:row-start-1 {
     grid-row-start: 1;
   }
   .gbuilder\:row-start-2 {
     grid-row-start: 2;
+  }
+  .gbuilder\:row-start-3 {
+    grid-row-start: 3;
+  }
+  .gbuilder\:row-start-4 {
+    grid-row-start: 4;
   }
   .gbuilder\:m-0 {
     margin: calc(var(--gbuilder-spacing) * 0);
@@ -215,6 +224,9 @@
   }
   .gbuilder\:mt-8 {
     margin-top: calc(var(--gbuilder-spacing) * 8);
+  }
+  .gbuilder\:mt-\[88px\] {
+    margin-top: 88px;
   }
   .gbuilder\:mt-auto {
     margin-top: auto;
@@ -322,6 +334,14 @@
     width: calc(var(--gbuilder-spacing) * 14);
     height: calc(var(--gbuilder-spacing) * 14);
   }
+  .gbuilder\:size-28 {
+    width: calc(var(--gbuilder-spacing) * 28);
+    height: calc(var(--gbuilder-spacing) * 28);
+  }
+  .gbuilder\:size-\[26px\] {
+    width: 26px;
+    height: 26px;
+  }
   .gbuilder\:size-full {
     width: 100%;
     height: 100%;
@@ -397,6 +417,9 @@
   }
   .gbuilder\:w-14 {
     width: calc(var(--gbuilder-spacing) * 14);
+  }
+  .gbuilder\:w-28 {
+    width: calc(var(--gbuilder-spacing) * 28);
   }
   .gbuilder\:w-36 {
     width: calc(var(--gbuilder-spacing) * 36);
@@ -512,6 +535,9 @@
   .gbuilder\:grid-cols-\[56px_minmax\(0\,1fr\)_auto_auto_auto\] {
     grid-template-columns: 56px minmax(0,1fr) auto auto auto;
   }
+  .gbuilder\:grid-cols-\[112px_minmax\(0\,1fr\)_repeat\(3\,26px\)\] {
+    grid-template-columns: 112px minmax(0,1fr) repeat(3,26px);
+  }
   .gbuilder\:grid-cols-\[repeat\(3\,auto\)\] {
     grid-template-columns: repeat(3,auto);
   }
@@ -621,6 +647,9 @@
   }
   .gbuilder\:self-start {
     align-self: flex-start;
+  }
+  .gbuilder\:justify-self-start {
+    justify-self: flex-start;
   }
   .gbuilder\:truncate {
     overflow: hidden;
@@ -888,6 +917,33 @@
   .gbuilder\:object-cover {
     object-fit: cover;
   }
+  .gbuilder\:object-bottom {
+    object-position: bottom;
+  }
+  .gbuilder\:object-bottom-left {
+    object-position: left bottom;
+  }
+  .gbuilder\:object-bottom-right {
+    object-position: right bottom;
+  }
+  .gbuilder\:object-center {
+    object-position: center;
+  }
+  .gbuilder\:object-left {
+    object-position: left;
+  }
+  .gbuilder\:object-right {
+    object-position: right;
+  }
+  .gbuilder\:object-top {
+    object-position: top;
+  }
+  .gbuilder\:object-top-left {
+    object-position: left top;
+  }
+  .gbuilder\:object-top-right {
+    object-position: right top;
+  }
   .gbuilder\:p-0 {
     padding: calc(var(--gbuilder-spacing) * 0);
   }
@@ -1061,6 +1117,9 @@
   }
   .gbuilder\:text-\[0\.9375rem\] {
     font-size: 0.9375rem;
+  }
+  .gbuilder\:text-\[10px\] {
+    font-size: 10px;
   }
   .gbuilder\:text-\[11px\] {
     font-size: 11px;
@@ -1569,6 +1628,16 @@
   .gbuilder\:data-\[selected\=true\]\:ring-blue-500 {
     &[data-selected="true"] {
       --tw-ring-color: var(--gbuilder-color-blue-500);
+    }
+  }
+  .gbuilder\:max-md\:aspect-square {
+    @media (width < 48rem) {
+      aspect-ratio: 1 / 1;
+    }
+  }
+  .gbuilder\:max-md\:object-cover {
+    @media (width < 48rem) {
+      object-fit: cover;
     }
   }
   .gbuilder\:\@\[800px\]\:grid-cols-\[repeat\(5\,auto\)\] {

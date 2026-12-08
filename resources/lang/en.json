@@ -7,7 +7,8 @@
             "pageLinks": "Builder page links",
             "presetSlots": "Builder preset slots",
             "bundles": "Builder templates",
-            "gbuilderIcons": "Builder uploaded icons"
+            "gbuilderIcons": "Builder uploaded icons",
+            "gbuilderImages": "Builder uploaded images"
         }
     },
     "admin": {
@@ -134,7 +135,36 @@
         "text_hint": "Plain text only (HTML tags are removed).",
         "html_hint": "Scripts, event attributes (onerror etc.), javascript: links, iframes and style are removed when saving.",
         "link_hint": "Only site paths (starting with /), #anchors, https://, http://, mailto: and tel: are allowed. Empty means not drawn.",
-        "image_hint": "Only site image paths (starting with /) or https:// addresses. Uploading is not available yet.",
+        "image_hint": "Press the box on the left to upload an image (PNG, WebP or JPG, up to 5 MB and 40 million pixels). An uploaded image is stored 1280 and 2560 wide and as 640 squares for phones, and is used instead of the address. An address must be a site path (starting with /) or https://.",
+        "image_address_ph": "Image address (/… or https://…)",
+        "image_upload": "Upload an image",
+        "image_replace": "Replace the image",
+        "image_upload_hint": "PNG, WebP or JPG, up to 5 MB and 40 million pixels",
+        "image_clear_label": "Take the uploaded image off this block (the files stay in \"Uploaded files\")",
+        "image_pick": "Pick an uploaded image",
+        "image_busy": "An image is uploading — available when it finishes",
+        "image_pick_item": "Uploaded image {{w}} × {{h}}",
+        "image_state": {
+            "upload": "The uploaded image is used (the address is not)",
+            "address": "The image at the address is used",
+            "none": "No image — nothing is drawn"
+        },
+        "focus_label": "Where the phone square is cut →",
+        "focus_off": {
+            "none": "The cut place applies to uploaded images only",
+            "small": "A small image is not cut to a square"
+        },
+        "focus": {
+            "1": "Cut place: top left", "2": "Cut place: top", "3": "Cut place: top right",
+            "4": "Cut place: left", "5": "Cut place: centre", "6": "Cut place: right",
+            "7": "Cut place: bottom left", "8": "Cut place: bottom", "9": "Cut place: bottom right"
+        },
+        "files_title": "Uploaded files",
+        "files_tab": {"icons": "Icons", "images": "Images"},
+        "images_hint": "Images uploaded for image and banner blocks, with the original size and the number and size of the stored copies (1280, 2560, squares). They are never deleted automatically; delete them here, one at a time.",
+        "images_empty": "No uploaded images.",
+        "image_stored": "{{n}} copies · {{kb}} KB",
+        "image_delete_history_warn": "Only history uses this image. Once deleted, restoring that history shows an empty image there.",
         "link_rejected": "This address is not allowed — it will be saved empty.",
         "image_placeholder": "Image placeholder — the address is empty, so nothing is drawn on the page.",
         "list_add": "Add item",
@@ -241,6 +271,8 @@
             },
             "image": {
                 "src": "Image address",
+                "upload": "Image",
+                "focus": "Cut place",
                 "alt": "Alt text (120 chars)",
                 "decorative": "Decorative (empty alt — kept when linked)",
                 "caption_pos": "Caption position",
@@ -271,6 +303,8 @@
                 "background": "Background",
                 "bg_color": "Background color (when background = builder color)",
                 "bg_image": "Background image address (when background = image)",
+                "bg_upload": "Background image (when background = image)",
+                "bg_focus": "Background cut place",
                 "overlay": "Black overlay on the image (white text)"
             },
             "cta": {
@@ -551,6 +585,9 @@
             "bundle_delete_confirm": "Delete this template's draft, published layout and history? This cannot be undone. Pages that use this template will show nothing in its place.",
             "icon_delete_title": "Delete icon",
             "icon_delete_confirm": "This icon file is deleted. This cannot be undone.",
+            "image_delete_title": "Delete image",
+            "image_delete_confirm": "Every stored copy of this image is deleted. This cannot be undone.",
+            "image_pick_title": "Pick an uploaded image",
             "cancel": "Cancel",
             "confirm": "Confirm",
             "close": "Close",
@@ -571,6 +608,7 @@
         },
         "messages": {
             "icon_deleted": "Icon deleted.",
+            "image_deleted": "Image deleted.",
             "direct_saved": "Saved. Visitors see it right away.",
             "page_linked": "The template code was added to the page.",
             "page_unlinked": "The template code was removed from the page.",

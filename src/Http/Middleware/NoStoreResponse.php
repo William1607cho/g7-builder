@@ -38,6 +38,9 @@ final class NoStoreResponse
     /** public uploaded icon route — its found files may be cached ({@see isIconFile()}) */
     public const ICON_ROUTE = self::ROUTE_NAME_PREFIX.'icons.show';
 
+    /** public uploaded image route — the same: every stored copy is named from the content, the original size and the copy */
+    public const IMAGE_ROUTE = self::ROUTE_NAME_PREFIX.'images.show';
+
     public const ICON_CACHE = 'public, max-age=31536000, immutable';
 
     /**
@@ -90,7 +93,7 @@ final class NoStoreResponse
         $name = is_object($route) && method_exists($route, 'getName') ? $route->getName() : null;
         $status = is_object($response) && method_exists($response, 'getStatusCode') ? (int) $response->getStatusCode() : 0;
 
-        return $name === self::ICON_ROUTE && $status === 200;
+        return ($name === self::ICON_ROUTE || $name === self::IMAGE_ROUTE) && $status === 200;
     }
 
     public static function applyIcon(mixed $response): void

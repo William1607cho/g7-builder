@@ -7,7 +7,8 @@
             "pageLinks": "빌더 페이지 연결 목록",
             "presetSlots": "빌더 프리셋 슬롯",
             "bundles": "빌더 템플릿 목록",
-            "gbuilderIcons": "빌더 올린 아이콘 목록"
+            "gbuilderIcons": "빌더 올린 아이콘 목록",
+            "gbuilderImages": "빌더 올린 이미지 목록"
         }
     },
     "admin": {
@@ -134,7 +135,36 @@
         "text_hint": "글자만 저장됩니다(HTML 태그는 지워짐).",
         "html_hint": "스크립트·이벤트 속성(onerror 등)·javascript: 링크·iframe·style 은 저장할 때 지워집니다.",
         "link_hint": "사이트 경로(/로 시작), #앵커, https://, http://, mailto:, tel: 만 됩니다. 비우면 그리지 않습니다.",
-        "image_hint": "사이트 안 이미지 경로(/로 시작) 또는 https:// 주소만 됩니다. 업로드는 아직 없습니다.",
+        "image_hint": "왼쪽 칸을 누르면 이미지를 올립니다(PNG·WebP·JPG, 5MB·4천만 화소까지). 올린 이미지는 1280·2560 폭과 휴대폰용 640 정방형으로 저장되고, 올린 이미지가 있으면 주소 대신 그것을 씁니다. 주소는 사이트 안 경로(/로 시작)나 https:// 만 됩니다.",
+        "image_address_ph": "이미지 주소(/… 또는 https://…)",
+        "image_upload": "이미지 올리기",
+        "image_replace": "이미지 바꾸기",
+        "image_upload_hint": "PNG·WebP·JPG, 5MB·4천만 화소까지",
+        "image_clear_label": "이 블록에서 올린 이미지 빼기(파일은 「올린 파일」에 남습니다)",
+        "image_pick": "올린 이미지에서 고르기",
+        "image_busy": "이미지를 올리는 중입니다 — 끝나면 쓸 수 있습니다",
+        "image_pick_item": "올린 이미지 {{w}} × {{h}}",
+        "image_state": {
+            "upload": "올린 이미지를 씁니다(주소는 쓰지 않음)",
+            "address": "주소의 이미지를 씁니다",
+            "none": "이미지가 없어 화면에는 그리지 않습니다"
+        },
+        "focus_label": "휴대폰 정방형 자르기 기준 →",
+        "focus_off": {
+            "none": "자르기 기준은 올린 이미지에만 씁니다",
+            "small": "작은 이미지라 정방형으로 자르지 않습니다"
+        },
+        "focus": {
+            "1": "자르기 기준: 왼쪽 위", "2": "자르기 기준: 위", "3": "자르기 기준: 오른쪽 위",
+            "4": "자르기 기준: 왼쪽", "5": "자르기 기준: 가운데", "6": "자르기 기준: 오른쪽",
+            "7": "자르기 기준: 왼쪽 아래", "8": "자르기 기준: 아래", "9": "자르기 기준: 오른쪽 아래"
+        },
+        "files_title": "올린 파일",
+        "files_tab": {"icons": "아이콘", "images": "이미지"},
+        "images_hint": "이미지·배너 블록에 올린 이미지입니다. 원본 크기와 저장된 벌(1280·2560·정방형)의 수·용량을 보입니다. 자동으로 지워지지 않으며, 지우기는 여기서 한 장씩만 합니다.",
+        "images_empty": "올린 이미지가 없습니다.",
+        "image_stored": "{{n}}벌 · {{kb}} KB",
+        "image_delete_history_warn": "이력에서만 쓰는 이미지입니다. 지우면 그 이력을 되돌릴 때 그 자리는 빈 이미지로 보입니다.",
         "link_rejected": "허용되지 않는 주소입니다 — 저장하면 빈 값이 됩니다.",
         "image_placeholder": "이미지 자리 — 주소가 비어 있어 화면에는 그리지 않습니다.",
         "list_add": "항목 추가",
@@ -241,6 +271,8 @@
             },
             "image": {
                 "src": "이미지 주소",
+                "upload": "이미지",
+                "focus": "자르기 기준",
                 "alt": "대체 글(120자)",
                 "decorative": "장식 이미지(대체 글 비움 — 링크가 있으면 대체 글을 남김)",
                 "caption_pos": "캡션 위치",
@@ -271,6 +303,8 @@
                 "background": "배경",
                 "bg_color": "배경색(배경 = 빌더 색일 때)",
                 "bg_image": "배경 이미지 주소(배경 = 이미지일 때)",
+                "bg_upload": "배경 이미지(배경 = 이미지일 때)",
+                "bg_focus": "배경 자르기 기준",
                 "overlay": "이미지 위 검정 덮개(흰 글자 고정)"
             },
             "cta": {
@@ -551,6 +585,9 @@
             "bundle_delete_confirm": "이 템플릿의 초안·발행본·이력을 모두 지웁니다. 되돌릴 수 없습니다. 이 템플릿을 넣은 페이지에서는 템플릿 자리가 빈칸이 됩니다.",
             "icon_delete_title": "아이콘 지우기",
             "icon_delete_confirm": "이 아이콘 파일을 지웁니다. 되돌릴 수 없습니다.",
+            "image_delete_title": "이미지 지우기",
+            "image_delete_confirm": "이 이미지의 저장된 벌을 모두 지웁니다. 되돌릴 수 없습니다.",
+            "image_pick_title": "올린 이미지에서 고르기",
             "cancel": "취소",
             "confirm": "확인",
             "close": "닫기",
@@ -571,6 +608,7 @@
         },
         "messages": {
             "icon_deleted": "아이콘을 지웠습니다.",
+            "image_deleted": "이미지를 지웠습니다.",
             "direct_saved": "저장했습니다. 방문자 화면에 바로 반영됩니다.",
             "page_linked": "페이지에 템플릿 코드를 넣었습니다.",
             "page_unlinked": "페이지에서 템플릿 코드를 지웠습니다.",

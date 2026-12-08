@@ -6,8 +6,11 @@ use Plugins\G7\Builder\Http\Controllers\Admin\IconAdminController;
 use Plugins\G7\Builder\Http\Controllers\Admin\LinkAdminController;
 use Plugins\G7\Builder\Http\Controllers\Admin\PageAdminController;
 use Plugins\G7\Builder\Http\Controllers\Admin\PresetAdminController;
+use Plugins\G7\Builder\Http\Controllers\Admin\ImageAdminController;
 use Plugins\G7\Builder\Http\Controllers\IconController;
+use Plugins\G7\Builder\Http\Controllers\ImageController;
 use Plugins\G7\Builder\Http\Controllers\PageController;
+use Plugins\G7\Builder\Schema\ImageRef;
 
 /*
  * g7-builder 플러그인 API 라우트
@@ -18,7 +21,8 @@ use Plugins\G7\Builder\Http\Controllers\PageController;
  *
  * 1d-1(명령서 4-2): 이 경로의 모든 응답(오류 포함)에 `Cache-Control: private, no-store` + `Vary: Authorization` 을 붙인다 —
  * 라우트 미들웨어가 아니라 요청 처리 끝 이벤트에서({@see \Plugins\G7\Builder\Http\Middleware\NoStoreResponse}).
- * Exception: a found uploaded icon file (`icons.show`, 200) gets a long public cache header — its name is made from its content.
+ * Exception: a found uploaded icon or image file (`icons.show`, `images.show`, 200) gets a long public cache header — its
+ * name is made from its content.
  */
 
 // 공개 페이지 화면 데이터 — 게시본만(홈은 권한 있는 로그인 사용자의 ?draft=1 이 초안, 묶음은 늘 게시본). 코어 공개 조회 관례: optional.sanctum + throttle:600,1.
@@ -32,6 +36,12 @@ Route::get('icons/{name}', [IconController::class, 'show'])
     ->where('name', '[a-f0-9]{32}\.(png|webp|jpg)')
     ->middleware(['throttle:g7-builder-icons'])
     ->name('icons.show');
+
+// Stored copies of uploaded images for visitors — read only, file name shape fixed (content + original size + copy)
+Route::get('images/{name}', [ImageController::class, 'show'])
+    ->where('name', ImageRef::ROUTE_PATTERN)
+    ->middleware(['throttle:g7-builder-images'])
+    ->name('images.show');
 
 // 관리자 편집 API — 판정은 코어 미들웨어에 맡긴다(home-widgets·easy-topmenu 관리자 API 와 같은 형태).
 Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'permission:admin,g7-builder.pages.manage'])->group(function () {
@@ -132,4 +142,16 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'permission:
     Route::delete('icons/{name}', [IconAdminController::class, 'destroy'])
         ->where('name', '[a-f0-9]{32}\.(png|webp|jpg)')
         ->name('icons.destroy');
+
+    // Uploaded images: list with sizes and usage, upload (checked, stored as resized copies), delete by hand
+    Route::get('images', [ImageAdminController::class, 'index'])
+        ->name('images.index');
+
+    Route::post('images', [ImageAdminController::class, 'store'])
+        ->middleware('throttle:g7-builder-image-upload')
+        ->name('images.store');
+
+    Route::delete('images/{name}', [ImageAdminController::class, 'destroy'])
+        ->where('name', ImageRef::BASE_ROUTE_PATTERN)
+        ->name('images.destroy');
 });

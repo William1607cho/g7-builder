@@ -70,6 +70,12 @@ final class PageViewBuilder
      */
     public const SQUARE = 'gbuilder-sq';
 
+    /** Content widths of the section widths (px) — what `sizes` tells the browser a picture can be at most */
+    private const PICTURE_MAX = ['outer' => 1216, 'content' => 896];
+
+    /** While true, the next uploaded picture is the first of the page (asked for at once, with high priority) */
+    private bool $leadPicture = true;
+
     public function __construct(private readonly BlockRegistry $blocks) {}
 
     /**
@@ -93,7 +99,13 @@ final class PageViewBuilder
         $sections = [];
         $mark = $embed && TemplateOptions::hidePageTitle($config) ? ' '.self::HIDE_TITLE : '';
 
-        foreach ($config['sections'] ?? [] as $section) {
+        $this->leadPicture = true;
+
+        foreach (array_values($config['sections'] ?? []) as $i => $section) {
+            if ($i > 0) {
+                // only a picture in the first section can be the one a visitor sees first
+                $this->leadPicture = false;
+            }
             $sections[] = $this->section($section, $embed, $mark);
         }
 
@@ -160,6 +172,12 @@ final class PageViewBuilder
                     }
                 }
 
+                if (is_array($view['pic'] ?? null)) {
+                    // an uploaded picture: how wide it can be here, and whether it is the first one of the page
+                    $view['pic'] = self::placePicture($view['pic'], $widthKey, count($section['columns'] ?? []), $this->leadPicture);
+                    $this->leadPicture = false;
+                }
+
                 if ($view['type'] === 'faq') {
                     // page-local open/closed state key of this block (a page piece adds its number in front — FaqState)
                     $view['state_key'] = 'f-'.$view['id'];
@@ -208,6 +226,29 @@ final class PageViewBuilder
             ] + ($border['vars'] ?? []),
             'cols' => $columns,
         ];
+    }
+
+    /**
+     * Picture data placed in its section: `sizes` from the section width and the number of columns (the columns sit
+     * side by side from 768px up; below that the square copy is used), and the first picture of the page loads at once.
+     *
+     * @param  array<string, mixed>  $pic
+     * @return array<string, mixed>
+     */
+    private static function placePicture(array $pic, string $widthKey, int $columns, bool $lead): array
+    {
+        $n = max(1, $columns);
+        if (($pic['srcset'] ?? '') !== '') {
+            $share = (int) ceil(100 / $n).'vw';
+            $max = self::PICTURE_MAX[$widthKey] ?? 0;
+            $pic['sizes'] = $max > 0 ? '(min-width: '.$max.'px) '.(int) ceil($max / $n).'px, '.$share : $share;
+        }
+        if ($lead) {
+            $pic['loading'] = 'eager';
+            $pic['priority'] = 'high';
+        }
+
+        return $pic;
     }
 
     /**

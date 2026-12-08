@@ -1034,6 +1034,7 @@
                                                                         {
                                                                             "type": "basic",
                                                                             "name": "Img",
+                                                                            "if": "{{blk.has_picture !== true}}",
                                                                             "props": {
                                                                                 "src": "{{blk.src}}",
                                                                                 "alt": "{{blk.alt}}",
@@ -1041,13 +1042,43 @@
                                                                                 "decoding": "async",
                                                                                 "className": "{{blk.img_class}}"
                                                                             }
+                                                                        },
+                                                                        {
+                                                                            "type": "composite",
+                                                                            "name": "g7-builder.Picture",
+                                                                            "if": "{{blk.has_picture === true}}",
+                                                                            "props": {
+                                                                                "square": "{{blk.pic?.square ?? ''}}",
+                                                                                "squareSize": "{{blk.pic?.square_size ?? 0}}",
+                                                                                "media": "{{blk.pic?.media ?? ''}}",
+                                                                                "className": "gbuilder:block gbuilder:w-full",
+                                                                                "data-testid": "gbuilder-picture"
+                                                                            },
+                                                                            "children": [
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "Img",
+                                                                                    "props": {
+                                                                                        "src": "{{blk.pic?.src ?? ''}}",
+                                                                                        "srcSet": "{{blk.pic?.srcset ?? ''}}",
+                                                                                        "sizes": "{{blk.pic?.sizes ?? ''}}",
+                                                                                        "width": "{{blk.pic?.width ?? 0}}",
+                                                                                        "height": "{{blk.pic?.height ?? 0}}",
+                                                                                        "alt": "{{blk.alt}}",
+                                                                                        "loading": "{{blk.pic?.loading ?? 'lazy'}}",
+                                                                                        "fetchPriority": "{{blk.pic?.priority ?? 'auto'}}",
+                                                                                        "decoding": "async",
+                                                                                        "className": "{{blk.img_class}}"
+                                                                                    }
+                                                                                }
+                                                                            ]
                                                                         }
                                                                     ]
                                                                 },
                                                                 {
                                                                     "type": "basic",
                                                                     "name": "Img",
-                                                                    "if": "{{blk.has_link !== true}}",
+                                                                    "if": "{{blk.has_link !== true && blk.has_picture !== true}}",
                                                                     "props": {
                                                                         "src": "{{blk.src}}",
                                                                         "alt": "{{blk.alt}}",
@@ -1055,6 +1086,36 @@
                                                                         "decoding": "async",
                                                                         "className": "{{blk.img_class}}"
                                                                     }
+                                                                },
+                                                                {
+                                                                    "type": "composite",
+                                                                    "name": "g7-builder.Picture",
+                                                                    "if": "{{blk.has_link !== true && blk.has_picture === true}}",
+                                                                    "props": {
+                                                                        "square": "{{blk.pic?.square ?? ''}}",
+                                                                        "squareSize": "{{blk.pic?.square_size ?? 0}}",
+                                                                        "media": "{{blk.pic?.media ?? ''}}",
+                                                                        "className": "gbuilder:block gbuilder:w-full",
+                                                                        "data-testid": "gbuilder-picture"
+                                                                    },
+                                                                    "children": [
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "Img",
+                                                                            "props": {
+                                                                                "src": "{{blk.pic?.src ?? ''}}",
+                                                                                "srcSet": "{{blk.pic?.srcset ?? ''}}",
+                                                                                "sizes": "{{blk.pic?.sizes ?? ''}}",
+                                                                                "width": "{{blk.pic?.width ?? 0}}",
+                                                                                "height": "{{blk.pic?.height ?? 0}}",
+                                                                                "alt": "{{blk.alt}}",
+                                                                                "loading": "{{blk.pic?.loading ?? 'lazy'}}",
+                                                                                "fetchPriority": "{{blk.pic?.priority ?? 'auto'}}",
+                                                                                "decoding": "async",
+                                                                                "className": "{{blk.img_class}}"
+                                                                            }
+                                                                        }
+                                                                    ]
                                                                 },
                                                                 {
                                                                     "type": "basic",
@@ -1184,7 +1245,7 @@
                                                         {
                                                             "type": "basic",
                                                             "name": "Img",
-                                                            "if": "{{blk.type === 'hero' && blk.has_bg_image === true}}",
+                                                            "if": "{{blk.type === 'hero' && blk.has_bg_image === true && blk.has_bg_picture !== true}}",
                                                             "props": {
                                                                 "src": "{{blk.bg_src}}",
                                                                 "alt": "",
@@ -1192,6 +1253,36 @@
                                                                 "className": "{{blk.bg_img_class}}",
                                                                 "data-testid": "gbuilder-hero-bg"
                                                             }
+                                                        },
+                                                        {
+                                                            "type": "composite",
+                                                            "name": "g7-builder.Picture",
+                                                            "if": "{{blk.type === 'hero' && blk.has_bg_picture === true}}",
+                                                            "props": {
+                                                                "square": "{{blk.pic?.square ?? ''}}",
+                                                                "squareSize": "{{blk.pic?.square_size ?? 0}}",
+                                                                "media": "{{blk.pic?.media ?? ''}}",
+                                                                "data-testid": "gbuilder-hero-picture"
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "Img",
+                                                                    "props": {
+                                                                        "src": "{{blk.pic?.src ?? ''}}",
+                                                                        "srcSet": "{{blk.pic?.srcset ?? ''}}",
+                                                                        "sizes": "{{blk.pic?.sizes ?? ''}}",
+                                                                        "width": "{{blk.pic?.width ?? 0}}",
+                                                                        "height": "{{blk.pic?.height ?? 0}}",
+                                                                        "alt": "",
+                                                                        "loading": "{{blk.pic?.loading ?? 'eager'}}",
+                                                                        "fetchPriority": "{{blk.pic?.priority ?? 'auto'}}",
+                                                                        "decoding": "async",
+                                                                        "className": "{{blk.bg_img_class}}",
+                                                                        "data-testid": "gbuilder-hero-bg"
+                                                                    }
+                                                                }
+                                                            ]
                                                         },
                                                         {
                                                             "type": "basic",

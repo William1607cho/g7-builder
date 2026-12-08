@@ -61,6 +61,20 @@ T::case('관리자 화면 생성기 — 칸 선언에서 입력 부품을 만든
 
                 continue;
             }
+            if (($field['kind'] ?? '') === 'upload_image') {
+                // an uploaded image: one cell with the upload box, the block's address field and the nine place buttons
+                T::same(1, substr_count((string) $json, '"data-testid":"gbuilder-admin-f-'.$type.'-'.$name.'-cell"'), "블록 {$type}.{$name} 이미지 칸 1개");
+                T::same(9, preg_match_all('/"data-testid":"gbuilder-admin-f-'.$type.'-'.$name.'-focus-[1-9]"/', (string) $json), "블록 {$type}.{$name} 자르기 기준 단추 9개");
+                T::same(1, substr_count((string) $json, '"data-testid":"gbuilder-admin-f-'.$type.'-'.$field['address'].'"'), "블록 {$type}.{$field['address']} 주소 입력은 그 칸 안에 1개");
+
+                continue;
+            }
+            if (in_array($name, array_column(array_filter(BlockRegistry::defaults()->get($type)->fields(), static fn (array $f): bool => ($f['kind'] ?? '') === 'upload_image'), 'focus'), true)) {
+                // the place field has no input of its own: the nine buttons of its image cell write it
+                T::same(0, substr_count((string) $json, '"data-testid":"gbuilder-admin-f-'.$type.'-'.$name.'"'), "블록 {$type}.{$name} 입력 0개(이미지 칸의 단추가 씀)");
+
+                continue;
+            }
             // hidden fields stay in the data but have no input (spacer height steps — read by the pixel field)
             T::same(($field['hidden'] ?? false) === true ? 0 : 1, substr_count((string) $json, '"data-testid":"gbuilder-admin-f-'.$type.'-'.$name.'"'), "블록 {$type}.{$name} 입력 ".(($field['hidden'] ?? false) === true ? '0개(숨김 칸)' : '1개'));
         }
@@ -77,7 +91,7 @@ T::case('관리자 화면 생성기 — 칸 선언에서 입력 부품을 만든
         }
     }
     T::same($colors, substr_count((string) $json, '"type":"color"'), '색 입력 = 색 칸 수(섹션 배경·블록 테두리 + 히어로 배경색)');
-    T::same(13, substr_count((string) $json, '"name":"Modal"'), '모달 13개(확인 6: 게시·버리기·되돌리기·프리셋 적용·묶음 지우기·올린 아이콘 지우기 + 블록 추가·바로 편집 저장·초안으로 복사·아이콘 고르기 + 프리셋 슬롯 덮어쓰기·기본값으로 + 모양 바꾸기)');
+    T::same(15, substr_count((string) $json, '"name":"Modal"'), '모달 15개(확인 7: 게시·버리기·되돌리기·프리셋 적용·묶음 지우기·올린 아이콘 지우기·올린 이미지 지우기 + 블록 추가·바로 편집 저장·초안으로 복사·아이콘 고르기·올린 이미지 고르기 + 프리셋 슬롯 덮어쓰기·기본값으로 + 모양 바꾸기)');
     T::same(0, substr_count((string) $json, 'confirm('), '브라우저 confirm 0');
     T::same(2, substr_count((string) $json, '"sortable":'), '끌어서 정렬 2곳(섹션·블록)');
     // the social link row draws its up and down buttons as arrows (named by aria-label), the other lists as words

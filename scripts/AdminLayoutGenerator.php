@@ -35,6 +35,7 @@ final class AdminLayoutGenerator
     use AdminFieldKinds;
     use AdminIconPicker;
     use AdminIconUploads;
+    use AdminImageUploads;
     use AdminLinkPanel;
     use AdminPresetSlots;
     use AdminShapeSwitch;
@@ -72,7 +73,7 @@ final class AdminLayoutGenerator
     private const C_ICON_PREVIEW = 'gbuilder:size-5 gbuilder:shrink-0 gbuilder:text-gray-700 gbuilder:dark:text-gray-200';
 
     /** 이 화면이 쓰는 엔진 핸들러(코어 기본 핸들러만 — 확장 핸들러는 0) */
-    public const ALLOWED_HANDLERS = ['setState', 'apiCall', 'openModal', 'closeModal', 'refetchDataSource', 'toast', 'sequence', 'showErrorPage', 'navigate', 'g7-builder.copyCode', 'g7-builder.reveal', 'g7-builder.setIcon'];
+    public const ALLOWED_HANDLERS = ['setState', 'apiCall', 'openModal', 'closeModal', 'refetchDataSource', 'toast', 'sequence', 'showErrorPage', 'navigate', 'g7-builder.copyCode', 'g7-builder.reveal', 'g7-builder.setIcon', 'g7-builder.setImage'];
 
     private const S = '(_local.sections ?? pageDraft?.data?.config?.sections ?? [])';
 
@@ -313,6 +314,7 @@ final class AdminLayoutGenerator
                 $this->linksDataSource(),
                 $this->presetSlotsDataSource(),
                 $this->iconsDataSource(),
+                $this->imagesDataSource(),
             ],
             'modals' => [
                 // 0.8.0: the publish dialog names the template ("‘<name>’ 템플릿을 발행합니다…") and refetches the list (status)
@@ -347,6 +349,9 @@ final class AdminLayoutGenerator
                 $this->shapeModal(),
                 // uploaded icons: delete by hand (AdminIconUploads)
                 $this->iconDeleteModal(),
+                // uploaded images: pick one for a block, delete by hand (AdminImageUploads)
+                $this->imagePickModal(),
+                $this->imageDeleteModal(),
             ],
             'slots' => [
                 'content' => [$this->page()],
@@ -789,10 +794,15 @@ final class AdminLayoutGenerator
         // 블록 종류별 폼 — 감싸개 없이 칸마다 종류 조건을 단다(깊이 상한 10).
         // image and hero start with "Shape: Image / Banner (hero)" (AdminShapeSwitch)
         $forms = [$this->shapeSwitch()];
+        // fields drawn inside an image cell (its address and its place) are not drawn again on their own
+        $inCell = $this->imageCellParts();
 
         foreach ($this->blocks->names() as $type) {
             $settings = [];
             foreach ($this->blocks->get($type)->fields() as $name => $field) {
+                if (in_array($name, $inCell[$type] ?? [], true)) {
+                    continue;
+                }
                 if (($field['hidden'] ?? false) === true) {
                     // kept in the data, not shown (e.g. spacer height steps — the pixel field reads them)
                     continue;
@@ -914,6 +924,8 @@ final class AdminLayoutGenerator
             'icon' => [$this->div(self::C_INLINE, $this->iconControls($scope, $valueExpr, $testid, (string) ($field['default'] ?? '')))],
             'boards' => $this->boardControls($valueExpr, $update, $testid),
             'link', 'image' => $this->urlControls($valueExpr, $update, $testid, $kind === 'image'),
+            // upload box · the block's address field · pick an uploaded image · where the square is cut (AdminImageUploads)
+            'upload_image' => $this->imageCell($scope, $name, $field, $testid),
             'list' => $this->listControls($scope, $name, $field, $valueExpr, $update, $testid),
             default => throw new \RuntimeException("알 수 없는 칸 종류: {$scope}.{$name} ({$kind})"),
         };

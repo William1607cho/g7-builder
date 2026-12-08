@@ -194,7 +194,7 @@ T::case('새 블록 — SNS 아이콘 칸: 누르면 파일 고르기(PNG·WebP�
     T::same([['target' => 'local', 'gbIconBusy' => null]], [$call['onSuccess'][1]['params'] ?? null], '진행 표시만 끔(다른 값은 건드리지 않음)');
     foreach ([$js, $dist] as $src) {
         T::true(str_contains($src, "registerHandler(ID + '.setIcon', setIcon") && str_contains($src, 'state.getLocal()') && str_contains($src, "b.id !== p.block || b.type !== 'social'") && str_contains($src, '!ICON_URL.test(p.url)'), '핸들러: 지금 상태에서 그 SNS 블록의 그 항목만, 올린 아이콘 주소 꼴만');
-        T::same(1, substr_count($src, 'state.setLocal('), '핸들러가 쓰는 곳은 한 군데');
+        T::same(2, substr_count($src, 'state.setLocal('), '핸들러가 쓰는 곳은 두 군데(아이콘 넣기·이미지 넣기) — 둘 다 구성과 편집 표시뿐');
         T::true(str_contains($src, 'state.setLocal({ sections: next, dirty: true })'), '쓰는 값은 구성과 편집 표시뿐');
     }
     T::true(in_array('g7-builder.setIcon', AdminLayoutGenerator::ALLOWED_HANDLERS, true), '허용 핸들러 목록');

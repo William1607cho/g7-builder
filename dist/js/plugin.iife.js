@@ -1,5 +1,5 @@
 /*
- * g7-builder 화면 스크립트 — 아이콘 확장 컴포넌트 `g7-builder.Icon` 과 관리자 핸들러 `g7-builder.copyCode`(코드 복사)·
+ * g7-builder 화면 스크립트 — 확장 컴포넌트 `g7-builder.Icon`(아이콘)·`g7-builder.Picture`(올린 이미지의 picture 요소)와 관리자 핸들러 `g7-builder.copyCode`(코드 복사)·
  * `g7-builder.reveal`(새 블록·새 탭으로 초점·스크롤)·`g7-builder.setIcon`(올린 아이콘 주소를 항목에 넣기)을 등록하고, 섹션 폭 계산용 스크롤바 폭 변수(0.9.0)를 둔다.
  *
  * - 엔진 7.2.0 확장 컴포넌트 자가 등록(`G7Core.getComponentRegistry().registerExtensionComponent`, 코어 번들 hello_module 선례).
@@ -115,6 +115,48 @@
         );
     }
 
+    /*
+     * 0.11.0: `g7-builder.Picture` — a real `<picture>` around the image node given as its child. For an uploaded image
+     * it adds one `<source>`: below the narrow-screen width the square copy replaces the other copies (the browser
+     * then asks for that one file only). `square` must be the address of a stored square copy, `media` a plain
+     * max-width query; anything else adds no source and the child image shows as it is. No network of its own, no
+     * inline style. Bots do not know this component: they get a div with the child image (the 1280 copy and its alt).
+     */
+    var PICTURE = ID + '.Picture';
+    var SQUARE_URL = /^\/api\/plugins\/g7-builder\/images\/[a-f0-9]{32}-[1-9][0-9]{0,4}x[1-9][0-9]{0,4}-s[1-9]\.(?:webp|jpg|png)$/;
+    var MEDIA_RULE = /^\(max-width: [1-9][0-9]{2,3}px\)$/;
+
+    function Picture(props) {
+        var React = window.React;
+
+        if (!React || !props) {
+            return null;
+        }
+
+        var size = Number(props.squareSize);
+        var source = typeof props.square === 'string' && SQUARE_URL.test(props.square)
+            && typeof props.media === 'string' && MEDIA_RULE.test(props.media)
+            ? React.createElement('source', {
+                key: 'square',
+                media: props.media,
+                srcSet: props.square,
+                width: size > 0 ? size : undefined,
+                height: size > 0 ? size : undefined
+            })
+            : null;
+
+        return React.createElement(
+            'picture',
+            {
+                id: props.id,
+                className: typeof props.className === 'string' ? props.className : undefined,
+                'data-testid': typeof props['data-testid'] === 'string' ? props['data-testid'] : undefined
+            },
+            source,
+            props.children
+        );
+    }
+
     function register() {
         var core = window.G7Core;
         var registry = core && core.getComponentRegistry ? core.getComponentRegistry() : null;
@@ -124,6 +166,7 @@
         }
 
         registry.registerExtensionComponent(NAME, Icon, { name: NAME, type: 'composite' });
+        registry.registerExtensionComponent(PICTURE, Picture, { name: PICTURE, type: 'composite' });
 
         return true;
     }
@@ -291,6 +334,71 @@
         return true;
     }
 
+    /*
+     * 0.11.0: admin handler `g7-builder.setImage` — after an image upload, puts the returned reference on one block of
+     * the layout **as it is being edited now** (the same reason as `setIcon`: the upload takes a moment). Params: `block`
+     * (block id), `field` (the block's image reference field — a plain field name), `url` (reference to an uploaded
+     * image — that shape only), `sections` (the layout as loaded, used only while nothing has been edited yet). Acts only
+     * while the page still carries this field's upload mark (`gbImgBusy`). Touches nothing but that one field and the
+     * unsaved mark; no network. A block that is no longer there resolves false.
+     */
+    var IMAGE_REF = /^\/api\/plugins\/g7-builder\/images\/[a-f0-9]{32}-[1-9][0-9]{0,4}x[1-9][0-9]{0,4}\.(?:webp|jpg|png)$/;
+    var FIELD_RULE = /^[a-z][a-z_]{0,30}$/;
+
+    function setImage(action) {
+        var p = action && action.params ? action.params : {};
+        var state = window.G7Core && window.G7Core.state ? window.G7Core.state : null;
+
+        if (!state || !state.getLocal || !state.setLocal || typeof p.block !== 'string' || p.block === ''
+            || typeof p.field !== 'string' || !FIELD_RULE.test(p.field) || typeof p.url !== 'string' || !IMAGE_REF.test(p.url)) {
+            return false;
+        }
+
+        var local = state.getLocal() || {};
+
+        if (local.gbImgBusy !== p.block + ':' + p.field) {
+            return false;
+        }
+
+        var sections = Array.isArray(local.sections) ? local.sections : (Array.isArray(p.sections) ? p.sections : null);
+        var done = false;
+
+        if (!sections) {
+            return false;
+        }
+
+        var next = sections.map(function (s) {
+            if (done || !s || !Array.isArray(s.columns)) {
+                return s;
+            }
+
+            return Object.assign({}, s, { columns: s.columns.map(function (c) {
+                if (done || !c || !Array.isArray(c.blocks)) {
+                    return c;
+                }
+
+                return Object.assign({}, c, { blocks: c.blocks.map(function (b) {
+                    if (done || !b || b.id !== p.block) {
+                        return b;
+                    }
+                    done = true;
+
+                    var props = Object.assign({}, b.props || {});
+                    props[p.field] = p.url;
+
+                    return Object.assign({}, b, { props: props });
+                }) });
+            }) });
+        });
+
+        if (!done) {
+            return false;
+        }
+        state.setLocal({ sections: next, dirty: true });
+
+        return true;
+    }
+
     function registerHandler() {
         var core = window.G7Core;
         var dispatcher = core && core.getActionDispatcher ? core.getActionDispatcher() : null;
@@ -302,6 +410,7 @@
         dispatcher.registerHandler(ID + '.copyCode', copyCode, { category: 'plugin', source: ID });
         dispatcher.registerHandler(ID + '.reveal', reveal, { category: 'plugin', source: ID });
         dispatcher.registerHandler(ID + '.setIcon', setIcon, { category: 'plugin', source: ID });
+        dispatcher.registerHandler(ID + '.setImage', setImage, { category: 'plugin', source: ID });
 
         return true;
     }

@@ -1,0 +1,260 @@
+<?php
+
+namespace Plugins\G7\Builder\Support;
+
+use Plugins\G7\Builder\Schema\ImageSizes;
+use Throwable;
+
+/**
+ * Makes the stored copies of an uploaded image with the server's image library (Imagick, else GD).
+ *
+ * - The picture is decoded once, turned upright (camera orientation) and reduced to the largest copy; every other copy
+ *   is made from that one. Nothing is made larger than the original.
+ * - Stored as WebP when the server can write WebP, else in the type that was uploaded. Quality {@see QUALITY}.
+ * - Every copy is a new encoding: metadata (camera, place, colour profile, comments) is not carried over.
+ * - A JPEG is decoded at a reduced size straight away when the library can, so a very large photo does not need its
+ *   full size in memory.
+ */
+final class ImageEncoder
+{
+    public const QUALITY = 82;
+
+    /** Largest picture the GD path decodes (about 5 bytes a pixel, counted against PHP's memory limit) */
+    public const GD_MAX_PIXELS = 12000000;
+
+    private const FORMAT = ['png' => 'PNG', 'jpg' => 'JPEG', 'webp' => 'WEBP'];
+
+    /**
+     * @param  array{l: array{0: int, 1: int}, x: array{0: int, 1: int}|null, square: bool, source: array{0: int, 1: int}}  $plan
+     * @param  int  $orientation  1–8 as stored in the file (1 = upright)
+     * @return array{ext: string, files: array<string, string>}|null  null: no library on this server can do it
+     */
+    public static function make(string $bytes, string $type, array $plan, int $orientation = 1): ?array
+    {
+        $how = self::support($type);
+        if ($how === null) {
+            return null;
+        }
+        [$library, $ext] = $how;
+        if ($library === 'gd') {
+            // GD decodes the whole picture inside PHP's own memory limit: a very large one is left to a server with Imagick
+            $head = ImageHeader::read($bytes);
+            if ($head === null || $head['width'] * $head['height'] > self::GD_MAX_PIXELS) {
+                return null;
+            }
+        }
+
+        return ['ext' => $ext, 'files' => $library === 'imagick' ? self::imagick($bytes, $type, $ext, $plan, $orientation) : self::gd($bytes, $ext, $plan, $orientation)];
+    }
+
+    /**
+     * Which library handles an upload of this type and what it stores: [imagick|gd, webp|<type>], or null.
+     *
+     * @return array{0: string, 1: string}|null
+     */
+    public static function support(string $type): ?array
+    {
+        if (! isset(self::FORMAT[$type])) {
+            return null;
+        }
+        if (class_exists(\Imagick::class)) {
+            try {
+                if (\Imagick::queryFormats(self::FORMAT[$type]) !== []) {
+                    return ['imagick', \Imagick::queryFormats('WEBP') !== [] ? 'webp' : $type];
+                }
+            } catch (Throwable) {
+                // fall through to GD
+            }
+        }
+        if (function_exists('imagecreatefromstring') && function_exists('imagetypes') && self::gdHas($type)) {
+            return ['gd', self::gdHas('webp') ? 'webp' : $type];
+        }
+
+        return null;
+    }
+
+    private static function gdHas(string $type): bool
+    {
+        // GD constants exist only with GD loaded — looked up by name
+        [$flag, $fn] = ['png' => ['IMG_PNG', 'imagepng'], 'jpg' => ['IMG_JPG', 'imagejpeg'], 'webp' => ['IMG_WEBP', 'imagewebp']][$type];
+
+        return function_exists($fn) && defined($flag) && (imagetypes() & (int) constant($flag)) !== 0;
+    }
+
+    /**
+     * @param  array{l: array{0: int, 1: int}, x: array{0: int, 1: int}|null, square: bool, source: array{0: int, 1: int}}  $plan
+     * @return array<string, string>
+     */
+    private static function imagick(string $bytes, string $type, string $ext, array $plan, int $orientation): array
+    {
+        [$sw, $sh] = $plan['source'];
+        $im = new \Imagick;
+        try {
+            if ($type === 'jpg') {
+                // ask the JPEG reader for a reduced decode (it picks 1/2, 1/4 or 1/8, never below this size)
+                $turned = $orientation >= 5;
+                $im->setOption('jpeg:size', ($turned ? $sh : $sw).'x'.($turned ? $sw : $sh));
+            }
+            // the decoder is named, not guessed from the bytes (the type was already checked)
+            $im->readImageBlob($bytes, self::FORMAT[$type].':image');
+            if ($im->getNumberImages() !== 1) {
+                throw new \RuntimeException('frames');
+            }
+            self::uprightImagick($im, $orientation);
+            $im->setImagePage(0, 0, 0, 0);
+            $im->stripImage();
+            if ($im->getImageWidth() !== $sw || $im->getImageHeight() !== $sh) {
+                $im->resizeImage($sw, $sh, \Imagick::FILTER_LANCZOS, 1);
+            }
+
+            $out = ['l' => self::imagickCopy($im, $ext, null, $plan['l'])];
+            if ($plan['x'] !== null) {
+                $out['x'] = self::imagickCopy($im, $ext, null, $plan['x']);
+            }
+            if ($plan['square']) {
+                foreach (ImageSizes::FOCI as $f) {
+                    $out['s'.$f] = self::imagickCopy($im, $ext, ImageSizes::cropBox($sw, $sh, $f), [ImageSizes::SQUARE, ImageSizes::SQUARE]);
+                }
+            }
+
+            return $out;
+        } finally {
+            $im->clear();
+        }
+    }
+
+    /**
+     * @param  array{0: int, 1: int, 2: int}|null  $crop
+     * @param  array{0: int, 1: int}  $size
+     */
+    private static function imagickCopy(\Imagick $source, string $ext, ?array $crop, array $size): string
+    {
+        $c = clone $source;
+        try {
+            if ($crop !== null) {
+                $c->cropImage($crop[2], $crop[2], $crop[0], $crop[1]);
+                $c->setImagePage(0, 0, 0, 0);
+            }
+            if ($c->getImageWidth() !== $size[0] || $c->getImageHeight() !== $size[1]) {
+                $c->resizeImage($size[0], $size[1], \Imagick::FILTER_LANCZOS, 1);
+            }
+            $c->stripImage();
+            $c->setImageFormat(self::FORMAT[$ext]);
+            $c->setImageCompressionQuality(self::QUALITY);
+            $blob = $c->getImageBlob();
+            if ($blob === '') {
+                throw new \RuntimeException('encode');
+            }
+
+            return $blob;
+        } finally {
+            $c->clear();
+        }
+    }
+
+    private static function uprightImagick(\Imagick $im, int $orientation): void
+    {
+        $none = new \ImagickPixel('none');
+        match ($orientation) {
+            2 => $im->flopImage(),
+            3 => $im->rotateImage($none, 180),
+            4 => $im->flipImage(),
+            5 => $im->transposeImage(),
+            6 => $im->rotateImage($none, 90),
+            7 => $im->transverseImage(),
+            8 => $im->rotateImage($none, 270),
+            default => null,
+        };
+        $im->setImageOrientation(\Imagick::ORIENTATION_TOPLEFT);
+    }
+
+    /**
+     * @param  array{l: array{0: int, 1: int}, x: array{0: int, 1: int}|null, square: bool, source: array{0: int, 1: int}}  $plan
+     * @return array<string, string>
+     */
+    private static function gd(string $bytes, string $ext, array $plan, int $orientation): array
+    {
+        $img = @imagecreatefromstring($bytes);
+        if ($img === false) {
+            throw new \RuntimeException('decode');
+        }
+        $img = self::uprightGd($img, $orientation);
+        [$sw, $sh] = $plan['source'];
+        $source = self::gdPart($img, [0, 0, imagesx($img), imagesy($img)], [$sw, $sh]);
+        unset($img);
+
+        $out = ['l' => self::gdBytes(self::gdPart($source, [0, 0, $sw, $sh], $plan['l']), $ext)];
+        if ($plan['x'] !== null) {
+            $out['x'] = self::gdBytes($source, $ext);
+        }
+        if ($plan['square']) {
+            foreach (ImageSizes::FOCI as $f) {
+                [$x, $y, $side] = ImageSizes::cropBox($sw, $sh, $f);
+                $out['s'.$f] = self::gdBytes(self::gdPart($source, [$x, $y, $side, $side], [ImageSizes::SQUARE, ImageSizes::SQUARE]), $ext);
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * @param  array{0: int, 1: int, 2: int, 3: int}  $from  left, top, width, height
+     * @param  array{0: int, 1: int}  $size
+     */
+    private static function gdPart(\GdImage $src, array $from, array $size): \GdImage
+    {
+        $dst = imagecreatetruecolor($size[0], $size[1]);
+        if ($dst === false) {
+            throw new \RuntimeException('canvas');
+        }
+        // keep transparency (PNG and WebP)
+        imagealphablending($dst, false);
+        imagesavealpha($dst, true);
+        imagecopyresampled($dst, $src, 0, 0, $from[0], $from[1], $size[0], $size[1], $from[2], $from[3]);
+
+        return $dst;
+    }
+
+    private static function gdBytes(\GdImage $img, string $ext): string
+    {
+        $level = ob_get_level();
+        ob_start();
+        try {
+            $ok = match ($ext) {
+                'png' => imagepng($img),
+                'webp' => imagewebp($img, null, self::QUALITY),
+                default => imagejpeg($img, null, self::QUALITY),
+            };
+            $out = (string) ob_get_contents();
+        } finally {
+            // never leave the buffer open
+            while (ob_get_level() > $level) {
+                ob_end_clean();
+            }
+        }
+        if (! $ok || $out === '') {
+            throw new \RuntimeException('encode');
+        }
+
+        return $out;
+    }
+
+    private static function uprightGd(\GdImage $img, int $orientation): \GdImage
+    {
+        if (in_array($orientation, [2, 4, 5, 7], true)) {
+            imageflip($img, in_array($orientation, [2, 5], true) ? IMG_FLIP_HORIZONTAL : IMG_FLIP_VERTICAL);
+        }
+        // imagerotate turns anticlockwise
+        $angle = [3 => 180, 5 => 90, 6 => 270, 7 => 90, 8 => 90][$orientation] ?? 0;
+        if ($angle !== 0) {
+            $turned = imagerotate($img, $angle, 0);
+            if ($turned === false) {
+                throw new \RuntimeException('rotate');
+            }
+
+            return $turned;
+        }
+
+        return $img;
+    }
+}
