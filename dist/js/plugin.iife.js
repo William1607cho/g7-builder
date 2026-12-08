@@ -382,7 +382,8 @@
         // the move under way: `aim` is the place on the track the slides are heading to (-1 = lying still),
         // `pending` the presses still to be done after it, `timer` the wait for the track to lie still
         // (`tries`: how often the end of a move was called too early; `own`: when we last scrolled the track ourselves)
-        var move = React.useRef({ aim: -1, pending: 0, timer: 0, own: 0, tries: 0 });
+        // (`last`: where the track was at the scroll event before)
+        var move = React.useRef({ aim: -1, pending: 0, timer: 0, own: 0, tries: 0, last: 0 });
         // a finger is on the slides
         var touching = React.useRef(false);
         // the track's width when the slide in view was last put in place, and what the copies were made from
@@ -513,6 +514,16 @@
                 return;
             }
             width.current = el.clientWidth;
+            back();
+        }
+
+        // the slide that was in view when the track last lay still, back in view (no motion)
+        function back() {
+            var el = track.current;
+
+            if (!el || el.clientWidth <= 0 || count < 1) {
+                return;
+            }
             move.current.own = Date.now();
             el.scrollTo({ left: (Math.min(rest.current, count - 1) + lead()) * el.clientWidth, behavior: 'auto' });
         }
@@ -626,6 +637,7 @@
         live.current.arm = arm;
         live.current.heading = heading;
         live.current.keep = keep;
+        live.current.back = back;
 
         // the reader moved the slides in some way: automatic advance is over
         function reader() {
@@ -774,10 +786,21 @@
             // every scroll (a move of ours, a swipe, the scroll bar) starts the wait for the track to lie still again
             var onScroll = function () {
                 var m = move.current;
+                var was = m.last;
 
-                // a scroll that is not a move of ours (and not the tail of one): the reader scrolled the slides —
-                // a swipe on a trackpad, the wheel, a pen, the keyboard. Automatic advance is over, as for a button.
+                m.last = el.scrollLeft;
                 if (m.aim < 0 && Date.now() - m.own > SLIDER_OWN_MS) {
+                    // The track sprang to its very start in one go, nobody moving it: a browser put it there (it
+                    // may when it lays the page out anew). The start is the copy of the last slide — back to the
+                    // slide that was in view.
+                    if (el.clientWidth > 0 && el.scrollLeft < 1 && was - el.scrollLeft >= el.clientWidth * 0.9) {
+                        live.current.back();
+
+                        return;
+                    }
+                    // any other scroll that is not a move of ours (and not the tail of one): the reader scrolled
+                    // the slides — a swipe on a trackpad, the wheel, a pen, the keyboard. Automatic advance is
+                    // over, as for a button.
                     live.current.reader();
                 }
                 live.current.arm();
