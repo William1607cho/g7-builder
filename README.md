@@ -3,9 +3,10 @@
 그누보드7 홈 화면 본문을 **섹션 → 열 → 블록** 구성(JSON)으로 그리는 플러그인입니다.
 발행한 구성만 방문자 화면과 검색 봇 화면에 나옵니다.
 
-> 지금 판은 **0.10.0** 입니다. 같은 블록 구성을 **빌더 템플릿**으로 만들어 일반 페이지 본문에 코드 한 줄로 넣을 수 있습니다(아래 「일반 페이지 본문에 넣기」). 블록은 16종입니다 — 텍스트(`text`), home-widgets 0.5.0 위젯을 옮긴
+> 지금 판은 **0.11.0** 입니다. 같은 블록 구성을 **빌더 템플릿**으로 만들어 일반 페이지 본문에 코드 한 줄로 넣을 수 있습니다(아래 「일반 페이지 본문에 넣기」). 블록은 19종입니다 — 텍스트(`text`), home-widgets 0.5.0 위젯을 옮긴
 > 최근 게시물(`recent`)·인기글(`popular`)·뉴스 티커(`ticker`)·HTML 직접 입력(`html`)·갤러리 최근글(`gallery`)·웹진 최근글(`webzine`),
-> 랜딩 블록 간격·구분선(`spacer`)·버튼(`button`)·이미지(`image`)·기능 소개 격자(`grid`)·히어로(`hero`)·행동 유도 띠(`cta`)·숫자 강조(`stats`)·자주 묻는 질문(`faq`)·SNS 링크(`social`).
+> 랜딩 블록 간격·구분선(`spacer`)·버튼(`button`)·이미지(`image`)·기능 소개 격자(`grid`)·히어로(`hero`)·행동 유도 띠(`cta`)·숫자 강조(`stats`)·자주 묻는 질문(`faq`)·SNS 링크(`social`),
+> 미디어 블록 유튜브(`youtube`)·구글 지도(`map`)·이미지 슬라이더(`slider`). 이미지·배너·슬라이더에는 이미지를 올릴 수 있습니다(아래 「이미지 올리기」).
 
 ## 요구 사항
 - 그누보드7 코어 7.2.0 이상, 게시판 모듈 sirsoft-board 1.1.2 이상(게시판 블록)
@@ -13,15 +14,16 @@
 - 선택: g7-image-delivery(썸네일 변환본, 공개 계약 `ThumbnailVariants::lookup`), g7-webzine-addon(웹진 카드, 공개 계약 `WebzineCards` — 없으면 웹진 블록은 최근 게시물로 그린다), g7-light-wiki(위키 게시판 글은 분류를 뺀다)
 
 ## 설치
-1. [Releases](https://github.com/William1607cho/g7-builder/releases)에서 `v0.10.0` 소스 zip(`https://github.com/William1607cho/g7-builder/archive/refs/tags/v0.10.0.zip`)을 받습니다.
-2. 압축을 풀면 최상위 폴더가 `g7-builder-0.10.0/` 입니다. 그 안의 내용을 그누보드7 앱 루트의 `plugins/_pending/g7-builder/` 에 둡니다.
+1. [Releases](https://github.com/William1607cho/g7-builder/releases)에서 `v0.11.0` 소스 zip(`https://github.com/William1607cho/g7-builder/archive/refs/tags/v0.11.0.zip`)을 받습니다.
+2. 압축을 풀면 최상위 폴더가 `g7-builder-0.11.0/` 입니다. 그 안의 내용을 그누보드7 앱 루트의 `plugins/_pending/g7-builder/` 에 둡니다.
 3. 앱 루트에서 설치하고 켭니다.
    ```bash
    php artisan plugin:install g7-builder
    php artisan plugin:activate g7-builder
    ```
 4. 설치만으로는 홈 화면이 바뀌지 않습니다(발행본이 없으면 빌더는 아무것도 그리지 않습니다). 관리자 메뉴 「페이지 빌더」에서 초안을 만들고 발행합니다.
-- **0.9.0 에서 올리기(0.10.0):** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.10.0.zip --force --allow-unsigned` 를 **같은 zip 으로 두 번** 실행합니다(새 라우트·바뀐 리스너·요청 한도는 두 번째 실행에서 들어갑니다). 마이그레이션은 없고, 발행된 구성과 방문자 화면은 그대로입니다. 업데이트만으로 바뀌는 것은 동봉 프리셋 「상업 랜딩형」·「포트폴리오형」입니다 — 공개 미리보기(`/?preset=landing`·`portfolio`)와 덮어쓰지 않은 프리셋 칸의 「초안에 적용」 결과에 새 블록이 들어갑니다. 올린 뒤 화면이 이상하면 그 템플릿을 다시 발행하세요. 0.8.0 이하에서 바로 올릴 때는 올리기 전 판 이후의 아래 주의(0.9.0·0.8.0, 0.7.0 이면 0.7.0 주의도)가 함께 적용되고, 같은 zip 으로 두 번 실행하는 것은 같습니다.
+- **0.10.0 에서 올리기(0.11.0):** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.11.0.zip --force --allow-unsigned` 를 **같은 zip 으로 두 번** 실행합니다(새 라우트·요청 한도·화면 컴포넌트는 두 번째 실행에서 들어갑니다). 마이그레이션은 없고, 발행된 구성과 방문자 화면은 그대로입니다(주소로 넣은 이미지는 전과 같이 그립니다). 올린 뒤 화면이 이상하면 그 템플릿을 다시 발행하세요. 0.9.0 이하에서 바로 올릴 때는 올리기 전 판 이후의 아래 주의가 함께 적용되고, 같은 zip 으로 두 번 실행하는 것은 같습니다.
+- **0.9.0 에서 0.10.0 으로 올리기(지난 판 기록, 0.11.0 zip 도 같음):** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.10.0.zip --force --allow-unsigned` 를 **같은 zip 으로 두 번** 실행합니다(새 라우트·바뀐 리스너·요청 한도는 두 번째 실행에서 들어갑니다). 마이그레이션은 없고, 발행된 구성과 방문자 화면은 그대로입니다. 업데이트만으로 바뀌는 것은 동봉 프리셋 「상업 랜딩형」·「포트폴리오형」입니다 — 공개 미리보기(`/?preset=landing`·`portfolio`)와 덮어쓰지 않은 프리셋 칸의 「초안에 적용」 결과에 새 블록이 들어갑니다. 올린 뒤 화면이 이상하면 그 템플릿을 다시 발행하세요. 0.8.0 이하에서 바로 올릴 때는 올리기 전 판 이후의 아래 주의(0.9.0·0.8.0, 0.7.0 이면 0.7.0 주의도)가 함께 적용되고, 같은 zip 으로 두 번 실행하는 것은 같습니다.
 - **0.8.0 에서 0.9.0 으로 올리기(지난 판 기록):** 코어 7.2.0 이상에서, 받은 zip 으로 `php artisan plugin:update g7-builder --zip=/path/to/g7-builder-0.9.0.zip --force --allow-unsigned` 를 **한 번** 실행합니다(새 리스너·라우트·마이그레이션 없음). 0.10.0 zip 으로 바로 올릴 때는 위 줄대로 **두 번** 실행합니다.
 - **0.8.0 에서 올릴 때 주의(0.9.0) — 업데이트만으로 화면이 바뀝니다:**
   - 홈의 「본문 폭」 섹션은 「와이드」(최대 1216px)로 읽혀 보이는 폭이 그대로입니다. 「전체 폭」 섹션은 창 너비 끝까지 넓어지고, 섹션 안 블록의 바깥 모서리가 사각형이 됩니다.
@@ -73,18 +75,33 @@ g7-home-widgets 0.5.0 홈 섹션을 쓰던 사이트는 아래 순서로 옮깁�
 |---|---|---|
 | `spacer` | 높이 5단계(데스크톱·모바일 따로)·구분선(없음·실선·점선)·굵기 1~2px·톤(회색·강조)·폭(전체·가운데 절반) | 꾸밈 요소(화면 읽기 프로그램에 숨김) |
 | `button` | 버튼 1~3개(글자 40자·링크·새 창·모양 채움/외곽선/글자만·크기·아이콘 앞/뒤)·정렬·모바일 세로 쌓기 | 링크나 글자가 비면 그 버튼을 그리지 않음, 새 창은 `rel="noopener noreferrer"` |
-| `image` | 이미지 주소(사이트 경로·`https://` 만)·대체 글 120자(장식 이미지면 빈 값)·캡션 120자·링크·맞춤(원본 비율·채우기)·둥근 모서리·정렬·최대 폭 | `loading="lazy"`·`decoding="async"`, 주소가 비면 그리지 않음(관리자 폼에 자리표시) |
+| `image` | 올린 이미지(있으면 주소 대신 씀)·휴대폰 정방형 자르기 기준 9곳·이미지 주소(사이트 경로·`https://` 만)·대체 글 120자(장식 이미지면 빈 값)·캡션 120자·링크·맞춤(원본 비율·채우기)·둥근 모서리·정렬·최대 폭 | `loading="lazy"`·`decoding="async"`, 주소가 비면 그리지 않음(관리자 폼에 자리표시) |
 | `grid` | 항목 1~12개(아이콘·제목 40자·설명 200자·링크)·열 수(데스크톱 2~4·모바일 1~2)·모양(카드·평면) | 제목·설명이 모두 빈 항목은 그리지 않음, 링크는 제목에 |
 | `hero` | 작은 머리글 40자·제목 80자·부제 240자·버튼 0~2개(버튼 블록과 같은 칸)·제목 단계 h1/h2(기본 h1)·정렬·높이(내용만큼·중간·크게)·배경(없음·빌더 색·이미지)·덮개 55~85% | 이미지 배경은 `<img>` 노드(object-cover, 빈 대체 글) + 검정 덮개, 글자 흰색 고정(55% 가 흰 사진 위 대비 4.5 하한) |
 | `cta` | 띠 색(아무 색, 기본 짙은 파랑)·제목 80자·본문 300자(줄바꿈 유지)·버튼 0~2개(버튼 블록과 같은 칸)·정렬(왼쪽·가운데)·글 폭(본문·와이드·전체)·안쪽 여백(작게·중간·크게) | 자기 색 상자. 글자·버튼은 띠 색과 대비가 큰 흰색·검정 중 자동. 제목은 늘 `h2`. 섹션 배경은 건드리지 않음 |
 | `stats` | 항목 1~6개(정수 0~999,999,999·앞뒤 글자 8자·설명 80자·아이콘)·열 수(데스크톱 2~4·모바일 1~2)·모양(평면·카드)·숫자 올라가는 움직임 | 실제 숫자(천 단위 쉼표)는 늘 문서에 있음. 움직임은 CSS 만 — 움직임 줄이기·봇·스크립트 없는 화면은 끝 숫자. **알려진 한계:** 움직이는 동안 세는 숫자에는 천 단위 쉼표가 없음 |
 | `faq` | 질문·답 1~30쌍(일반 텍스트, 질문 200자·답 2000자·줄바꿈)·펼침(여럿·하나)·처음에 첫 답 펼침·모양(줄·카드) | 코어 레이아웃 상태로 열고 닫음(플러그인 스크립트 없음). 답은 모두 문서에 있고 클래스로 숨김, 봇 화면은 모두 펼침. 질문은 `aria-expanded`·`aria-controls` 가 있는 단추 |
 | `social` | 항목 1~12개(이름 40자·링크 `https://`·`mailto:` 만·올린 아이콘)·표시 방식(아이콘만·아이콘+이름)·새 창·크기·테두리(원·사각·없음)·정렬 | 올린 아이콘이 있으면 아이콘, 없으면 이름 글자로 그림. 링크마다 `aria-label` = 이름(아이콘만일 때는 `title`·그림 `alt` 도 이름), 새 창은 `rel="noopener noreferrer"`, 메일 링크는 늘 같은 창. 상표 로고는 동봉하지 않음(아래 「SNS 아이콘 올리기」) |
+| `youtube` | 주소(영상·쇼츠·재생목록 — `youtube.com`·`youtu.be`·`youtube-nocookie.com` 만)·모양(16:9·4:3·세로 9:16)·시작 시각(초)·제목 100자·캡션 120자 | 처음에는 썸네일(`i.ytimg.com`, 재생목록은 없음)과 재생 단추만. 방문자가 누른 뒤에만 재생 프레임(`www.youtube-nocookie.com/embed/…`)을 만듦. 쇼츠는 늘 세로(최대 폭 360px). 자동 재생 칸 없음. 봇·스크립트 없는 화면은 영상 링크 |
+| `map` | 지도 코드(구글 지도 「공유 → 지도 퍼가기 → HTML 복사」)·높이 200~800px(기본 400)·둥근 모서리·제목 100자·캡션 120자 | 코드에서 지도 주소만 읽어 `https://www.google.com/maps/embed?pb=…` 꼴로 다시 만들어 저장(다른 프레임 주소·덧붙은 마크업·속성은 거부, 짧은 주소·지도 화면 주소·API 키 주소는 코드 받는 방법 안내). 프레임은 처음부터 있음(`loading="lazy"`). 봇 화면은 지도 링크 |
+| `slider` | 슬라이드 1~12장(올린 이미지 또는 주소·대체 글 120자·캡션 제목 60자·캡션 120자·링크)·모양(16:9·4:3·1:1·21:9)·맞춤(채우기·전체 보이기)·캡션 자리(아래·그림 위)·자동 넘김(기본 끔, 4·6·8초)·앞뒤 단추·점 | 가로 스크롤 스냅 줄이라 손가락 넘김·스크립트 없는 화면에서도 됨. 단추·점·화살표 키는 작은 스크립트. 휴대폰에서는 늘 1:1. 자동 넘김을 켜면 멈춤 단추가 늘 보이고, 마우스를 올리거나 초점이 안에 있으면 기다리며, 방문자가 직접 넘기면 「다시 시작」을 누를 때까지 멈춤. 「움직임 줄이기」 방문자에게는 넘기지 않음. 첫 장만 바로 불러옴 |
 
 - **링크 주소 검사기**(`Schema/LinkUrl`, 하나뿐인 구현): 사이트 경로(`/…`, `//` 거부)·`#` 앵커·`https://`·`http://`·`mailto:`·`tel:` 만.
   그 밖의 체계·제어 문자·역슬래시·HTML 엔티티·2048자 초과·빈 값은 거부해 빈 값으로 저장하고, 출력 때 한 번 더 검사한다.
   관리자 화면은 입력 즉시 「허용되지 않는 주소」 안내를 내고, 저장 결과의 「저장하면서 바꾼 것」에 위치를 보인다.
-- **이미지 블록은 주소 입력**이다(업로드 없음). 코어 첨부 업로드는 권한(`core.attachments.create`)이 빌더 권한보다 넓어 쓰지 않는다. 업로드는 SNS 아이콘에만 있다(아래).
+- **이미지 올리기**(빌더 권한, 0.11.0 — 이미지 블록·배너(히어로) 배경·슬라이더 슬라이드):
+  - 이미지 칸은 미리보기 칸(누르면 파일 고르기 창, 고르면 바로 올림)·주소 입력·「올린 이미지에서 고르기」·휴대폰 정방형 자르기 기준(3×3)입니다. 올린 이미지가 있으면 주소 대신 그것을 씁니다. 블록에서 빼도 파일은 남습니다. 코어 첨부 업로드는 권한(`core.attachments.create`)이 빌더 권한보다 넓어 쓰지 않습니다.
+  - 받는 형식: PNG·WebP·JPG, 5MB 이하. 파일 이름 확장자·파일 머리 정보·내용 형식이 모두 같아야 합니다. 디코딩 전에 거부하는 것: SVG 등 다른 형식, 움직이는 이미지(APNG·움직이는 WebP), 이미지 뒤에 덧붙은 내용, 한 변 16,383px 초과, 줄여 읽을 수 있는 JPG 는 4천만 화소 초과, PNG·WebP·통째로 읽어야 하는 JPG(점진식 등)는 2천만 화소 초과. GD 만 있는 서버는 1,200만 화소까지 받습니다.
+  - 원본 파일은 저장하지 않습니다. 다시 인코딩한 벌만 저장합니다(서버가 WebP 를 쓸 수 있으면 WebP, 아니면 올린 형식): **1280 폭 벌**(원본이 더 작으면 원본 폭), 원본이 1280 보다 넓을 때 **2560 폭까지의 큰 벌**, 그림이 충분히 크면 **640 정방형 9장**(자르기 기준 9곳). 메타데이터는 지워지고, 카메라가 눕혀 저장한 사진은 세워서 저장합니다. 같은 그림을 다시 올리면 이미 있는 벌을 다시 씁니다.
+  - 방문자 화면은 `<picture>` 입니다. 창 폭 768px 이상에서는 섹션·열 폭에 맞춰 1280·2560 벌 중 하나를, 그보다 좁으면 640 정방형을 받습니다 — **휴대폰에서는 올린 이미지·올린 배너 배경·슬라이드가 1:1** 입니다(배너는 내용이 길면 더 커짐). 첫 섹션의 첫 올린 그림만 바로(높은 우선순위) 불러오고 나머지는 늦게 불러옵니다. 가로·세로 값이 늘 있어 자리가 흔들리지 않습니다. 봇 화면은 1280 벌 `img` 하나입니다.
+  - 저장 자리: 코어 플러그인 저장소 `storage/app/plugins/g7-builder/images/`. 업데이트·끄기·제거(기본)에는 남고, 제거 때 「데이터도 함께 삭제」를 고르면 플러그인 저장소와 함께 지워집니다. **자동으로 지우는 일은 없습니다.** 백업할 때 이 폴더를 넣으세요.
+  - 요청 한도: 올리기 사용자당 분당 30, 공개 읽기 IP 당 분당 1200.
+  - 방문자는 `GET /api/plugins/g7-builder/images/<이름>`(이름 꼴 고정)으로 받습니다 — 응답 머리는 아이콘과 같습니다(`nosniff`, `Content-Security-Policy: default-src 'none'; sandbox`, 찾은 파일만 1년 공개 캐시). 지운 이미지도 브라우저·엣지 캐시에는 기한까지 남을 수 있습니다.
+  - 머리 줄 「올린 파일」 카드의 「이미지」 탭: 이미지마다 원본 크기, 저장된 벌의 수·용량, 쓰임(지금 쓰는 중·이력에만·안 씀). 발행본·초안·프리셋 칸이 쓰는 이미지는 지울 수 없고(단추 흐림 + 이유), 이력에만 있으면 확인 창을 거칩니다. 지운 이미지를 쓰던 이력을 되돌리면 그 참조는 비워지고 주소가 있으면 주소를 씁니다.
+- **다른 사이트로 가는 요청**(0.11.0): 아래 블록이 있는 페이지에서만 생깁니다. 이 블록들이 없으면 빌더 때문에 생기는 다른 사이트 요청은 없습니다.
+  - 유튜브 블록: 블록이 화면에 가까워지면 썸네일을 `i.ytimg.com` 에서 받습니다. 재생 프레임(`www.youtube-nocookie.com`)과 그 프레임이 부르는 것은 방문자가 재생 단추를 누른 뒤에만 불러옵니다.
+  - 구글 지도 블록: 지도가 화면에 가까워지면 `www.google.com` 의 지도 프레임과 그 프레임이 부르는 것을 불러옵니다.
+  - 이미지·배너 배경을 다른 사이트 주소로 넣으면 그 사이트에서 받습니다(전과 같음).
 - **SNS 아이콘 올리기**(빌더 권한):
   - SNS 항목은 한 줄입니다: 왼쪽 아이콘 칸(누르면 파일 고르기 창, 올린 뒤에는 그 아이콘), 오른쪽에 이름과 링크, 끝에 위·아래·삭제. 아이콘 칸에 마우스를 올리거나 키보드 초점이 가면 「바꾸기」·「지우기」가 보입니다(「지우기」는 그 항목에서만 빼고 파일은 남깁니다). 받지 않는 파일은 줄 아래에 사유가 한 줄로 나옵니다. 한 번에 한 파일만 올립니다 — 올리는 동안 다른 아이콘 칸은 파일을 받지 않고 위·아래·삭제·「항목 추가」는 흐려지며(이유 표시), 그 사이에 친 글자는 그대로 남습니다. 터치 화면에서는 「지우기」가 늘 보입니다.
   - PNG·WebP·JPG 만, 256KB·가로세로 512px 이하, 파일 이름 확장자·내용 형식·그림 머리 형식이 모두 같아야 함(SVG 거부). 같은 그림을 다시 올리면 이미 있는 파일을 다시 씁니다.
@@ -92,7 +109,7 @@ g7-home-widgets 0.5.0 홈 섹션을 쓰던 사이트는 아래 순서로 옮깁�
   - 저장 자리: 코어 플러그인 저장소 `storage/app/plugins/g7-builder/icons/`, 이름 = 다시 인코딩한 내용의 해시 32자 + 형식(같은 파일을 다시 올리면 같은 파일을 다시 씀). 업데이트·끄기·제거(기본)에는 남고, 제거 때 「데이터도 함께 삭제」를 고르면 플러그인 저장소와 함께 지워집니다(기본 로컬 저장소일 때). 백업할 때 이 폴더를 넣으세요.
   - 요청 한도: 올리기 사용자당 분당 30, 공개 읽기 IP 당 분당 600.
   - 방문자는 `GET /api/plugins/g7-builder/icons/<이름>`(이름 꼴 고정)으로 받습니다 — `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'; sandbox`, 찾은 파일만 1년 공개 캐시(`immutable`). 지운 아이콘도 브라우저·엣지 캐시에는 기한까지 남을 수 있습니다(부적절한 그림을 지울 때는 엣지 캐시도 비우세요).
-  - 「올린 아이콘」 카드(머리 줄 단추): 아이콘마다 쓰임(지금 쓰는 중·이력에만·안 씀). 발행본·초안·프리셋 칸이 쓰는 아이콘은 지울 수 없고(단추 흐림 + 이유), 이력에만 있으면 확인 창을 거칩니다. 자동으로 지우는 일은 없습니다. 지운 아이콘을 쓰던 이력을 되돌리면 그 항목은 이름 글자로 보입니다. HTML 블록 본문에 직접 적은 아이콘 주소는 쓰임으로 세지 않습니다.
+  - 「올린 파일」 카드(머리 줄 단추)의 「아이콘」 탭: 아이콘마다 쓰임(지금 쓰는 중·이력에만·안 씀). 발행본·초안·프리셋 칸이 쓰는 아이콘은 지울 수 없고(단추 흐림 + 이유), 이력에만 있으면 확인 창을 거칩니다. 자동으로 지우는 일은 없습니다. 지운 아이콘을 쓰던 이력을 되돌리면 그 항목은 이름 글자로 보입니다. HTML 블록 본문에 직접 적은 아이콘 주소는 쓰임으로 세지 않습니다.
 - 글자 칸은 모두 일반 텍스트(태그 지움). 색은 템플릿 강조색 변수나 서버가 고르는 배경 대비 톤만 쓴다(수동 글자색 칸 없음).
 - 반복 칸(버튼·격자 항목)은 관리자 화면에서 추가·삭제·순서 바꾸기가 되고, 개수 상한·하한은 서버 칸 선언과 같다.
 
@@ -114,7 +131,7 @@ g7-home-widgets 0.5.0 홈 섹션을 쓰던 사이트는 아래 순서로 옮깁�
 ## 관리자 화면
 - 메뉴 「페이지 빌더」 → `/admin/plugins/g7-builder/pages`(플러그인 목록의 표시 이름은 「윌리엄 페이지 빌더」)
 - 권한 `g7-builder.pages.manage` 하나(편집·발행·초안 미리보기 공통). 기본 부여 역할은 **admin 하나**입니다. 다른 역할에 주려면 역할 관리 화면에서 직접 줍니다.
-- 머리 줄은 모든 화면에서 같습니다: 제목 「페이지 빌더」 · 작은 글씨 「by William」 · 「빌더 홈」 · 「프리셋」(누르면 프리셋 카드가 펼쳐지고 다시 누르면 접힘) · 「올린 아이콘」(누르면 올린 아이콘 카드가 펼쳐짐). 「빌더 홈」은 보던 템플릿을 고른 채 목록으로 돌아가고 펼친 프리셋 칸을 접습니다. 편집 중 저장하지 않은 변경이 있으면 막힙니다.
+- 머리 줄은 모든 화면에서 같습니다: 제목 「페이지 빌더」 · 작은 글씨 「by William」 · 「빌더 홈」 · 「프리셋」(누르면 프리셋 카드가 펼쳐지고 다시 누르면 접힘) · 「올린 파일」(누르면 올린 파일 카드가 펼쳐짐 — 탭 「아이콘」·「이미지」). 「빌더 홈」은 보던 템플릿을 고른 채 목록으로 돌아가고 펼친 프리셋 칸을 접습니다. 편집 중 저장하지 않은 변경이 있으면 막힙니다.
 - 화면은 두 단계입니다.
   - **목록**: 머리 줄 아래 빌더 템플릿 박스(홈이 맨 앞, 끝에 「+」 박스 — 새 템플릿 만들기). 박스를 누르면 그 템플릿이 골라지고 테두리만 바뀝니다. 모든 박스 아래쪽 같은 자리에 「미리보기 · 편집 · 삭제」가 늘 있고, 그 자리에서 쓸 수 없는 단추는 흐리게 두며 마우스를 올리면 이유가 나옵니다(홈은 삭제 불가, 미리보기는 지금 홈만 `/?draft=1`). 박스에는 이름과 상태 알약(「발행됨」 초록·「초안 있음」 노랑·「발행본 없음」 회색, 발행본과 다른 초안이 있으면 「발행됨 · 초안 있음」·「발행본 없음 · 초안 있음」처럼 둘 다)이 보입니다. 목록을 불러오지 못하면 홈 박스만 남기고 안내 한 줄을 냅니다. 박스 아래(푸터 위)에는 글로만 된 「사용 안내」 6줄이 늘 펼쳐져 있습니다.
   - **편집**: 템플릿 이름과 같은 상태 알약(템플릿이면 코드·「코드 복사」·「표시 이름 바꾸기」), 오른쪽 끝에 「초안을 템플릿으로 발행」(좁은 화면에서는 다음 줄). 맨 아래 고정 줄은 오른쪽 정렬로 「더보기」(위로 펼침 — 「초안 버리기」·「이력」)·「미리보기」(지금은 홈만, 템플릿에서는 흐림)·「초안 저장」. 오른쪽 80px은 코어 레이아웃 편집 단추 자리로 비워 둡니다.
@@ -172,7 +189,7 @@ g7-home-widgets 0.5.0 홈 섹션을 쓰던 사이트는 아래 순서로 옮깁�
   미들웨어는 프레임워크 정렬로 인증 미들웨어 뒤로 밀려 401 에 붙지 않았다). 봇 HTML(코어 SEO 렌더)은 손대지 않는다.
 - 판정은 **디코딩된 경로**(연속 슬래시 하나로·앞뒤 슬래시 제거 뒤 `api/plugins/g7-builder` 와 같거나 그 아래) **또는 매칭된 라우트**
   (이름 접두 `api.plugins.g7-builder.`)입니다. `g7%2Dbuilder` 같은 인코딩 변형 주소에도 붙습니다.
-- 예외(0.10.0): 공개 아이콘 라우트가 **찾은 파일**(200)을 보낼 때만 `Cache-Control: public, max-age=31536000, immutable` 입니다(이름이 내용 해시라 같은 주소는 늘 같은 바이트). 없는 아이콘(404)·한도 초과(429)는 위 캐시 금지 그대로입니다.
+- 예외(0.10.0, 이미지는 0.11.0): 공개 아이콘·이미지 라우트가 **찾은 파일**(200)을 보낼 때만 `Cache-Control: public, max-age=31536000, immutable` 입니다(이름이 내용에서 나와 같은 주소는 늘 같은 바이트). 없는 파일(404)·한도 초과(429)는 위 캐시 금지 그대로입니다.
 
 ## 관리자 API(권한 `auth:sanctum` + `permission:admin,g7-builder.pages.manage`)
 | 메서드 | 경로(`/api/plugins/g7-builder/admin/pages/home/…`) | 동작 |
@@ -188,6 +205,8 @@ g7-home-widgets 0.5.0 홈 섹션을 쓰던 사이트는 아래 순서로 옮깁�
 | POST | `preset` | 프리셋을 초안에 적용(본문 `{"preset": "<id>"}`). 적용 전 구성은 이력에 백업. 허용 목록 밖이면 422 |
 | GET | `/api/plugins/g7-builder/admin/boards` | 게시판 선택 칩 목록(활성 게시판 id·slug·이름) |
 | GET | `/api/plugins/g7-builder/admin/icons` | 올린 아이콘 목록(이름·주소·쓰임 `current`·`history`·`unused`). 올리기 `POST`(multipart `icon`, 분당 30) — 새 파일 201·같은 파일 200(`reused`)·거부 422(사유별 문구). 지우기 `DELETE …/icons/{이름}` — 쓰는 중 409, 이력에만 있으면 `?confirm=history` 없이는 409 |
+| GET | `/api/plugins/g7-builder/admin/images` | 올린 이미지 목록(이름·주소·원본 크기·저장된 벌 수와 용량·쓰임). 올리기 `POST`(multipart `image`, 분당 30) — 새 파일 201·같은 그림 200(`reused`)·거부 422(사유별 문구). 지우기 `DELETE …/images/{이름}` — 쓰는 중 409, 이력에만 있으면 `?confirm=history` 없이는 409 |
+| POST | `/api/plugins/g7-builder/admin/media-check` | 유튜브 주소·지도 코드를 빌더가 어떻게 읽는지(글자만 읽고 다른 사이트에 접속하지 않음, 분당 120) |
 | GET | `/api/plugins/g7-builder/admin/bundles` | 빌더 템플릿 목록(홈 맨 앞 — 키·이름·표시 이름(홈은 언어 문구)·발행 여부·`draft_pending`(초안이 발행본과 다름)·코드). 만들기 `POST`, 표시 이름 `PATCH …/{키}`, 지우기 `DELETE …/{키}` |
 
 - 초안 응답의 `same_as_published` 가 참이면 화면 상태 문구가 「발행본과 같습니다」다(발행 직후).
@@ -199,7 +218,7 @@ g7-home-widgets 0.5.0 홈 섹션을 쓰던 사이트는 아래 순서로 옮깁�
 | `builder_pages` | 페이지 키 + 상태(`draft`·`published`) 한 줄씩. 스키마 판, 판 번호(발행본은 발행 판, 0.8.0부터 초안은 기댄 발행 판 — 옛 초안은 0), 정제된 구성 JSON, 수정자, 시각 |
 | `builder_page_history` | 템플릿당 합 최근 5개: 발행할 때 그 전 발행본(`kind = publish`), 바로 편집 저장 전 발행본(`kind = direct_backup`), 프리셋 적용 전 백업(`kind = preset_backup`·`preset`), 가져오기 전 백업(`kind = import_backup`·`preset = home-widgets`) |
 
-- 제거(`plugin:uninstall`)는 데이터를 지우지 않습니다. 「데이터도 함께 삭제」(`--delete-data`)를 고르면 코어가 마이그레이션을 되돌려 두 표를 지우고, 플러그인 저장소(올린 SNS 아이콘 `storage/app/plugins/g7-builder/` 포함)도 지웁니다.
+- 제거(`plugin:uninstall`)는 데이터를 지우지 않습니다. 「데이터도 함께 삭제」(`--delete-data`)를 고르면 코어가 마이그레이션을 되돌려 두 표를 지우고, 플러그인 저장소(올린 SNS 아이콘·이미지 `storage/app/plugins/g7-builder/` 포함)도 지웁니다.
 
 ## 구성 스키마(판 2)
 ```json
@@ -306,14 +325,22 @@ MIT. 동봉 아이콘은 Font Awesome Free 6.4.0(CC BY 4.0) — `resources/icons
 
 ## English summary
 William Page Builder draws the Gnuboard7 home page body from a published section/column/block layout (JSON).
-Only the published layout reaches visitors and search bots. This is version 0.10.0: the same blocks can also be built as
+Only the published layout reaches visitors and search bots. This is version 0.11.0: the same blocks can also be built as
 **builder templates** and placed into a regular page body with one line of code (`[빌더페이지내용:<name>]`).
-Upgrading from 0.9.0 needs `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` run twice with the same zip (no migration;
+0.11.0 adds image uploads for the image, banner and slider blocks (PNG, WebP, JPG up to 5 MB; stored only as resized copies —
+1280 px, up to 2560 px and 640 px squares that phones get — in `storage/app/plugins/g7-builder/images/`, metadata dropped,
+never deleted automatically) and three blocks: YouTube (thumbnail first, the `youtube-nocookie.com` player only after the
+visitor presses play), Google map (from the "Embed a map" code, rebuilt as a `www.google.com/maps/embed` address) and an image
+slider (auto-advance off by default, with a pause button). Pages make requests to other sites only when they hold a YouTube or
+Google map block (or an image given by an address on another site).
+Upgrading from 0.10.0 needs `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` run twice with the same zip (no migration;
+published layouts and visitor pages are unchanged).
+Going from 0.9.0 to 0.10.0 needed `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` run twice with the same zip (no migration;
 published layouts and visitor pages are unchanged; the bundled landing and portfolio presets change — their public preview and
-"Apply to draft" from a slot that was not overwritten). 0.10.0 adds four blocks — call-to-action band, number highlights, FAQ and social links —
+"Apply to draft" from a slot that was not overwritten). 0.10.0 added four blocks — call-to-action band, number highlights, FAQ and social links —
 and icon uploads for the social links (PNG, WebP, JPG up to 256 KB and 512 px, always encoded again, stored in
 `storage/app/plugins/g7-builder/icons/`, never deleted automatically).
-Upgrading from 0.8.0 or older straight to 0.10.0 needs the same two runs, and the notes below apply too
+Upgrading from 0.9.0 or older straight to 0.11.0 needs the same two runs, and the notes below apply too
 (going from 0.8.0 to 0.9.0 needed core 7.2.0 or later and one run, no migration).
 From 0.8.0, pages change on update alone: sections now have three widths (full width = the window, wide up to 1216px, content width up to 896px);
 home content-width sections are read as wide and keep their look, full-width sections span the window with square block corners,
@@ -326,20 +353,20 @@ the plugin list shows "William Page Builder", and screen data cached by the old 
 From 0.7.1 a code paragraph with bare empty line breaks (`<br>`) or `&#160;` / `&#xA0;` around the code is recognised,
 so such a paragraph that showed as text in 0.7.0 shows the template after the upgrade.
 
-- 16 block types: text, recent, popular (period tabs), news ticker, gallery, webzine, HTML (core sanitiser), hero,
-  buttons, image (by address), feature grid, spacer/divider, call-to-action band, number highlights (CSS count-up; the
-  counting figure has no thousands separators), FAQ and social links.
+- 19 block types: text, recent, popular (period tabs), news ticker, gallery, webzine, HTML (core sanitiser), hero,
+  buttons, image (uploaded or by address), feature grid, spacer/divider, call-to-action band, number highlights (CSS
+  count-up; the counting figure has no thousands separators), FAQ, social links, YouTube, Google map and image slider.
 - Admin editor (menu "Page Builder", permission `g7-builder.pages.manage`, admin role by default): sections, columns and
   blocks with drag or up/down reordering, section settings, draft save, publish, discard and history restore (into the
   draft only). Draft preview at `/?draft=1` for permitted users; everyone else gets the published layout.
 - Four presets (community, magazine, landing, portfolio) with a public preview at `/?preset=<id>` and "Apply to draft",
   which first backs up the current layout into the history.
 - Search-bot pages are filled for a guest audience. Builder API responses send `Cache-Control: private, no-store` and
-  `Vary: Authorization`, except found uploaded icon files (public, one year, `immutable`).
+  `Vary: Authorization`, except found uploaded icon and image files (public, one year, `immutable`).
 - Moving from g7-home-widgets 0.5.0: install and activate the builder, run `php artisan g7-builder:import-home-widgets`
   (report only), then `--apply` (draft only), check the draft at `/?draft=1`, then deactivate g7-home-widgets and run
   `php artisan g7-builder:page-publish --page=home` right away. See 「home-widgets 에서 옮기기」 above.
-- Known limitations: image blocks by address only (uploads are for social link icons only), header and footer are not
+- Known limitations: an uploaded image large enough for a square copy is always 1:1 on phones, header and footer are not
   edited, search-bot HTML carries the content only, secret posts show a lock and the title only, the count-up figure has
   no thousands separators while it counts.
 

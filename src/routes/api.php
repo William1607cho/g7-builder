@@ -20,7 +20,7 @@ use Plugins\G7\Builder\Schema\ImageRef;
  * 페이지 키는 `home` 또는 `embed-<이름>` 모양(제약 문자열 = PageKeys::ROUTE_PATTERN). 그 밖은 라우트가 맞지 않아 404.
  * 묶음이 있는지는 컨트롤러가 본다(공개: 없는 이름·게시본 없음 = 같은 빈 응답, 관리자: 404).
  *
- * 1d-1(명령서 4-2): 이 경로의 모든 응답(오류 포함)에 `Cache-Control: private, no-store` + `Vary: Authorization` 을 붙인다 —
+ * 이 경로의 모든 응답(오류 포함)에 `Cache-Control: private, no-store` + `Vary: Authorization` 을 붙인다 —
  * 라우트 미들웨어가 아니라 요청 처리 끝 이벤트에서({@see \Plugins\G7\Builder\Http\Middleware\NoStoreResponse}).
  * Exception: a found uploaded icon or image file (`icons.show`, `images.show`, 200) gets a long public cache header — its
  * name is made from its content.
