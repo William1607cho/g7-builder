@@ -54,6 +54,19 @@ final class G7bFakePages implements PageGateway
 
         return $this->rows[$id]['version'];
     }
+
+    /** @var array<int, list<array{at: int, content: array<string, string>|string}>> newest first */
+    public array $history = [];
+
+    /** @var list<array{0: int, 1: int}> */
+    public array $versionReads = [];
+
+    public function versions(int $id, int $limit): array
+    {
+        $this->versionReads[] = [$id, $limit];
+
+        return array_slice($this->history[$id] ?? [], 0, $limit);
+    }
 }
 
 function g7b_pl_kit(array $override = []): array
@@ -135,6 +148,68 @@ T::case('목록 — 연결할 수 있는 페이지만(고칠 권한 + HTML), 본
     [$g, $links] = g7b_pl_kit();
     $g->throw = true;
     T::same('save_failed', $links->link('embed-demo', 9, 'end')['error'], '코어 저장 예외 → save_failed');
+});
+
+/** Pages of the overview that are the first linked one of a template: [page id => template names] */
+function g7b_pl_first(array $overview): array
+{
+    $out = [];
+    foreach ($overview['pages'] as $p) {
+        if ($p['first'] !== []) {
+            $out[$p['id']] = $p['first'];
+        }
+    }
+
+    return $out;
+}
+
+T::case('먼저 연결된 페이지 — 연결 0·1·2개, 기준은 코드가 본문에 들어온 판의 저장 시각(페이지 번호가 아님)', function (): void {
+    $code = '<p>[빌더페이지내용:demo]</p>';
+    $page = static fn (int $id, string $body): array => ['id' => $id, 'slug' => 's'.$id, 'title' => 'P'.$id, 'mode' => 'html', 'can_update' => true, 'content' => ['ko' => $body]];
+
+    [$g, $links] = g7b_pl_kit();
+    T::same([], g7b_pl_first($links->overview()), '연결 0개 — 어느 페이지도 아님');
+    T::same([], $g->versionReads, '코드가 없는 페이지의 판 이력은 읽지 않음');
+
+    [$g, $links] = g7b_pl_kit(['content' => ['ko' => $code]]);
+    $g->history[9] = [['at' => 500, 'content' => ['ko' => $code]]];
+    T::same([9 => ['demo']], g7b_pl_first($links->overview()), '연결 1개 — 그 페이지');
+
+    // page 9 was linked later (at 300) than page 12 (at 100): the lower page number does not win
+    [$g, $links] = g7b_pl_kit(['content' => ['ko' => $code]]);
+    $g->rows[12] = $page(12, $code);
+    $g->history[9] = [['at' => 300, 'content' => ['ko' => $code]], ['at' => 50, 'content' => ['ko' => '<p>x</p>']]];
+    $g->history[12] = [['at' => 400, 'content' => ['ko' => $code.'<p>more</p>']], ['at' => 100, 'content' => ['ko' => $code]], ['at' => 60, 'content' => ['ko' => '<p>x</p>']]];
+    T::same([12 => ['demo']], g7b_pl_first($links->overview()), '연결 2개 — 먼저 연결된 쪽(나중에 다시 저장돼도 처음 들어온 시각)');
+    T::same([[9, PageLinks::VERSIONS], [12, PageLinks::VERSIONS]], $g->versionReads, '코드가 든 페이지만, 정해진 수까지만 읽음');
+
+    // unlinked and linked again: the time counts from the last time the code came in
+    $g->history[12] = [['at' => 400, 'content' => ['ko' => $code]], ['at' => 350, 'content' => ['ko' => '<p>x</p>']], ['at' => 100, 'content' => ['ko' => $code]]];
+    T::same([9 => ['demo']], g7b_pl_first($links->overview()), '해제했다 다시 연결하면 다시 연결한 시각부터');
+
+    // the same time, or no history at all: the lower page number
+    $g->history = [];
+    T::same([9 => ['demo']], g7b_pl_first($links->overview()), '판 이력이 없으면 페이지 번호가 낮은 쪽');
+    $g->history[9] = [['at' => 100, 'content' => ['ko' => $code]]];
+    $g->history[12] = [['at' => 100, 'content' => ['ko' => $code]]];
+    T::same([9 => ['demo']], g7b_pl_first($links->overview()), '같은 시각이면 페이지 번호가 낮은 쪽');
+});
+
+T::case('먼저 연결된 페이지 — 해제하면 남은 연결 기준, 템플릿마다 따로, 옛 문자열 본문·다른 언어의 코드도 읽음', function (): void {
+    $code = '<p>[빌더페이지내용:demo]</p>';
+    [$g, $links] = g7b_pl_kit(['content' => ['ko' => $code.'<p>[빌더페이지내용:other]</p>']]);
+    $g->rows[12] = ['id' => 12, 'slug' => 'd', 'title' => 'D', 'mode' => 'html', 'can_update' => true, 'content' => ['ko' => '<p>x</p>', 'en' => $code]];
+    $g->history[9] = [['at' => 300, 'content' => ['ko' => $code.'<p>[빌더페이지내용:other]</p>']], ['at' => 200, 'content' => ['ko' => $code]]];
+    $g->history[12] = [['at' => 250, 'content' => ['ko' => '<p>x</p>', 'en' => $code]], ['at' => 100, 'content' => '<p>[g7-builder:demo]</p>']];
+    T::same([9 => ['other'], 12 => ['demo']], g7b_pl_first($links->overview()), 'demo 는 12(100 — 옛 문자열 본문·옛 코드 꼴), other 는 9');
+    T::true($links->unlink('embed-demo', 12)['ok'], '12 해제');
+    $first = g7b_pl_first($links->overview());
+    sort($first[9]);
+    T::same([9 => ['demo', 'other']], $first, '해제 뒤 — 남은 연결(9) 기준');
+    // a page the caller may not edit is not in the list, so it is never the answer
+    $g->rows[5] = ['id' => 5, 'slug' => 'n', 'title' => '못 고침', 'mode' => 'html', 'can_update' => false, 'content' => ['ko' => $code]];
+    $g->history[5] = [['at' => 1, 'content' => ['ko' => $code]]];
+    T::same([9], array_keys(g7b_pl_first($links->overview())), '고칠 수 없는 페이지는 답이 아님');
 });
 
 T::case('템플릿 삭제 「코드도 지움」 — 코드가 든 페이지마다 해제, 못 지운 페이지는 이름으로', function (): void {

@@ -611,6 +611,7 @@
             "where_end": "맨 끝",
             "where_start": "맨 앞",
             "link": "연결",
+            "already_linked": "이미 연결됨",
             "unlink": "해제",
             "unlink_forbidden": "이 페이지를 고칠 권한이 없습니다",
             "none": "연결된 페이지가 없습니다.",

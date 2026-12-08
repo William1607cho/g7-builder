@@ -8,6 +8,7 @@ use App\Helpers\PermissionHelper;
 use App\Models\Module;
 use Illuminate\Support\Facades\Auth;
 use Modules\Sirsoft\Page\Models\Page;
+use Modules\Sirsoft\Page\Models\PageVersion;
 use Modules\Sirsoft\Page\Services\PageService;
 use Throwable;
 
@@ -60,6 +61,27 @@ final class CorePageGateway implements PageGateway
         $page = Page::query()->find($id);
 
         return $page === null ? null : $this->shape($page);
+    }
+
+    public function versions(int $id, int $limit): array
+    {
+        if (! $this->available() || ! class_exists(PageVersion::class)) {
+            return [];
+        }
+
+        try {
+            return PageVersion::query()->where('page_id', $id)->orderByDesc('version')->limit(max(1, $limit))->get(['id', 'version', 'content', 'created_at'])
+                ->map(static function (PageVersion $v): array {
+                    $content = $v->content;
+
+                    return ['at' => (int) ($v->created_at?->getTimestamp() ?? 0), 'content' => is_array($content) ? $content : (string) $content];
+                })->values()->all();
+        } catch (Throwable $e) {
+            // the history only orders the linked pages; without it the lowest page number is used
+            SafeLog::warning('page versions read failed', $e);
+
+            return [];
+        }
     }
 
     public function saveContent(int $id, array|string $content): int

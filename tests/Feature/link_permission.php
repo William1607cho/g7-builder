@@ -97,6 +97,11 @@ final class G7bFtGateway implements PageGateway
         return $this->core->find($id);
     }
 
+    public function versions(int $id, int $limit): array
+    {
+        return $this->core->versions($id, $limit);
+    }
+
     public function saveContent(int $id, array|string $content): int
     {
         // recorded only — with whether the template under delete still existed at that moment

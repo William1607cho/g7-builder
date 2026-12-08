@@ -25,12 +25,28 @@ T::case('편집 화면 「연결할 페이지」 — 고르기·자리·연결, 
     T::true(str_contains($json, '$t:g7-builder.admin.links.no_published') && str_contains($json, 'pageDraft?.data?.has_published !== true'), '발행본 없으면 경고(막지 않음)');
     T::true(str_contains($json, '$t:g7-builder.admin.links.module_missing'), '페이지 모듈 없음 이유');
     $pick = g7b_ts_node($l, 'gbuilder-admin-link-pick')[0] ?? [];
-    T::true(str_contains((string) ($pick['props']['options'] ?? ''), 'p.linkable === true && !p.codes.includes('), '고르기 목록 = 연결 가능하고 아직 안 된 페이지');
+    $options = (string) ($pick['props']['options'] ?? '');
+    T::true(str_contains($options, 'p.linkable === true') && ! str_contains($options, '!p.codes.includes('), '고르기 목록 = 연결 가능한 페이지 전부(이미 연결된 페이지 포함)');
+    T::true(str_contains($options, "{value: '-', label: '―'}"), '맨 앞은 「―」(고르지 않음)');
+    // nothing picked by hand: the page this template was linked to first (the server marks it), else 「―」
+    $value = (string) ($pick['props']['value'] ?? '');
+    T::true(str_contains($value, '(p.first ?? []).includes(') && str_contains($value, "(_local.gbLinkPage ?? '') !== ''"), '고르지 않았으면 먼저 연결된 페이지가 골라져 보임');
     $add = g7b_ts_node($l, 'gbuilder-admin-link-add')[0] ?? [];
     $call = $add['actions'][0] ?? [];
     T::same(['apiCall', 'POST', AdminLayoutGenerator::LINKS_BASE], [$call['handler'] ?? null, $call['params']['method'] ?? null, $call['target'] ?? null], '연결 = POST 템플릿 links');
     T::same(['page_id', 'where'], array_keys($call['params']['body'] ?? []), '본문 page_id·where');
-    T::true(str_contains((string) ($add['props']['disabled'] ?? ''), "(_local.gbLinkPage ?? '') === ''"), '고른 페이지 없으면 흐림');
+    T::true(str_contains((string) ($add['props']['disabled'] ?? ''), "pageLinks?.data?.available === false") && str_contains((string) ($add['props']['disabled'] ?? ''), " === ''"), '고른 페이지 없거나 모듈 없으면 흐림');
+    // a page that is already linked: the real button gives way to a dimmed one with the reason (hover and in words)
+    $addOff = g7b_ts_node($l, 'gbuilder-admin-link-add-off')[0] ?? [];
+    T::same(['true', '$t:g7-builder.admin.links.already_linked', '$t:g7-builder.admin.links.link'], [$addOff['props']['aria-disabled'] ?? null, $addOff['props']['title'] ?? null, $addOff['text'] ?? null], '이미 연결된 페이지 → 흐린 「연결」 + 이유');
+    T::true(! isset($addOff['actions']), '흐린 단추는 동작 없음');
+    T::true(str_contains((string) ($addOff['if'] ?? ''), '.some((p) => String(p.id) === ') && ($add['if'] ?? '') === str_replace('{{', '{{!', (string) ($addOff['if'] ?? '')), '둘 중 하나만 보임');
+    $why = g7b_ts_node($l, 'gbuilder-admin-link-already')[0] ?? [];
+    T::same(['$t:g7-builder.admin.links.already_linked', $addOff['if'] ?? null], [$why['text'] ?? null, $why['if'] ?? 'x'], '이유는 글자로도 보임(손가락 화면)');
+    foreach (['ko', 'en'] as $lang) {
+        $words = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/resources/lang/'.$lang.'.json'), true);
+        T::true(is_string($words['admin']['links']['already_linked'] ?? null) && $words['admin']['links']['already_linked'] !== '', $lang.' 문구 already_linked');
+    }
     $un = g7b_ts_node($l, 'gbuilder-admin-link-unlink-{{lp.id}}')[0] ?? [];
     T::same(['DELETE', AdminLayoutGenerator::LINKS_BASE.'/{{lp.id}}', '{{lp.can_update === true}}'], [$un['actions'][0]['params']['method'] ?? null, $un['actions'][0]['target'] ?? null, $un['if'] ?? null], '해제 = DELETE, 고칠 수 있을 때');
     $off = g7b_ts_node($l, 'gbuilder-admin-link-unlink-off-{{lp.id}}')[0] ?? [];

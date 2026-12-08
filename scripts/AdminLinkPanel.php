@@ -6,7 +6,8 @@ namespace G7BuilderDev;
 
 /**
  * Page linking on the admin screen:
- * - edit view card "Pages to link": pick a page (only pages that can be linked and are not linked yet), where
+ * - edit view card "Pages to link": pick a page (every page that can be linked; the page the template was linked to
+ *   first is shown picked, and for a page already linked "Link" is dimmed with the reason), where
  *   (end, default, or start), "Link"; the linked pages below with "Unlink" (dimmed with the reason when the page
  *   cannot be edited). Home shows "home screen (fixed)", no picker. A template with no published layout links with
  *   a warning only. No page module: a reason line, nothing to pick.
@@ -99,8 +100,14 @@ trait AdminLinkPanel
      */
     private function linkPanel(): array
     {
-        $pick = '('.self::LPAGES.'.filter((p) => p.linkable === true && !p.codes.includes('.self::LNAME.')))';
-        $off = "(pageLinks?.data?.available === false || (_local.gbLinkPage ?? '') === '')";
+        $pick = '('.self::LPAGES.'.filter((p) => p.linkable === true))';
+        // Nothing picked by hand (`gbLinkPage` empty): the page this template was linked to first, which the server
+        // marks in `first`; no link at all leaves 「―」. A pick by hand — a page id, or '-' for 「―」 — wins.
+        $first = '('.self::LPAGES.'.filter((p) => (p.first ?? []).includes('.self::LNAME."))[0]?.id ?? '')";
+        $shown = "((_local.gbLinkPage ?? '') !== '' ? String(_local.gbLinkPage) : String({$first}))";
+        $picked = "({$shown} === '-' ? '' : {$shown})";
+        $already = '('.self::LINKED.".some((p) => String(p.id) === {$picked}))";
+        $off = "(pageLinks?.data?.available === false || {$picked} === '')";
         $embed = self::KEY." !== 'home'";
 
         $row = $this->div(self::C_LINK_ROW, [
@@ -138,8 +145,8 @@ trait AdminLinkPanel
                     'name' => 'Select',
                     'props' => [
                         'className' => str_replace('gbuilder:w-full', 'gbuilder:w-auto gbuilder:min-w-48 gbuilder:max-w-md', self::C_INPUT),
-                        'value' => "{{_local.gbLinkPage ?? ''}}",
-                        'options' => "{{[{value: '', label: '―'}, ...{$pick}.map((p) => ({value: String(p.id), label: p.title + ' (/page/' + p.slug + ')'}))]}}",
+                        'value' => "{{{$picked} === '' ? '-' : {$picked}}}",
+                        'options' => "{{[{value: '-', label: '―'}, ...{$pick}.map((p) => ({value: String(p.id), label: p.title + ' (/page/' + p.slug + ')'}))]}}",
                         'aria-label' => self::LANG.'links.pick',
                         'data-testid' => 'gbuilder-admin-link-pick',
                     ],
@@ -160,9 +167,12 @@ trait AdminLinkPanel
                     'actions' => [['type' => 'change', 'handler' => 'setState', 'params' => ['target' => 'local', 'gbLinkWhere' => '{{$event.target.value}}']]],
                 ],
                 $this->button(self::C_BTN_PRIMARY, self::LANG.'links.link', [$this->linkCall('POST', self::LINKS_BASE, [
-                    'page_id' => "{{Number(_local.gbLinkPage ?? '0')}}",
+                    'page_id' => "{{Number({$picked} === '' ? '0' : {$picked})}}",
                     'where' => "{{_local.gbLinkWhere === 'start' ? 'start' : 'end'}}",
-                ], 'page_linked')], ['disabled' => "{{{$off}}}", 'data-testid' => 'gbuilder-admin-link-add']),
+                ], 'page_linked')], ['disabled' => "{{{$off}}}", 'data-testid' => 'gbuilder-admin-link-add']) + ['if' => "{{!{$already}}}"],
+                // the page shown is already linked: the same button dimmed, the reason on hover and in words beside it
+                $this->offButton(self::C_BTN_OFF_MD, 'links.link', 'links.already_linked', 'gbuilder-admin-link-add-off', "{{{$already}}}"),
+                array_replace($this->text('Span', self::C_MUTED, self::LANG.'links.already_linked', "{{{$already}}}"), ['props' => ['className' => self::C_MUTED, 'data-testid' => 'gbuilder-admin-link-already']]),
             ], ['data-testid' => 'gbuilder-admin-link-form'], "{{{$embed} && pageLinks?.data?.available !== false}}"),
             $this->text('P', self::C_MUTED, self::LANG.'links.none', "{{{$embed} && ".self::LINKED.'.length === 0}}'),
             $this->div('gbuilder:flex gbuilder:flex-col gbuilder:gap-2', [$row], ['data-testid' => 'gbuilder-admin-link-list'], "{{{$embed}}}"),

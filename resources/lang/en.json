@@ -611,6 +611,7 @@
             "where_end": "At the end",
             "where_start": "At the start",
             "link": "Link",
+            "already_linked": "Already linked",
             "unlink": "Unlink",
             "unlink_forbidden": "You may not edit this page",
             "none": "No linked pages.",

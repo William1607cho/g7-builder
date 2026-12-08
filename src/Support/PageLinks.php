@@ -22,13 +22,17 @@ final class PageLinks
     /** Safety stop when walking all pages (`truncated` is reported past it) */
     public const MAX_PAGES = 5000;
 
+    /** Saved versions read per linked page to tell when it was linked (an older link counts from the oldest one read) */
+    public const VERSIONS = 50;
+
     public function __construct(private readonly PageGateway $pages) {}
 
     /**
      * Pages for the link screens with the template codes in their bodies — only the pages the caller could link
      * (edit right and an HTML page), so titles and addresses of other pages are not handed out.
+     * `first`: the templates this page was the first to be linked to ({@see markFirst}).
      *
-     * @return array{available: bool, truncated: bool, pages: list<array{id: int, slug: string, title: string, linkable: bool, reason: string|null, can_update: bool, codes: list<string>}>}
+     * @return array{available: bool, truncated: bool, pages: list<array{id: int, slug: string, title: string, linkable: bool, reason: string|null, can_update: bool, codes: list<string>, first: list<string>}>}
      */
     public function overview(): array
     {
@@ -55,11 +59,76 @@ final class PageLinks
                 'linkable' => true,
                 'reason' => null,
                 'can_update' => true,
-                'codes' => array_keys($codes),
+                'codes' => array_map('strval', array_keys($codes)),
+                'first' => [],
             ];
         }
 
-        return ['available' => true, 'truncated' => $truncated, 'pages' => $out];
+        return ['available' => true, 'truncated' => $truncated, 'pages' => $this->markFirst($out)];
+    }
+
+    /**
+     * Marks, per template, the page it was linked to first: that page gets the template name in `first`.
+     * A link has no record of its own (it is the code in the page body), so the time is read from the page's saved
+     * versions: when the code came into the body and stayed since. The earliest time wins; the same time, or no
+     * history, falls back to the lower page number. Only pages that hold a code are read.
+     *
+     * @param  list<array<string, mixed>>  $pages
+     * @return list<array<string, mixed>>
+     */
+    private function markFirst(array $pages): array
+    {
+        $best = [];
+        foreach ($pages as $i => $p) {
+            if ($p['codes'] === []) {
+                continue;
+            }
+            foreach ($this->linkedSince((int) $p['id'], $p['codes']) as $name => $at) {
+                $mine = [$at, (int) $p['id'], $i];
+                if (! isset($best[$name]) || [$mine[0], $mine[1]] < [$best[$name][0], $best[$name][1]]) {
+                    $best[$name] = $mine;
+                }
+            }
+        }
+        foreach ($best as $name => [, , $i]) {
+            $pages[$i]['first'][] = (string) $name;
+        }
+
+        return $pages;
+    }
+
+    /**
+     * Since when each of these codes has been in the page body without a break (Unix seconds; 0 = before the
+     * versions that were read, or no history).
+     *
+     * @param  list<string>  $names
+     * @return array<string, int>
+     */
+    private function linkedSince(int $pageId, array $names): array
+    {
+        $since = array_fill_keys($names, 0);
+        $open = array_fill_keys($names, true);
+        foreach ($this->pages->versions($pageId, self::VERSIONS) as $version) {
+            $has = [];
+            foreach (self::bodies($version['content']) as $html) {
+                foreach (PageLinker::names($html) ?? [] as $name) {
+                    $has[$name] = true;
+                }
+            }
+            foreach (array_keys($open) as $name) {
+                if (isset($has[$name])) {
+                    $since[$name] = (int) $version['at'];
+                } else {
+                    // the code was not there in this older version: the link starts at the version after it
+                    unset($open[$name]);
+                }
+            }
+            if ($open === []) {
+                break;
+            }
+        }
+
+        return $since;
     }
 
     /**
