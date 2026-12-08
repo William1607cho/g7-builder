@@ -54,7 +54,7 @@ trait AdminSettingsRow
         foreach ($fields as $name => $field) {
             if (isset($field['note']) || isset($field['show_when']) || isset($field['hide_when']) || isset($field['note_always'])) {
                 // these are drawn by the one-field-per-line form only; here they would be dropped without a word
-                throw new \RuntimeException("설정 줄의 칸에는 note·show_when 을 둘 수 없음: {$type}.{$name}");
+                throw new \RuntimeException("설정 줄의 칸에는 note·show_when·hide_when·note_always 를 둘 수 없음: {$type}.{$name}");
             }
             $testid = "gbuilder-admin-f-{$type}-{$name}";
             $id = "{{'gb-set-{$type}-{$name}-' + ci + '-' + bi}}";

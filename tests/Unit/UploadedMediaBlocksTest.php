@@ -356,7 +356,7 @@ T::case('관리자 칸 — 유튜브 높이: 「영상에 맞춤 / 직접 입력
         return null;
     };
     // (the shorts mark is looked for in the path only: a `/shorts/` inside a parameter does not hide the fields)
-    $upright = "((blk.props?.aspect ?? 'wide') === 'tall' || String(blk.props?.url ?? '').split('?')[0].includes('/shorts/'))";
+    $upright = "((blk.props?.aspect ?? 'wide') === 'tall' || String(blk.props?.url ?? '').split('?')[0].split('#')[0].includes('/shorts/'))";
     $mode = g7b_one_node($tree, 'gbuilder-admin-f-youtube-height_mode');
     T::same(['Select', ['auto', 'fixed'], "{{blk.props?.height_mode ?? 'auto'}}"], [$mode['name'] ?? null, array_column($mode['props']['options'] ?? [], 'value'), $mode['props']['value'] ?? null], '높이 방식: 두 가지, 기본 영상에 맞춤');
     T::same("{{blk.type === 'youtube' && !{$upright}}}", $holder($tree, 'gbuilder-admin-f-youtube-height_mode')['if'] ?? null, '세로 영상(모양 세로·쇼츠 주소)에는 높이 칸 없음');

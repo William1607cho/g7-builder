@@ -17999,7 +17999,7 @@
                  ]
                 }
                ],
-               "if": "{{blk.type === 'youtube' && !((blk.props?.aspect ?? 'wide') === 'tall' || String(blk.props?.url ?? '').split('?')[0].includes('/shorts/'))}}"
+               "if": "{{blk.type === 'youtube' && !((blk.props?.aspect ?? 'wide') === 'tall' || String(blk.props?.url ?? '').split('?')[0].split('#')[0].includes('/shorts/'))}}"
               },
               {
                "type": "basic",
@@ -18041,12 +18041,12 @@
                  ]
                 }
                ],
-               "if": "{{blk.type === 'youtube' && (blk.props?.height_mode ?? 'auto') === 'fixed' && !((blk.props?.aspect ?? 'wide') === 'tall' || String(blk.props?.url ?? '').split('?')[0].includes('/shorts/'))}}"
+               "if": "{{blk.type === 'youtube' && (blk.props?.height_mode ?? 'auto') === 'fixed' && !((blk.props?.aspect ?? 'wide') === 'tall' || String(blk.props?.url ?? '').split('?')[0].split('#')[0].includes('/shorts/'))}}"
               },
               {
                "type": "basic",
                "name": "P",
-               "if": "{{blk.type === 'youtube' && !((blk.props?.aspect ?? 'wide') === 'tall' || String(blk.props?.url ?? '').split('?')[0].includes('/shorts/'))}}",
+               "if": "{{blk.type === 'youtube' && !((blk.props?.aspect ?? 'wide') === 'tall' || String(blk.props?.url ?? '').split('?')[0].split('#')[0].includes('/shorts/'))}}",
                "props": {
                 "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400",
                 "data-testid": "gbuilder-admin-note-youtube-height"
