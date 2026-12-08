@@ -1367,6 +1367,8 @@
                                                                 "pauseLabel": "$t:g7-builder.page.pause",
                                                                 "resumeLabel": "$t:g7-builder.page.resume",
                                                                 "goToLabel": "$t:g7-builder.page.go_to",
+                                                                "trackLabel": "$t:g7-builder.page.slides",
+                                                                "liveClass": "{{blk.live_class}}",
                                                                 "className": "{{blk.root_class}}",
                                                                 "viewClass": "{{blk.card_class}}",
                                                                 "trackClass": "{{blk.track_class}}",
@@ -1409,6 +1411,7 @@
                                                                                         "src": "{{sl.src}}",
                                                                                         "alt": "{{sl.alt}}",
                                                                                         "loading": "{{sl.loading ?? 'lazy'}}",
+                                                                                        "fetchPriority": "{{sl.priority ?? 'auto'}}",
                                                                                         "decoding": "async",
                                                                                         "className": "{{blk.img_class}}"
                                                                                     }

@@ -237,16 +237,21 @@
      * and a bot that does not know it gets them all in order. This component only adds:
      * - previous / next buttons and one dot per slide (the dot of the slide in view is marked `aria-current`),
      * - left / right arrow keys anywhere inside the slider,
-     * - automatic advance, only when `autoplay` is true: a pause button is then always shown; advancing also waits
-     *   while the pointer is over the slider, while focus is inside it and while the page is hidden. A reader who
-     *   asked for reduced motion gets no automatic advance at all (and no pause button), and moves between slides
-     *   are not animated.
+     * - automatic advance, only when `autoplay` is true: a pause button is then always shown. Any move the reader
+     *   makes (a button, a dot, an arrow key, a touch on the slides) stops it until the reader resumes; it also waits
+     *   while a mouse is over the slider, while focus is inside it and while the page is hidden. A reader who asked
+     *   for reduced motion gets no automatic advance at all (and no pause button), and moves between slides are not
+     *   animated.
+     * - a line that says the place ("2 / 5") after a move the reader made (a scrolling box changes no text, so it
+     *   would not be read out otherwise).
      * Which slide is in view is read from the track's scroll position, so swiping and the buttons agree.
      * Class names and labels come from the server and the language file; no network, no inline style.
      */
     var SLIDER = ID + '.Slider';
+    // the same numbers as the block on the server (most slides, seconds between automatic moves)
     var SLIDER_MAX = 12;
     var SLIDER_SECONDS = [4, 6, 8];
+    var SLIDER_MOVE_MS = 700;
     var GLYPH = {
         prev: 'M15.4 7.4L14 6l-6 6 6 6 1.4-1.4L10.8 12z',
         next: 'M8.6 16.6L10 18l6-6-6-6-1.4 1.4L13.2 12z',
@@ -280,9 +285,16 @@
         var track = React.useRef(null);
         // pointer over the slider or focus inside it: automatic advance waits
         var held = React.useRef({ pointer: false, focus: false });
+        // where the last move is heading and when it started: a second press during the move counts from there
+        var aim = React.useRef({ n: 0, at: 0 });
         var index = React.useState(0);
         var paused = React.useState(false);
-        var reduced = React.useState(false);
+        // read at once, so a reader who asked for reduced motion never gets a first frame with automatic advance
+        var reduced = React.useState(function () {
+            return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        });
+        // what a move made by the reader is told as ("2 / 5"); automatic advance tells nothing
+        var said = React.useState('');
 
         function inView() {
             var el = track.current;
@@ -290,17 +302,36 @@
             return el && el.clientWidth > 0 ? Math.max(0, Math.min(count - 1, Math.round(el.scrollLeft / el.clientWidth))) : 0;
         }
 
+        function heading() {
+            return Date.now() - aim.current.at < SLIDER_MOVE_MS ? aim.current.n : inView();
+        }
+
         function go(to) {
             var el = track.current;
 
             if (!el || count < 1) {
-                return;
+                return -1;
             }
 
             var n = ((to % count) + count) % count;
 
+            aim.current = { n: n, at: Date.now() };
             el.scrollTo({ left: n * el.clientWidth, behavior: reduced[0] ? 'auto' : 'smooth' });
             index[1](n);
+
+            return n;
+        }
+
+        // a move the reader made: automatic advance stops (the pause button then offers to resume) and the move is told
+        function byReader(to) {
+            var n = go(to);
+
+            if (auto && !paused[0]) {
+                paused[1](true);
+            }
+            if (n >= 0) {
+                said[1]((n + 1) + ' / ' + count);
+            }
         }
 
         React.useEffect(function () {
@@ -387,7 +418,7 @@
                 'aria-label': sliderText(props.prevLabel, 'Previous slide'),
                 'data-testid': 'gbuilder-slider-prev',
                 onClick: function () {
-                    go(inView() - 1);
+                    byReader(heading() - 1);
                 }
             }, sliderGlyph(React, 'prev')));
         }
@@ -405,7 +436,7 @@
                     'data-testid': 'gbuilder-slider-dot',
                     onClick: (function (n) {
                         return function () {
-                            go(n);
+                            byReader(n);
                         };
                     })(i)
                 }, h('span', { className: embedClass(i === current ? props.dotOnClass : props.dotMarkClass), 'aria-hidden': 'true' })));
@@ -420,7 +451,7 @@
                 'aria-label': sliderText(props.nextLabel, 'Next slide'),
                 'data-testid': 'gbuilder-slider-next',
                 onClick: function () {
-                    go(inView() + 1);
+                    byReader(heading() + 1);
                 }
             }, sliderGlyph(React, 'next')));
         }
@@ -446,11 +477,21 @@
                 'aria-label': sliderText(props.label, 'Image slider'),
                 'data-testid': typeof props['data-testid'] === 'string' ? props['data-testid'] : undefined,
                 'data-gbuilder-auto': auto && !reduced[0] && !paused[0] ? '1' : '0',
-                onMouseEnter: function () {
-                    held.current.pointer = true;
+                // a mouse over the slider holds automatic advance while it is there; a finger has no "leaving", so a
+                // touch stops it like any other move made by the reader
+                onPointerEnter: function (event) {
+                    if (event.pointerType === 'mouse') {
+                        held.current.pointer = true;
+                    }
                 },
-                onMouseLeave: function () {
+                onPointerLeave: function () {
                     held.current.pointer = false;
+                },
+                onTouchStart: function (event) {
+                    // on the slides only: a touch on the pause button is that button's own business
+                    if (auto && !paused[0] && track.current && track.current.contains(event.target)) {
+                        paused[1](true);
+                    }
                 },
                 onFocus: function () {
                     held.current.focus = true;
@@ -459,21 +500,28 @@
                     held.current.focus = !!(event.relatedTarget && event.currentTarget.contains(event.relatedTarget));
                 },
                 onKeyDown: function (event) {
+                    // plain arrow keys only: with Alt, Ctrl, Meta or Shift they keep what the browser does with them
+                    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+                        return;
+                    }
                     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
                         event.preventDefault();
-                        go(inView() + (event.key === 'ArrowLeft' ? -1 : 1));
+                        byReader(heading() + (event.key === 'ArrowLeft' ? -1 : 1));
                     }
                 }
             },
             h('div', { key: 'view', className: embedClass(props.viewClass) }, h('div', {
                 ref: track,
                 className: embedClass(props.trackClass),
-                // a scrolling box must be reachable by keyboard; slides are announced only when the reader moves them
+                // a scrolling box must be reachable by keyboard, and what has focus needs a role and a name
                 tabIndex: 0,
-                'aria-live': auto && !reduced[0] && !paused[0] ? 'off' : 'polite',
+                role: 'group',
+                'aria-label': sliderText(props.trackLabel, 'Slides'),
                 'data-testid': 'gbuilder-slider-track'
             }, props.children)),
-            bar.length > 0 ? h('div', { key: 'bar', className: embedClass(props.barClass), 'data-testid': 'gbuilder-slider-bar' }, bar) : null
+            bar.length > 0 ? h('div', { key: 'bar', className: embedClass(props.barClass), 'data-testid': 'gbuilder-slider-bar' }, bar) : null,
+            // scrolling changes no text, so a move would not be read out: the place is said here, for the reader's own moves
+            h('div', { key: 'said', className: embedClass(props.liveClass), 'aria-live': 'polite', 'aria-atomic': 'true', 'data-testid': 'gbuilder-slider-said' }, said[0])
         );
     }
 

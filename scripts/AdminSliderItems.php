@@ -25,7 +25,8 @@ namespace G7BuilderDev;
  */
 trait AdminSliderItems
 {
-    private const C_SLIDE_ROW = 'gbuilder:grid gbuilder:grid-cols-[88px_minmax(0,1fr)_repeat(3,26px)] gbuilder:items-center gbuilder:gap-x-2 gbuilder:gap-y-1 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-200 gbuilder:p-2 gbuilder:dark:border-gray-700';
+    /** The row is its own size container: its parts are placed by the row's width (narrow under 28rem) */
+    private const C_SLIDE_ROW = 'gbuilder:@container gbuilder:grid gbuilder:grid-cols-[88px_minmax(0,1fr)_repeat(3,26px)] gbuilder:items-center gbuilder:gap-x-2 gbuilder:gap-y-1 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-200 gbuilder:p-2 gbuilder:dark:border-gray-700';
 
     /** every part of the picture box sits in the same cell: first column, lines 1–3 */
     private const C_SLIDE_CELL = 'gbuilder:col-start-1 gbuilder:row-start-1 gbuilder:row-span-3 gbuilder:self-start';
@@ -174,7 +175,7 @@ trait AdminSliderItems
         };
         $address = ['inputMode' => 'url', 'spellCheck' => 'false'];
 
-        $pick = $this->button(self::C_BTN_SMALL.' gbuilder:col-start-2 gbuilder:row-start-3 gbuilder:justify-self-start', self::LANG.'image_pick', [[
+        $pick = $this->button(self::C_BTN_SMALL.' gbuilder:col-span-4 gbuilder:col-start-2 gbuilder:row-start-3 gbuilder:justify-self-start gbuilder:@md:col-span-1 gbuilder:@md:col-start-2', self::LANG.'image_pick', [[
             'type' => 'click',
             'handler' => 'sequence',
             'actions' => [
@@ -193,7 +194,8 @@ trait AdminSliderItems
         $at = 'Number(it.focus ?? 5)';
         $off = "!({$up} !== '' && {$square})";
         foreach (array_keys(self::FOCUS_POSITION) as $f) {
-            $place = 'gbuilder:col-start-'.(3 + ($f - 1) % 3).' gbuilder:row-start-'.(1 + intdiv($f - 1, 3));
+            // wide: at the end of the first three lines; narrow: under the fields, next to up · down · remove
+            $place = 'gbuilder:col-start-'.(3 + ($f - 1) % 3).' gbuilder:row-start-'.(7 + intdiv($f - 1, 3)).' gbuilder:@md:row-start-'.(1 + intdiv($f - 1, 3));
             $focus[] = [
                 'type' => 'basic',
                 'name' => 'Button',
@@ -232,8 +234,9 @@ trait AdminSliderItems
 
         $row = $this->div(self::C_SLIDE_ROW, [
             ...$box,
-            $line('src', 'image_address_ph', 'gbuilder:col-start-2 gbuilder:row-start-1', $address),
-            $line('alt', 'slider_alt_ph', 'gbuilder:col-start-2 gbuilder:row-start-2'),
+            // narrow: the two fields run to the end of the row; wide: they stop before the 3 × 3 buttons
+            $line('src', 'image_address_ph', 'gbuilder:col-span-4 gbuilder:col-start-2 gbuilder:row-start-1 gbuilder:@md:col-span-1 gbuilder:@md:col-start-2', $address),
+            $line('alt', 'slider_alt_ph', 'gbuilder:col-span-4 gbuilder:col-start-2 gbuilder:row-start-2 gbuilder:@md:col-span-1 gbuilder:@md:col-start-2'),
             $pick,
             ...$focus,
             $line('caption_title', 'slider_title_ph', 'gbuilder:col-span-full gbuilder:row-start-4'),

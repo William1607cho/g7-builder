@@ -54,7 +54,8 @@ final class SliderBlock implements BlockType
         ],
     ];
 
-    private const BTN = 'gbuilder:flex gbuilder:size-9 gbuilder:shrink-0 gbuilder:cursor-pointer gbuilder:items-center gbuilder:justify-center gbuilder:rounded-full gbuilder:border gbuilder:bg-transparent gbuilder:p-0 gbuilder:text-base gbuilder:leading-none gbuilder:focus-visible:outline-2 gbuilder:focus-visible:outline-offset-2 gbuilder:focus-visible:outline-blue-500 gbuilder:disabled:cursor-default gbuilder:disabled:opacity-40';
+    /** The focus outline takes the button's own letter colour, which already contrasts with the section background */
+    private const BTN = 'gbuilder:flex gbuilder:size-9 gbuilder:shrink-0 gbuilder:cursor-pointer gbuilder:items-center gbuilder:justify-center gbuilder:rounded-full gbuilder:border gbuilder:bg-transparent gbuilder:p-0 gbuilder:text-base gbuilder:leading-none gbuilder:focus-visible:outline-2 gbuilder:focus-visible:outline-offset-2 gbuilder:focus-visible:outline-current gbuilder:disabled:cursor-default gbuilder:disabled:opacity-40';
 
     public function type(): string
     {
@@ -130,7 +131,9 @@ final class SliderBlock implements BlockType
             // `card_class`: the outer corners turn square on a full-width section
             'card_class' => 'gbuilder:relative gbuilder:w-full gbuilder:overflow-hidden gbuilder:rounded-xl',
             // side by side, one slide per view; plain scrolling and swiping work without the page script
-            'track_class' => 'gbuilder:flex gbuilder:w-full gbuilder:snap-x gbuilder:snap-mandatory gbuilder:overflow-x-auto gbuilder:scroll-smooth gbuilder:motion-reduce:scroll-auto gbuilder:[scrollbar-width:none]',
+            'track_class' => 'gbuilder:flex gbuilder:w-full gbuilder:snap-x gbuilder:snap-mandatory gbuilder:overflow-x-auto gbuilder:scroll-smooth gbuilder:motion-reduce:scroll-auto gbuilder:[scrollbar-width:none] gbuilder:focus-visible:outline-4 gbuilder:focus-visible:-outline-offset-4 gbuilder:focus-visible:outline-blue-500 gbuilder:focus-visible:ring-2 gbuilder:focus-visible:ring-inset gbuilder:focus-visible:ring-white',
+            // the line that says the place after a move the reader made: for screen readers only
+            'live_class' => 'gbuilder:sr-only',
             'slide_class' => 'gbuilder:relative gbuilder:flex gbuilder:w-full gbuilder:shrink-0 gbuilder:snap-start gbuilder:flex-col gbuilder:gap-2',
             // every slide 1:1 on narrow screens
             'frame_class' => 'gbuilder:relative gbuilder:w-full gbuilder:overflow-hidden gbuilder:bg-gray-100 gbuilder:dark:bg-gray-800 '.$ratio.' gbuilder:max-md:aspect-square',
@@ -144,7 +147,7 @@ final class SliderBlock implements BlockType
             'btn_class' => self::BTN.' '.$button,
             'dots_class' => 'gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:justify-center',
             // a dot is a 24px button around a small mark; the mark of the slide in view is solid
-            'dot_class' => 'gbuilder:flex gbuilder:size-6 gbuilder:cursor-pointer gbuilder:items-center gbuilder:justify-center gbuilder:rounded-full gbuilder:border-0 gbuilder:bg-transparent gbuilder:p-0 gbuilder:focus-visible:outline-2 gbuilder:focus-visible:outline-blue-500 '.$button,
+            'dot_class' => 'gbuilder:flex gbuilder:size-6 gbuilder:cursor-pointer gbuilder:items-center gbuilder:justify-center gbuilder:rounded-full gbuilder:border-0 gbuilder:bg-transparent gbuilder:p-0 gbuilder:focus-visible:outline-2 gbuilder:focus-visible:outline-current '.$title,
             'dot_mark_class' => 'gbuilder:block gbuilder:size-2.5 gbuilder:rounded-full gbuilder:border gbuilder:border-current',
             'dot_on_class' => 'gbuilder:block gbuilder:size-2.5 gbuilder:rounded-full gbuilder:border gbuilder:border-current gbuilder:bg-current',
         ];
@@ -173,8 +176,9 @@ final class SliderBlock implements BlockType
             'src' => $src,
             'alt' => $str('alt'),
             'has_picture' => $pic !== null,
-            // which slide loads at once is set where the block is placed in its section
+            // which slide loads at once, and first, is set where the block is placed in its section
             'loading' => 'lazy',
+            'priority' => 'auto',
             'has_link' => $href !== '',
             'href' => $href,
             'has_caption_title' => ! $over && $title !== '',

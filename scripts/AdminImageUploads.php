@@ -231,7 +231,9 @@ trait AdminImageUploads
             'handler' => 'sequence',
             'actions' => [
                 ['handler' => 'setState', 'params' => ['target' => 'global', 'gbImg' => [
-                    's' => '{{'.self::TAB.'}}', 'c' => '{{ci}}', 'b' => '{{bi}}', 'f' => $name, 'v' => "{{{$up}}}",
+                    // `i`: -1 = a field of the block itself (a slide row sends its item's place); always sent, so the
+                    // place of an item picked for earlier cannot stay behind
+                    's' => '{{'.self::TAB.'}}', 'c' => '{{ci}}', 'b' => '{{bi}}', 'f' => $name, 'i' => -1, 'v' => "{{{$up}}}",
                     't' => $tid.'-pick-{{ci + 1}}-{{bi + 1}}',
                 ], 'gbImgList' => '{{gbuilderImages?.data?.images ?? []}}']],
                 ['handler' => 'setState', 'params' => ['target' => 'local', 'sections' => '{{'.self::S.'}}']],

@@ -248,6 +248,7 @@ final class PageViewBuilder
                     $view['slides'][$n]['pic'] = self::placePicture($slide['pic'], $widthKey, $columns, $first);
                 }
                 $view['slides'][$n]['loading'] = $first ? 'eager' : 'lazy';
+                $view['slides'][$n]['priority'] = $first ? 'high' : 'auto';
             }
             $this->leadPicture = false;
         }

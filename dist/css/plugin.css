@@ -217,6 +217,9 @@
   .gbuilder\:row-start-8 {
     grid-row-start: 8;
   }
+  .gbuilder\:row-start-9 {
+    grid-row-start: 9;
+  }
   .gbuilder\:m-0 {
     margin: calc(var(--gbuilder-spacing) * 0);
   }
@@ -1667,6 +1670,11 @@
       --tw-ring-color: var(--gbuilder-color-blue-500);
     }
   }
+  .gbuilder\:focus-visible\:ring-white {
+    &:focus-visible {
+      --tw-ring-color: var(--gbuilder-color-white);
+    }
+  }
   .gbuilder\:focus-visible\:outline-2 {
     &:focus-visible {
       outline-style: var(--tw-outline-style);
@@ -1699,10 +1707,20 @@
       outline-color: var(--gbuilder-color-blue-500);
     }
   }
+  .gbuilder\:focus-visible\:outline-current {
+    &:focus-visible {
+      outline-color: currentcolor;
+    }
+  }
   .gbuilder\:focus-visible\:outline-none {
     &:focus-visible {
       --tw-outline-style: none;
       outline-style: none;
+    }
+  }
+  .gbuilder\:focus-visible\:ring-inset {
+    &:focus-visible {
+      --tw-ring-inset: inset;
     }
   }
   .gbuilder\:disabled\:cursor-default {
@@ -1907,6 +1925,11 @@
   .gbuilder\:\@md\:row-span-1 {
     @container (width >= 28rem) {
       grid-row: span 1 / span 1;
+    }
+  }
+  .gbuilder\:\@md\:row-start-1 {
+    @container (width >= 28rem) {
+      grid-row-start: 1;
     }
   }
   .gbuilder\:\@md\:row-start-2 {

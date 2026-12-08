@@ -8,7 +8,8 @@
         "next": "다음 슬라이드",
         "pause": "자동 넘김 멈춤",
         "resume": "자동 넘김 다시 시작",
-        "go_to": "슬라이드로 가기"
+        "go_to": "슬라이드 보기",
+        "slides": "슬라이드"
     },
     "editor": {
         "data_source": {
