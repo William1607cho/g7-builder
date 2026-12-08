@@ -261,10 +261,11 @@
      *   A press while the slides are moving counts from the slide they are heading to; a press that would go past a
      *   copy waits and is done, one slide at a time, after the change of place.
      * - automatic advance, only when `autoplay` is true. There is no pause button: any move the reader makes (a
-     *   button, a dot, an arrow key, a touch on the slides) stops it for good; it waits while a mouse is over the
-     *   slider and while focus is inside it, and it does not run while the page is hidden — its timer starts anew
-     *   when the page is shown again, so slides never pile up. A reader who asked for reduced motion gets no
-     *   automatic advance at all, and moves between slides are not animated.
+     *   button, a dot, an arrow key, a touch or a pen on the slides, scrolling them with a wheel or a trackpad)
+     *   stops it for good, and so does Escape inside the slider; it waits while a mouse is over the slider and
+     *   while focus is inside it, and it does not run while the page is hidden — its timer starts anew when the
+     *   page is shown again, so slides never pile up. A reader who asked for reduced motion gets no automatic
+     *   advance at all, and moves between slides are not animated.
      * - a line that says the place ("2 / 5") after a move the reader made (a scrolling box changes no text, so it
      *   would not be read out otherwise).
      * Which slide is in view is read from the track's scroll position, so swiping and the buttons agree.
@@ -403,6 +404,13 @@
                 m.timer = 0;
             }
             if (!el || el.clientWidth <= 0 || count < 1) {
+                // no width (hidden in the middle of a move): the move is over where it was heading
+                if (m.aim >= 0) {
+                    rest.current = slideAt(m.aim);
+                }
+                m.aim = -1;
+                m.pending = 0;
+
                 return;
             }
             // a finger is still on the slides: the change of place waits until it is lifted
@@ -677,6 +685,9 @@
             copies.current = false;
             made.current = from;
             if (!wanted) {
+                // one slide (or none): nothing to go back to later
+                rest.current = 0;
+
                 return;
             }
 
@@ -738,7 +749,7 @@
                 // The track sprang to its very start in one go while no move of ours was under way: a browser put it
                 // there (it may when it lays the page out anew). With the copies in, the start is the copy of the
                 // last slide, and nothing here ever scrolls to it in one go — back to the slide that was in view.
-                if (m.aim < 0 && live.current.copied() && el.clientWidth > 0 && el.scrollLeft < 1 && was - el.scrollLeft >= el.clientWidth * 0.9) {
+                if (m.aim < 0 && !touching.current && live.current.copied() && el.clientWidth > 0 && el.scrollLeft < 1 && was - el.scrollLeft >= el.clientWidth * 0.9) {
                     live.current.back();
 
                     return;
@@ -765,6 +776,8 @@
             };
             // the slider changed its width: the slide in view stays in view
             var watch = window.ResizeObserver ? new window.ResizeObserver(function () {
+                // whatever scroll the browser makes of this is not the reader's doing
+                move.current.own = Date.now();
                 live.current.keep();
             }) : null;
 
@@ -912,6 +925,9 @@
                     // on the slides only: a touch on a button is that button's own business
                     if (track.current && track.current.contains(event.target)) {
                         touching.current = true;
+                        // the reader has the slides now: a move of ours and the presses that waited are dropped
+                        move.current.aim = -1;
+                        move.current.pending = 0;
                         reader();
                     }
                 },
@@ -931,7 +947,8 @@
                     }
                 },
                 onBlur: function (event) {
-                    held.current.focus = !!(event.relatedTarget && event.currentTarget.contains(event.relatedTarget));
+                    // (the window losing focus tells no next element: what still has focus in the page counts)
+                    held.current.focus = !!(event.relatedTarget ? event.currentTarget.contains(event.relatedTarget) : (document.activeElement && event.currentTarget.contains(document.activeElement)));
                 },
                 onKeyDown: function (event) {
                     // plain arrow keys only: with Alt, Ctrl, Meta or Shift they keep what the browser does with them

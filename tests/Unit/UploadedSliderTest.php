@@ -165,6 +165,7 @@ T::case('슬라이더 — 조작부는 그림 안: 화살표는 좌우 끝 세�
     }
     T::same([false, false], [array_key_exists('bar_class', $v), str_contains(json_encode($v), 'border-gray-400')], '그림 아래 단추 줄과 그 색은 없음');
     T::true($has($v['clone_class'], 'gbuilder:w-full', 'gbuilder:shrink-0', 'gbuilder:snap-start'), '복제 장 상자는 한 장 자리');
+    T::true($has($v['card_class'], 'gbuilder:relative', 'gbuilder:isolate', 'gbuilder:overflow-hidden'), '카드: 조작부 층을 카드 안에 가둠(사이트의 붙박이 머리줄 위로 올라가지 않음)');
     // every class of the controls has its rule in the built style sheet
     $css = (string) file_get_contents(dirname(__DIR__, 2).'/dist/css/plugin.css');
     foreach (array_unique(explode(' ', implode(' ', array_intersect_key($v, array_flip(['ctl_class', 'btn_class', 'prev_class', 'next_class', 'btn_mark_class', 'dots_class', 'dot_class', 'dot_mark_class', 'dot_on_class', 'clone_class']))).' gbuilder:px-14 gbuilder:pb-12 gbuilder:max-md:pb-10 gbuilder:max-md:line-clamp-3 gbuilder:max-md:line-clamp-4 gbuilder:isolate')) as $class) {
