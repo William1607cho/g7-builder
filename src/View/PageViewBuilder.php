@@ -163,23 +163,17 @@ final class PageViewBuilder
                     }
                 }
 
-                if ($widthKey === 'full' && in_array($view['type'], ['image', 'youtube', 'map'], true)) {
-                    // the picture spans the window; a caption below it keeps the gutter (an overlay caption has its own padding)
-                    foreach (['caption_class', 'caption_title_class'] as $k) {
+                if ($widthKey === 'full' && in_array($view['type'], ['image', 'youtube', 'map', 'slider'], true)) {
+                    // the picture spans the window; a caption below it (and the slider's button row) keeps the gutter
+                    // (an overlay caption has its own padding)
+                    foreach (['caption_class', 'caption_title_class', 'bar_class'] as $k) {
                         if (isset($view[$k]) && ($view['overlay'] ?? false) !== true) {
                             $view[$k] .= ' '.self::FULL_GUTTER;
                         }
                     }
                 }
 
-                if (is_array($view['pic'] ?? null)) {
-                    // an uploaded picture: how wide it can be here, and whether it is the first one of the page
-                    $view['pic'] = self::placePicture($view['pic'], $widthKey, count($section['columns'] ?? []), $this->leadPicture);
-                    $this->leadPicture = false;
-                } elseif (($view['has_image'] ?? false) === true || ($view['has_bg_image'] ?? false) === true) {
-                    // a picture by address comes first: no uploaded picture after it is the first one any more
-                    $this->leadPicture = false;
-                }
+                $view = $this->pictures($view, $widthKey, count($section['columns'] ?? []));
 
                 if ($view['type'] === 'faq') {
                     // page-local open/closed state key of this block (a page piece adds its number in front — FaqState)
@@ -229,6 +223,36 @@ final class PageViewBuilder
             ] + ($border['vars'] ?? []),
             'cols' => $columns,
         ];
+    }
+
+    /**
+     * The pictures of one block placed in its section, and whether the block took the place of the page's first picture.
+     *
+     * @param  array<string, mixed>  $view
+     * @return array<string, mixed>
+     */
+    private function pictures(array $view, string $widthKey, int $columns): array
+    {
+        if (is_array($view['pic'] ?? null)) {
+            // an uploaded picture: how wide it can be here, and whether it is the first one of the page
+            $view['pic'] = self::placePicture($view['pic'], $widthKey, $columns, $this->leadPicture);
+            $this->leadPicture = false;
+        } elseif (($view['has_image'] ?? false) === true || ($view['has_bg_image'] ?? false) === true) {
+            // a picture by address comes first: no uploaded picture after it is the first one any more
+            $this->leadPicture = false;
+        } elseif (is_array($view['slides'] ?? null)) {
+            // a slider: only its first slide can be the first picture; the others wait until they are near the screen
+            foreach ($view['slides'] as $n => $slide) {
+                $first = $n === 0 && $this->leadPicture;
+                if (is_array($slide['pic'] ?? null)) {
+                    $view['slides'][$n]['pic'] = self::placePicture($slide['pic'], $widthKey, $columns, $first);
+                }
+                $view['slides'][$n]['loading'] = $first ? 'eager' : 'lazy';
+            }
+            $this->leadPicture = false;
+        }
+
+        return $view;
     }
 
     /**

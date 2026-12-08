@@ -231,6 +231,252 @@
         ));
     }
 
+    /*
+     * 0.11.0: `g7-builder.Slider` — the controls of an image slider. The slides are the layout's child nodes, side by
+     * side on a scroll-snap track: they can be swiped, scrolled and reached with the keyboard without this component,
+     * and a bot that does not know it gets them all in order. This component only adds:
+     * - previous / next buttons and one dot per slide (the dot of the slide in view is marked `aria-current`),
+     * - left / right arrow keys anywhere inside the slider,
+     * - automatic advance, only when `autoplay` is true: a pause button is then always shown; advancing also waits
+     *   while the pointer is over the slider, while focus is inside it and while the page is hidden. A reader who
+     *   asked for reduced motion gets no automatic advance at all (and no pause button), and moves between slides
+     *   are not animated.
+     * Which slide is in view is read from the track's scroll position, so swiping and the buttons agree.
+     * Class names and labels come from the server and the language file; no network, no inline style.
+     */
+    var SLIDER = ID + '.Slider';
+    var SLIDER_MAX = 12;
+    var SLIDER_SECONDS = [4, 6, 8];
+    var GLYPH = {
+        prev: 'M15.4 7.4L14 6l-6 6 6 6 1.4-1.4L10.8 12z',
+        next: 'M8.6 16.6L10 18l6-6-6-6-1.4 1.4L13.2 12z',
+        pause: 'M6 5h4v14H6zm8 0h4v14h-4z',
+        play: 'M8 5v14l11-7z'
+    };
+
+    function sliderText(value, last) {
+        return typeof value === 'string' && value !== '' && value.indexOf('$t:') !== 0 ? value : last;
+    }
+
+    function sliderGlyph(React, name) {
+        return React.createElement(
+            'svg',
+            { viewBox: '0 0 24 24', width: 20, height: 20, 'aria-hidden': 'true', focusable: 'false' },
+            React.createElement('path', { fill: 'currentColor', d: GLYPH[name] })
+        );
+    }
+
+    function Slider(props) {
+        var React = window.React;
+
+        if (!React || !props) {
+            return null;
+        }
+
+        var h = React.createElement;
+        var count = Math.max(0, Math.min(SLIDER_MAX, Math.floor(Number(props.count) || 0)));
+        var seconds = SLIDER_SECONDS.indexOf(Number(props.interval)) !== -1 ? Number(props.interval) : 6;
+        var auto = props.autoplay === true && count > 1;
+        var track = React.useRef(null);
+        // pointer over the slider or focus inside it: automatic advance waits
+        var held = React.useRef({ pointer: false, focus: false });
+        var index = React.useState(0);
+        var paused = React.useState(false);
+        var reduced = React.useState(false);
+
+        function inView() {
+            var el = track.current;
+
+            return el && el.clientWidth > 0 ? Math.max(0, Math.min(count - 1, Math.round(el.scrollLeft / el.clientWidth))) : 0;
+        }
+
+        function go(to) {
+            var el = track.current;
+
+            if (!el || count < 1) {
+                return;
+            }
+
+            var n = ((to % count) + count) % count;
+
+            el.scrollTo({ left: n * el.clientWidth, behavior: reduced[0] ? 'auto' : 'smooth' });
+            index[1](n);
+        }
+
+        React.useEffect(function () {
+            var query = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+            if (!query) {
+                return undefined;
+            }
+
+            var read = function () {
+                reduced[1](query.matches === true);
+            };
+
+            read();
+            if (query.addEventListener) {
+                query.addEventListener('change', read);
+
+                return function () {
+                    query.removeEventListener('change', read);
+                };
+            }
+
+            return undefined;
+        }, []);
+
+        React.useEffect(function () {
+            var el = track.current;
+            var frame = 0;
+
+            if (!el) {
+                return undefined;
+            }
+
+            var onScroll = function () {
+                if (frame) {
+                    return;
+                }
+                frame = window.requestAnimationFrame(function () {
+                    frame = 0;
+                    index[1](inView());
+                });
+            };
+
+            el.addEventListener('scroll', onScroll, { passive: true });
+
+            return function () {
+                el.removeEventListener('scroll', onScroll);
+                if (frame) {
+                    window.cancelAnimationFrame(frame);
+                }
+            };
+        }, [count]);
+
+        React.useEffect(function () {
+            if (!auto || paused[0] || reduced[0]) {
+                return undefined;
+            }
+
+            var timer = window.setInterval(function () {
+                if (held.current.pointer || held.current.focus || document.hidden) {
+                    return;
+                }
+                go(inView() + 1);
+            }, seconds * 1000);
+
+            return function () {
+                window.clearInterval(timer);
+            };
+        }, [auto, paused[0], reduced[0], seconds, count]);
+
+        if (count < 1) {
+            return null;
+        }
+
+        var current = Math.min(index[0], count - 1);
+        var button = embedClass(props.buttonClass);
+        var bar = [];
+
+        if (count > 1 && props.arrows === true) {
+            bar.push(h('button', {
+                key: 'prev',
+                type: 'button',
+                className: button,
+                'aria-label': sliderText(props.prevLabel, 'Previous slide'),
+                'data-testid': 'gbuilder-slider-prev',
+                onClick: function () {
+                    go(inView() - 1);
+                }
+            }, sliderGlyph(React, 'prev')));
+        }
+        if (count > 1 && props.dots === true) {
+            var goTo = sliderText(props.goToLabel, 'Go to slide');
+            var dots = [];
+
+            for (var i = 0; i < count; i++) {
+                dots.push(h('button', {
+                    key: 'dot' + i,
+                    type: 'button',
+                    className: embedClass(props.dotClass),
+                    'aria-label': goTo + ' ' + (i + 1) + ' / ' + count,
+                    'aria-current': i === current ? 'true' : undefined,
+                    'data-testid': 'gbuilder-slider-dot',
+                    onClick: (function (n) {
+                        return function () {
+                            go(n);
+                        };
+                    })(i)
+                }, h('span', { className: embedClass(i === current ? props.dotOnClass : props.dotMarkClass), 'aria-hidden': 'true' })));
+            }
+            bar.push(h('div', { key: 'dots', className: embedClass(props.dotsClass), role: 'group', 'aria-label': goTo }, dots));
+        }
+        if (count > 1 && props.arrows === true) {
+            bar.push(h('button', {
+                key: 'next',
+                type: 'button',
+                className: button,
+                'aria-label': sliderText(props.nextLabel, 'Next slide'),
+                'data-testid': 'gbuilder-slider-next',
+                onClick: function () {
+                    go(inView() + 1);
+                }
+            }, sliderGlyph(React, 'next')));
+        }
+        if (auto && !reduced[0]) {
+            bar.push(h('button', {
+                key: 'pause',
+                type: 'button',
+                className: button,
+                'aria-label': paused[0] ? sliderText(props.resumeLabel, 'Resume automatic advance') : sliderText(props.pauseLabel, 'Pause automatic advance'),
+                'data-testid': 'gbuilder-slider-pause',
+                onClick: function () {
+                    paused[1](!paused[0]);
+                }
+            }, sliderGlyph(React, paused[0] ? 'play' : 'pause')));
+        }
+
+        return h(
+            'section',
+            {
+                id: props.id,
+                className: embedClass(props.className),
+                'aria-roledescription': 'carousel',
+                'aria-label': sliderText(props.label, 'Image slider'),
+                'data-testid': typeof props['data-testid'] === 'string' ? props['data-testid'] : undefined,
+                'data-gbuilder-auto': auto && !reduced[0] && !paused[0] ? '1' : '0',
+                onMouseEnter: function () {
+                    held.current.pointer = true;
+                },
+                onMouseLeave: function () {
+                    held.current.pointer = false;
+                },
+                onFocus: function () {
+                    held.current.focus = true;
+                },
+                onBlur: function (event) {
+                    held.current.focus = !!(event.relatedTarget && event.currentTarget.contains(event.relatedTarget));
+                },
+                onKeyDown: function (event) {
+                    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                        event.preventDefault();
+                        go(inView() + (event.key === 'ArrowLeft' ? -1 : 1));
+                    }
+                }
+            },
+            h('div', { key: 'view', className: embedClass(props.viewClass) }, h('div', {
+                ref: track,
+                className: embedClass(props.trackClass),
+                // a scrolling box must be reachable by keyboard; slides are announced only when the reader moves them
+                tabIndex: 0,
+                'aria-live': auto && !reduced[0] && !paused[0] ? 'off' : 'polite',
+                'data-testid': 'gbuilder-slider-track'
+            }, props.children)),
+            bar.length > 0 ? h('div', { key: 'bar', className: embedClass(props.barClass), 'data-testid': 'gbuilder-slider-bar' }, bar) : null
+        );
+    }
+
     function register() {
         var core = window.G7Core;
         var registry = core && core.getComponentRegistry ? core.getComponentRegistry() : null;
@@ -242,6 +488,7 @@
         registry.registerExtensionComponent(NAME, Icon, { name: NAME, type: 'composite' });
         registry.registerExtensionComponent(PICTURE, Picture, { name: PICTURE, type: 'composite' });
         registry.registerExtensionComponent(EMBED, Embed, { name: EMBED, type: 'composite' });
+        registry.registerExtensionComponent(SLIDER, Slider, { name: SLIDER, type: 'composite' });
 
         return true;
     }
@@ -429,9 +676,17 @@
             return false;
         }
 
+        // `at`: the place of an item in the block's `items` list (slider slides); left out for a field of the block itself
+        var inItem = p.at !== undefined && p.at !== null && p.at !== '';
+        var at = inItem ? Number(p.at) : -1;
+
+        if (inItem && (at !== Math.floor(at) || at < 0)) {
+            return false;
+        }
+
         var local = state.getLocal() || {};
 
-        if (local.gbImgBusy !== p.block + ':' + p.field) {
+        if (local.gbImgBusy !== p.block + ':' + p.field + (inItem ? ':' + at : '')) {
             return false;
         }
 
@@ -456,10 +711,26 @@
                     if (done || !b || b.id !== p.block) {
                         return b;
                     }
-                    done = true;
 
                     var props = Object.assign({}, b.props || {});
-                    props[p.field] = p.url;
+
+                    if (inItem) {
+                        if (!Array.isArray(props.items) || !props.items[at]) {
+                            return b;
+                        }
+                        props.items = props.items.map(function (x, k) {
+                            var item = Object.assign({}, x);
+
+                            if (k === at) {
+                                item[p.field] = p.url;
+                            }
+
+                            return item;
+                        });
+                    } else {
+                        props[p.field] = p.url;
+                    }
+                    done = true;
 
                     return Object.assign({}, b, { props: props });
                 }) });

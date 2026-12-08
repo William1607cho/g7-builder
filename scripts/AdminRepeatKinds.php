@@ -66,6 +66,10 @@ trait AdminRepeatKinds
             // social links: icon box · name over link · up, down, remove (AdminIconUploads)
             return $this->iconTileList($scope, $name, $field, $valueExpr, $update, $testid);
         }
+        if (($field['row'] ?? '') === 'image_tile') {
+            // slider slides: picture box · fields · up, down, remove (AdminSliderItems)
+            return $this->imageTileList($scope, $name, $field, $valueExpr, $update, $testid);
+        }
 
         $list = "({$valueExpr} ?? [])";
         $min = (int) ($field['min'] ?? 0);

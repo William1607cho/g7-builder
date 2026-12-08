@@ -44,6 +44,7 @@ final class AdminLayoutGenerator
     use AdminRepeatKinds;
     use AdminSectionTabs;
     use AdminSettingsRow;
+    use AdminSliderItems;
     use AdminTemplateList;
 
     public const LAYOUT_NAME = 'builder_page';

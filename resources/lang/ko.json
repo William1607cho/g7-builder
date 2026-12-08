@@ -2,7 +2,13 @@
     "page": {
         "video": "동영상",
         "map": "지도",
-        "play": "재생"
+        "play": "재생",
+        "slider": "이미지 슬라이더",
+        "prev": "이전 슬라이드",
+        "next": "다음 슬라이드",
+        "pause": "자동 넘김 멈춤",
+        "resume": "자동 넘김 다시 시작",
+        "go_to": "슬라이드로 가기"
     },
     "editor": {
         "data_source": {
@@ -197,7 +203,8 @@
             "faq": "FAQ(자주 묻는 질문)",
             "social": "SNS 아이콘",
             "youtube": "유튜브",
-            "map": "구글 지도"
+            "map": "구글 지도",
+            "slider": "이미지 슬라이더"
         },
         "boards": {
             "mode": {
@@ -362,6 +369,18 @@
                 "radius": "둥근 모서리",
                 "title": "제목(100자)",
                 "caption": "캡션(120자)"
+            },
+            "slider": {
+                "items": "슬라이드(1~12장)",
+                "ratio": "비율",
+                "fit": "맞춤",
+                "caption_pos": "캡션 위치",
+                "caption_v": "세로 위치(겹침)",
+                "overlay": "어두운 막(겹침)",
+                "autoplay": "자동 넘김",
+                "interval": "넘김 간격",
+                "arrows": "앞·뒤 단추",
+                "dots": "점(몇 번째 장인지)"
             }
         },
         "item": {
@@ -418,6 +437,16 @@
         "list_range_faq_items": "질문과 답은 1~30개입니다. 질문이나 답이 빈 항목은 그리지 않습니다. 답은 글자만 저장됩니다(줄바꿈 유지). 검색엔진에는 모든 답이 펼친 채로 보입니다.",
         "list_range_social_items": "이름과 링크가 모두 있는 항목만 보입니다. 아이콘이 없으면 이름 글자로 보입니다.",
         "social_link_rejected": "https:// 또는 mailto: 주소만 됩니다 — 저장하면 빈 값이 됩니다.",
+        "list_range_slider_items": "그림이 있는 슬라이드만 보입니다. 왼쪽 칸을 누르면 이미지를 올리고, 올린 이미지가 있으면 주소 대신 그것을 씁니다. 휴대폰에서는 모든 슬라이드가 1:1 로 보입니다.",
+        "slider_alt_ph": "대체 글 — 그림을 설명하는 글(120자)",
+        "slider_title_ph": "캡션 제목(60자, 선택)",
+        "slider_caption_ph": "캡션(120자, 선택)",
+        "slider_link_ph": "링크(선택) — /boards/free 또는 https://…",
+        "slider_focus_label": "휴대폰 정방형 자르기 기준",
+        "slider_alt_missing": "대체 글이 비어 있습니다 — 그림을 보지 못하는 방문자와 검색 엔진을 위해 그림을 설명하는 글을 넣어 주세요.",
+        "slider_item_empty": "그림이 없는 슬라이드는 화면에 그리지 않습니다.",
+        "slider_link_rejected": "허용되지 않는 링크입니다 — 저장하면 빈 값이 됩니다.",
+        "slider_autoplay_note": "기본은 끔입니다. 켜면 방문자 화면에 멈춤 단추가 늘 보이고, 마우스를 올리거나 초점이 들어가면 멈춥니다. 「움직임 줄이기」를 켠 방문자에게는 자동으로 넘기지 않습니다. 단추·점·자동 넘김은 슬라이드가 두 장 이상일 때만 씁니다.",
         "social_name_ph": "표시될 이름",
         "social_link_ph": "https://… 또는 mailto:…",
         "social_link_label": "링크(https:// 또는 mailto:)",
@@ -553,6 +582,14 @@
             },
             "map": {
                 "radius": {"none": "없음", "sm": "작게", "md": "보통", "lg": "크게"}
+            },
+            "slider": {
+                "ratio": {"wide": "16:9", "classic": "4:3", "square": "1:1", "cinema": "21:9"},
+                "fit": {"cover": "채우기(잘릴 수 있음)", "contain": "원본 비율(여백 생김)"},
+                "caption_pos": {"below": "그림 아래", "overlay": "그림 위(겹침)"},
+                "caption_v": {"top": "위", "middle": "가운데", "bottom": "아래"},
+                "overlay": {"55": "55%", "60": "60%(기본)", "65": "65%", "70": "70%", "75": "75%", "80": "80%", "85": "85%"},
+                "interval": {"4": "4초", "6": "6초", "8": "8초"}
             }
         },
         "history_title": "이력",

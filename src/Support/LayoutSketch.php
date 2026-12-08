@@ -28,7 +28,7 @@ final class LayoutSketch
     private const SHAPES = [
         'recent' => 'list', 'popular' => 'list', 'ticker' => 'list', 'faq' => 'list',
         'gallery' => 'cards', 'webzine' => 'cards', 'grid' => 'cards',
-        'image' => 'picture', 'hero' => 'picture', 'cta' => 'picture', 'youtube' => 'picture', 'map' => 'picture',
+        'image' => 'picture', 'hero' => 'picture', 'cta' => 'picture', 'youtube' => 'picture', 'map' => 'picture', 'slider' => 'picture',
         'stats' => 'cards',
         'text' => 'text', 'html' => 'text',
         'button' => 'button', 'social' => 'button',

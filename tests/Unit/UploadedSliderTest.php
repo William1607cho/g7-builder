@@ -1,0 +1,243 @@
+<?php
+
+use Plugins\G7\Builder\Schema\BlockRegistry;
+use Plugins\G7\Builder\Schema\Blocks\OverlayCaption;
+use Plugins\G7\Builder\Schema\Blocks\SliderBlock;
+use Plugins\G7\Builder\Schema\FieldSanitizer;
+use Plugins\G7\Builder\Schema\ImageRef;
+use Plugins\G7\Builder\Schema\PageSanitizer;
+use Plugins\G7\Builder\View\PageViewBuilder;
+
+/*
+ * The image slider: 1–12 slides, each an uploaded image or an image by address with an alternative text, a caption
+ * (below or over the image — the shared overlay caption) and a link. One slide at a time on a scroll-snap track; the
+ * page script adds the previous/next buttons, the dots and the optional automatic advance. Bots, and a page without
+ * the script, get every slide in order.
+ */
+
+function g7b_sl_ref(string $c = 'a', int $w = 4000, int $h = 3000): string
+{
+    return ImageRef::PREFIX.ImageRef::baseName(str_repeat($c, 32), $w, $h, 'webp');
+}
+
+function g7b_sl_view(array $props, ?string $tone = null): array
+{
+    $block = new SliderBlock;
+
+    return $block->view(FieldSanitizer::sanitizeAll($block->fields(), $props), $tone);
+}
+
+function g7b_sl_item(array $p = []): array
+{
+    return $p + ['src' => '', 'upload' => '', 'focus' => '5', 'alt' => '', 'caption_title' => '', 'caption' => '', 'href' => ''];
+}
+
+T::case('슬라이더 — 칸: 항목 1~12(올린 이미지·주소·대체 글·캡션·링크), 자동 넘김은 기본 끔', function (): void {
+    $f = (new SliderBlock)->fields();
+    T::same(['items', 'ratio', 'fit', 'caption_pos', 'caption_v', 'overlay', 'autoplay', 'interval', 'arrows', 'dots'], array_keys($f), '블록 칸');
+    T::same(['list', 1, 12, 'image_tile'], [$f['items']['kind'], $f['items']['min'], $f['items']['max'], $f['items']['row']], '항목 목록');
+    T::same(['src', 'upload', 'focus', 'alt', 'caption_title', 'caption', 'href'], array_keys($f['items']['item']), '항목 칸');
+    T::same(['image', 'upload_image', 'enum', 'text', 'text', 'text', 'link'], array_column($f['items']['item'], 'kind'), '항목 칸 종류');
+    T::same(['src', 'focus'], [$f['items']['item']['upload']['address'], $f['items']['item']['upload']['focus']], '올린 이미지 칸은 주소 칸·자르기 기준 칸과 한 묶음');
+    T::same([false, false], [array_key_exists('optional', $f['items']['item']['upload']), array_key_exists('optional', $f['items']['item']['focus'])], '항목 칸은 늘 저장');
+    T::same([false, '6', ['4', '6', '8'], true, true], [$f['autoplay']['default'], $f['interval']['default'], $f['interval']['values'], $f['arrows']['default'], $f['dots']['default']], '자동 넘김 끔·간격 6초·단추와 점 켬');
+    T::same([array_keys(OverlayCaption::PLACES), OverlayCaption::LAYERS, ['caption_pos', 'overlay']], [$f['caption_v']['values'], $f['overlay']['values'], $f['overlay']['show_when']], '겹침 캡션 칸은 공용 부품 것');
+    T::same(2, count($f['items']['default']), '새 블록은 빈 항목 둘');
+
+    $v = FieldSanitizer::sanitizeAll($f, ['items' => array_fill(0, 15, g7b_sl_item(['src' => '/a.png'])), 'ratio' => 'huge', 'interval' => '5', 'autoplay' => 'yes']);
+    T::same([12, 'wide', '6', false], [count($v['items']), $v['ratio'], $v['interval'], $v['autoplay']], '상한 12, 범위 밖 값은 기본값');
+    T::same(1, count(FieldSanitizer::sanitizeAll($f, ['items' => []])['items']), '하한 1(빈 항목으로 채움)');
+    $bad = FieldSanitizer::sanitizeAll($f, ['items' => [['src' => 'javascript:alert(1)', 'upload' => '/api/plugins/g7-builder/icons/'.str_repeat('a', 32).'.png', 'focus' => '10', 'href' => 'javascript:x', 'alt' => '<b>x</b>']]]);
+    T::same(['', '', '5', ''], [$bad['items'][0]['src'], $bad['items'][0]['upload'], $bad['items'][0]['focus'], $bad['items'][0]['href']], '받지 않는 주소·참조·기준·링크는 비움');
+    T::same(['items[0].src', 'items[0].href'], FieldSanitizer::rejectedLinks($f, ['items' => [['src' => 'javascript:alert(1)', 'href' => 'javascript:x']]]), '받지 않은 주소는 저장 안내에 뜸');
+    T::same([substr(g7b_sl_ref('a'), strlen(ImageRef::PREFIX)), substr(g7b_sl_ref('b'), strlen(ImageRef::PREFIX))], ImageRef::collect(['items' => [g7b_sl_item(['upload' => g7b_sl_ref('a')]), g7b_sl_item(['upload' => g7b_sl_ref('b')])]]), '항목의 올린 이미지도 쓰임에 잡힘');
+});
+
+T::case('슬라이더 — 화면 데이터: 그림이 있는 항목만, 차례 번호, 올린 이미지는 picture 재료', function (): void {
+    $v = g7b_sl_view(['items' => [
+        g7b_sl_item(['upload' => g7b_sl_ref('a'), 'focus' => '3', 'src' => '/ignored.png', 'alt' => '첫 장', 'caption_title' => '제목', 'caption' => '설명', 'href' => '/boards/free']),
+        g7b_sl_item(['alt' => '그림 없음']),
+        g7b_sl_item(['src' => '/b.png', 'alt' => '둘째 장']),
+        g7b_sl_item(['src' => 'javascript:alert(1)']),
+    ]]);
+    T::same([true, 2], [$v['has_slides'], $v['count']], '그림이 있는 항목 둘만');
+    [$a, $b] = $v['slides'];
+    T::same(['1 / 2', '2 / 2', 1, 2], [$a['label'], $b['label'], $a['n'], $b['n']], '차례 번호');
+    T::same([true, g7b_sl_ref('a'), '첫 장', true, '/boards/free'], [$a['has_picture'], $a['pic']['src'], $a['alt'], $a['has_link'], $a['href']], '올린 이미지가 주소보다 먼저');
+    T::true(str_ends_with($a['pic']['square'], '-s3.webp') && $a['pic']['media'] === '(max-width: 767px)', '휴대폰은 자르기 기준 3의 정방형');
+    T::same([false, '/b.png', '둘째 장', false, ''], [$b['has_picture'], $b['src'], $b['alt'], $b['has_link'], $b['href']], '주소 이미지');
+    T::same(false, array_key_exists('pic', $b), '주소 이미지에는 picture 재료 없음');
+    T::same(['제목', '설명', true, true], [$a['caption_title'], $a['caption'], $a['has_caption_title'], $a['has_caption']], '아래 캡션(기본)');
+    T::same([false, false, false], [$b['has_caption_title'], $b['has_caption'], $b['overlay']], '캡션 없는 항목');
+    T::same(['첫 장', '둘째 장'], [$a['link_text'], $b['link_text']], '링크 이름 = 대체 글');
+    T::same('제목', g7b_sl_view(['items' => [g7b_sl_item(['src' => '/a.png', 'caption_title' => '제목', 'href' => '/x'])]])['slides'][0]['link_text'], '대체 글이 없으면 캡션 제목');
+    T::same('1 / 1', g7b_sl_view(['items' => [g7b_sl_item(['src' => '/a.png', 'href' => '/x'])]])['slides'][0]['link_text'], '둘 다 없으면 차례');
+
+    foreach ([[], ['items' => []], ['items' => [g7b_sl_item(), g7b_sl_item(['src' => 'ftp://x/y.png'])]]] as $i => $props) {
+        T::same(['wrap_class' => 'gbuilder:w-full', 'has_slides' => false], g7b_sl_view($props), '그림이 하나도 없으면 그리지 않음 #'.$i);
+    }
+    // 정제를 거치지 않은 값: 출력 때 다시 검사
+    $raw = (new SliderBlock)->view(['items' => [['src' => 'javascript:alert(1)', 'href' => 'javascript:x'], 'x', ['src' => '/ok.png', 'href' => 'javascript:x', 'alt' => ['a']]], 'ratio' => 5, 'interval' => 'x', 'autoplay' => 'yes']);
+    T::same([1, '/ok.png', false, '', '', 6, false], [$raw['count'], $raw['slides'][0]['src'], $raw['slides'][0]['has_link'], $raw['slides'][0]['href'], $raw['slides'][0]['alt'], $raw['interval'], $raw['autoplay']], '출력 때 다시 검사');
+    T::same(12, (new SliderBlock)->view(['items' => array_fill(0, 20, ['src' => '/a.png'])])['count'], '정제를 거치지 않아도 12장까지만');
+});
+
+T::case('슬라이더 — 겹침 캡션은 공용 부품 그대로, 글이 없으면 상자도 없음', function (): void {
+    $v = g7b_sl_view(['caption_pos' => 'overlay', 'caption_v' => 'top', 'overlay' => '80', 'items' => [
+        g7b_sl_item(['src' => '/a.png', 'caption_title' => '제목', 'caption' => '설명']),
+        g7b_sl_item(['src' => '/b.png']),
+    ]]);
+    $want = OverlayCaption::view('제목', '설명', 'top', '80');
+    $a = $v['slides'][0];
+    T::same($want, array_intersect_key($a, $want), '겹침 캡션 화면 데이터 = 공용 부품');
+    T::same([false, false], [$a['has_caption_title'], $a['has_caption']], '겹침이면 아래 캡션은 없음');
+    T::same(false, $v['slides'][1]['overlay'], '글이 없는 항목은 어두운 막도 없음');
+    T::same(OverlayCaption::view('t', '', null, null), array_intersect_key(g7b_sl_view(['caption_pos' => 'overlay', 'caption_v' => 'x', 'overlay' => '99', 'items' => [g7b_sl_item(['src' => '/a.png', 'caption_title' => 't'])]])['slides'][0], $want), '범위 밖 자리·세기는 기본값');
+});
+
+T::case('슬라이더 — 비율·채우기·휴대폰 1:1, 단추·점·자동 넘김은 두 장부터', function (): void {
+    $two = [g7b_sl_item(['src' => '/a.png']), g7b_sl_item(['src' => '/b.png'])];
+    $v = g7b_sl_view(['items' => $two]);
+    T::true(str_contains($v['frame_class'], 'gbuilder:aspect-video') && str_contains($v['frame_class'], 'gbuilder:max-md:aspect-square'), '기본 16:9, 휴대폰 1:1');
+    T::true(str_contains($v['img_class'], 'gbuilder:object-cover'), '기본 채우기');
+    foreach (['classic' => 'gbuilder:aspect-[4/3]', 'square' => 'gbuilder:aspect-square', 'cinema' => 'gbuilder:aspect-[21/9]'] as $ratio => $class) {
+        T::true(str_contains(g7b_sl_view(['items' => $two, 'ratio' => $ratio])['frame_class'], $class), $ratio);
+    }
+    T::true(str_contains(g7b_sl_view(['items' => $two, 'fit' => 'contain'])['img_class'], 'gbuilder:object-contain'), '원본 비율');
+    T::same([false, 6, true, true], [$v['autoplay'], $v['interval'], $v['arrows'], $v['dots']], '기본: 자동 넘김 끔, 단추·점 켬');
+    $on = g7b_sl_view(['items' => $two, 'autoplay' => true, 'interval' => '4', 'arrows' => false, 'dots' => false]);
+    T::same([true, 4, false, false], [$on['autoplay'], $on['interval'], $on['arrows'], $on['dots']], '켠 값');
+    $one = g7b_sl_view(['items' => [g7b_sl_item(['src' => '/a.png'])], 'autoplay' => true]);
+    T::same([false, false, false], [$one['autoplay'], $one['arrows'], $one['dots']], '한 장이면 넘길 것이 없음');
+    T::true(str_contains($v['track_class'], 'gbuilder:snap-x') && str_contains($v['track_class'], 'gbuilder:overflow-x-auto') && str_contains($v['track_class'], 'gbuilder:motion-reduce:scroll-auto'), '가로 스크롤 스냅, 움직임 줄이기면 부드러운 넘김 없음');
+    T::true(str_contains($v['slide_class'], 'gbuilder:snap-start') && str_contains($v['slide_class'], 'gbuilder:shrink-0') && str_contains($v['slide_class'], 'gbuilder:w-full'), '한 장이 틀 폭을 다 씀');
+    T::same('gbuilder:w-full', $v['wrap_class'], '감싸개는 폭 제한 없음');
+});
+
+T::case('슬라이더 — 글자·단추 색은 섹션 배경 톤을 따른다', function (): void {
+    $p = ['items' => [g7b_sl_item(['src' => '/a.png', 'caption' => 'c']), g7b_sl_item(['src' => '/b.png'])]];
+    T::true(str_contains(g7b_sl_view($p, 'on-dark')['caption_class'], 'gbuilder:text-white') && str_contains(g7b_sl_view($p, 'on-dark')['btn_class'], 'gbuilder:text-white'), '어두운 배경');
+    T::true(str_contains(g7b_sl_view($p, 'on-light')['caption_class'], 'gbuilder:text-black') && str_contains(g7b_sl_view($p, 'on-light')['btn_class'], 'gbuilder:text-black'), '밝은 배경');
+    T::true(str_contains(g7b_sl_view($p)['caption_class'], 'gbuilder:dark:text-gray-300') && str_contains(g7b_sl_view($p)['btn_class'], 'gbuilder:dark:text-gray-100'), '배경 없음: 어두운 모드 짝');
+    T::true(str_contains(g7b_sl_view($p, 'other')['caption_class'], 'gbuilder:dark:text-gray-300'), '모르는 톤은 배경 없음처럼');
+});
+
+T::case('슬라이더 — 섹션 안: 첫 섹션 첫 장만 곧바로, sizes 는 섹션 폭으로, 전체 폭은 창 끝까지 사각', function (): void {
+    $registry = BlockRegistry::defaults();
+    $slider = ['id' => 'b1', 'type' => 'slider', 'props' => ['items' => [
+        g7b_sl_item(['upload' => g7b_sl_ref('a'), 'caption' => 'c']), g7b_sl_item(['src' => '/b.png']), g7b_sl_item(['upload' => g7b_sl_ref('b')]),
+    ]]];
+    $section = static fn (string $id, string $width, array $blocks): array => ['id' => $id, 'settings' => ['width' => $width, 'padding' => 'md', 'background' => ''], 'columns' => [['id' => $id.'c1', 'blocks' => $blocks]]];
+    $build = static function (array $sections) use ($registry): array {
+        $config = (new PageSanitizer($registry))->sanitize(['_meta' => ['version' => 2], 'sections' => $sections])->config;
+
+        return (new PageViewBuilder($registry))->build($config, 1)['sections'];
+    };
+    $full = $build([$section('s1', 'full', [$slider])])[0]['cols'][0]['blocks'][0];
+    [$a, $b, $c] = $full['slides'];
+    T::same(['eager', 'high', '100vw'], [$a['pic']['loading'], $a['pic']['priority'], $a['pic']['sizes']], '첫 장: 곧바로·높은 우선순위');
+    T::same(['lazy', 'auto'], [$c['pic']['loading'], $c['pic']['priority']], '나머지 올린 장은 늦게');
+    T::same(['eager', 'lazy', 'lazy'], [$a['loading'], $b['loading'], $c['loading']], '장마다 불러오기 방식(주소 이미지 포함)');
+    T::true(str_contains($full['card_class'], PageViewBuilder::SQUARE), '전체 폭: 틀 바깥 모서리 사각');
+    T::same(false, str_contains($full['wrap_class'], 'gbuilder-fb'), '전체 폭: 틀은 창 끝까지(감싸개 여백 없음)');
+    T::true(str_contains($full['caption_class'], 'gbuilder-fb') && str_contains($full['bar_class'], 'gbuilder-fb'), '전체 폭: 아래 캡션·단추 줄은 옆 여백');
+
+    $outer = $build([$section('s1', 'outer', [['id' => 't', 'type' => 'image', 'props' => ['src' => '/first.png']], $slider]), $section('s2', 'outer', [$slider])]);
+    $after = $outer[0]['cols'][0]['blocks'][1];
+    T::same(['lazy', 'lazy', '(min-width: 1216px) 1216px, 100vw'], [$after['slides'][0]['pic']['loading'], $after['slides'][0]['loading'], $after['slides'][0]['pic']['sizes']], '앞에 그림이 있으면 첫 장도 늦게, 와이드 폭');
+    T::same('lazy', $outer[1]['cols'][0]['blocks'][0]['slides'][0]['loading'], '둘째 섹션의 슬라이더는 늦게');
+    T::same([false, false], [str_contains($after['card_class'], PageViewBuilder::SQUARE), str_contains(json_encode($after), 'gbuilder-fb')], '와이드 섹션은 그대로');
+
+    // 슬라이더가 첫 그림이면 그 뒤의 올린 그림은 첫 그림이 아니다
+    $then = $build([$section('s1', 'full', [$slider, ['id' => 'i', 'type' => 'image', 'props' => ['upload' => g7b_sl_ref('c')]]])])[0]['cols'][0]['blocks'][1];
+    T::same('lazy', $then['pic']['loading'], '슬라이더 뒤의 올린 그림');
+});
+
+T::case('레이아웃 — 슬라이드는 g7-builder.Slider 의 자식 목록(봇은 모든 장을 차례로), 올린 이미지는 Picture', function (): void {
+    $root = dirname(__DIR__, 2);
+    foreach (['resources/extensions/home.json', 'resources/extensions/page-show.json'] as $file) {
+        $tree = json_decode((string) file_get_contents($root.'/'.$file), true, 64, JSON_THROW_ON_ERROR);
+        $nodes = g7b_ts_node($tree, 'gbuilder-slider');
+        T::same(1, count($nodes), $file.': Slider 노드 하나');
+        $s = $nodes[0];
+        T::same(['composite', 'g7-builder.Slider', "{{blk.type === 'slider' && blk.has_slides === true}}"], [$s['type'], $s['name'], $s['if']], $file.': 노드');
+        T::same(['{{blk.count}}', '{{blk.autoplay === true}}', '{{blk.interval}}', '{{blk.arrows === true}}', '{{blk.dots === true}}'], [$s['props']['count'], $s['props']['autoplay'], $s['props']['interval'], $s['props']['arrows'], $s['props']['dots']], $file.': 동작 값은 화면 데이터에서');
+        foreach (['src', 'href', 'height', 'width', 'alt', 'style', 'title'] as $attr) {
+            T::same(false, array_key_exists($attr, $s['props']), $file.': Slider prop 에 '.$attr.' 없음');
+        }
+        T::same(1, count($s['children']), $file.': 자식 = 슬라이드 반복 하나');
+        $slide = $s['children'][0];
+        T::same(['Div', '{{blk.slides ?? []}}', 'sl', 'group', 'slide', '{{sl.label}}'], [$slide['name'], $slide['iteration']['source'], $slide['iteration']['item_var'], $slide['props']['role'], $slide['props']['aria-roledescription'], $slide['props']['aria-label']], $file.': 슬라이드(차례 이름)');
+        [$frame, $title, $caption] = $slide['children'];
+        T::same(['{{sl.has_caption_title === true}}', '{{sl.caption_title}}', '{{sl.has_caption === true}}', '{{sl.caption}}'], [$title['if'], $title['text'], $caption['if'], $caption['text']], $file.': 아래 캡션');
+        [$img, $pic, $over, $link] = $frame['children'];
+        T::same(['Img', '{{sl.has_picture !== true}}', '{{sl.src}}', '{{sl.alt}}', "{{sl.loading ?? 'lazy'}}"], [$img['name'], $img['if'], $img['props']['src'], $img['props']['alt'], $img['props']['loading']], $file.': 주소 이미지');
+        T::same(['g7-builder.Picture', '{{sl.has_picture === true}}', "{{sl.pic?.square ?? ''}}", "{{sl.pic?.src ?? ''}}", '{{sl.alt}}', "{{sl.pic?.loading ?? 'lazy'}}", "{{sl.pic?.priority ?? 'auto'}}"], [
+            $pic['name'], $pic['if'], $pic['props']['square'], $pic['children'][0]['props']['src'], $pic['children'][0]['props']['alt'], $pic['children'][0]['props']['loading'], $pic['children'][0]['props']['fetchPriority'],
+        ], $file.': 올린 이미지');
+        T::same(['{{sl.overlay === true}}', '{{sl.overlay_box_class}}', '{{sl.ov_title}}', '{{sl.ov_body}}'], [$over['if'], $over['props']['className'], $over['children'][0]['text'], $over['children'][1]['text']], $file.': 겹침 캡션');
+        T::same(['A', '{{sl.has_link === true}}', '{{sl.href}}', '{{sl.link_text}}'], [$link['name'], $link['if'], $link['props']['href'], $link['text']], $file.': 링크(이름 있음)');
+    }
+});
+
+T::case('화면 스크립트 — Slider: 단추·점·키보드, 자동 넘김은 켰을 때만·멈춤 단추와 함께, 움직임 줄이기면 없음', function (): void {
+    $root = dirname(__DIR__, 2);
+    foreach (['resources/js/main.js', 'dist/js/plugin.iife.js'] as $file) {
+        $src = (string) file_get_contents($root.'/'.$file);
+        T::true(str_contains($src, "registry.registerExtensionComponent(SLIDER, Slider, { name: SLIDER, type: 'composite' });"), $file.': 등록');
+        T::true(str_contains($src, "'aria-roledescription': 'carousel',") && str_contains($src, "'aria-current': i === current ? 'true' : undefined,"), $file.': 틀·점의 이름');
+        T::true(str_contains($src, "var auto = props.autoplay === true && count > 1;"), $file.': 자동 넘김은 켠 값이 참이고 두 장 이상일 때만');
+        T::true(str_contains($src, 'if (!auto || paused[0] || reduced[0]) {'), $file.': 멈춤·움직임 줄이기면 타이머를 만들지 않음');
+        T::true(str_contains($src, 'if (held.current.pointer || held.current.focus || document.hidden) {'), $file.': 마우스를 올리거나 초점이 안에 있거나 화면이 가려지면 넘기지 않음');
+        T::true(str_contains($src, 'if (auto && !reduced[0]) {') && str_contains($src, "'data-testid': 'gbuilder-slider-pause',"), $file.': 자동 넘김이 도는 동안 멈춤 단추가 늘 있음');
+        T::true(str_contains($src, "window.matchMedia('(prefers-reduced-motion: reduce)')") && str_contains($src, "behavior: reduced[0] ? 'auto' : 'smooth'"), $file.': 움직임 줄이기: 넘김 움직임 없음');
+        T::true(str_contains($src, "if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {"), $file.': 키보드 좌우');
+        T::true(str_contains($src, 'tabIndex: 0,') && str_contains($src, 'props.children'), $file.': 틀은 키보드로 닿고, 슬라이드는 레이아웃이 준 자식 그대로');
+        T::same(1, substr_count($src, '}, seconds * 1000);'), $file.': 자동 넘김 타이머는 한 곳(고른 간격)');
+        T::true(str_contains($src, 'window.clearInterval(timer);') && str_contains($src, "el.removeEventListener('scroll', onScroll);"), $file.': 떠날 때 타이머·듣기를 치움');
+    }
+});
+
+T::case('화면 스크립트 — setImage: 슬라이드 항목에는 자리(at)와 함께, 그 항목의 올리기 표식일 때만', function (): void {
+    $src = (string) file_get_contents(dirname(__DIR__, 2).'/resources/js/main.js');
+    T::true(str_contains($src, "var inItem = p.at !== undefined && p.at !== null && p.at !== '';"), '자리 값이 있으면 항목');
+    T::true(str_contains($src, 'if (inItem && (at !== Math.floor(at) || at < 0)) {'), '자리는 0 이상의 정수');
+    T::true(str_contains($src, "if (local.gbImgBusy !== p.block + ':' + p.field + (inItem ? ':' + at : '')) {"), '올리기 표식이 그 블록·칸·자리일 때만');
+    T::true(str_contains($src, 'if (!Array.isArray(props.items) || !props.items[at]) {'), '그 자리에 항목이 없으면 아무것도 안 함');
+});
+
+T::case('관리자 칸 — 슬라이드 줄: 그림 칸(누르면 올림)·주소·대체 글·고르기·자르기 기준·캡션·링크·위·아래·삭제', function (): void {
+    $tree = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/resources/layouts/admin/builder_page.json'), true, 64, JSON_THROW_ON_ERROR);
+    $t = 'gbuilder-admin-f-slider-items';
+    $row = g7b_one_node($tree, $t.'-item-{{ii + 1}}');
+    T::same(['{{(blk.props?.items ?? [])}}', 'it', 'ii'], [$row['iteration']['source'], $row['iteration']['item_var'], $row['iteration']['index_var']], '항목 반복');
+    $file = g7b_one_node($tree, $t.'-upload-{{ii + 1}}-file-{{ci + 1}}-{{bi + 1}}');
+    T::same(['file', '.png,.webp,.jpg,.jpeg'], [$file['props']['type'], $file['props']['accept']], '그림 칸 = 파일 입력');
+    $seq = $file['actions'][0]['actions'];
+    T::same(["{{(blk.id + ':upload:' + ii)}}", '/api/plugins/g7-builder/admin/images', 'POST'], [$seq[0]['params']['gbImgBusy'], $seq[1]['target'], $seq[1]['params']['method']], '올리기: 그 항목의 표식 → 이미지 올리기 API');
+    $set = $seq[1]['onSuccess'][0];
+    T::same(['g7-builder.setImage', '{{blk.id}}', 'upload', '{{ii}}', '{{response.data.url}}'], [$set['handler'], $set['params']['block'], $set['params']['field'], $set['params']['at'], $set['params']['url']], '받은 참조를 그 항목에');
+    foreach (['src' => 2048, 'alt' => 120, 'caption_title' => 60, 'caption' => 120, 'href' => 2048] as $sub => $max) {
+        $input = g7b_one_node($tree, $t.'-'.$sub.'-{{ii + 1}}');
+        T::same(['Input', $max, "{{it.{$sub} ?? ''}}"], [$input['name'], $input['props']['maxLength'], $input['props']['value']], $sub.' 입력');
+        T::true(is_string($input['props']['aria-label'] ?? null) && $input['props']['aria-label'] !== '', $sub.' 입력의 이름');
+    }
+    $pick = g7b_one_node($tree, $t.'-pick-{{ii + 1}}-{{ci + 1}}-{{bi + 1}}');
+    $g = $pick['actions'][0]['actions'][0]['params']['gbImg'];
+    T::same(['upload', '{{ii}}', '{{ci}}', '{{bi}}'], [$g['f'], $g['i'], $g['c'], $g['b']], '고르기 창에 블록·항목 자리를 넘김');
+    $focus = g7b_one_node($tree, $t.'-focus-{{ii + 1}}');
+    T::same(['Select', 9, "{{String(it.focus ?? '5')}}"], [$focus['name'], count($focus['props']['options']), $focus['props']['value']], '자르기 기준 9곳');
+    T::true(str_contains($focus['props']['disabled'], 'has_square === true') && str_contains($focus['props']['title'], 'focus_off.none') && str_contains($focus['props']['title'], 'focus_off.small'), '정방형 벌이 없으면 흐림 + 이유');
+    foreach (['up' => '↑', 'down' => '↓'] as $k => $text) {
+        $b = g7b_one_node($tree, $t.'-'.$k.'-{{ii + 1}}');
+        T::true($b['text'] === $text && str_contains($b['props']['disabled'], '(_local.gbImgBusy ?? null) !== null') && str_contains($b['props']['aria-label'], '_off.'), $k.': 쓸 수 없으면 흐림 + 이유');
+    }
+    T::true(str_contains(g7b_one_node($tree, $t.'-remove-{{ii + 1}}')['props']['disabled'], '.length <= 1'), '한 장 남으면 삭제 흐림');
+    T::true(str_contains(g7b_one_node($tree, $t.'-add')['props']['disabled'], '.length >= 12'), '12장이면 추가 흐림');
+    $missing = g7b_one_node($tree, $t.'-alt-{{ii + 1}}-missing');
+    T::true(str_contains($missing['if'], "String(it.alt ?? '').trim() === ''") && $missing['text'] === '$t:g7-builder.admin.slider_alt_missing', '그림이 있는데 대체 글이 비면 경고');
+    T::same(['alert', '{{_local.gbImgErr?.msg}}'], [g7b_one_node($tree, $t.'-upload-{{ii + 1}}-error')['props']['role'], g7b_one_node($tree, $t.'-upload-{{ii + 1}}-error')['text']], '올리기 거부는 그 줄 아래 한 줄');
+    // 고르기 창은 항목 자리가 있으면 그 항목의 참조를, 없으면 블록의 칸을 바꾼다
+    $json = (string) json_encode($tree, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    T::true(str_contains($json, 'Number(_global.gbImg?.i ?? -1) >= 0 ? {...b.props, items: (b.props?.items ?? []).map((x, n) => n === Number(_global.gbImg?.i) ? {...x, upload: im.url} : x)}'), '고르기 창: 항목 자리');
+});

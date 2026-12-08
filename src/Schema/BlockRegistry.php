@@ -14,6 +14,7 @@ use Plugins\G7\Builder\Schema\Blocks\HtmlBlock;
 use Plugins\G7\Builder\Schema\Blocks\ImageBlock;
 use Plugins\G7\Builder\Schema\Blocks\PopularBlock;
 use Plugins\G7\Builder\Schema\Blocks\RecentBlock;
+use Plugins\G7\Builder\Schema\Blocks\SliderBlock;
 use Plugins\G7\Builder\Schema\Blocks\SocialBlock;
 use Plugins\G7\Builder\Schema\Blocks\SpacerBlock;
 use Plugins\G7\Builder\Schema\Blocks\StatsBlock;
@@ -78,6 +79,7 @@ final class BlockRegistry
             new SocialBlock,
             new YoutubeBlock,
             new MapBlock,
+            new SliderBlock,
         ]);
     }
 

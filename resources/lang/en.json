@@ -2,7 +2,13 @@
     "page": {
         "video": "Video",
         "map": "Map",
-        "play": "Play"
+        "play": "Play",
+        "slider": "Image slider",
+        "prev": "Previous slide",
+        "next": "Next slide",
+        "pause": "Pause automatic advance",
+        "resume": "Resume automatic advance",
+        "go_to": "Go to slide"
     },
     "editor": {
         "data_source": {
@@ -197,7 +203,8 @@
             "faq": "FAQ",
             "social": "Social links",
             "youtube": "YouTube",
-            "map": "Google map"
+            "map": "Google map",
+            "slider": "Image slider"
         },
         "boards": {
             "mode": {
@@ -362,6 +369,18 @@
                 "radius": "Rounded corners",
                 "title": "Title (100)",
                 "caption": "Caption (120)"
+            },
+            "slider": {
+                "items": "Slides (1–12)",
+                "ratio": "Ratio",
+                "fit": "Fit",
+                "caption_pos": "Caption place",
+                "caption_v": "Vertical place (overlay)",
+                "overlay": "Dark layer (overlay)",
+                "autoplay": "Automatic advance",
+                "interval": "Advance every",
+                "arrows": "Previous / next buttons",
+                "dots": "Dots (which slide is shown)"
             }
         },
         "item": {
@@ -418,6 +437,16 @@
         "list_range_faq_items": "1 to 30 questions. An item with an empty question or answer is not drawn. Answers are saved as plain text (line breaks kept). Search engines see every answer open.",
         "list_range_social_items": "Only items with both a name and a link are shown. Without an icon, the name is shown.",
         "social_link_rejected": "Only https:// or mailto: addresses — saving clears it.",
+        "list_range_slider_items": "Only slides with a picture are shown. Press the box on the left to upload an image; an uploaded image is used instead of the address. On phones every slide is shown 1:1.",
+        "slider_alt_ph": "Alternative text — words that describe the picture (120)",
+        "slider_title_ph": "Caption title (60, optional)",
+        "slider_caption_ph": "Caption (120, optional)",
+        "slider_link_ph": "Link (optional) — /boards/free or https://…",
+        "slider_focus_label": "Where the phone square is cut",
+        "slider_alt_missing": "The alternative text is empty — add words that describe the picture for visitors who cannot see it and for search engines.",
+        "slider_item_empty": "A slide without a picture is not drawn on the page.",
+        "slider_link_rejected": "This link is not allowed — saving clears it.",
+        "slider_autoplay_note": "Off by default. When on, a pause button is always shown on the page, and the slider stops while the pointer is over it or focus is inside it. It never advances by itself for visitors who asked for reduced motion. Buttons, dots and automatic advance need at least two slides.",
         "social_name_ph": "Name to show",
         "social_link_ph": "https://… or mailto:…",
         "social_link_label": "Link (https:// or mailto:)",
@@ -553,6 +582,14 @@
             },
             "map": {
                 "radius": {"none": "None", "sm": "Small", "md": "Medium", "lg": "Large"}
+            },
+            "slider": {
+                "ratio": {"wide": "16:9", "classic": "4:3", "square": "1:1", "cinema": "21:9"},
+                "fit": {"cover": "Fill (may be cut)", "contain": "Whole picture (with margins)"},
+                "caption_pos": {"below": "Below the picture", "overlay": "Over the picture"},
+                "caption_v": {"top": "Top", "middle": "Middle", "bottom": "Bottom"},
+                "overlay": {"55": "55%", "60": "60% (default)", "65": "65%", "70": "70%", "75": "75%", "80": "80%", "85": "85%"},
+                "interval": {"4": "4 seconds", "6": "6 seconds", "8": "8 seconds"}
             }
         },
         "history_title": "History",

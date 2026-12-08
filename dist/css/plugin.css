@@ -202,6 +202,9 @@
   .gbuilder\:row-start-3 {
     grid-row-start: 3;
   }
+  .gbuilder\:row-start-4 {
+    grid-row-start: 4;
+  }
   .gbuilder\:row-start-5 {
     grid-row-start: 5;
   }
@@ -240,6 +243,9 @@
   }
   .gbuilder\:mt-8 {
     margin-top: calc(var(--gbuilder-spacing) * 8);
+  }
+  .gbuilder\:mt-16 {
+    margin-top: calc(var(--gbuilder-spacing) * 16);
   }
   .gbuilder\:mt-\[88px\] {
     margin-top: 88px;
@@ -310,11 +316,18 @@
   .gbuilder\:aspect-\[16\/10\] {
     aspect-ratio: 16/10;
   }
+  .gbuilder\:aspect-\[21\/9\] {
+    aspect-ratio: 21/9;
+  }
   .gbuilder\:aspect-square {
     aspect-ratio: 1 / 1;
   }
   .gbuilder\:aspect-video {
     aspect-ratio: var(--gbuilder-aspect-video);
+  }
+  .gbuilder\:size-2\.5 {
+    width: calc(var(--gbuilder-spacing) * 2.5);
+    height: calc(var(--gbuilder-spacing) * 2.5);
   }
   .gbuilder\:size-3 {
     width: calc(var(--gbuilder-spacing) * 3);
@@ -344,6 +357,10 @@
     width: calc(var(--gbuilder-spacing) * 8);
     height: calc(var(--gbuilder-spacing) * 8);
   }
+  .gbuilder\:size-9 {
+    width: calc(var(--gbuilder-spacing) * 9);
+    height: calc(var(--gbuilder-spacing) * 9);
+  }
   .gbuilder\:size-10 {
     width: calc(var(--gbuilder-spacing) * 10);
     height: calc(var(--gbuilder-spacing) * 10);
@@ -367,6 +384,10 @@
   .gbuilder\:size-\[26px\] {
     width: 26px;
     height: 26px;
+  }
+  .gbuilder\:size-\[88px\] {
+    width: 88px;
+    height: 88px;
   }
   .gbuilder\:size-full {
     width: 100%;
@@ -453,6 +474,9 @@
   .gbuilder\:w-36 {
     width: calc(var(--gbuilder-spacing) * 36);
   }
+  .gbuilder\:w-\[88px\] {
+    width: 88px;
+  }
   .gbuilder\:w-auto {
     width: auto;
   }
@@ -534,6 +558,15 @@
   .gbuilder\:cursor-pointer {
     cursor: pointer;
   }
+  .gbuilder\:snap-x {
+    scroll-snap-type: x var(--tw-scroll-snap-strictness);
+  }
+  .gbuilder\:snap-mandatory {
+    --tw-scroll-snap-strictness: mandatory;
+  }
+  .gbuilder\:snap-start {
+    scroll-snap-align: start;
+  }
   .gbuilder\:list-decimal {
     list-style-type: decimal;
   }
@@ -569,6 +602,9 @@
   }
   .gbuilder\:grid-cols-\[56px_minmax\(0\,1fr\)_auto_auto_auto\] {
     grid-template-columns: 56px minmax(0,1fr) auto auto auto;
+  }
+  .gbuilder\:grid-cols-\[88px_minmax\(0\,1fr\)_auto_auto_auto\] {
+    grid-template-columns: 88px minmax(0,1fr) auto auto auto;
   }
   .gbuilder\:grid-cols-\[repeat\(3\,32px\)_minmax\(0\,1fr\)\] {
     grid-template-columns: repeat(3,32px) minmax(0,1fr);
@@ -703,6 +739,9 @@
   .gbuilder\:overflow-y-auto {
     overflow-y: auto;
   }
+  .gbuilder\:scroll-smooth {
+    scroll-behavior: smooth;
+  }
   .gbuilder\:rounded {
     border-radius: 0.25rem;
   }
@@ -817,11 +856,20 @@
   .gbuilder\:border-amber-300 {
     border-color: var(--gbuilder-color-amber-300);
   }
+  .gbuilder\:border-black\/50 {
+    border-color: var(--gbuilder-color-black);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--gbuilder-color-black) 50%, transparent);
+    }
+  }
   .gbuilder\:border-blue-300 {
     border-color: var(--gbuilder-color-blue-300);
   }
   .gbuilder\:border-blue-600 {
     border-color: var(--gbuilder-color-blue-600);
+  }
+  .gbuilder\:border-current {
+    border-color: currentcolor;
   }
   .gbuilder\:border-gray-100 {
     border-color: var(--gbuilder-color-gray-100);
@@ -860,6 +908,12 @@
     border-color: var(--gbuilder-color-white);
     @supports (color: color-mix(in lab, red, red)) {
       border-color: color-mix(in oklab, var(--gbuilder-color-white) 50%, transparent);
+    }
+  }
+  .gbuilder\:border-white\/60 {
+    border-color: var(--gbuilder-color-white);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--gbuilder-color-white) 60%, transparent);
     }
   }
   .gbuilder\:bg-\[color\:var\(--color-primary-700\,\#1d4ed8\)\] {
@@ -918,6 +972,9 @@
   }
   .gbuilder\:bg-blue-600 {
     background-color: var(--gbuilder-color-blue-600);
+  }
+  .gbuilder\:bg-current {
+    background-color: currentcolor;
   }
   .gbuilder\:bg-gray-50 {
     background-color: var(--gbuilder-color-gray-50);
@@ -1290,6 +1347,9 @@
   .gbuilder\:text-red-700 {
     color: var(--gbuilder-color-red-700);
   }
+  .gbuilder\:text-transparent {
+    color: transparent;
+  }
   .gbuilder\:text-white {
     color: var(--gbuilder-color-white);
   }
@@ -1372,6 +1432,9 @@
   }
   .gbuilder\:\[grid-area\:1\/1\] {
     grid-area: 1/1;
+  }
+  .gbuilder\:\[scrollbar-width\:none\] {
+    scrollbar-width: none;
   }
   .gbuilder\:ring-inset {
     --tw-ring-inset: inset;
@@ -1480,6 +1543,16 @@
       }
     }
   }
+  .gbuilder\:hover\:bg-black\/10 {
+    &:hover {
+      @media (hover: hover) {
+        background-color: var(--gbuilder-color-black);
+        @supports (color: color-mix(in lab, red, red)) {
+          background-color: color-mix(in oklab, var(--gbuilder-color-black) 10%, transparent);
+        }
+      }
+    }
+  }
   .gbuilder\:hover\:bg-black\/20 {
     &:hover {
       @media (hover: hover) {
@@ -1539,6 +1612,16 @@
       }
     }
   }
+  .gbuilder\:hover\:bg-white\/15 {
+    &:hover {
+      @media (hover: hover) {
+        background-color: var(--gbuilder-color-white);
+        @supports (color: color-mix(in lab, red, red)) {
+          background-color: color-mix(in oklab, var(--gbuilder-color-white) 15%, transparent);
+        }
+      }
+    }
+  }
   .gbuilder\:hover\:text-blue-800 {
     &:hover {
       @media (hover: hover) {
@@ -1581,6 +1664,12 @@
       --tw-ring-color: var(--gbuilder-color-blue-500);
     }
   }
+  .gbuilder\:focus-visible\:outline-2 {
+    &:focus-visible {
+      outline-style: var(--tw-outline-style);
+      outline-width: 2px;
+    }
+  }
   .gbuilder\:focus-visible\:outline-4 {
     &:focus-visible {
       outline-style: var(--tw-outline-style);
@@ -1592,15 +1681,30 @@
       outline-offset: calc(4px * -1);
     }
   }
+  .gbuilder\:focus-visible\:outline-offset-2 {
+    &:focus-visible {
+      outline-offset: 2px;
+    }
+  }
   .gbuilder\:focus-visible\:outline-blue-400 {
     &:focus-visible {
       outline-color: var(--gbuilder-color-blue-400);
+    }
+  }
+  .gbuilder\:focus-visible\:outline-blue-500 {
+    &:focus-visible {
+      outline-color: var(--gbuilder-color-blue-500);
     }
   }
   .gbuilder\:focus-visible\:outline-none {
     &:focus-visible {
       --tw-outline-style: none;
       outline-style: none;
+    }
+  }
+  .gbuilder\:disabled\:cursor-default {
+    &:disabled {
+      cursor: default;
     }
   }
   .gbuilder\:disabled\:cursor-not-allowed {
@@ -1714,6 +1818,11 @@
   .gbuilder\:data-\[selected\=true\]\:ring-blue-500 {
     &[data-selected="true"] {
       --tw-ring-color: var(--gbuilder-color-blue-500);
+    }
+  }
+  .gbuilder\:motion-reduce\:scroll-auto {
+    @media (prefers-reduced-motion: reduce) {
+      scroll-behavior: auto;
     }
   }
   .gbuilder\:max-md\:aspect-square {
@@ -2462,6 +2571,11 @@
     animation: none;
   }
 }
+@property --tw-scroll-snap-strictness {
+  syntax: "*";
+  inherits: false;
+  initial-value: proximity;
+}
 @property --tw-divide-y-reverse {
   syntax: "*";
   inherits: false;
@@ -2581,6 +2695,7 @@
 @layer properties {
   @supports ((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
     *, ::before, ::after, ::backdrop {
+      --tw-scroll-snap-strictness: proximity;
       --tw-divide-y-reverse: 0;
       --tw-border-style: solid;
       --tw-leading: initial;

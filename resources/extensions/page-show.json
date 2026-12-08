@@ -1434,6 +1434,160 @@
                                                         },
                                                         {
                                                             "type": "composite",
+                                                            "name": "g7-builder.Slider",
+                                                            "if": "{{blk.type === 'slider' && blk.has_slides === true}}",
+                                                            "props": {
+                                                                "count": "{{blk.count}}",
+                                                                "autoplay": "{{blk.autoplay === true}}",
+                                                                "interval": "{{blk.interval}}",
+                                                                "arrows": "{{blk.arrows === true}}",
+                                                                "dots": "{{blk.dots === true}}",
+                                                                "label": "$t:g7-builder.page.slider",
+                                                                "prevLabel": "$t:g7-builder.page.prev",
+                                                                "nextLabel": "$t:g7-builder.page.next",
+                                                                "pauseLabel": "$t:g7-builder.page.pause",
+                                                                "resumeLabel": "$t:g7-builder.page.resume",
+                                                                "goToLabel": "$t:g7-builder.page.go_to",
+                                                                "className": "{{blk.root_class}}",
+                                                                "viewClass": "{{blk.card_class}}",
+                                                                "trackClass": "{{blk.track_class}}",
+                                                                "barClass": "{{blk.bar_class}}",
+                                                                "buttonClass": "{{blk.btn_class}}",
+                                                                "dotsClass": "{{blk.dots_class}}",
+                                                                "dotClass": "{{blk.dot_class}}",
+                                                                "dotMarkClass": "{{blk.dot_mark_class}}",
+                                                                "dotOnClass": "{{blk.dot_on_class}}",
+                                                                "data-testid": "gbuilder-slider"
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "Div",
+                                                                    "iteration": {
+                                                                        "source": "{{blk.slides ?? []}}",
+                                                                        "item_var": "sl"
+                                                                    },
+                                                                    "props": {
+                                                                        "className": "{{blk.slide_class}}",
+                                                                        "role": "group",
+                                                                        "aria-roledescription": "slide",
+                                                                        "aria-label": "{{sl.label}}",
+                                                                        "data-testid": "gbuilder-slide"
+                                                                    },
+                                                                    "children": [
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "Div",
+                                                                            "props": {
+                                                                                "className": "{{blk.frame_class}}"
+                                                                            },
+                                                                            "children": [
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "Img",
+                                                                                    "if": "{{sl.has_picture !== true}}",
+                                                                                    "props": {
+                                                                                        "src": "{{sl.src}}",
+                                                                                        "alt": "{{sl.alt}}",
+                                                                                        "loading": "{{sl.loading ?? 'lazy'}}",
+                                                                                        "decoding": "async",
+                                                                                        "className": "{{blk.img_class}}"
+                                                                                    }
+                                                                                },
+                                                                                {
+                                                                                    "type": "composite",
+                                                                                    "name": "g7-builder.Picture",
+                                                                                    "if": "{{sl.has_picture === true}}",
+                                                                                    "props": {
+                                                                                        "square": "{{sl.pic?.square ?? ''}}",
+                                                                                        "squareSize": "{{sl.pic?.square_size ?? 0}}",
+                                                                                        "media": "{{sl.pic?.media ?? ''}}",
+                                                                                        "className": "{{blk.picture_class}}",
+                                                                                        "data-testid": "gbuilder-picture"
+                                                                                    },
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "Img",
+                                                                                            "props": {
+                                                                                                "src": "{{sl.pic?.src ?? ''}}",
+                                                                                                "srcSet": "{{sl.pic?.srcset ?? ''}}",
+                                                                                                "sizes": "{{sl.pic?.sizes ?? ''}}",
+                                                                                                "width": "{{sl.pic?.width ?? 0}}",
+                                                                                                "height": "{{sl.pic?.height ?? 0}}",
+                                                                                                "alt": "{{sl.alt}}",
+                                                                                                "loading": "{{sl.pic?.loading ?? 'lazy'}}",
+                                                                                                "fetchPriority": "{{sl.pic?.priority ?? 'auto'}}",
+                                                                                                "decoding": "async",
+                                                                                                "className": "{{blk.img_class}}"
+                                                                                            }
+                                                                                        }
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "Div",
+                                                                                    "if": "{{sl.overlay === true}}",
+                                                                                    "props": {
+                                                                                        "className": "{{sl.overlay_box_class}}"
+                                                                                    },
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "P",
+                                                                                            "if": "{{sl.has_ov_title === true}}",
+                                                                                            "props": {
+                                                                                                "className": "{{sl.ov_title_class}}"
+                                                                                            },
+                                                                                            "text": "{{sl.ov_title}}"
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "basic",
+                                                                                            "name": "P",
+                                                                                            "if": "{{sl.has_ov_body === true}}",
+                                                                                            "props": {
+                                                                                                "className": "{{sl.ov_body_class}}"
+                                                                                            },
+                                                                                            "text": "{{sl.ov_body}}"
+                                                                                        }
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "type": "basic",
+                                                                                    "name": "A",
+                                                                                    "if": "{{sl.has_link === true}}",
+                                                                                    "props": {
+                                                                                        "href": "{{sl.href}}",
+                                                                                        "className": "{{blk.link_class}}"
+                                                                                    },
+                                                                                    "text": "{{sl.link_text}}"
+                                                                                }
+                                                                            ]
+                                                                        },
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "P",
+                                                                            "if": "{{sl.has_caption_title === true}}",
+                                                                            "props": {
+                                                                                "className": "{{blk.caption_title_class}}"
+                                                                            },
+                                                                            "text": "{{sl.caption_title}}"
+                                                                        },
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "P",
+                                                                            "if": "{{sl.has_caption === true}}",
+                                                                            "props": {
+                                                                                "className": "{{blk.caption_class}}"
+                                                                            },
+                                                                            "text": "{{sl.caption}}"
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "composite",
                                                             "name": "g7-builder.Embed",
                                                             "if": "{{blk.type === 'youtube' && blk.has_video === true}}",
                                                             "props": {

@@ -131,7 +131,7 @@ T::case('화면 데이터 — sizes 는 섹션 폭과 열 수로, 첫 섹션의 
 T::case('레이아웃 — 올린 이미지는 g7-builder.Picture 안의 Img, 주소 이미지는 옛 노드', function (): void {
     foreach (['home.json', 'page-show.json'] as $file) {
         $json = (string) file_get_contents(dirname(__DIR__, 2).'/resources/extensions/'.$file);
-        T::same(3, substr_count($json, '"name": "g7-builder.Picture"') + substr_count($json, '"name":"g7-builder.Picture"'), $file.': Picture 3곳(이미지 링크 있음·없음, 배너 배경)');
+        T::same(4, substr_count($json, '"name": "g7-builder.Picture"') + substr_count($json, '"name":"g7-builder.Picture"'), $file.': Picture 4곳(이미지 링크 있음·없음, 배너 배경, 슬라이드)');
         T::same(3, substr_count($json, '"square": "{{blk.pic?.square ?? \'\'}}"') + substr_count($json, '"square":"{{blk.pic?.square ?? \'\'}}"'), $file.': 정방형 벌 주소는 서버 값');
         T::true(str_contains($json, "blk.has_link !== true && blk.has_picture !== true") && str_contains($json, "blk.has_link !== true && blk.has_picture === true"), $file.': 둘 중 하나만 그림');
         T::true(str_contains($json, "blk.type === 'hero' && blk.has_bg_image === true && blk.has_bg_picture !== true") && str_contains($json, "blk.type === 'hero' && blk.has_bg_picture === true"), $file.': 배너 배경도 둘 중 하나');
