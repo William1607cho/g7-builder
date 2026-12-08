@@ -443,8 +443,17 @@
         function keep() {
             var el = track.current;
 
+            if (!el || count < 1) {
+                return;
+            }
+            if (el.clientWidth <= 0) {
+                // no width now (hidden, or a window squeezed to nothing): remembered, so the way back counts as a change
+                width.current = 0;
+
+                return;
+            }
             // only when the width really changed (not while the reader is moving the slides at the same width)
-            if (!el || el.clientWidth <= 0 || count < 1 || move.current.aim >= 0 || el.clientWidth === width.current) {
+            if (move.current.aim >= 0 || el.clientWidth === width.current) {
                 return;
             }
             width.current = el.clientWidth;
