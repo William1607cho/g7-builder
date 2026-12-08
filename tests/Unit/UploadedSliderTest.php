@@ -328,7 +328,10 @@ T::case('화면 스크립트 — Slider: 단추·점·키보드, 끝에서 이�
         T::true(str_contains($slider, 'el.clientWidth === width.current') && str_contains($slider, 'watch.observe(el);'), $file.': 폭이 바뀌면(숨겨졌다 보일 때 포함) 보던 장으로 되돌림');
         T::true(str_contains($slider, "stops[i].setAttribute('tabindex', '-1');"), $file.': 복제 장 안의 링크는 탭 순서에서 뺌(inert 를 모르는 브라우저)');
         T::true(str_contains($slider, "if (event.key === 'Escape') {") && str_contains($slider, 'track.current.focus({ preventScroll: true });'), $file.': Esc 로 자동 넘김 끝냄, 화살표 키 때 장 안의 초점은 틀로');
-        T::true(str_contains($slider, 'if (m.aim < 0 && Date.now() - m.own > SLIDER_OWN_MS) {') && str_contains($slider, "if (event.pointerType === 'pen' &&"), $file.': 방문자가 굴린 스크롤(휠·트랙패드)과 펜도 자동 넘김을 끝냄');
+        T::true(str_contains($slider, 'if (m.aim < 0 && !ours && Date.now() - m.own > SLIDER_OWN_MS) {') && str_contains($slider, "if (event.pointerType === 'pen' &&"), $file.': 방문자가 굴린 스크롤(휠·트랙패드)과 펜도 자동 넘김을 끝냄');
+        T::true(str_contains($slider, 'var ours = m.put >= 0 && Math.abs(el.scrollLeft - m.put) < 2;') && str_contains($slider, 'm.put = Math.abs(el.scrollLeft - left) < 1 ? -1 : left;'), $file.': 스스로 한 자리 바꿈은 늦게 와도 간 자리로 알아봄(방문자의 스크롤로 보지 않음)');
+        T::same(4, substr_count($slider, 'jump(') - 1, $file.': 한 번에 가는 자리 바꿈 네 곳(복제 장에서 나옴 2 + 보던 장으로 + 첫 배치) 모두 같은 길');
+        T::true(str_contains($slider, 'scrollToPlace(to, !wrapped);'), $file.': 복제 장이 없을 때 끝에서 반대쪽으로는 한 번에(거슬러 달리지 않음)');
         T::same(0, substr_count($slider, 'innerHTML') + substr_count($slider, '.style'), $file.': HTML 글자·인라인 style 없음');
         T::true(str_contains($slider, "nth.replace('%n', String(i + 1))"), $file.': 점의 이름 = 「n번째 장」');
     }

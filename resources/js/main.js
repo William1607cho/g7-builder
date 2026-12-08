@@ -318,7 +318,7 @@
         // `pending` the presses still to be done after it, `timer` the wait for the track to lie still
         // (`tries`: how often the end of a move was called too early; `own`: when we last scrolled the track ourselves)
         // (`last`: where the track was at the scroll event before)
-        var move = React.useRef({ aim: -1, pending: 0, timer: 0, own: 0, tries: 0, last: 0 });
+        var move = React.useRef({ aim: -1, pending: 0, timer: 0, own: 0, put: -1, tries: 0, last: 0 });
         // a finger is on the slides
         var touching = React.useRef(false);
         // the track's width when the slide in view was last put in place, and what the copies were made from
@@ -386,12 +386,21 @@
             var place = Math.round(el.scrollLeft / w);
 
             if (place <= 0) {
-                move.current.own = Date.now();
-                el.scrollTo({ left: el.scrollLeft + count * w, behavior: 'auto' });
+                jump(el.scrollLeft + count * w);
             } else if (place >= count + 1) {
-                move.current.own = Date.now();
-                el.scrollTo({ left: el.scrollLeft - count * w, behavior: 'auto' });
+                jump(el.scrollLeft - count * w);
             }
+        }
+
+        // A change of place in one go, made here. Where it goes is remembered: the scroll event that follows is ours
+        // however late it comes (a busy page), so it is never taken for the reader's.
+        function jump(left) {
+            var el = track.current;
+            var m = move.current;
+
+            m.own = Date.now();
+            m.put = Math.abs(el.scrollLeft - left) < 1 ? -1 : left;
+            el.scrollTo({ left: left, behavior: 'auto' });
         }
 
         // The track has stopped: off a copy first (see above), then the next press that waited, if any.
@@ -475,8 +484,7 @@
             if (!el || el.clientWidth <= 0 || count < 1) {
                 return;
             }
-            move.current.own = Date.now();
-            el.scrollTo({ left: (Math.min(rest.current, count - 1) + lead()) * el.clientWidth, behavior: 'auto' });
+            jump((Math.min(rest.current, count - 1) + lead()) * el.clientWidth);
         }
 
         // The slides between the track's two boxes for the copies
@@ -533,6 +541,7 @@
 
             var last = copies.current ? count + 1 : count - 1;
             var to = (m.aim >= 0 ? m.aim : placeNow()) + delta;
+            var wrapped = false;
 
             if (to < 0 || to > last) {
                 if (m.aim >= 0) {
@@ -545,8 +554,10 @@
                 if (copies.current) {
                     return -1;
                 }
-                // no copies (the slides could not be copied): straight to the other end
+                // no copies (the slides could not be copied): straight to the other end, in one go — never a
+                // run back through all the slides
                 to = to < 0 ? last : 0;
+                wrapped = true;
             }
 
             m.aim = to;
@@ -554,7 +565,7 @@
             if (copies.current && (to === 0 || to === count + 1)) {
                 eager(to === 0 ? count - 1 : 0);
             }
-            scrollToPlace(to, true);
+            scrollToPlace(to, !wrapped);
             arm();
             index[1](heading());
 
@@ -698,8 +709,7 @@
             // the slide that was in view stays in view (the first one at the start)
             rest.current = Math.min(rest.current, count - 1);
             width.current = el.clientWidth;
-            move.current.own = Date.now();
-            el.scrollTo({ left: (rest.current + 1) * el.clientWidth, behavior: 'auto' });
+            jump((rest.current + 1) * el.clientWidth);
         });
 
         React.useEffect(function () {
@@ -744,7 +754,13 @@
             var onScroll = function () {
                 var m = move.current;
                 var was = m.last;
+                // the scroll of a change of place made here (see jump): told by where it went, not by when it came
+                var ours = m.put >= 0 && Math.abs(el.scrollLeft - m.put) < 2;
 
+                if (ours) {
+                    m.put = -1;
+                    m.own = Date.now();
+                }
                 m.last = el.scrollLeft;
                 // The track sprang to its very start in one go while no move of ours was under way: a browser put it
                 // there (it may when it lays the page out anew). With the copies in, the start is the copy of the
@@ -757,7 +773,7 @@
                 // any other scroll that is not a move of ours (and not the tail of one): the reader scrolled the
                 // slides — a swipe on a trackpad, the wheel, a pen, the keyboard. Automatic advance is over, as for
                 // a button.
-                if (m.aim < 0 && Date.now() - m.own > SLIDER_OWN_MS) {
+                if (m.aim < 0 && !ours && Date.now() - m.own > SLIDER_OWN_MS) {
                     live.current.reader();
                 }
                 live.current.arm();

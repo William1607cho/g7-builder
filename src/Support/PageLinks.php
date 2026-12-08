@@ -31,6 +31,9 @@ final class PageLinks
     /** A link whose time is not known (no history, or the history does not agree with the body): after every known time */
     private const UNKNOWN = PHP_INT_MAX;
 
+    /** For how many pages the saved versions are read to make one list (the rest count as "time not known") */
+    public const HISTORY_PAGES = 24;
+
     public function __construct(private readonly PageGateway $pages) {}
 
     /**
@@ -78,7 +81,8 @@ final class PageLinks
      * A link has no record of its own (it is the code in the page body), so the time is read from the page's saved
      * versions: when the code came into the body and stayed since. The earliest time wins, a link older than the
      * versions read comes before every known time and a link whose time is not known after them; equal ones fall
-     * back to the lower page number. The history is read only for a template linked to two pages or more.
+     * back to the lower page number. The history is read only for a template linked to two pages or more, and
+     * for a limited number of pages per list ({@see HISTORY_PAGES}).
      *
      * @param  list<array<string, mixed>>  $pages
      * @return list<array<string, mixed>>
@@ -104,10 +108,18 @@ final class PageLinks
             }
         }
 
+        // the history of a limited number of pages is read for one list (in list order); a link on a page past
+        // that number counts as one whose time is not known
+        ksort($ask);
         $best = [];
+        $asked = 0;
         foreach ($ask as $i => $names) {
             $p = $pages[$i];
-            foreach ($this->linkedSince((int) $p['id'], $names) as $name => $at) {
+            $since = $asked < self::HISTORY_PAGES
+                ? $this->linkedSince((int) $p['id'], $names)
+                : array_fill_keys($names, self::UNKNOWN);
+            $asked++;
+            foreach ($since as $name => $at) {
                 $mine = [$at, (int) $p['id'], $i];
                 if (! isset($best[$name]) || [$mine[0], $mine[1]] < [$best[$name][0], $best[$name][1]]) {
                     $best[$name] = $mine;

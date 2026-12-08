@@ -213,6 +213,23 @@ T::case('먼저 연결된 페이지 — 해제하면 남은 연결 기준, 템�
     T::same([9], array_keys(g7b_pl_first($links->overview())), '고칠 수 없는 페이지는 답이 아님');
 });
 
+T::case('먼저 연결된 페이지 — 한 목록에서 판 이력을 읽는 페이지 수에 상한', function (): void {
+    $code = '<p>[빌더페이지내용:demo]</p>';
+    [$g, $links] = g7b_pl_kit(['content' => ['ko' => $code]]);
+    $g->history[9] = [['at' => 900, 'content' => ['ko' => $code]]];
+    $total = PageLinks::HISTORY_PAGES + 6;
+    for ($n = 1; $n < $total; $n++) {
+        $id = 100 + $n;
+        $g->rows[$id] = ['id' => $id, 'slug' => 's'.$id, 'title' => 'P'.$id, 'mode' => 'html', 'can_update' => true, 'content' => ['ko' => $code]];
+        // the later the page in the list, the earlier its link: the earliest of all is past the limit
+        $g->history[$id] = [['at' => 800 - $n, 'content' => ['ko' => $code]]];
+    }
+    $first = g7b_pl_first($links->overview());
+    $asked = array_values(array_unique(array_column($g->versionReads, 0)));
+    T::same(PageLinks::HISTORY_PAGES, count($asked), '판 이력을 읽은 페이지 수 = 상한(연결된 페이지는 그보다 많음)');
+    T::same([100 + PageLinks::HISTORY_PAGES - 1 => ['demo']], $first, '상한 안에서 가장 먼저 연결된 페이지 — 상한 밖 페이지는 때를 모르는 것');
+});
+
 T::case('먼저 연결된 페이지 — 읽는 판 수를 넘는 옛 연결은 가장 앞, 때를 알 수 없는 연결은 가장 뒤', function (): void {
     $code = '<p>[빌더페이지내용:demo]</p>';
     $page = static fn (int $id, string $body): array => ['id' => $id, 'slug' => 's'.$id, 'title' => 'P'.$id, 'mode' => 'html', 'can_update' => true, 'content' => ['ko' => $body]];
