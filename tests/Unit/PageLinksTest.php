@@ -226,8 +226,52 @@ T::case('먼저 연결된 페이지 — 한 목록에서 판 이력을 읽는 �
     }
     $first = g7b_pl_first($links->overview());
     $asked = array_values(array_unique(array_column($g->versionReads, 0)));
-    T::same(PageLinks::HISTORY_PAGES, count($asked), '판 이력을 읽은 페이지 수 = 상한(연결된 페이지는 그보다 많음)');
-    T::same([100 + PageLinks::HISTORY_PAGES - 1 => ['demo']], $first, '상한 안에서 가장 먼저 연결된 페이지 — 상한 밖 페이지는 때를 모르는 것');
+    T::same(PageLinks::TEMPLATE_PAGES, count($asked), '한 템플릿에서 판 이력을 읽은 페이지 수 = 템플릿 상한(연결된 페이지는 그보다 많음)');
+    T::same([100 + PageLinks::TEMPLATE_PAGES - 1 => ['demo']], $first, '상한 안에서 가장 먼저 연결된 페이지 — 상한 밖 페이지는 때를 모르는 것');
+
+    // a template on two pages keeps its answer although another one is on very many pages before them
+    $two = '<p>[빌더페이지내용:two]</p>';
+    $g->rows[500] = ['id' => 500, 'slug' => 't1', 'title' => 'T1', 'mode' => 'html', 'can_update' => true, 'content' => ['ko' => $two]];
+    $g->rows[501] = ['id' => 501, 'slug' => 't2', 'title' => 'T2', 'mode' => 'html', 'can_update' => true, 'content' => ['ko' => $two]];
+    $g->history[500] = [['at' => 700, 'content' => ['ko' => $two]]];
+    $g->history[501] = [['at' => 600, 'content' => ['ko' => $two]]];
+    $g->versionReads = [];
+    $first = g7b_pl_first($links->overview());
+    T::same(['two'], $first[501] ?? [], '두 페이지짜리 템플릿은 많은 페이지에 걸린 다른 템플릿 뒤에 있어도 판 이력으로 판정(501 이 먼저)');
+    T::same(PageLinks::TEMPLATE_PAGES + 2, count(array_unique(array_column($g->versionReads, 0))), '읽은 페이지 수 = 템플릿 상한 + 2');
+
+    // many templates on two pages each: the whole list reads no more pages than its limit
+    [$g, $links] = g7b_pl_kit(['content' => ['ko' => '<p>x</p>']]);
+    $pairs = intdiv(PageLinks::HISTORY_PAGES, 2) + 3;
+    for ($n = 0; $n < $pairs; $n++) {
+        $body = '<p>[빌더페이지내용:t'.$n.']</p>';
+        foreach ([200 + $n * 2, 201 + $n * 2] as $k => $id) {
+            $g->rows[$id] = ['id' => $id, 'slug' => 's'.$id, 'title' => 'P'.$id, 'mode' => 'html', 'can_update' => true, 'content' => ['ko' => $body]];
+            $g->history[$id] = [['at' => 900 - $k, 'content' => ['ko' => $body]]];
+        }
+    }
+    $first = g7b_pl_first($links->overview());
+    T::same(PageLinks::HISTORY_PAGES, count(array_unique(array_column($g->versionReads, 0))), '목록 전체에서 읽은 페이지 수 = 목록 상한');
+    T::same([$pairs, ['t0'], ['t'.($pairs - 1)]], [count($first), $first[201] ?? [], $first[200 + ($pairs - 1) * 2] ?? []], '템플릿마다 답은 하나 — 읽은 쪽은 먼저 연결된 페이지, 못 읽은 쪽은 번호가 낮은 페이지');
+
+    // templates on fewer pages are served first: enough four-page templates to use up the whole list's share come
+    // before a two-page one, and the two-page one is still read
+    [$g, $links] = g7b_pl_kit(['content' => ['ko' => '<p>x</p>']]);
+    $groups = intdiv(PageLinks::HISTORY_PAGES, PageLinks::TEMPLATE_PAGES) + 1;
+    for ($n = 0; $n < $groups; $n++) {
+        $body = '<p>[빌더페이지내용:g'.$n.']</p>';
+        for ($k = 0; $k < PageLinks::TEMPLATE_PAGES; $k++) {
+            $id = 300 + $n * 10 + $k;
+            $g->rows[$id] = ['id' => $id, 'slug' => 's'.$id, 'title' => 'P'.$id, 'mode' => 'html', 'can_update' => true, 'content' => ['ko' => $body]];
+            $g->history[$id] = [['at' => 900, 'content' => ['ko' => $body]]];
+        }
+    }
+    $late = '<p>[빌더페이지내용:late]</p>';
+    foreach ([800 => 700, 801 => 600] as $id => $at) {
+        $g->rows[$id] = ['id' => $id, 'slug' => 's'.$id, 'title' => 'P'.$id, 'mode' => 'html', 'can_update' => true, 'content' => ['ko' => $late]];
+        $g->history[$id] = [['at' => $at, 'content' => ['ko' => $late]]];
+    }
+    T::same(['late'], g7b_pl_first($links->overview())[801] ?? [], '적게 걸린 템플릿부터 — 목록 뒤쪽의 두 페이지짜리도 판 이력으로 판정');
 });
 
 T::case('먼저 연결된 페이지 — 읽는 판 수를 넘는 옛 연결은 가장 앞, 때를 알 수 없는 연결은 가장 뒤', function (): void {

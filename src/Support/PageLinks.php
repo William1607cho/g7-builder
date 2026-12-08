@@ -34,6 +34,9 @@ final class PageLinks
     /** For how many pages the saved versions are read to make one list (the rest count as "time not known") */
     public const HISTORY_PAGES = 24;
 
+    /** Of one template, for how many of its pages (the first ones in list order) the saved versions are read */
+    public const TEMPLATE_PAGES = 4;
+
     public function __construct(private readonly PageGateway $pages) {}
 
     /**
@@ -82,7 +85,8 @@ final class PageLinks
      * versions: when the code came into the body and stayed since. The earliest time wins, a link older than the
      * versions read comes before every known time and a link whose time is not known after them; equal ones fall
      * back to the lower page number. The history is read only for a template linked to two pages or more, and
-     * for a limited number of pages per list ({@see HISTORY_PAGES}).
+     * for a limited number of pages ({@see TEMPLATE_PAGES} per template, {@see HISTORY_PAGES} per list); past
+     * those the answer falls back to the lower page number.
      *
      * @param  list<array<string, mixed>>  $pages
      * @return list<array<string, mixed>>
@@ -96,29 +100,41 @@ final class PageLinks
             }
         }
         // a template linked to one page only needs no history: that page is the answer
-        $ask = [];
+        $many = [];
         foreach ($holders as $name => $at) {
             if (count($at) === 1) {
                 $pages[$at[0]]['first'][] = (string) $name;
 
                 continue;
             }
-            foreach ($at as $i) {
-                $ask[$i][] = (string) $name;
-            }
+            $many[(string) $name] = $at;
         }
 
-        // the history of a limited number of pages is read for one list (in list order); a link on a page past
-        // that number counts as one whose time is not known
+        // The history is read for a limited number of pages: per template its first few pages in list order, and
+        // for the whole list a number of pages — templates on fewer pages are served first, so one template on very
+        // many pages does not use up the share of the others. A link that is not read counts as one whose time is
+        // not known.
+        uasort($many, static fn (array $a, array $b): int => count($a) <=> count($b));
+        $read = [];
+        $ask = [];
+        foreach ($many as $name => $at) {
+            foreach ($at as $n => $i) {
+                $ask[$i]['all'][] = $name;
+                if ($n < self::TEMPLATE_PAGES && (isset($read[$i]) || count($read) < self::HISTORY_PAGES)) {
+                    $read[$i] = true;
+                    $ask[$i]['read'][] = $name;
+                }
+            }
+        }
         ksort($ask);
+
         $best = [];
-        $asked = 0;
         foreach ($ask as $i => $names) {
             $p = $pages[$i];
-            $since = $asked < self::HISTORY_PAGES
-                ? $this->linkedSince((int) $p['id'], $names)
-                : array_fill_keys($names, self::UNKNOWN);
-            $asked++;
+            $since = array_fill_keys($names['all'], self::UNKNOWN);
+            if (($names['read'] ?? []) !== []) {
+                $since = $this->linkedSince((int) $p['id'], $names['read']) + $since;
+            }
             foreach ($since as $name => $at) {
                 $mine = [$at, (int) $p['id'], $i];
                 if (! isset($best[$name]) || [$mine[0], $mine[1]] < [$best[$name][0], $best[$name][1]]) {

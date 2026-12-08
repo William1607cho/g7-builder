@@ -465,7 +465,10 @@
             var m = move.current;
 
             m.own = Date.now();
-            m.put = Math.abs(el.scrollLeft - left) < 1 ? -1 : left;
+            if (Math.abs(el.scrollLeft - left) >= 1) {
+                // (already there: no scroll event will follow, and one still on its way keeps its mark)
+                m.put = left;
+            }
             el.scrollTo({ left: left, behavior: 'auto' });
         }
 
@@ -823,8 +826,9 @@
                 // the scroll of a change of place made here (see jump): told by where it went, not by when it came
                 var ours = m.put >= 0 && Math.abs(el.scrollLeft - m.put) < 2;
 
+                // the mark holds for one scroll event only, so it never waits for a scroll of the reader's
+                m.put = -1;
                 if (ours) {
-                    m.put = -1;
                     m.own = Date.now();
                 }
                 m.last = el.scrollLeft;
