@@ -28,13 +28,22 @@ trait AdminImageUploads
 
     private const IMG_G = '_global.gbImg';
 
-    /** preview box · address and words · three columns of place buttons (four 26px lines and gaps = the 112px box) */
-    private const C_IMG_ROW = 'gbuilder:grid gbuilder:grid-cols-[112px_minmax(0,1fr)_repeat(3,26px)] gbuilder:items-center gbuilder:gap-x-2 gbuilder:gap-y-1 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-200 gbuilder:p-2 gbuilder:dark:border-gray-700';
+    /**
+     * The cell is laid out by its own width (a container query on the field around it — a block form can be one of
+     * several narrow columns on a wide screen).
+     * - Wide (28rem and up): preview box · address and words · three columns of place buttons (four 26px lines and
+     *   gaps = the 112px box).
+     * - Narrow: preview box (three 32px columns) · address and words; the place buttons sit under the box, in the
+     *   same three columns, with their words above them.
+     */
+    public const C_IMG_FIELD = 'gbuilder:@container';
 
-    /** every part of the preview box sits in the first column across the four lines */
-    private const C_IMG_CELL = 'gbuilder:col-start-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center';
+    private const C_IMG_ROW = 'gbuilder:grid gbuilder:grid-cols-[repeat(3,32px)_minmax(0,1fr)] gbuilder:@md:grid-cols-[112px_minmax(0,1fr)_repeat(3,26px)] gbuilder:items-center gbuilder:gap-x-2 gbuilder:gap-y-1 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-200 gbuilder:p-2 gbuilder:dark:border-gray-700';
 
-    private const C_IMG_WORDS = 'gbuilder:col-start-2 gbuilder:min-w-0 gbuilder:truncate gbuilder:text-xs gbuilder:text-gray-600 gbuilder:dark:text-gray-400';
+    /** every part of the preview box sits at the start across the four lines */
+    private const C_IMG_CELL = 'gbuilder:col-start-1 gbuilder:col-span-3 gbuilder:@md:col-span-1 gbuilder:row-start-1 gbuilder:row-span-4 gbuilder:self-center';
+
+    private const C_IMG_WORDS = 'gbuilder:min-w-0 gbuilder:text-xs gbuilder:text-gray-600 gbuilder:@md:col-start-2 gbuilder:@md:truncate gbuilder:dark:text-gray-400';
 
     private const C_FOCUS_BASE = 'gbuilder:size-[26px] gbuilder:rounded gbuilder:border gbuilder:text-[10px] gbuilder:leading-none gbuilder:focus-visible:outline-none gbuilder:focus-visible:ring-2 gbuilder:focus-visible:ring-blue-500 gbuilder:disabled:cursor-not-allowed gbuilder:disabled:opacity-40';
 
@@ -212,9 +221,9 @@ trait AdminImageUploads
         ];
 
         $addrInput = $this->input('Input', ['type' => 'text', 'inputMode' => 'url', 'maxLength' => 2048, 'spellCheck' => 'false', 'placeholder' => self::LANG.'image_address_ph', 'aria-label' => self::LANG."field.{$scope}.{$addr}"], "{{blk.props?.{$addr} ?? ''}}", $set($addr, '$event.target.value'), "gbuilder-admin-f-{$scope}-{$addr}");
-        $addrInput['props']['className'] = self::C_TILE_INPUT.' gbuilder:col-span-4 gbuilder:col-start-2 gbuilder:row-start-1';
+        $addrInput['props']['className'] = self::C_TILE_INPUT.' gbuilder:col-start-4 gbuilder:row-start-1 gbuilder:@md:col-span-4 gbuilder:@md:col-start-2';
 
-        $pick = $this->button(self::C_BTN_SMALL.' gbuilder:col-start-2 gbuilder:row-start-2 gbuilder:justify-self-start', self::LANG.'image_pick', [[
+        $pick = $this->button(self::C_BTN_SMALL.' gbuilder:col-start-4 gbuilder:row-start-2 gbuilder:justify-self-start gbuilder:@md:col-start-2', self::LANG.'image_pick', [[
             'type' => 'click',
             'handler' => 'sequence',
             'actions' => [
@@ -275,28 +284,30 @@ trait AdminImageUploads
             [
                 'type' => 'basic',
                 'name' => 'P',
-                'props' => ['className' => self::C_IMG_WORDS.' gbuilder:row-start-3', 'data-testid' => $tid.'-state'],
+                'props' => ['className' => self::C_IMG_WORDS.' gbuilder:col-start-4 gbuilder:row-start-3 gbuilder:row-span-2 gbuilder:self-start gbuilder:@md:row-span-1 gbuilder:@md:self-center', 'data-testid' => $tid.'-state'],
                 // which picture the block shows: the uploaded one, the one at the address, or none
                 'text' => "{{{$up} !== '' ? '".self::LANG."image_state.upload' : ({$shown} !== '' ? '".self::LANG."image_state.address' : '".self::LANG."image_state.none')}}",
             ],
             [
                 'type' => 'basic',
                 'name' => 'P',
-                'props' => ['className' => self::C_IMG_WORDS.' gbuilder:row-start-4', 'data-testid' => $tid.'-focus-label'],
+                'props' => ['className' => self::C_IMG_WORDS.' gbuilder:col-span-full gbuilder:row-start-5 gbuilder:@md:col-span-1 gbuilder:@md:row-start-4', 'data-testid' => $tid.'-focus-label'],
                 'text' => "{{{$up} === '' ? '".self::LANG."focus_off.none' : ({$square} ? '".self::LANG."focus_label' : '".self::LANG."focus_off.small')}}",
             ],
         ];
 
         foreach (self::FOCUS_POSITION as $f => $_) {
-            $col = 3 + (($f - 1) % 3);
-            $rowAt = 2 + intdiv($f - 1, 3);
+            // narrow: under the preview box (columns 1–3, lines 6–8); wide: at the end of the cell (columns 3–5, lines 2–4)
+            $c = ($f - 1) % 3;
+            $r = intdiv($f - 1, 3);
+            $place = 'gbuilder:justify-self-center gbuilder:col-start-'.(1 + $c).' gbuilder:row-start-'.(6 + $r).' gbuilder:@md:col-start-'.(3 + $c).' gbuilder:@md:row-start-'.(2 + $r);
             $off = "!({$up} !== '' && {$square})";
             $nodes[] = [
                 'type' => 'basic',
                 'name' => 'Button',
                 'props' => [
                     'type' => 'button',
-                    'className' => "{{{$focus} === {$f} && !({$off}) ? '".self::C_FOCUS_ON." gbuilder:col-start-{$col} gbuilder:row-start-{$rowAt}' : '".self::C_FOCUS_OFF." gbuilder:col-start-{$col} gbuilder:row-start-{$rowAt}'}}",
+                    'className' => "{{{$focus} === {$f} && !({$off}) ? '".self::C_FOCUS_ON." {$place}' : '".self::C_FOCUS_OFF." {$place}'}}",
                     'disabled' => "{{{$off}}}",
                     'aria-pressed' => "{{{$focus} === {$f} && !({$off}) ? 'true' : 'false'}}",
                     'aria-label' => self::LANG."focus.{$f}",

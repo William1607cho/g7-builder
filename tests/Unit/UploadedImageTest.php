@@ -242,8 +242,17 @@ T::case('관리자 — 이미지 칸: 미리보기 칸·주소·고르기·자�
     $addr = g7b_one_node($l,'gbuilder-admin-f-image-src');
     T::true(str_contains((string) json_encode($addr['actions']), 'src: $event.target.value'), '주소 칸은 그 칸 안에서 그대로 주소를 씀');
     T::same(1, substr_count($json, '"data-testid":"gbuilder-admin-f-hero-bg_image"'), '배너 배경 주소 칸도 1개');
-    $cell = g7b_one_node($l,'gbuilder-admin-f-hero-bg_upload-cell');
+    $cell = g7b_one_node($l, 'gbuilder-admin-f-hero-bg_upload-cell');
     T::true($cell !== [], '배너 배경 칸');
+    // laid out by the width of the field around it (a block form can be a narrow column on a wide screen)
+    T::same(2, substr_count($json, '"className":"gbuilder:flex gbuilder:flex-col gbuilder:gap-1 gbuilder:@container"'), '이미지 칸을 감싼 칸이 폭 기준(이미지·배너 배경)');
+    $row = (string) $cell['props']['className'];
+    T::true(str_contains($row, 'gbuilder:grid-cols-[repeat(3,32px)_minmax(0,1fr)]') && str_contains($row, 'gbuilder:@md:grid-cols-[112px_minmax(0,1fr)_repeat(3,26px)]'), '좁으면 미리보기 칸 + 글, 넓으면 끝에 자르기 기준 세 열');
+    $f1 = (string) g7b_one_node($l, 'gbuilder-admin-f-image-upload-focus-1')['props']['className'];
+    $f9 = (string) g7b_one_node($l, 'gbuilder-admin-f-image-upload-focus-9')['props']['className'];
+    T::true(str_contains($f1, 'gbuilder:col-start-1 gbuilder:row-start-6 gbuilder:@md:col-start-3 gbuilder:@md:row-start-2') && str_contains($f9, 'gbuilder:col-start-3 gbuilder:row-start-8 gbuilder:@md:col-start-5 gbuilder:@md:row-start-4'), '자르기 기준 3 × 3: 좁으면 미리보기 칸 아래, 넓으면 칸 끝');
+    $css = (string) file_get_contents(dirname(__DIR__, 2).'/dist/css/plugin.css');
+    T::true(str_contains($css, 'container-type') && str_contains($css, '@container (width >= 28rem)'), '빌드된 CSS 에 칸 폭 규칙');
     T::same(2, substr_count($json, "\"if\":\"{{blk.type === 'hero' && (blk.props?.background ?? 'none') === 'image'}}\""), '배경이 이미지일 때만: 올린 배경 칸·덮개(주소 칸은 그 칸 안)');
 });
 

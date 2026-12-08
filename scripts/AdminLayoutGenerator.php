@@ -939,6 +939,11 @@ final class AdminLayoutGenerator
             return $this->div(self::C_FIELD, [$label, $this->div(self::C_INLINE, $controls)]);
         }
 
+        if ($kind === 'upload_image') {
+            // the image cell arranges itself by the width of this field (AdminImageUploads)
+            return $this->div(self::C_FIELD.' '.self::C_IMG_FIELD, [$label, ...$controls]);
+        }
+
         return $this->div(self::C_FIELD, [$label, ...$controls]);
     }
 
