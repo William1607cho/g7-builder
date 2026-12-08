@@ -64,6 +64,9 @@ class BuilderServiceProvider extends BasePluginServiceProvider
 
     public const IMAGE_UPLOAD_LIMIT = 'g7-builder-image-upload';
 
+    /** Reading a media address for the admin form: a string check, asked whenever such a field is left */
+    public const MEDIA_CHECK_LIMIT = 'g7-builder-media-check';
+
     public function register(): void
     {
         parent::register();
@@ -122,5 +125,6 @@ class BuilderServiceProvider extends BasePluginServiceProvider
         // (several pictures picked one after another must go through), counted apart from them
         RateLimiter::for(self::IMAGE_READ_LIMIT, static fn (Request $r): Limit => Limit::perMinute(1200)->by('i'.(string) $r->ip()));
         RateLimiter::for(self::IMAGE_UPLOAD_LIMIT, static fn (Request $r): Limit => Limit::perMinute(30)->by('iu'.(string) ($r->user()?->getAuthIdentifier() ?? $r->ip())));
+        RateLimiter::for(self::MEDIA_CHECK_LIMIT, static fn (Request $r): Limit => Limit::perMinute(120)->by('mc'.(string) ($r->user()?->getAuthIdentifier() ?? $r->ip())));
     }
 }

@@ -2500,6 +2500,114 @@
                "text": "$t:g7-builder.admin.add_media_tile"
               }
              ]
+            },
+            {
+             "type": "basic",
+             "name": "Button",
+             "props": {
+              "type": "button",
+              "className": "gbuilder:flex gbuilder:flex-col gbuilder:items-center gbuilder:justify-center gbuilder:gap-1 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-200 gbuilder:bg-white gbuilder:px-2 gbuilder:py-3 gbuilder:text-center gbuilder:text-xs gbuilder:text-gray-800 gbuilder:hover:border-blue-400 gbuilder:hover:bg-blue-50 gbuilder:focus-visible:outline-none gbuilder:focus-visible:ring-2 gbuilder:focus-visible:ring-blue-500 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:dark:hover:border-blue-400 gbuilder:dark:hover:bg-gray-700",
+              "data-testid": "gbuilder-admin-add-youtube"
+             },
+             "actions": [
+              {
+               "type": "click",
+               "handler": "sequence",
+               "actions": [
+                {
+                 "handler": "setState",
+                 "params": {
+                  "target": "$parent._local",
+                  "sections": "{{($parent._local?.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_global.gbAddCol?.s ?? -1) ? {...x, columns: x.columns.map((c, k) => k === (_global.gbAddCol?.c ?? -1) ? {...c, blocks: [...(c.blocks ?? []), {id: 'b' + Date.now(), type: 'youtube', props: {url: \"\", aspect: \"wide\", start: 0, title: \"\", caption: \"\"}}]} : c)} : x)}}",
+                  "dirty": true
+                 }
+                },
+                {
+                 "handler": "closeModal",
+                 "target": "gbuilder_add_block_modal"
+                },
+                {
+                 "handler": "g7-builder.reveal",
+                 "params": {
+                  "testid": "gbuilder-admin-blk-{{(_global.gbAddCol?.c ?? 0) + 1}}-{{_global.gbAddCol?.n ?? 0}}",
+                  "focus": true
+                 }
+                }
+               ]
+              }
+             ],
+             "children": [
+              {
+               "type": "composite",
+               "name": "g7-builder.Icon",
+               "props": {
+                "name": "video",
+                "className": "gbuilder:size-6 gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
+               }
+              },
+              {
+               "type": "basic",
+               "name": "Span",
+               "props": {
+                "className": "gbuilder:break-keep"
+               },
+               "text": "$t:g7-builder.admin.block_type.youtube"
+              }
+             ]
+            },
+            {
+             "type": "basic",
+             "name": "Button",
+             "props": {
+              "type": "button",
+              "className": "gbuilder:flex gbuilder:flex-col gbuilder:items-center gbuilder:justify-center gbuilder:gap-1 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-200 gbuilder:bg-white gbuilder:px-2 gbuilder:py-3 gbuilder:text-center gbuilder:text-xs gbuilder:text-gray-800 gbuilder:hover:border-blue-400 gbuilder:hover:bg-blue-50 gbuilder:focus-visible:outline-none gbuilder:focus-visible:ring-2 gbuilder:focus-visible:ring-blue-500 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100 gbuilder:dark:hover:border-blue-400 gbuilder:dark:hover:bg-gray-700",
+              "data-testid": "gbuilder-admin-add-map"
+             },
+             "actions": [
+              {
+               "type": "click",
+               "handler": "sequence",
+               "actions": [
+                {
+                 "handler": "setState",
+                 "params": {
+                  "target": "$parent._local",
+                  "sections": "{{($parent._local?.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_global.gbAddCol?.s ?? -1) ? {...x, columns: x.columns.map((c, k) => k === (_global.gbAddCol?.c ?? -1) ? {...c, blocks: [...(c.blocks ?? []), {id: 'b' + Date.now(), type: 'map', props: {code: \"\", height: 400, radius: \"md\", title: \"\", caption: \"\"}}]} : c)} : x)}}",
+                  "dirty": true
+                 }
+                },
+                {
+                 "handler": "closeModal",
+                 "target": "gbuilder_add_block_modal"
+                },
+                {
+                 "handler": "g7-builder.reveal",
+                 "params": {
+                  "testid": "gbuilder-admin-blk-{{(_global.gbAddCol?.c ?? 0) + 1}}-{{_global.gbAddCol?.n ?? 0}}",
+                  "focus": true
+                 }
+                }
+               ]
+              }
+             ],
+             "children": [
+              {
+               "type": "composite",
+               "name": "g7-builder.Icon",
+               "props": {
+                "name": "globe",
+                "className": "gbuilder:size-6 gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
+               }
+              },
+              {
+               "type": "basic",
+               "name": "Span",
+               "props": {
+                "className": "gbuilder:break-keep"
+               },
+               "text": "$t:g7-builder.admin.block_type.map"
+              }
+             ]
             }
            ],
            "responsive": {
@@ -8457,7 +8565,7 @@
                  "type": "composite",
                  "name": "g7-builder.Icon",
                  "props": {
-                  "name": "{{({text: 'file-lines', recent: 'clock', popular: 'fire', ticker: 'bullhorn', html: 'code', gallery: 'images', webzine: 'newspaper', spacer: 'arrows-up-down', button: 'hand-pointer', image: 'image', grid: 'table-cells-large', hero: 'panorama', cta: 'flag', stats: 'chart-line', faq: 'circle-info', social: 'users'})[blk.type] ?? ''}}",
+                  "name": "{{({text: 'file-lines', recent: 'clock', popular: 'fire', ticker: 'bullhorn', html: 'code', gallery: 'images', webzine: 'newspaper', spacer: 'arrows-up-down', button: 'hand-pointer', image: 'image', grid: 'table-cells-large', hero: 'panorama', cta: 'flag', stats: 'chart-line', faq: 'circle-info', social: 'users', youtube: 'video', map: 'globe'})[blk.type] ?? ''}}",
                   "className": "gbuilder:size-4 gbuilder:shrink-0 gbuilder:text-gray-700 gbuilder:dark:text-gray-200",
                   "aria-hidden": "true"
                  }
@@ -8605,6 +8713,24 @@
                   "className": "gbuilder:flex-1 gbuilder:whitespace-nowrap gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
                  },
                  "text": "$t:g7-builder.admin.block_type.social"
+                },
+                {
+                 "type": "basic",
+                 "name": "Span",
+                 "if": "{{blk.type === 'youtube'}}",
+                 "props": {
+                  "className": "gbuilder:flex-1 gbuilder:whitespace-nowrap gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
+                 },
+                 "text": "$t:g7-builder.admin.block_type.youtube"
+                },
+                {
+                 "type": "basic",
+                 "name": "Span",
+                 "if": "{{blk.type === 'map'}}",
+                 "props": {
+                  "className": "gbuilder:flex-1 gbuilder:whitespace-nowrap gbuilder:text-left gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
+                 },
+                 "text": "$t:g7-builder.admin.block_type.map"
                 },
                 {
                  "type": "basic",
@@ -17565,6 +17691,637 @@
                  ]
                 }
                ]
+              },
+              {
+               "type": "basic",
+               "name": "Div",
+               "props": {
+                "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-1"
+               },
+               "children": [
+                {
+                 "type": "basic",
+                 "name": "Label",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
+                 },
+                 "text": "$t:g7-builder.admin.field.youtube.url"
+                },
+                {
+                 "type": "basic",
+                 "name": "Input",
+                 "props": {
+                  "className": "gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100",
+                  "type": "text",
+                  "inputMode": "url",
+                  "maxLength": 2048,
+                  "spellCheck": "false",
+                  "placeholder": "https://youtu.be/…",
+                  "value": "{{blk.props?.url ?? ''}}",
+                  "data-testid": "gbuilder-admin-f-youtube-url"
+                 },
+                 "actions": [
+                  {
+                   "type": "change",
+                   "handler": "setState",
+                   "params": {
+                    "target": "local",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, url: $event.target.value}}) : b)}) : c)}) : x)}}",
+                    "dirty": true
+                   }
+                  },
+                  {
+                   "type": "blur",
+                   "if": "{{String($event.target.value ?? '').trim() !== ''}}",
+                   "handler": "apiCall",
+                   "auth_required": true,
+                   "target": "/api/plugins/g7-builder/admin/media-check",
+                   "params": {
+                    "method": "POST",
+                    "body": {
+                     "kind": "youtube",
+                     "value": "{{$event.target.value}}"
+                    }
+                   },
+                   "onSuccess": [
+                    {
+                     "handler": "setState",
+                     "params": {
+                      "target": "local",
+                      "gbMedia": {
+                       "at": "{{(blk.id + ':url')}}",
+                       "value": "{{response.data.value}}",
+                       "state": "{{response.data.state}}",
+                       "message": "{{response.message}}"
+                      }
+                     }
+                    }
+                   ],
+                   "onError": [
+                    {
+                     "handler": "setState",
+                     "params": {
+                      "target": "local",
+                      "gbMedia": null
+                     }
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "type": "basic",
+                 "name": "P",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400"
+                 },
+                 "text": "$t:g7-builder.admin.youtube_hint"
+                },
+                {
+                 "type": "basic",
+                 "name": "P",
+                 "if": "{{(_local.gbMedia?.at === (blk.id + ':url') && _local.gbMedia?.value === String(blk.props?.url ?? '')) && _local.gbMedia?.state === 'ok'}}",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-green-700 gbuilder:dark:text-green-400",
+                  "role": "status",
+                  "data-testid": "gbuilder-admin-f-youtube-url-ok"
+                 },
+                 "text": "{{_local.gbMedia?.message}}"
+                },
+                {
+                 "type": "basic",
+                 "name": "P",
+                 "if": "{{(_local.gbMedia?.at === (blk.id + ':url') && _local.gbMedia?.value === String(blk.props?.url ?? '')) && _local.gbMedia?.state !== 'ok'}}",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:text-amber-700 gbuilder:dark:text-amber-300",
+                  "role": "status",
+                  "data-testid": "gbuilder-admin-f-youtube-url-bad"
+                 },
+                 "text": "{{_local.gbMedia?.message}}"
+                },
+                {
+                 "type": "basic",
+                 "name": "P",
+                 "if": "{{String(blk.props?.url ?? '').trim() === ''}}",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400"
+                 },
+                 "text": "$t:g7-builder.admin.youtube_empty"
+                }
+               ],
+               "if": "{{blk.type === 'youtube'}}"
+              },
+              {
+               "type": "basic",
+               "name": "Div",
+               "props": {
+                "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-1"
+               },
+               "children": [
+                {
+                 "type": "basic",
+                 "name": "Label",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
+                 },
+                 "text": "$t:g7-builder.admin.field.youtube.aspect"
+                },
+                {
+                 "type": "basic",
+                 "name": "Select",
+                 "props": {
+                  "className": "gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100",
+                  "value": "{{blk.props?.aspect ?? 'wide'}}",
+                  "options": [
+                   {
+                    "value": "wide",
+                    "label": "$t:g7-builder.admin.option.youtube.aspect.wide"
+                   },
+                   {
+                    "value": "classic",
+                    "label": "$t:g7-builder.admin.option.youtube.aspect.classic"
+                   },
+                   {
+                    "value": "tall",
+                    "label": "$t:g7-builder.admin.option.youtube.aspect.tall"
+                   }
+                  ],
+                  "data-testid": "gbuilder-admin-f-youtube-aspect"
+                 },
+                 "actions": [
+                  {
+                   "type": "change",
+                   "handler": "setState",
+                   "params": {
+                    "target": "local",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, aspect: $event.target.value}}) : b)}) : c)}) : x)}}",
+                    "dirty": true
+                   }
+                  }
+                 ]
+                }
+               ],
+               "if": "{{blk.type === 'youtube'}}"
+              },
+              {
+               "type": "basic",
+               "name": "Div",
+               "props": {
+                "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-1"
+               },
+               "children": [
+                {
+                 "type": "basic",
+                 "name": "Label",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
+                 },
+                 "text": "$t:g7-builder.admin.field.youtube.start"
+                },
+                {
+                 "type": "basic",
+                 "name": "Input",
+                 "props": {
+                  "className": "gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100",
+                  "type": "number",
+                  "min": 0,
+                  "max": 43200,
+                  "step": 1,
+                  "value": "{{String(blk.props?.start ?? '')}}",
+                  "data-testid": "gbuilder-admin-f-youtube-start"
+                 },
+                 "actions": [
+                  {
+                   "type": "change",
+                   "handler": "setState",
+                   "params": {
+                    "target": "local",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, start: ($event.target.value === '' ? blk.props?.start : Math.max(0, Math.min(43200, Math.round(Number($event.target.value) || 0))))}}) : b)}) : c)}) : x)}}",
+                    "dirty": true
+                   }
+                  }
+                 ]
+                }
+               ],
+               "if": "{{blk.type === 'youtube'}}"
+              },
+              {
+               "type": "basic",
+               "name": "P",
+               "if": "{{blk.type === 'youtube'}}",
+               "props": {
+                "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400",
+                "data-testid": "gbuilder-admin-note-youtube-start"
+               },
+               "text": "$t:g7-builder.admin.youtube_start_note"
+              },
+              {
+               "type": "basic",
+               "name": "Div",
+               "props": {
+                "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-1"
+               },
+               "children": [
+                {
+                 "type": "basic",
+                 "name": "Label",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
+                 },
+                 "text": "$t:g7-builder.admin.field.youtube.title"
+                },
+                {
+                 "type": "basic",
+                 "name": "Input",
+                 "props": {
+                  "className": "gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100",
+                  "type": "text",
+                  "maxLength": 100,
+                  "value": "{{blk.props?.title ?? ''}}",
+                  "data-testid": "gbuilder-admin-f-youtube-title"
+                 },
+                 "actions": [
+                  {
+                   "type": "change",
+                   "handler": "setState",
+                   "params": {
+                    "target": "local",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, title: $event.target.value}}) : b)}) : c)}) : x)}}",
+                    "dirty": true
+                   }
+                  }
+                 ]
+                },
+                {
+                 "type": "basic",
+                 "name": "P",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400"
+                 },
+                 "text": "$t:g7-builder.admin.text_hint"
+                }
+               ],
+               "if": "{{blk.type === 'youtube'}}"
+              },
+              {
+               "type": "basic",
+               "name": "Div",
+               "props": {
+                "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-1"
+               },
+               "children": [
+                {
+                 "type": "basic",
+                 "name": "Label",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
+                 },
+                 "text": "$t:g7-builder.admin.field.youtube.caption"
+                },
+                {
+                 "type": "basic",
+                 "name": "Input",
+                 "props": {
+                  "className": "gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100",
+                  "type": "text",
+                  "maxLength": 120,
+                  "value": "{{blk.props?.caption ?? ''}}",
+                  "data-testid": "gbuilder-admin-f-youtube-caption"
+                 },
+                 "actions": [
+                  {
+                   "type": "change",
+                   "handler": "setState",
+                   "params": {
+                    "target": "local",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, caption: $event.target.value}}) : b)}) : c)}) : x)}}",
+                    "dirty": true
+                   }
+                  }
+                 ]
+                },
+                {
+                 "type": "basic",
+                 "name": "P",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400"
+                 },
+                 "text": "$t:g7-builder.admin.text_hint"
+                }
+               ],
+               "if": "{{blk.type === 'youtube'}}"
+              },
+              {
+               "type": "basic",
+               "name": "Div",
+               "props": {
+                "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-1"
+               },
+               "children": [
+                {
+                 "type": "basic",
+                 "name": "Label",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
+                 },
+                 "text": "$t:g7-builder.admin.field.map.code"
+                },
+                {
+                 "type": "basic",
+                 "name": "Textarea",
+                 "props": {
+                  "className": "gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100",
+                  "rows": 3,
+                  "maxLength": 4096,
+                  "spellCheck": "false",
+                  "placeholder": "<iframe src=\"https://www.google.com/maps/embed?pb=…\"></iframe>",
+                  "value": "{{blk.props?.code ?? ''}}",
+                  "data-testid": "gbuilder-admin-f-map-code"
+                 },
+                 "actions": [
+                  {
+                   "type": "change",
+                   "handler": "setState",
+                   "params": {
+                    "target": "local",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, code: $event.target.value}}) : b)}) : c)}) : x)}}",
+                    "dirty": true
+                   }
+                  },
+                  {
+                   "type": "blur",
+                   "if": "{{String($event.target.value ?? '').trim() !== ''}}",
+                   "handler": "apiCall",
+                   "auth_required": true,
+                   "target": "/api/plugins/g7-builder/admin/media-check",
+                   "params": {
+                    "method": "POST",
+                    "body": {
+                     "kind": "map",
+                     "value": "{{$event.target.value}}"
+                    }
+                   },
+                   "onSuccess": [
+                    {
+                     "handler": "setState",
+                     "params": {
+                      "target": "local",
+                      "gbMedia": {
+                       "at": "{{(blk.id + ':code')}}",
+                       "value": "{{response.data.value}}",
+                       "state": "{{response.data.state}}",
+                       "message": "{{response.message}}"
+                      }
+                     }
+                    }
+                   ],
+                   "onError": [
+                    {
+                     "handler": "setState",
+                     "params": {
+                      "target": "local",
+                      "gbMedia": null
+                     }
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "type": "basic",
+                 "name": "P",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400"
+                 },
+                 "text": "$t:g7-builder.admin.map_hint"
+                },
+                {
+                 "type": "basic",
+                 "name": "P",
+                 "if": "{{(_local.gbMedia?.at === (blk.id + ':code') && _local.gbMedia?.value === String(blk.props?.code ?? '')) && _local.gbMedia?.state === 'ok'}}",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-green-700 gbuilder:dark:text-green-400",
+                  "role": "status",
+                  "data-testid": "gbuilder-admin-f-map-code-ok"
+                 },
+                 "text": "{{_local.gbMedia?.message}}"
+                },
+                {
+                 "type": "basic",
+                 "name": "P",
+                 "if": "{{(_local.gbMedia?.at === (blk.id + ':code') && _local.gbMedia?.value === String(blk.props?.code ?? '')) && _local.gbMedia?.state !== 'ok'}}",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:text-amber-700 gbuilder:dark:text-amber-300",
+                  "role": "status",
+                  "data-testid": "gbuilder-admin-f-map-code-bad"
+                 },
+                 "text": "{{_local.gbMedia?.message}}"
+                },
+                {
+                 "type": "basic",
+                 "name": "P",
+                 "if": "{{String(blk.props?.code ?? '').trim() === ''}}",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400"
+                 },
+                 "text": "$t:g7-builder.admin.map_empty"
+                }
+               ],
+               "if": "{{blk.type === 'map'}}"
+              },
+              {
+               "type": "basic",
+               "name": "Div",
+               "props": {
+                "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-1"
+               },
+               "children": [
+                {
+                 "type": "basic",
+                 "name": "Label",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
+                 },
+                 "text": "$t:g7-builder.admin.field.map.height"
+                },
+                {
+                 "type": "basic",
+                 "name": "Input",
+                 "props": {
+                  "className": "gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100",
+                  "type": "number",
+                  "min": 200,
+                  "max": 800,
+                  "step": 1,
+                  "value": "{{String(blk.props?.height ?? '')}}",
+                  "data-testid": "gbuilder-admin-f-map-height"
+                 },
+                 "actions": [
+                  {
+                   "type": "change",
+                   "handler": "setState",
+                   "params": {
+                    "target": "local",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, height: ($event.target.value === '' ? blk.props?.height : Math.max(200, Math.min(800, Math.round(Number($event.target.value) || 0))))}}) : b)}) : c)}) : x)}}",
+                    "dirty": true
+                   }
+                  }
+                 ]
+                }
+               ],
+               "if": "{{blk.type === 'map'}}"
+              },
+              {
+               "type": "basic",
+               "name": "Div",
+               "props": {
+                "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-1"
+               },
+               "children": [
+                {
+                 "type": "basic",
+                 "name": "Label",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
+                 },
+                 "text": "$t:g7-builder.admin.field.map.radius"
+                },
+                {
+                 "type": "basic",
+                 "name": "Select",
+                 "props": {
+                  "className": "gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100",
+                  "value": "{{blk.props?.radius ?? 'md'}}",
+                  "options": [
+                   {
+                    "value": "none",
+                    "label": "$t:g7-builder.admin.option.map.radius.none"
+                   },
+                   {
+                    "value": "sm",
+                    "label": "$t:g7-builder.admin.option.map.radius.sm"
+                   },
+                   {
+                    "value": "md",
+                    "label": "$t:g7-builder.admin.option.map.radius.md"
+                   },
+                   {
+                    "value": "lg",
+                    "label": "$t:g7-builder.admin.option.map.radius.lg"
+                   }
+                  ],
+                  "data-testid": "gbuilder-admin-f-map-radius"
+                 },
+                 "actions": [
+                  {
+                   "type": "change",
+                   "handler": "setState",
+                   "params": {
+                    "target": "local",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, radius: $event.target.value}}) : b)}) : c)}) : x)}}",
+                    "dirty": true
+                   }
+                  }
+                 ]
+                }
+               ],
+               "if": "{{blk.type === 'map'}}"
+              },
+              {
+               "type": "basic",
+               "name": "Div",
+               "props": {
+                "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-1"
+               },
+               "children": [
+                {
+                 "type": "basic",
+                 "name": "Label",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
+                 },
+                 "text": "$t:g7-builder.admin.field.map.title"
+                },
+                {
+                 "type": "basic",
+                 "name": "Input",
+                 "props": {
+                  "className": "gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100",
+                  "type": "text",
+                  "maxLength": 100,
+                  "value": "{{blk.props?.title ?? ''}}",
+                  "data-testid": "gbuilder-admin-f-map-title"
+                 },
+                 "actions": [
+                  {
+                   "type": "change",
+                   "handler": "setState",
+                   "params": {
+                    "target": "local",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, title: $event.target.value}}) : b)}) : c)}) : x)}}",
+                    "dirty": true
+                   }
+                  }
+                 ]
+                },
+                {
+                 "type": "basic",
+                 "name": "P",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400"
+                 },
+                 "text": "$t:g7-builder.admin.text_hint"
+                }
+               ],
+               "if": "{{blk.type === 'map'}}"
+              },
+              {
+               "type": "basic",
+               "name": "Div",
+               "props": {
+                "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-1"
+               },
+               "children": [
+                {
+                 "type": "basic",
+                 "name": "Label",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
+                 },
+                 "text": "$t:g7-builder.admin.field.map.caption"
+                },
+                {
+                 "type": "basic",
+                 "name": "Input",
+                 "props": {
+                  "className": "gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100",
+                  "type": "text",
+                  "maxLength": 120,
+                  "value": "{{blk.props?.caption ?? ''}}",
+                  "data-testid": "gbuilder-admin-f-map-caption"
+                 },
+                 "actions": [
+                  {
+                   "type": "change",
+                   "handler": "setState",
+                   "params": {
+                    "target": "local",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, caption: $event.target.value}}) : b)}) : c)}) : x)}}",
+                    "dirty": true
+                   }
+                  }
+                 ]
+                },
+                {
+                 "type": "basic",
+                 "name": "P",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400"
+                 },
+                 "text": "$t:g7-builder.admin.text_hint"
+                }
+               ],
+               "if": "{{blk.type === 'map'}}"
               }
              ]
             },

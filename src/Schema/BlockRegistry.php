@@ -19,7 +19,9 @@ use Plugins\G7\Builder\Schema\Blocks\SpacerBlock;
 use Plugins\G7\Builder\Schema\Blocks\StatsBlock;
 use Plugins\G7\Builder\Schema\Blocks\TextBlock;
 use Plugins\G7\Builder\Schema\Blocks\TickerBlock;
+use Plugins\G7\Builder\Schema\Blocks\MapBlock;
 use Plugins\G7\Builder\Schema\Blocks\WebzineBlock;
+use Plugins\G7\Builder\Schema\Blocks\YoutubeBlock;
 
 /**
  * 블록 등록부 — 종류 이름 → 블록 선언.
@@ -74,6 +76,8 @@ final class BlockRegistry
             new StatsBlock,
             new FaqBlock,
             new SocialBlock,
+            new YoutubeBlock,
+            new MapBlock,
         ]);
     }
 

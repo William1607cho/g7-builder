@@ -147,7 +147,12 @@ const SBW_WRITE = "root.style.setProperty('--gbuilder-sbw', ";
 if (substr_count($bundle, SBW_WRITE) !== 1) {
     $problems[] = '스크롤바 폭 변수 쓰기가 정확히 1건이 아님';
 }
-$checked = str_replace(SBW_WRITE, '', $bundle);
+// 0.11.0: one more — the map block's height variable on its own box
+const MAP_H_WRITE = "box.style = { '--gbuilder-map-h': ";
+if (substr_count($bundle, MAP_H_WRITE) !== 1) {
+    $problems[] = '지도 높이 변수 쓰기가 정확히 1건이 아님';
+}
+$checked = str_replace([SBW_WRITE, MAP_H_WRITE], '', $bundle);
 if (str_contains($checked, 'style'.'="') || str_contains($checked, '<'.'style') || str_contains($checked, '.style')) {
     $problems[] = '묶음에 style 문자열';
 }

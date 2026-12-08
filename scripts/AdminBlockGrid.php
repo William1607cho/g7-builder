@@ -32,6 +32,8 @@ trait AdminBlockGrid
         'stats' => 'chart-line',
         'faq' => 'circle-info',
         'social' => 'users',
+        'youtube' => 'video',
+        'map' => 'globe',
     ];
 
     /** Groups shown in the grid, in this order */
@@ -39,7 +41,7 @@ trait AdminBlockGrid
         'text' => ['text', 'html', 'faq', 'stats'],
         'board' => ['recent', 'popular', 'ticker', 'gallery', 'webzine'],
         // one "Image · text overlay" tile adds an image block; its form switches to the banner (hero) shape
-        'media' => ['image'],
+        'media' => ['image', 'youtube', 'map'],
         'layout' => ['spacer', 'grid', 'button', 'cta', 'social'],
     ];
 

@@ -1433,6 +1433,94 @@
                                                             ]
                                                         },
                                                         {
+                                                            "type": "composite",
+                                                            "name": "g7-builder.Embed",
+                                                            "if": "{{blk.type === 'youtube' && blk.has_video === true}}",
+                                                            "props": {
+                                                                "kind": "youtube",
+                                                                "src": "{{blk.embed}}",
+                                                                "thumb": "{{blk.thumb}}",
+                                                                "title": "{{blk.frame_title}}",
+                                                                "fallbackTitle": "$t:g7-builder.page.video",
+                                                                "playLabel": "$t:g7-builder.page.play",
+                                                                "className": "{{blk.box_class}}",
+                                                                "buttonClass": "{{blk.button_class}}",
+                                                                "thumbClass": "{{blk.thumb_class}}",
+                                                                "badgeClass": "{{blk.badge_class}}",
+                                                                "iconClass": "{{blk.icon_class}}",
+                                                                "playerClass": "{{blk.player_class}}",
+                                                                "data-testid": "gbuilder-youtube"
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "A",
+                                                                    "props": {
+                                                                        "href": "{{blk.watch}}",
+                                                                        "target": "_blank",
+                                                                        "rel": "noopener noreferrer",
+                                                                        "className": "{{blk.link_class}}"
+                                                                    },
+                                                                    "children": [
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "Img",
+                                                                            "if": "{{blk.has_thumb === true}}",
+                                                                            "props": {
+                                                                                "src": "{{blk.thumb}}",
+                                                                                "alt": "{{blk.frame_title}}",
+                                                                                "className": "{{blk.thumb_class}}",
+                                                                                "loading": "lazy"
+                                                                            }
+                                                                        },
+                                                                        {
+                                                                            "type": "basic",
+                                                                            "name": "Span",
+                                                                            "text": "$t:g7-builder.page.watch"
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "composite",
+                                                            "name": "g7-builder.Embed",
+                                                            "if": "{{blk.type === 'map' && blk.has_map === true}}",
+                                                            "props": {
+                                                                "kind": "map",
+                                                                "src": "{{blk.src}}",
+                                                                "title": "{{blk.frame_title}}",
+                                                                "fallbackTitle": "$t:g7-builder.page.map",
+                                                                "height": "{{blk.height_px}}",
+                                                                "className": "{{blk.card_class}}",
+                                                                "playerClass": "{{blk.player_class}}",
+                                                                "data-testid": "gbuilder-map"
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "type": "basic",
+                                                                    "name": "A",
+                                                                    "props": {
+                                                                        "href": "{{blk.src}}",
+                                                                        "target": "_blank",
+                                                                        "rel": "noopener noreferrer",
+                                                                        "className": "{{blk.link_class}}"
+                                                                    },
+                                                                    "text": "$t:g7-builder.page.open_map"
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "basic",
+                                                            "name": "P",
+                                                            "if": "{{(blk.type === 'youtube' && blk.has_video === true && blk.has_caption === true) || (blk.type === 'map' && blk.has_map === true && blk.has_caption === true)}}",
+                                                            "props": {
+                                                                "className": "{{blk.caption_class}}",
+                                                                "data-testid": "gbuilder-media-caption"
+                                                            },
+                                                            "text": "{{blk.caption}}"
+                                                        },
+                                                        {
                                                             "type": "basic",
                                                             "name": "Div",
                                                             "if": "{{blk.type === 'cta'}}",

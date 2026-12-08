@@ -7,6 +7,7 @@ use Plugins\G7\Builder\Http\Controllers\Admin\LinkAdminController;
 use Plugins\G7\Builder\Http\Controllers\Admin\PageAdminController;
 use Plugins\G7\Builder\Http\Controllers\Admin\PresetAdminController;
 use Plugins\G7\Builder\Http\Controllers\Admin\ImageAdminController;
+use Plugins\G7\Builder\Http\Controllers\Admin\MediaCheckController;
 use Plugins\G7\Builder\Http\Controllers\IconController;
 use Plugins\G7\Builder\Http\Controllers\ImageController;
 use Plugins\G7\Builder\Http\Controllers\PageController;
@@ -154,4 +155,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'permission:
     Route::delete('images/{name}', [ImageAdminController::class, 'destroy'])
         ->where('name', ImageRef::BASE_ROUTE_PATTERN)
         ->name('images.destroy');
+
+    // What the builder makes of a YouTube address or a Google Maps code (the string is read, nothing is fetched)
+    Route::post('media-check', [MediaCheckController::class, 'check'])
+        ->middleware('throttle:g7-builder-media-check')
+        ->name('media.check');
 });

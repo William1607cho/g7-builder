@@ -91,6 +91,141 @@
         );
     }
 
+    /*
+     * 0.11.0: `g7-builder.Embed` — the frame of a YouTube or Google Maps block. The layout cannot make an iframe, so
+     * this component does, and only for an address of exactly the shape the server puts together:
+     *   kind `youtube`: the no-cookie YouTube host, `/embed/<id>[?start=N]` or `/embed/videoseries?list=<id>`
+     *   kind `map`:     the Google host, `/maps/embed?pb=<letters>`
+     * (the three patterns below, https only). Any other address draws nothing.
+     * - YouTube: first a button with the thumbnail (`i.ytimg.com`, no referrer) and a play mark — nothing else is
+     *   requested. Pressing it replaces the button with the player frame, which then gets keyboard focus.
+     * - Map: the frame at once, with `loading="lazy"`.
+     * - Class names come from the server (`className`, `buttonClass`, `thumbClass`, `badgeClass`, `iconClass`,
+     *   `playerClass`); the only inline style is the map height as a CSS variable.
+     * - The layout's child nodes (a plain link, for bots that do not know this component) are not drawn here.
+     */
+    var EMBED = ID + '.Embed';
+    var YT_SRC = /^https:\/\/www\.youtube-nocookie\.com\/embed\/(?:[A-Za-z0-9_-]{11}(?:\?start=[1-9][0-9]{0,4})?|videoseries\?list=[A-Za-z0-9_-]{2,64})$/;
+    var YT_THUMB = /^https:\/\/i\.ytimg\.com\/vi\/[A-Za-z0-9_-]{11}\/hqdefault\.jpg$/;
+    var MAP_SRC = /^https:\/\/www\.google\.com\/maps\/embed\?pb=(?:[A-Za-z0-9!._~:+-]|%[0-9A-Fa-f]{2})+$/;
+    var MAP_SRC_MAX = 1837;
+    var MAP_HEIGHT = /^[2-8][0-9]{2}px$/;
+    var YT_ALLOW = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+
+    function embedText(value, fallback) {
+        if (typeof value === 'string' && value !== '') {
+            return value;
+        }
+
+        // a language key that was not resolved is not shown
+        return typeof fallback === 'string' && fallback.indexOf('$t:') !== 0 ? fallback : '';
+    }
+
+    function embedClass(value) {
+        return typeof value === 'string' && value !== '' ? value : undefined;
+    }
+
+    function Embed(props) {
+        var React = window.React;
+
+        if (!React || !props) {
+            return null;
+        }
+
+        var played = React.useState(false);
+        var broken = React.useState(false);
+        var frame = React.useRef(null);
+
+        React.useEffect(function () {
+            if (played[0] && frame.current) {
+                try {
+                    frame.current.focus();
+                } catch (e) {
+                    /* focus is a convenience */
+                }
+            }
+        }, [played[0]]);
+
+        var h = React.createElement;
+        var src = typeof props.src === 'string' ? props.src : '';
+        var title = embedText(props.title, props.fallbackTitle);
+        var box = {
+            id: props.id,
+            className: embedClass(props.className),
+            'data-testid': typeof props['data-testid'] === 'string' ? props['data-testid'] : undefined
+        };
+
+        if (props.kind === 'map') {
+            if (src.length > MAP_SRC_MAX || !MAP_SRC.test(src)) {
+                return null;
+            }
+
+            if (typeof props.height === 'string' && MAP_HEIGHT.test(props.height)) {
+                box.style = { '--gbuilder-map-h': props.height };
+            }
+
+            return h('div', box, h('iframe', {
+                src: src,
+                title: title,
+                loading: 'lazy',
+                referrerPolicy: 'no-referrer-when-downgrade',
+                allowFullScreen: true,
+                className: embedClass(props.playerClass)
+            }));
+        }
+
+        if (props.kind !== 'youtube' || !YT_SRC.test(src)) {
+            return null;
+        }
+
+        if (played[0]) {
+            box['data-gbuilder-playing'] = '1';
+
+            return h('div', box, h('iframe', {
+                ref: frame,
+                src: src + (src.indexOf('?') === -1 ? '?' : '&') + 'autoplay=1',
+                title: title,
+                allow: YT_ALLOW,
+                referrerPolicy: 'strict-origin-when-cross-origin',
+                allowFullScreen: true,
+                className: embedClass(props.playerClass)
+            }));
+        }
+
+        var play = embedText(props.playLabel, '');
+        var thumb = typeof props.thumb === 'string' && YT_THUMB.test(props.thumb) && !broken[0] ? props.thumb : '';
+
+        return h('div', box, h(
+            'button',
+            {
+                type: 'button',
+                className: embedClass(props.buttonClass),
+                'aria-label': (play + (play !== '' && title !== '' ? ': ' : '') + title) || undefined,
+                'data-testid': 'gbuilder-youtube-play',
+                onClick: function () {
+                    played[1](true);
+                }
+            },
+            thumb !== '' ? h('img', {
+                key: 'thumb',
+                src: thumb,
+                alt: '',
+                loading: 'lazy',
+                decoding: 'async',
+                referrerPolicy: 'no-referrer',
+                className: embedClass(props.thumbClass),
+                onError: function () {
+                    broken[1](true);
+                }
+            }) : null,
+            h('span', { key: 'mark', className: embedClass(props.badgeClass), 'aria-hidden': 'true' }, h(
+                'svg',
+                { viewBox: '0 0 24 24', className: embedClass(props.iconClass), focusable: 'false' },
+                h('path', { fill: 'currentColor', d: 'M8 5v14l11-7z' })
+            ))
+        ));
+    }
+
     function register() {
         var core = window.G7Core;
         var registry = core && core.getComponentRegistry ? core.getComponentRegistry() : null;
@@ -101,6 +236,7 @@
 
         registry.registerExtensionComponent(NAME, Icon, { name: NAME, type: 'composite' });
         registry.registerExtensionComponent(PICTURE, Picture, { name: PICTURE, type: 'composite' });
+        registry.registerExtensionComponent(EMBED, Embed, { name: EMBED, type: 'composite' });
 
         return true;
     }

@@ -37,6 +37,7 @@ final class AdminLayoutGenerator
     use AdminIconUploads;
     use AdminImageUploads;
     use AdminLinkPanel;
+    use AdminMediaKinds;
     use AdminPresetSlots;
     use AdminShapeSwitch;
     use AdminSketch;
@@ -926,6 +927,8 @@ final class AdminLayoutGenerator
             'link', 'image' => $this->urlControls($valueExpr, $update, $testid, $kind === 'image'),
             // upload box · the block's address field · pick an uploaded image · where the square is cut (AdminImageUploads)
             'upload_image' => $this->imageCell($scope, $name, $field, $testid),
+            // a media address and, once the field is left, what the server made of it (AdminMediaKinds)
+            'youtube', 'map_code' => $this->mediaControls($kind, $name, $valueExpr, $update, $testid),
             'list' => $this->listControls($scope, $name, $field, $valueExpr, $update, $testid),
             default => throw new \RuntimeException("알 수 없는 칸 종류: {$scope}.{$name} ({$kind})"),
         };

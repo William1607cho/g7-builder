@@ -26,6 +26,7 @@
     --gbuilder-color-green-100: oklch(96.2% 0.044 156.743);
     --gbuilder-color-green-200: oklch(92.5% 0.084 155.995);
     --gbuilder-color-green-300: oklch(87.1% 0.15 154.449);
+    --gbuilder-color-green-400: oklch(79.2% 0.209 151.711);
     --gbuilder-color-green-700: oklch(52.7% 0.154 150.069);
     --gbuilder-color-green-800: oklch(44.8% 0.119 151.328);
     --gbuilder-color-blue-50: oklch(97% 0.014 254.604);
@@ -234,6 +235,9 @@
   .gbuilder\:-mt-3 {
     margin-top: calc(var(--gbuilder-spacing) * -3);
   }
+  .gbuilder\:mt-2 {
+    margin-top: calc(var(--gbuilder-spacing) * 2);
+  }
   .gbuilder\:mt-8 {
     margin-top: calc(var(--gbuilder-spacing) * 8);
   }
@@ -257,6 +261,9 @@
   }
   .gbuilder\:mb-6 {
     margin-bottom: calc(var(--gbuilder-spacing) * 6);
+  }
+  .gbuilder\:ml-1 {
+    margin-left: calc(var(--gbuilder-spacing) * 1);
   }
   .gbuilder\:ml-3 {
     margin-left: calc(var(--gbuilder-spacing) * 3);
@@ -296,6 +303,9 @@
   }
   .gbuilder\:aspect-\[4\/3\] {
     aspect-ratio: 4/3;
+  }
+  .gbuilder\:aspect-\[9\/16\] {
+    aspect-ratio: 9/16;
   }
   .gbuilder\:aspect-\[16\/10\] {
     aspect-ratio: 16/10;
@@ -346,6 +356,10 @@
     width: calc(var(--gbuilder-spacing) * 14);
     height: calc(var(--gbuilder-spacing) * 14);
   }
+  .gbuilder\:size-16 {
+    width: calc(var(--gbuilder-spacing) * 16);
+    height: calc(var(--gbuilder-spacing) * 16);
+  }
   .gbuilder\:size-28 {
     width: calc(var(--gbuilder-spacing) * 28);
     height: calc(var(--gbuilder-spacing) * 28);
@@ -393,6 +407,9 @@
   }
   .gbuilder\:h-\[26px\] {
     height: 26px;
+  }
+  .gbuilder\:h-\[var\(--gbuilder-map-h\,400px\)\] {
+    height: var(--gbuilder-map-h,400px);
   }
   .gbuilder\:h-\[var\(--gbuilder-sp\,3rem\)\] {
     height: var(--gbuilder-sp,3rem);
@@ -450,6 +467,12 @@
   }
   .gbuilder\:max-w-60 {
     max-width: calc(var(--gbuilder-spacing) * 60);
+  }
+  .gbuilder\:max-w-\[360px\] {
+    max-width: 360px;
+  }
+  .gbuilder\:max-w-\[1216px\] {
+    max-width: 1216px;
   }
   .gbuilder\:max-w-\[calc\(896px_\+_2rem\)\] {
     max-width: calc(896px + 2rem);
@@ -878,6 +901,15 @@
   .gbuilder\:bg-amber-100 {
     background-color: var(--gbuilder-color-amber-100);
   }
+  .gbuilder\:bg-black {
+    background-color: var(--gbuilder-color-black);
+  }
+  .gbuilder\:bg-black\/75 {
+    background-color: var(--gbuilder-color-black);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--gbuilder-color-black) 75%, transparent);
+    }
+  }
   .gbuilder\:bg-blue-50 {
     background-color: var(--gbuilder-color-blue-50);
   }
@@ -1222,6 +1254,9 @@
   .gbuilder\:text-blue-900 {
     color: var(--gbuilder-color-blue-900);
   }
+  .gbuilder\:text-gray-200 {
+    color: var(--gbuilder-color-gray-200);
+  }
   .gbuilder\:text-gray-400 {
     color: var(--gbuilder-color-gray-400);
   }
@@ -1239,6 +1274,9 @@
   }
   .gbuilder\:text-gray-900 {
     color: var(--gbuilder-color-gray-900);
+  }
+  .gbuilder\:text-green-700 {
+    color: var(--gbuilder-color-green-700);
   }
   .gbuilder\:text-green-800 {
     color: var(--gbuilder-color-green-800);
@@ -1295,11 +1333,21 @@
     --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
+  .gbuilder\:ring-2 {
+    --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
   .gbuilder\:ring-gray-200 {
     --tw-ring-color: var(--gbuilder-color-gray-200);
   }
   .gbuilder\:ring-green-200 {
     --tw-ring-color: var(--gbuilder-color-green-200);
+  }
+  .gbuilder\:ring-white\/80 {
+    --tw-ring-color: var(--gbuilder-color-white);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-ring-color: color-mix(in oklab, var(--gbuilder-color-white) 80%, transparent);
+    }
   }
   .gbuilder\:ring-yellow-200 {
     --tw-ring-color: var(--gbuilder-color-yellow-200);
@@ -1332,6 +1380,13 @@
     &:is(:where(.gbuilder\:group):hover *) {
       @media (hover: hover) {
         scale: 1.03;
+      }
+    }
+  }
+  .gbuilder\:group-hover\:bg-red-600 {
+    &:is(:where(.gbuilder\:group):hover *) {
+      @media (hover: hover) {
+        background-color: var(--gbuilder-color-red-600);
       }
     }
   }
@@ -1524,6 +1579,22 @@
   .gbuilder\:focus-visible\:ring-blue-500 {
     &:focus-visible {
       --tw-ring-color: var(--gbuilder-color-blue-500);
+    }
+  }
+  .gbuilder\:focus-visible\:outline-4 {
+    &:focus-visible {
+      outline-style: var(--tw-outline-style);
+      outline-width: 4px;
+    }
+  }
+  .gbuilder\:focus-visible\:-outline-offset-4 {
+    &:focus-visible {
+      outline-offset: calc(4px * -1);
+    }
+  }
+  .gbuilder\:focus-visible\:outline-blue-400 {
+    &:focus-visible {
+      outline-color: var(--gbuilder-color-blue-400);
     }
   }
   .gbuilder\:focus-visible\:outline-none {
@@ -1952,6 +2023,11 @@
   .gbuilder\:dark\:text-green-300 {
     &:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
       color: var(--gbuilder-color-green-300);
+    }
+  }
+  .gbuilder\:dark\:text-green-400 {
+    &:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])) {
+      color: var(--gbuilder-color-green-400);
     }
   }
   .gbuilder\:dark\:text-red-300 {
@@ -2497,6 +2573,11 @@
   syntax: "*";
   inherits: false;
 }
+@property --tw-outline-style {
+  syntax: "*";
+  inherits: false;
+  initial-value: solid;
+}
 @layer properties {
   @supports ((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
     *, ::before, ::after, ::backdrop {
@@ -2525,6 +2606,7 @@
       --tw-ring-offset-color: #fff;
       --tw-ring-offset-shadow: 0 0 #0000;
       --tw-duration: initial;
+      --tw-outline-style: solid;
       --gbuilder-cur: 0;
     }
   }

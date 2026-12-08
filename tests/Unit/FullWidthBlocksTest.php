@@ -12,7 +12,10 @@ use Plugins\G7\Builder\View\PageViewBuilder;
  * the spacer go edge to edge as they are. Line length inside a block follows the block's own settings.
  */
 
-const G7B_FB_TYPES = ['text', 'recent', 'popular', 'ticker', 'html', 'gallery', 'webzine', 'spacer', 'button', 'image', 'grid', 'hero', 'cta', 'stats', 'faq', 'social'];
+const G7B_FB_TYPES = ['text', 'recent', 'popular', 'ticker', 'html', 'gallery', 'webzine', 'spacer', 'button', 'image', 'grid', 'hero', 'cta', 'stats', 'faq', 'social', 'youtube', 'map'];
+
+const G7B_FB_YT = ['url' => 'https://youtu.be/dQw4w9WgXcQ', 'caption' => 'c'];
+const G7B_FB_MAP = ['code' => 'https://www.google.com/maps/embed?pb=!1m0', 'caption' => 'c'];
 
 /** @return array<string, mixed> a block's screen data in a section of the given width (default props) */
 function g7b_fb_block(string $type, string $width, array $props = []): array
@@ -27,7 +30,7 @@ function g7b_fb_block(string $type, string $width, array $props = []): array
     return (new PageViewBuilder($registry))->build($config, 1, true)['sections'][0]['cols'][0]['blocks'][0];
 }
 
-T::case('블록 종류 전수 — 등록부 16종 = 블록 추가 모달 타일 15종 + 히어로(이미지 타일에서 모양 바꿈)', function (): void {
+T::case('블록 종류 전수 — 등록부 18종 = 블록 추가 모달 타일 17종 + 히어로(이미지 타일에서 모양 바꿈)', function (): void {
     $names = BlockRegistry::defaults()->names();
     sort($names);
     $want = G7B_FB_TYPES;
@@ -52,7 +55,8 @@ T::case('전체 폭 — 글자가 창 가장자리에 붙는 블록만 바깥 �
         T::true(str_contains((string) g7b_fb_block($type, 'full', $props)['wrap_class'], 'gbuilder-fb'), $type.' 옆 여백');
     }
     $plain = ['recent' => [], 'popular' => [], 'ticker' => [], 'html' => [], 'gallery' => [], 'webzine' => [], 'spacer' => [], 'image' => [],
-        'grid' => ['style' => 'card'], 'hero' => ['background' => 'color', 'bg_color' => '#123456'], 'cta' => [], 'stats' => ['style' => 'card']];
+        'grid' => ['style' => 'card'], 'hero' => ['background' => 'color', 'bg_color' => '#123456'], 'cta' => [], 'stats' => ['style' => 'card'],
+        'youtube' => G7B_FB_YT, 'map' => G7B_FB_MAP];
     foreach ($plain as $type => $props) {
         T::same(false, str_contains((string) (g7b_fb_block($type, 'full', $props)['wrap_class'] ?? ''), 'gbuilder-fb'), $type.' 끝까지 그대로(여백 없음)');
     }
@@ -66,6 +70,21 @@ T::case('전체 폭 — 이미지 아래 캡션·캡션 제목은 바깥 틀 여
     T::same(false, str_contains(json_encode($over), 'gbuilder-fb'), '겹침 캡션은 자기 여백(p-4)이 있어 그대로');
     $outer = g7b_fb_block('image', 'outer', ['src' => '/a.png', 'caption' => 'c', 'caption_title' => 't']);
     T::same(false, str_contains(json_encode($outer), 'gbuilder-fb'), '와이드 섹션은 그대로');
+});
+
+T::case('전체 폭 — 유튜브·지도: 캡션만 바깥 틀 여백, 지도는 창 끝까지 사각, 유튜브 상자는 가운데 최대 폭 그대로', function (): void {
+    $yt = g7b_fb_block('youtube', 'full', G7B_FB_YT);
+    T::true(str_contains($yt['caption_class'], 'gbuilder-fb'), '유튜브 캡션 옆 여백');
+    T::same([true, false], [str_contains($yt['box_class'], 'gbuilder:max-w-[1216px]') && str_contains($yt['box_class'], 'gbuilder:mx-auto'), str_contains($yt['box_class'], PageViewBuilder::SQUARE)], '유튜브 상자: 와이드 폭까지·둥근 모서리 그대로');
+    $map = g7b_fb_block('map', 'full', G7B_FB_MAP);
+    T::true(str_contains($map['caption_class'], 'gbuilder-fb'), '지도 캡션 옆 여백');
+    T::same([true, 0], [str_contains($map['card_class'], PageViewBuilder::SQUARE), preg_match('/gbuilder:(max-w-|mx-auto)/', $map['card_class'])], '지도 상자: 창 끝까지·사각');
+    foreach (['outer', 'content'] as $width) {
+        T::same(false, str_contains(json_encode(g7b_fb_block('youtube', $width, G7B_FB_YT)).json_encode(g7b_fb_block('map', $width, G7B_FB_MAP)), 'gbuilder-fb'), $width.' 섹션은 그대로');
+        T::same(false, str_contains(g7b_fb_block('map', $width, G7B_FB_MAP)['card_class'], PageViewBuilder::SQUARE), $width.' 지도 모서리 그대로');
+    }
+    $tall = g7b_fb_block('youtube', 'full', ['url' => 'https://www.youtube.com/shorts/aBcDeFgHiJk']);
+    T::true(str_contains($tall['box_class'], 'gbuilder:max-w-[360px]') && str_contains($tall['box_class'], 'gbuilder:aspect-[9/16]'), '세로 영상은 전체 폭에서도 360px 까지');
 });
 
 T::case('전체 폭 아닌 섹션 — 블록 화면 데이터 그대로(바깥 틀 여백 없음)', function (): void {

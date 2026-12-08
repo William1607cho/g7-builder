@@ -163,7 +163,7 @@ final class PageViewBuilder
                     }
                 }
 
-                if ($widthKey === 'full' && $view['type'] === 'image') {
+                if ($widthKey === 'full' && in_array($view['type'], ['image', 'youtube', 'map'], true)) {
                     // the picture spans the window; a caption below it keeps the gutter (an overlay caption has its own padding)
                     foreach (['caption_class', 'caption_title_class'] as $k) {
                         if (isset($view[$k]) && ($view['overlay'] ?? false) !== true) {
