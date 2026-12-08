@@ -22,8 +22,14 @@ final class PageLinks
     /** Safety stop when walking all pages (`truncated` is reported past it) */
     public const MAX_PAGES = 5000;
 
-    /** Saved versions read per linked page to tell when it was linked (an older link counts from the oldest one read) */
+    /** Saved versions read per linked page, at most, to tell when it was linked (an older link counts as before them) */
     public const VERSIONS = 50;
+
+    /** Versions read per query; reading stops at the version where the code was not in the body yet */
+    public const VERSION_BATCH = 10;
+
+    /** A link whose time is not known (no history, or the history does not agree with the body): after every known time */
+    private const UNKNOWN = PHP_INT_MAX;
 
     public function __construct(private readonly PageGateway $pages) {}
 
@@ -70,8 +76,9 @@ final class PageLinks
     /**
      * Marks, per template, the page it was linked to first: that page gets the template name in `first`.
      * A link has no record of its own (it is the code in the page body), so the time is read from the page's saved
-     * versions: when the code came into the body and stayed since. The earliest time wins; the same time, or no
-     * history, falls back to the lower page number. Only pages that hold a code are read.
+     * versions: when the code came into the body and stayed since. The earliest time wins, a link older than the
+     * versions read comes before every known time and a link whose time is not known after them; equal ones fall
+     * back to the lower page number. Only pages that hold a code are read.
      *
      * @param  list<array<string, mixed>>  $pages
      * @return list<array<string, mixed>>
@@ -80,9 +87,7 @@ final class PageLinks
     {
         $best = [];
         foreach ($pages as $i => $p) {
-            if ($p['codes'] === []) {
-                continue;
-            }
+            // a page without a code reads no history (nothing to look for)
             foreach ($this->linkedSince((int) $p['id'], $p['codes']) as $name => $at) {
                 $mine = [$at, (int) $p['id'], $i];
                 if (! isset($best[$name]) || [$mine[0], $mine[1]] < [$best[$name][0], $best[$name][1]]) {
@@ -99,36 +104,70 @@ final class PageLinks
 
     /**
      * Since when each of these codes has been in the page body without a break (Unix seconds; 0 = before the
-     * versions that were read, or no history).
+     * versions that were read; {@see UNKNOWN} = no history, or the newest version does not hold the code).
      *
      * @param  list<string>  $names
      * @return array<string, int>
      */
     private function linkedSince(int $pageId, array $names): array
     {
-        $since = array_fill_keys($names, 0);
+        $since = array_fill_keys($names, self::UNKNOWN);
         $open = array_fill_keys($names, true);
-        foreach ($this->pages->versions($pageId, self::VERSIONS) as $version) {
-            $has = [];
-            foreach (self::bodies($version['content']) as $html) {
-                foreach (PageLinker::names($html) ?? [] as $name) {
-                    $has[$name] = true;
+        $read = 0;
+        while ($open !== [] && $read < self::VERSIONS) {
+            $want = min(self::VERSION_BATCH, self::VERSIONS - $read);
+            $batch = $this->pages->versions($pageId, $want, $read);
+            foreach ($batch as $version) {
+                $read++;
+                $has = self::codesIn($version['content'], array_keys($open));
+                foreach (array_keys($open) as $name) {
+                    if (! isset($has[$name])) {
+                        // the code was not there in this older version: the link starts at the version after it
+                        unset($open[$name]);
+                    } elseif ((int) $version['at'] > 0) {
+                        $since[$name] = (int) $version['at'];
+                    }
+                }
+                if ($open === []) {
+                    break;
                 }
             }
-            foreach (array_keys($open) as $name) {
-                if (isset($has[$name])) {
-                    $since[$name] = (int) $version['at'];
-                } else {
-                    // the code was not there in this older version: the link starts at the version after it
-                    unset($open[$name]);
-                }
-            }
-            if ($open === []) {
+            if (count($batch) < $want) {
                 break;
+            }
+        }
+        if ($read >= self::VERSIONS) {
+            // in every version that was read: linked before all of them
+            foreach (array_keys($open) as $name) {
+                $since[$name] = 0;
             }
         }
 
         return $since;
+    }
+
+    /**
+     * Which of these codes are in a saved body. The code text is looked for first (cheap), and the body is taken
+     * apart only when it is there; a body that cannot be taken apart counts by the code text alone.
+     *
+     * @param  array<string, string>|string  $content
+     * @param  list<int|string>  $names
+     * @return array<int|string, true>
+     */
+    private static function codesIn(array|string $content, array $names): array
+    {
+        $has = [];
+        foreach (self::bodies($content) as $html) {
+            $raw = array_values(array_filter($names, static fn (int|string $n): bool => PageLinker::hasRawCode($html, (string) $n)));
+            if ($raw === []) {
+                continue;
+            }
+            foreach (PageLinker::names($html) ?? $raw as $name) {
+                $has[$name] = true;
+            }
+        }
+
+        return $has;
     }
 
     /**

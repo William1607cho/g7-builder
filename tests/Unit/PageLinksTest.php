@@ -58,14 +58,14 @@ final class G7bFakePages implements PageGateway
     /** @var array<int, list<array{at: int, content: array<string, string>|string}>> newest first */
     public array $history = [];
 
-    /** @var list<array{0: int, 1: int}> */
+    /** @var list<array{0: int, 1: int, 2: int}> */
     public array $versionReads = [];
 
-    public function versions(int $id, int $limit): array
+    public function versions(int $id, int $limit, int $offset = 0): array
     {
-        $this->versionReads[] = [$id, $limit];
+        $this->versionReads[] = [$id, $limit, $offset];
 
-        return array_slice($this->history[$id] ?? [], 0, $limit);
+        return array_slice($this->history[$id] ?? [], $offset, $limit);
     }
 }
 
@@ -181,7 +181,7 @@ T::case('먼저 연결된 페이지 — 연결 0·1·2개, 기준은 코드가 �
     $g->history[9] = [['at' => 300, 'content' => ['ko' => $code]], ['at' => 50, 'content' => ['ko' => '<p>x</p>']]];
     $g->history[12] = [['at' => 400, 'content' => ['ko' => $code.'<p>more</p>']], ['at' => 100, 'content' => ['ko' => $code]], ['at' => 60, 'content' => ['ko' => '<p>x</p>']]];
     T::same([12 => ['demo']], g7b_pl_first($links->overview()), '연결 2개 — 먼저 연결된 쪽(나중에 다시 저장돼도 처음 들어온 시각)');
-    T::same([[9, PageLinks::VERSIONS], [12, PageLinks::VERSIONS]], $g->versionReads, '코드가 든 페이지만, 정해진 수까지만 읽음');
+    T::same([[9, PageLinks::VERSION_BATCH, 0], [12, PageLinks::VERSION_BATCH, 0]], $g->versionReads, '코드가 든 페이지만, 한 묶음씩 — 끊긴 곳에서 멈춤');
 
     // unlinked and linked again: the time counts from the last time the code came in
     $g->history[12] = [['at' => 400, 'content' => ['ko' => $code]], ['at' => 350, 'content' => ['ko' => '<p>x</p>']], ['at' => 100, 'content' => ['ko' => $code]]];
@@ -210,6 +210,53 @@ T::case('먼저 연결된 페이지 — 해제하면 남은 연결 기준, 템�
     $g->rows[5] = ['id' => 5, 'slug' => 'n', 'title' => '못 고침', 'mode' => 'html', 'can_update' => false, 'content' => ['ko' => $code]];
     $g->history[5] = [['at' => 1, 'content' => ['ko' => $code]]];
     T::same([9], array_keys(g7b_pl_first($links->overview())), '고칠 수 없는 페이지는 답이 아님');
+});
+
+T::case('먼저 연결된 페이지 — 읽는 판 수를 넘는 옛 연결은 가장 앞, 때를 알 수 없는 연결은 가장 뒤', function (): void {
+    $code = '<p>[빌더페이지내용:demo]</p>';
+    $page = static fn (int $id, string $body): array => ['id' => $id, 'slug' => 's'.$id, 'title' => 'P'.$id, 'mode' => 'html', 'can_update' => true, 'content' => ['ko' => $body]];
+
+    // page 12 was linked long ago and saved 60 times since (the code is in every version read); page 9 was linked
+    // at 1500, which is before the oldest version read of page 12 (2100) — page 12 is still the first
+    [$g, $links] = g7b_pl_kit(['content' => ['ko' => $code]]);
+    $g->rows[12] = $page(12, $code);
+    $g->history[9] = [['at' => 1500, 'content' => ['ko' => $code]], ['at' => 1400, 'content' => ['ko' => '<p>x</p>']]];
+    for ($i = 0; $i < 60; $i++) {
+        $g->history[12][] = ['at' => 7000 - $i * 100, 'content' => ['ko' => $code.'<p>'.$i.'</p>']];
+    }
+    T::same([12 => ['demo']], g7b_pl_first($links->overview()), '읽은 판 전부에 코드가 있으면 그보다 앞 — 자주 고친 페이지가 뒤로 밀리지 않음');
+    $reads = array_values(array_filter($g->versionReads, static fn (array $r): bool => $r[0] === 12));
+    T::same([PageLinks::VERSIONS, [12, PageLinks::VERSION_BATCH, PageLinks::VERSIONS - PageLinks::VERSION_BATCH]], [array_sum(array_column($reads, 1)), end($reads)], '상한까지만, 묶음으로 이어 읽음');
+
+    // exactly the number of versions read, the oldest one without the code: a known time, not "before"
+    $g->history[12] = array_slice($g->history[12], 0, PageLinks::VERSIONS - 1);
+    $g->history[12][] = ['at' => 1600, 'content' => ['ko' => '<p>x</p>']];
+    T::same([9 => ['demo']], g7b_pl_first($links->overview()), '상한 안에서 끊기면 그때부터(2200) — 1500 이 먼저');
+
+    // no history, or the newest version without the code: the time is not known, and a known time wins
+    [$g, $links] = g7b_pl_kit(['content' => ['ko' => $code]]);
+    $g->rows[12] = $page(12, $code);
+    $g->history[12] = [['at' => 300, 'content' => ['ko' => $code]]];
+    T::same([12 => ['demo']], g7b_pl_first($links->overview()), '판 이력이 없는 페이지(9)는 때를 아는 페이지(12) 뒤 — 번호가 낮아도');
+    $g->history[9] = [['at' => 100, 'content' => ['ko' => '<p>x</p>']]];
+    T::same([12 => ['demo']], g7b_pl_first($links->overview()), '가장 새 판에 코드가 없으면(본문과 이력이 어긋남) 때를 모르는 것');
+    $g->history[9] = [['at' => 0, 'content' => ['ko' => $code]]];
+    T::same([12 => ['demo']], g7b_pl_first($links->overview()), '저장 시각이 없는 판은 때를 모르는 것');
+
+    // a version whose body cannot be read still counts when the code text is in it (the link is not cut there)
+    $g->history[9] = [['at' => 400, 'content' => ['ko' => $code]], ['at' => 350, 'content' => ['ko' => '<div>닫히지 않음'.$code]], ['at' => 200, 'content' => ['ko' => $code]]];
+    T::same([9 => ['demo']], g7b_pl_first($links->overview()), '읽을 수 없는 옛 판은 코드 글자가 있으면 이어진 것(200 이 300 보다 먼저)');
+    $g->history[9][1] = ['at' => 350, 'content' => ['ko' => '<div>닫히지 않음']];
+    T::same([12 => ['demo']], g7b_pl_first($links->overview()), '코드 글자가 없으면 끊긴 것(400)');
+    // readable, the code text is there but not as a code (someone wrote after it): not linked in that version
+    $g->history[9][1] = ['at' => 350, 'content' => ['ko' => '<p>[빌더페이지내용:demo] 덧붙임</p>']];
+    T::same([12 => ['demo']], g7b_pl_first($links->overview()), '읽을 수 있는데 코드로 인식되지 않으면 끊긴 것(400)');
+
+    // a template name that looks like a number stays a string in the answer
+    [$g, $links] = g7b_pl_kit(['content' => ['ko' => '<p>[빌더페이지내용:123]</p>']]);
+    $g->history[9] = [['at' => 100, 'content' => ['ko' => '<p>[빌더페이지내용:123]</p>']]];
+    $p = $links->overview()['pages'][0];
+    T::same([['123'], ['123']], [$p['codes'], $p['first']], '숫자처럼 생긴 이름도 문자열');
 });
 
 T::case('템플릿 삭제 「코드도 지움」 — 코드가 든 페이지마다 해제, 못 지운 페이지는 이름으로', function (): void {

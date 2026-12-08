@@ -172,7 +172,7 @@ trait AdminLinkPanel
                 ], 'page_linked')], ['disabled' => "{{{$off}}}", 'data-testid' => 'gbuilder-admin-link-add']) + ['if' => "{{!{$already}}}"],
                 // the page shown is already linked: the same button dimmed, the reason on hover and in words beside it
                 $this->offButton(self::C_BTN_OFF_MD, 'links.link', 'links.already_linked', 'gbuilder-admin-link-add-off', "{{{$already}}}"),
-                array_replace($this->text('Span', self::C_MUTED, self::LANG.'links.already_linked', "{{{$already}}}"), ['props' => ['className' => self::C_MUTED, 'data-testid' => 'gbuilder-admin-link-already']]),
+                array_replace($this->text('Span', self::C_MUTED, self::LANG.'links.already_linked', "{{{$already}}}"), ['props' => ['className' => self::C_MUTED, 'role' => 'status', 'data-testid' => 'gbuilder-admin-link-already']]),
             ], ['data-testid' => 'gbuilder-admin-link-form'], "{{{$embed} && pageLinks?.data?.available !== false}}"),
             $this->text('P', self::C_MUTED, self::LANG.'links.none', "{{{$embed} && ".self::LINKED.'.length === 0}}'),
             $this->div('gbuilder:flex gbuilder:flex-col gbuilder:gap-2', [$row], ['data-testid' => 'gbuilder-admin-link-list'], "{{{$embed}}}"),

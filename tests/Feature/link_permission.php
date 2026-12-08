@@ -97,9 +97,9 @@ final class G7bFtGateway implements PageGateway
         return $this->core->find($id);
     }
 
-    public function versions(int $id, int $limit): array
+    public function versions(int $id, int $limit, int $offset = 0): array
     {
-        return $this->core->versions($id, $limit);
+        return $this->core->versions($id, $limit, $offset);
     }
 
     public function saveContent(int $id, array|string $content): int

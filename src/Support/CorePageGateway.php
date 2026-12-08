@@ -24,6 +24,8 @@ final class CorePageGateway implements PageGateway
 
     private ?bool $available = null;
 
+    private bool $versionsFailed = false;
+
     /** The module's classes exist and its row is active (read once per request) */
     public function available(): bool
     {
@@ -63,21 +65,24 @@ final class CorePageGateway implements PageGateway
         return $page === null ? null : $this->shape($page);
     }
 
-    public function versions(int $id, int $limit): array
+    public function versions(int $id, int $limit, int $offset = 0): array
     {
-        if (! $this->available() || ! class_exists(PageVersion::class)) {
+        if ($this->versionsFailed || ! $this->available() || ! class_exists(PageVersion::class)) {
             return [];
         }
 
         try {
-            return PageVersion::query()->where('page_id', $id)->orderByDesc('version')->limit(max(1, $limit))->get(['id', 'version', 'content', 'created_at'])
+            return PageVersion::query()->where('page_id', $id)->orderByDesc('version')->orderByDesc('id')
+                ->offset(max(0, $offset))->limit(max(1, $limit))->get(['id', 'version', 'content', 'created_at'])
                 ->map(static function (PageVersion $v): array {
                     $content = $v->content;
 
                     return ['at' => (int) ($v->created_at?->getTimestamp() ?? 0), 'content' => is_array($content) ? $content : (string) $content];
                 })->values()->all();
         } catch (Throwable $e) {
-            // the history only orders the linked pages; without it the lowest page number is used
+            // the history only orders the linked pages; without it the lowest page number is used.
+            // One line in the log, and no further tries in this request.
+            $this->versionsFailed = true;
             SafeLog::warning('page versions read failed', $e);
 
             return [];

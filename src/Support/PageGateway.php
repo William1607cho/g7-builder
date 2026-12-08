@@ -26,12 +26,13 @@ interface PageGateway
     public function find(int $id): ?array;
 
     /**
-     * Saved versions of a page body, newest first, at most `$limit`: `at` is when that version was saved (Unix
-     * seconds, 0 when unknown). Read only — used to tell which page a template was linked to first.
+     * Saved versions of a page body, newest first, at most `$limit` after skipping `$offset`: `at` is when that
+     * version was saved (Unix seconds, 0 when unknown). Read only — used to tell which page a template was linked
+     * to first. It hands out old bodies and checks no right itself: call it only for a page the caller may edit.
      *
      * @return list<array{at: int, content: array<string, string>|string}>
      */
-    public function versions(int $id, int $limit): array;
+    public function versions(int $id, int $limit, int $offset = 0): array;
 
     /**
      * Saves only the body through the core page service (version history, hooks, SEO cache clearing as a core save).
