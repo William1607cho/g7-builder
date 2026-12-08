@@ -67,7 +67,9 @@ T::case('슬라이더 — 화면 데이터: 그림이 있는 항목만, 차례 �
     T::true(str_ends_with($a['pic']['square'], '-s3.webp') && $a['pic']['media'] === '(max-width: 767px)', '휴대폰은 자르기 기준 3의 정방형');
     T::same([false, '/b.png', '둘째 장', false, ''], [$b['has_picture'], $b['src'], $b['alt'], $b['has_link'], $b['href']], '주소 이미지');
     T::same(false, array_key_exists('pic', $b), '주소 이미지에는 picture 재료 없음');
-    T::same(['제목', '설명', true, true], [$a['caption_title'], $a['caption'], $a['has_caption_title'], $a['has_caption']], '아래 캡션(기본)');
+    T::same(g7b_sl_ref('a'), $a['src'], '그림 주소 = 올린 이미지의 1280 벌(주소 칸 값이 아님)');
+    T::same(['제목', '설명', true, true, false], [$a['caption_title'], $a['caption'], $a['has_caption_title'], $a['has_caption'], $a['overlay']], '아래 캡션(기본) — 겹침 상자 없음');
+    T::same(false, array_key_exists('overlay_box_class', $a), '아래 캡션이면 겹침 재료가 없음');
     T::same([false, false, false], [$b['has_caption_title'], $b['has_caption'], $b['overlay']], '캡션 없는 항목');
     T::same(['첫 장', '둘째 장'], [$a['link_text'], $b['link_text']], '링크 이름 = 대체 글');
     T::same('제목', g7b_sl_view(['items' => [g7b_sl_item(['src' => '/a.png', 'caption_title' => '제목', 'href' => '/x'])]])['slides'][0]['link_text'], '대체 글이 없으면 캡션 제목');
@@ -80,6 +82,10 @@ T::case('슬라이더 — 화면 데이터: 그림이 있는 항목만, 차례 �
     $raw = (new SliderBlock)->view(['items' => [['src' => 'javascript:alert(1)', 'href' => 'javascript:x'], 'x', ['src' => '/ok.png', 'href' => 'javascript:x', 'alt' => ['a']]], 'ratio' => 5, 'interval' => 'x', 'autoplay' => 'yes']);
     T::same([1, '/ok.png', false, '', '', 6, false], [$raw['count'], $raw['slides'][0]['src'], $raw['slides'][0]['has_link'], $raw['slides'][0]['href'], $raw['slides'][0]['alt'], $raw['interval'], $raw['autoplay']], '출력 때 다시 검사');
     T::same(12, (new SliderBlock)->view(['items' => array_fill(0, 20, ['src' => '/a.png'])])['count'], '정제를 거치지 않아도 12장까지만');
+    foreach (['yes', 1, 'true', null] as $i => $loose) {
+        T::same(false, (new SliderBlock)->view(['items' => [['src' => '/a.png'], ['src' => '/b.png']], 'autoplay' => $loose])['autoplay'], '참(true)이 아닌 값으로는 자동 넘김이 켜지지 않음 #'.$i);
+    }
+    T::same(true, (new SliderBlock)->view(['items' => [['src' => '/a.png'], ['src' => '/b.png']], 'autoplay' => true])['autoplay'], '참이면 켜짐');
 });
 
 T::case('슬라이더 — 겹침 캡션은 공용 부품 그대로, 글이 없으면 상자도 없음', function (): void {
