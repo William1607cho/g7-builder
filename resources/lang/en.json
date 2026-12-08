@@ -2,9 +2,7 @@
     "page": {
         "video": "Video",
         "map": "Map",
-        "play": "Play",
-        "watch": "Watch on YouTube",
-        "open_map": "Open the map"
+        "play": "Play"
     },
     "editor": {
         "data_source": {

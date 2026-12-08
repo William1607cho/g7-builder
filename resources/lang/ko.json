@@ -2,9 +2,7 @@
     "page": {
         "video": "동영상",
         "map": "지도",
-        "play": "재생",
-        "watch": "YouTube에서 보기",
-        "open_map": "지도 열기"
+        "play": "재생"
     },
     "editor": {
         "data_source": {

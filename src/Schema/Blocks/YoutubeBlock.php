@@ -75,6 +75,8 @@ final class YoutubeBlock implements BlockType
             'watch' => $read['watch'],
             'thumb' => $read['thumb'], 'has_thumb' => $read['thumb'] !== '',
             'frame_title' => $str('title'),
+            // the words of the link a bot gets: the title, or the service's own name (the same in every language)
+            'link_text' => $str('title') !== '' ? $str('title') : 'YouTube',
             'box_class' => self::BOX.' '.self::SHAPE[$shape],
             'button_class' => 'gbuilder:group gbuilder:absolute gbuilder:inset-0 gbuilder:flex gbuilder:size-full gbuilder:cursor-pointer gbuilder:items-center gbuilder:justify-center gbuilder:border-0 gbuilder:bg-transparent gbuilder:p-0 gbuilder:focus-visible:outline-4 gbuilder:focus-visible:-outline-offset-4 gbuilder:focus-visible:outline-blue-400',
             'thumb_class' => 'gbuilder:absolute gbuilder:inset-0 gbuilder:size-full gbuilder:object-cover',

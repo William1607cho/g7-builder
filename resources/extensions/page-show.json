@@ -1438,7 +1438,7 @@
                                                             "if": "{{blk.type === 'youtube' && blk.has_video === true}}",
                                                             "props": {
                                                                 "kind": "youtube",
-                                                                "src": "{{blk.embed}}",
+                                                                "address": "{{blk.embed}}",
                                                                 "thumb": "{{blk.thumb}}",
                                                                 "title": "{{blk.frame_title}}",
                                                                 "fallbackTitle": "$t:g7-builder.page.video",
@@ -1476,7 +1476,7 @@
                                                                         {
                                                                             "type": "basic",
                                                                             "name": "Span",
-                                                                            "text": "$t:g7-builder.page.watch"
+                                                                            "text": "{{blk.link_text}}"
                                                                         }
                                                                     ]
                                                                 }
@@ -1488,7 +1488,7 @@
                                                             "if": "{{blk.type === 'map' && blk.has_map === true}}",
                                                             "props": {
                                                                 "kind": "map",
-                                                                "src": "{{blk.src}}",
+                                                                "address": "{{blk.src}}",
                                                                 "title": "{{blk.frame_title}}",
                                                                 "fallbackTitle": "$t:g7-builder.page.map",
                                                                 "height": "{{blk.height_px}}",
@@ -1506,7 +1506,7 @@
                                                                         "rel": "noopener noreferrer",
                                                                         "className": "{{blk.link_class}}"
                                                                     },
-                                                                    "text": "$t:g7-builder.page.open_map"
+                                                                    "text": "{{blk.link_text}}"
                                                                 }
                                                             ]
                                                         },

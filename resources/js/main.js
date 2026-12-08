@@ -147,7 +147,8 @@
         }, [played[0]]);
 
         var h = React.createElement;
-        var src = typeof props.src === 'string' ? props.src : '';
+        // `address`, not `src`: a bot that draws this node as a plain box must not get it as an attribute
+        var src = typeof props.address === 'string' ? props.address : '';
         var title = embedText(props.title, props.fallbackTitle);
         var box = {
             id: props.id,

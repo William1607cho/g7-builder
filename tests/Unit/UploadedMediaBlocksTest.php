@@ -41,7 +41,8 @@ T::case('유튜브 블록 — 화면 데이터: 재생 주소·보러 가는 주
     $v = g7b_mb_view('youtube', ['url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&autoplay=1&t=42', 'title' => '소개', 'caption' => '설명']);
     T::same([true, false, 'wide'], [$v['has_video'], $v['is_playlist'], $v['shape']], '영상');
     T::same(['https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=42', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s', 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg', true], [$v['embed'], $v['watch'], $v['thumb'], $v['has_thumb']], '주소 셋');
-    T::same(['소개', '설명', true], [$v['frame_title'], $v['caption'], $v['has_caption']], '제목·캡션');
+    T::same(['소개', '설명', true, '소개'], [$v['frame_title'], $v['caption'], $v['has_caption'], $v['link_text']], '제목·캡션·봇 링크 글자');
+    T::same(['YouTube', 'Google Maps', '오시는 길'], [g7b_mb_view('youtube', ['url' => 'https://youtu.be/dQw4w9WgXcQ'])['link_text'], g7b_mb_view('map', ['code' => G7B_MB_MAP])['link_text'], g7b_mb_view('map', ['code' => G7B_MB_MAP, 'title' => '오시는 길'])['link_text']], '제목이 없으면 봇 링크 글자는 서비스 이름');
     T::same(false, str_contains(json_encode($v), 'autoplay'), '입력의 다른 매개변수는 어디에도 없음');
     T::true(str_contains($v['box_class'], 'gbuilder:aspect-video') && str_contains($v['box_class'], 'gbuilder:max-w-[1216px]'), '가로 16:9, 와이드 폭까지');
 
@@ -182,8 +183,11 @@ T::case('레이아웃 — 유튜브·지도는 g7-builder.Embed 안에 봇용 �
         $walk(json_decode($json, true, 64, JSON_THROW_ON_ERROR));
         T::same(2, count($nodes), $file.': Embed 노드 둘');
         [$yt, $map] = $nodes;
-        T::same(['composite', "{{blk.type === 'youtube' && blk.has_video === true}}", 'youtube', '{{blk.embed}}', '{{blk.thumb}}'], [$yt['type'], $yt['if'], $yt['props']['kind'], $yt['props']['src'], $yt['props']['thumb']], $file.': 유튜브 노드');
-        T::same(['composite', "{{blk.type === 'map' && blk.has_map === true}}", 'map', '{{blk.src}}', '{{blk.height_px}}'], [$map['type'], $map['if'], $map['props']['kind'], $map['props']['src'], $map['props']['height']], $file.': 지도 노드');
+        T::same(['composite', "{{blk.type === 'youtube' && blk.has_video === true}}", 'youtube', '{{blk.embed}}', '{{blk.thumb}}'], [$yt['type'], $yt['if'], $yt['props']['kind'], $yt['props']['address'], $yt['props']['thumb']], $file.': 유튜브 노드');
+        T::same(['composite', "{{blk.type === 'map' && blk.has_map === true}}", 'map', '{{blk.src}}', '{{blk.height_px}}'], [$map['type'], $map['if'], $map['props']['kind'], $map['props']['address'], $map['props']['height']], $file.': 지도 노드');
+        // 봇은 모르는 컴포넌트를 상자로 그리며 src·href 같은 속성을 그대로 옮긴다: 프레임 주소를 그런 이름으로 넘기지 않는다
+        T::same([false, false], [array_key_exists('src', $yt['props']) || array_key_exists('href', $yt['props']), array_key_exists('src', $map['props']) || array_key_exists('href', $map['props'])], $file.': 프레임 주소는 src·href 이름으로 넘기지 않음');
+        T::same(['{{blk.link_text}}', '{{blk.link_text}}'], [$yt['children'][0]['children'][1]['text'], $map['children'][0]['text']], $file.': 봇 링크의 글자는 화면 데이터 값');
         T::same(false, array_key_exists('style', $yt['props']) || array_key_exists('style', $map['props']), $file.': 인라인 style 없음');
         // 봇은 이 컴포넌트를 몰라 자식만 그린다: 유튜브 = 영상 링크 안의 썸네일, 지도 = 지도 링크
         $link = $yt['children'][0];
@@ -257,5 +261,9 @@ T::case('관리자 칸 — 유튜브·지도 칸: 입력, 칸을 벗어나면 �
             T::same(['status', '{{_local.gbMedia?.message}}'], [$line['props']['role'], $line['text']], "{$type} {$which}: 문구");
         }
     }
-    T::true(str_contains((string) file_get_contents($root.'/src/routes/api.php'), "Route::post('media-check', [MediaCheckController::class, 'check'])\n        ->middleware('throttle:g7-builder-media-check')"), '판정 라우트는 관리자 묶음 안, 요청 한도');
+    $routes = (string) file_get_contents($root.'/src/routes/api.php');
+    T::true(str_contains($routes, "Route::post('media-check', [MediaCheckController::class, 'check'])\n        ->middleware('throttle:g7-builder-media-check')"), '판정 라우트: 요청 한도');
+    // 관리자 묶음(권한 미들웨어)의 닫는 줄이 이 라우트 바로 뒤, 파일의 마지막 줄이다
+    T::same(1, preg_match("~->name\\('images\\.destroy'\\);\\n\\n    // [^\\n]+\\n    Route::post\\('media-check'[^;]+->name\\('media\\.check'\\);\\n\\}\\);\\n\$~D", $routes), '판정 라우트는 관리자 묶음 안의 마지막 라우트');
+    T::same(1, substr_count($routes, "'media-check'"), '판정 라우트는 하나');
 });

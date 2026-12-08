@@ -119,6 +119,10 @@ T::case('유튜브 주소 — 거부', function (): void {
     T::same(43200, YoutubeUrl::parse('https://youtu.be/dQw4w9WgXcQ?t=12h')['start'], '꼭 12시간은 받음');
     T::same(3661, YoutubeUrl::parse('https://youtu.be/dQw4w9WgXcQ?t=1h1m1s')['start'], '시·분·초');
     T::same(0, YoutubeUrl::parse('https://youtu.be/dQw4w9WgXcQ?t=0')['start'], '0초');
+    T::same([5, 5], [YoutubeUrl::parse('https://youtu.be/dQw4w9WgXcQ?t=5&start=9')['start'], YoutubeUrl::parse('https://youtu.be/dQw4w9WgXcQ?start=9&t=5')['start']], 't 와 start 가 함께면 t');
+    // 재생목록 id 가 영상 id 와 같은 길이여도 시작 시각을 붙이지 않는다
+    $list = YoutubeUrl::from(YoutubeUrl::parse('https://www.youtube.com/playlist?list=PL123456789'), 30);
+    T::same(['playlist', 0, G7B_YT.'videoseries?list=PL123456789'], [$list['kind'], $list['start'], $list['embed']], '재생목록은 시작 시각을 쓰지 않음');
     T::same(G7B_YT.'dQw4w9WgXcQ', YoutubeUrl::parse('https://youtu.be/dQw4w9WgXcQ?t=0')['embed'], '0초면 start 를 붙이지 않음');
 });
 
@@ -158,6 +162,7 @@ T::case('구글 지도 — 받는 꼴: 퍼가기 주소 하나, 또는 그 ifram
         ['<iframe src="'.G7B_GM.'">', G7B_GM, '닫는 태그 없음'],
         ["<iframe\n  src=\"".G7B_GM."\"\n  loading=lazy></iframe>", G7B_GM, '줄바꿈·따옴표 없는 속성'],
         ['HTTPS://WWW.GOOGLE.COM/maps/embed?pb=!1m0', 'https://www.google.com/maps/embed?pb=!1m0', '체계·호스트 대문자'],
+        ['<iframe src="https://www.google.com/maps/embed?pb&#61;!1m0"></iframe>', 'https://www.google.com/maps/embed?pb=!1m0', '속성 값의 엔티티는 한 번 풀어 읽음'],
     ];
     foreach ($cases as $i => [$in, $src, $memo]) {
         $r = MapEmbed::parse($in);
@@ -203,6 +208,8 @@ T::case('구글 지도 — 거부', function (): void {
         ['<iframe src="'.G7B_GM.'"', 'markup', '끝나지 않은 태그'],
         ['<iframe src="'.G7B_GM.'></iframe>', 'markup', '끝나지 않은 따옴표'],
         ['<iframes src="'.G7B_GM.'"></iframes>', 'markup', 'iframe 이 아닌 이름'],
+        ['<iframes src="'.G7B_GM.'">', 'markup', 'iframe 이 아닌 이름(닫는 태그 없음)'],
+        ['<iframe-x src="'.G7B_GM.'">', 'markup', 'iframe 으로 시작하는 다른 이름'],
         ['<iframe src="data:text/html,<script>alert(1)</script>"></iframe>', 'scheme', 'data:'],
         ['<iframe src="//www.google.com/maps/embed?pb=!1m1"></iframe>', 'scheme', '체계 없는 주소'],
         ['<iframe src=" javascript:alert(1)"></iframe>', 'scheme', '앞 공백 + javascript:'],

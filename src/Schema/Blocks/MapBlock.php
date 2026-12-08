@@ -72,6 +72,8 @@ final class MapBlock implements BlockType
             'has_map' => true,
             'src' => $src,
             'frame_title' => $str('title'),
+            // the words of the link a bot gets: the title, or the service's own name (the same in every language)
+            'link_text' => $str('title') !== '' ? $str('title') : 'Google Maps',
             'height_px' => $height.'px',
             // `card_class`: the outer corners turn square on a full-width section
             'card_class' => 'gbuilder:relative gbuilder:block gbuilder:w-full gbuilder:overflow-hidden gbuilder:bg-gray-100 gbuilder:dark:bg-gray-800 gbuilder:h-[var(--gbuilder-map-h,400px)] '.(self::RADIUS[$str('radius')] ?? self::RADIUS['md']),
