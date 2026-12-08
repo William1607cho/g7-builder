@@ -111,6 +111,10 @@
     var MAP_SRC_MAX = 1837;
     var MAP_HEIGHT = /^(?:[2-7][0-9]{2}|800)px$/;
     var YT_ALLOW = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    // Both frames are sandboxed: scripts and links that open a new window, nothing that moves this window.
+    // The player does not start without its own origin; the map moves and zooms without it.
+    var MAP_SANDBOX = 'allow-scripts allow-popups allow-popups-to-escape-sandbox';
+    var YT_SANDBOX = 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation';
 
     function embedText(value, fallback, last) {
         if (typeof value === 'string' && value !== '') {
@@ -173,6 +177,7 @@
                 src: src,
                 title: title,
                 loading: 'lazy',
+                sandbox: MAP_SANDBOX,
                 referrerPolicy: 'no-referrer-when-downgrade',
                 allowFullScreen: true,
                 className: embedClass(props.playerClass)
@@ -191,6 +196,7 @@
                 src: src + (src.indexOf('?') === -1 ? '?' : '&') + 'autoplay=1',
                 title: title,
                 allow: YT_ALLOW,
+                sandbox: YT_SANDBOX,
                 referrerPolicy: 'strict-origin-when-cross-origin',
                 allowFullScreen: true,
                 className: embedClass(props.playerClass)

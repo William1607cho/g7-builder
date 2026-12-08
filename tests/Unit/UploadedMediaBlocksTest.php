@@ -227,6 +227,11 @@ T::case('화면 스크립트 — Embed: 서버가 만드는 꼴의 주소만 프
         T::true(str_contains($src, "props.kind === 'map' ? 'Map' : 'Video'") && str_contains($src, "embedText('', props.playLabel, 'Play')") && str_contains($src, "'aria-label': play + ': ' + title,"), $file.': 번역 키가 풀리지 않아도 이름이 비지 않음');
         T::same(0, substr_count($src, 'dangerouslySetInnerHTML') + substr_count($src, 'innerHTML') + substr_count($src, 'document.write'), $file.': HTML 글자 넣기 없음');
         T::true(str_contains($src, "referrerPolicy: 'no-referrer',") && str_contains($src, "loading: 'lazy',"), $file.': 썸네일은 참조 주소 없이·늦게');
+        // 프레임은 둘 다 sandbox 안: 스크립트와 새 창 링크만, 유튜브는 같은 출처 저장소·전체 화면 발표까지. 위 창 이동·폼·내려받기·모달 허용은 없다
+        T::true(str_contains($src, "var MAP_SANDBOX = 'allow-scripts allow-popups allow-popups-to-escape-sandbox';"), $file.': 지도 sandbox 값');
+        T::true(str_contains($src, "var YT_SANDBOX = 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation';"), $file.': 유튜브 sandbox 값');
+        T::same([1, 1], [substr_count($src, 'sandbox: MAP_SANDBOX,'), substr_count($src, 'sandbox: YT_SANDBOX,')], $file.': 프레임마다 sandbox');
+        T::same(0, substr_count($src, 'allow-top-navigation') + substr_count($src, 'allow-forms') + substr_count($src, 'allow-modals') + substr_count($src, 'allow-downloads'), $file.': 넓은 허용 없음');
     }
     // 스크립트의 주소 꼴은 서버가 만드는 주소를 받고, 그 밖은 받지 않는다(같은 정규식을 PHP 로 옮겨 대조)
     $js = (string) file_get_contents($root.'/resources/js/main.js');
