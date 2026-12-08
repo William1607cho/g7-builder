@@ -118,9 +118,9 @@ class BuilderServiceProvider extends BasePluginServiceProvider
         // Rate limits of their own for the icon routes (an unnamed throttle shares its counter with other unnamed ones)
         RateLimiter::for(self::ICON_READ_LIMIT, static fn (Request $r): Limit => Limit::perMinute(600)->by((string) $r->ip()));
         RateLimiter::for(self::ICON_UPLOAD_LIMIT, static fn (Request $r): Limit => Limit::perMinute(30)->by('u'.(string) ($r->user()?->getAuthIdentifier() ?? $r->ip())));
-        // Images: a page may hold many pictures, so reading is wider than for icons; an upload decodes and encodes a large
-        // picture, so uploading is narrower
+        // Images: a page may hold many pictures, so reading is wider than for icons; uploading is the same as for icons
+        // (several pictures picked one after another must go through), counted apart from them
         RateLimiter::for(self::IMAGE_READ_LIMIT, static fn (Request $r): Limit => Limit::perMinute(1200)->by('i'.(string) $r->ip()));
-        RateLimiter::for(self::IMAGE_UPLOAD_LIMIT, static fn (Request $r): Limit => Limit::perMinute(12)->by('iu'.(string) ($r->user()?->getAuthIdentifier() ?? $r->ip())));
+        RateLimiter::for(self::IMAGE_UPLOAD_LIMIT, static fn (Request $r): Limit => Limit::perMinute(30)->by('iu'.(string) ($r->user()?->getAuthIdentifier() ?? $r->ip())));
     }
 }

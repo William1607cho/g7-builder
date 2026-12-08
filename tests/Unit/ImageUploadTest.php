@@ -92,7 +92,8 @@ T::case('업로드 검사 — 받는 것: PNG·WebP·JPEG(확장자와 내용이
         T::same([true, null, 4, 3], [$r['ok'], $r['reason'], $r['width'], $r['height']], $ext.' 받음');
     }
     T::same('jpg', ImageUpload::inspect(base64_decode(G7B_JPG), 'jpeg')['type'], 'jpeg → jpg');
-    T::same([5242880, 40000000], [ImageUpload::MAX_BYTES, ImageUpload::MAX_PIXELS], '5MB · 4천만 화소');
+    T::same([5242880, 40000000, 20000000], [ImageUpload::MAX_BYTES, ImageUpload::MAX_PIXELS, ImageUpload::MAX_PIXELS_WHOLE], '5MB · JPG 4천만 화소 · PNG·WebP 2천만 화소');
+    T::same([40000000, 20000000, 20000000], [ImageUpload::maxPixels('jpg'), ImageUpload::maxPixels('png'), ImageUpload::maxPixels('webp')], '형식별 화소 상한');
 });
 
 T::case('업로드 검사 — 거부: SVG·바꾼 확장자·5MB 초과·화소 초과·움직이는 이미지·덧붙인 내용', function (): void {
@@ -108,6 +109,8 @@ T::case('업로드 검사 — 거부: SVG·바꾼 확장자·5MB 초과·화소 
         ['png', '', 'empty'],
         ['png', $png.str_repeat("\0", ImageUpload::MAX_BYTES), 'too_large'],
         ['png', g7b_png_bytes(8000, 5001), 'too_many_pixels'],
+        ['png', g7b_png_bytes(5000, 4001), 'too_many_pixels'],
+        ['webp', g7b_webp_x(5000, 4001, 0), 'too_many_pixels'],
         ['png', g7b_png_bytes(40001, 1000), 'too_many_pixels'],
         ['webp', g7b_webp_x(9000, 7000, 0), 'too_many_pixels'],
         ['webp', g7b_webp_x(4, 3, 0x02), 'animated'],
@@ -120,7 +123,8 @@ T::case('업로드 검사 — 거부: SVG·바꾼 확장자·5MB 초과·화소 
         $r = ImageUpload::inspect($bytes, $ext);
         T::same([false, $why], [$r['ok'], $r['reason']], "#{$i} {$ext} 거부({$why})");
     }
-    T::same(true, ImageUpload::inspect(g7b_png_bytes(8000, 5000), 'png')['reason'] !== 'too_many_pixels', '꼭 4천만 화소는 화소 수로는 거부하지 않음');
+    T::same(true, ImageUpload::inspect(g7b_png_bytes(5000, 4000), 'png')['reason'] !== 'too_many_pixels', '꼭 2천만 화소 PNG 는 화소 수로는 거부하지 않음');
+    T::same('too_many_pixels', ImageUpload::inspect(g7b_png_bytes(8000, 5000), 'png')['reason'], 'JPG 라면 받을 4천만 화소도 PNG 는 거부');
 });
 
 T::case('크기 계획 — 1280·2560·정방형, 원본보다 크게 만들지 않는다', function (): void {

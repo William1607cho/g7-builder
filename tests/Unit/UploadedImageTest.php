@@ -161,6 +161,9 @@ T::case('라우트·응답 — 공개 읽기는 이름 꼴 고정, 올리기·�
     }
     T::same(0, preg_match('/^(?:'.ImageRef::BASE_ROUTE_PATTERN.')$/D', str_repeat('a', 32).'-4000x3000-x.webp'), '지우기는 기준 이름만');
 
+    $provider = (string) file_get_contents(dirname(__DIR__, 2).'/src/Providers/BuilderServiceProvider.php');
+    T::true(str_contains($provider, "RateLimiter::for(self::IMAGE_UPLOAD_LIMIT, static fn (Request \$r): Limit => Limit::perMinute(30)->by('iu'"), '올리기 한도: 사용자당 분당 30회(아이콘과 같음, 따로 셈)');
+    T::true(str_contains($provider, "RateLimiter::for(self::IMAGE_READ_LIMIT, static fn (Request \$r): Limit => Limit::perMinute(1200)->by('i'"), '읽기 한도: 주소당 분당 1200회');
     $h = ImageStore::headers(str_repeat('a', 32).'-4000x3000-s5.webp');
     T::same(['image/webp', 'nosniff', "default-src 'none'; sandbox"], [$h['Content-Type'], $h['X-Content-Type-Options'], $h['Content-Security-Policy']], '머리');
     T::same('images', ImageStore::CATEGORY, '아이콘과 다른 하위 폴더');

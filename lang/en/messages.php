@@ -27,7 +27,7 @@ return [
     'image_rejected_mismatch' => 'The file name extension does not match the actual format.',
     'image_rejected_animated' => 'Moving images are not accepted.',
     'image_rejected_trailing' => 'Something follows the end of the image, so it is not accepted. Save it again in a picture editor and upload that.',
-    'image_rejected_too_many_pixels' => 'The picture is too large (40 million pixels, width × height, at most).',
+    'image_rejected_too_many_pixels' => 'The picture is too large (width × height: 40 million pixels at most for JPG, 20 million for PNG and WebP).',
     'image_rejected_unsupported' => 'This server cannot convert this image, so it is not accepted. Please upload a smaller JPG or PNG.',
     'image_save_failed' => 'The image could not be saved. Please try again later.',
     'image_not_found' => 'No such image.',
