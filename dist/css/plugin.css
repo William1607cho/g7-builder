@@ -355,9 +355,9 @@
   .gbuilder\:aspect-video {
     aspect-ratio: var(--gbuilder-aspect-video);
   }
-  .gbuilder\:size-2\.5 {
-    width: calc(var(--gbuilder-spacing) * 2.5);
-    height: calc(var(--gbuilder-spacing) * 2.5);
+  .gbuilder\:size-2 {
+    width: calc(var(--gbuilder-spacing) * 2);
+    height: calc(var(--gbuilder-spacing) * 2);
   }
   .gbuilder\:size-3 {
     width: calc(var(--gbuilder-spacing) * 3);
@@ -515,6 +515,9 @@
   }
   .gbuilder\:w-full {
     width: 100%;
+  }
+  .gbuilder\:w-max {
+    width: max-content;
   }
   .gbuilder\:max-w-2xl {
     max-width: var(--gbuilder-container-2xl);
@@ -1410,8 +1413,8 @@
   .gbuilder\:opacity-60 {
     opacity: 60%;
   }
-  .gbuilder\:shadow-\[0_0_3px_rgba\(0\,0\,0\,0\.7\)\] {
-    --tw-shadow: 0 0 3px var(--tw-shadow-color, rgba(0,0,0,0.7));
+  .gbuilder\:shadow-\[0_0_0_1px_rgba\(0\,0\,0\,0\.55\)\,0_0_3px_rgba\(0\,0\,0\,0\.7\)\] {
+    --tw-shadow: 0 0 0 1px var(--tw-shadow-color, rgba(0,0,0,0.55)), 0 0 3px var(--tw-shadow-color, rgba(0,0,0,0.7));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .gbuilder\:shadow-lg {
@@ -1924,6 +1927,22 @@
   .gbuilder\:max-md\:left-2 {
     @media (width < 48rem) {
       left: calc(var(--gbuilder-spacing) * 2);
+    }
+  }
+  .gbuilder\:max-md\:line-clamp-3 {
+    @media (width < 48rem) {
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+    }
+  }
+  .gbuilder\:max-md\:line-clamp-4 {
+    @media (width < 48rem) {
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 4;
     }
   }
   .gbuilder\:max-md\:aspect-square {

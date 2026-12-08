@@ -169,9 +169,9 @@ final class PageViewBuilder
                 }
 
                 if ($widthKey === 'full' && in_array($view['type'], ['image', 'youtube', 'map', 'slider'], true)) {
-                    // the picture spans the window; a caption below it (and the slider's button row) keeps the gutter
-                    // (an overlay caption has its own padding)
-                    foreach (['caption_class', 'caption_title_class', 'bar_class'] as $k) {
+                    // the picture spans the window; a caption below it keeps the gutter
+                    // (an overlay caption has its own padding; a slider's controls sit on the picture)
+                    foreach (['caption_class', 'caption_title_class'] as $k) {
                         if (isset($view[$k]) && ($view['overlay'] ?? false) !== true) {
                             $view[$k] .= ' '.self::FULL_GUTTER;
                         }

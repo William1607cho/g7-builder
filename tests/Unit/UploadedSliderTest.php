@@ -97,7 +97,12 @@ T::case('슬라이더 — 겹침 캡션은 공용 부품 그대로, 글이 없�
     $a = $v['slides'][0];
     // the shared part as it is, plus room for the controls that sit on the picture (two slides: arrows and dots)
     $room = ' gbuilder:px-14 gbuilder:pb-12 gbuilder:max-md:pb-10';
-    T::same(array_replace($want, ['overlay_box_class' => $want['overlay_box_class'].$room]), array_intersect_key($a, $want),'겹침 캡션 화면 데이터 = 공용 부품 + 조작부 자리(옆·아래 여백)');
+    // … and, on phones (a small square picture), a long caption cut to a few lines instead of running out at the top
+    T::same(array_replace($want, [
+        'overlay_box_class' => $want['overlay_box_class'].$room,
+        'ov_title_class' => $want['ov_title_class'].' gbuilder:max-md:line-clamp-3',
+        'ov_body_class' => $want['ov_body_class'].' gbuilder:max-md:line-clamp-4',
+    ]), array_intersect_key($a, $want), '겹침 캡션 화면 데이터 = 공용 부품 + 조작부 자리(옆·아래 여백) + 휴대폰 줄 수 제한');
     $noDots = g7b_sl_view(['caption_pos' => 'overlay', 'dots' => false, 'items' => [g7b_sl_item(['src' => '/a.png', 'caption' => 'c']), g7b_sl_item(['src' => '/b.png'])]])['slides'][0];
     $noArrows = g7b_sl_view(['caption_pos' => 'overlay', 'arrows' => false, 'items' => [g7b_sl_item(['src' => '/a.png', 'caption' => 'c']), g7b_sl_item(['src' => '/b.png'])]])['slides'][0];
     T::same([' gbuilder:px-14', ' gbuilder:pb-12 gbuilder:max-md:pb-10'],[substr($noDots['overlay_box_class'], strlen(OverlayCaption::view('', 'c', null, null)['overlay_box_class'])), substr($noArrows['overlay_box_class'], strlen(OverlayCaption::view('', 'c', null, null)['overlay_box_class']))], '점이 없으면 아래 여백 없음, 화살표가 없으면 옆 여백 없음');
@@ -106,7 +111,8 @@ T::case('슬라이더 — 겹침 캡션은 공용 부품 그대로, 글이 없�
     T::same(OverlayCaption::view('t', 'b', 'bottom', '60', 'gbuilder:rounded-lg'), array_intersect_key($image, $want), '이미지 블록의 겹침 캡션은 그대로(공용 부품은 바뀌지 않음 — 조작부 자리 없음)');
     T::same([false, false], [$a['has_caption_title'], $a['has_caption']], '겹침이면 아래 캡션은 없음');
     T::same(false, $v['slides'][1]['overlay'], '글이 없는 항목은 어두운 막도 없음');
-    T::same(OverlayCaption::view('t', '', null, null), array_intersect_key(g7b_sl_view(['caption_pos' => 'overlay', 'caption_v' => 'x', 'overlay' => '99', 'items' => [g7b_sl_item(['src' => '/a.png', 'caption_title' => 't'])]])['slides'][0], $want), '범위 밖 자리·세기는 기본값');
+    $loose = g7b_sl_view(['caption_pos' => 'overlay', 'caption_v' => 'x', 'overlay' => '99', 'items' => [g7b_sl_item(['src' => '/a.png', 'caption_title' => 't'])]])['slides'][0];
+    T::same(array_intersect_key(OverlayCaption::view('t', '', null, null), ['overlay' => 1, 'overlay_box_class' => 1, 'has_ov_title' => 1, 'ov_title' => 1, 'has_ov_body' => 1]), array_intersect_key($loose, ['overlay' => 1, 'overlay_box_class' => 1, 'has_ov_title' => 1, 'ov_title' => 1, 'has_ov_body' => 1]), '범위 밖 자리·세기는 기본값');
 });
 
 T::case('슬라이더 — 비율·채우기·휴대폰 1:1, 단추·점·자동 넘김은 두 장부터', function (): void {
@@ -150,8 +156,10 @@ T::case('슬라이더 — 조작부는 그림 안: 화살표는 좌우 끝 세�
     T::true($has($v['btn_class'], 'gbuilder:pointer-events-auto', 'gbuilder:absolute', 'gbuilder:top-1/2', 'gbuilder:-translate-y-1/2', 'gbuilder:size-11', 'gbuilder:rounded-full', 'gbuilder:text-white', 'gbuilder:bg-transparent'), '화살표: 세로 가운데, 누르는 곳 44px, 흰 아이콘');
     T::true($has($v['btn_mark_class'], 'gbuilder:size-10', 'gbuilder:rounded-full', 'gbuilder:bg-[rgba(0,0,0,0.55)]'), '보이는 원 40px, 반투명 어두운 바탕');
     T::true($has($v['prev_class'], 'gbuilder:left-3', 'gbuilder:max-md:left-2') && $has($v['next_class'], 'gbuilder:right-3', 'gbuilder:max-md:right-2'), '모서리에서 여백을 둔 좌우 끝(휴대폰은 조금 좁게)');
-    T::true($has($v['dots_class'], 'gbuilder:pointer-events-auto', 'gbuilder:absolute', 'gbuilder:bottom-2', 'gbuilder:left-1/2', 'gbuilder:-translate-x-1/2'), '점 줄: 그림 안 아래 가운데');
-    T::true($has($v['dot_on_class'], 'gbuilder:rounded-full', 'gbuilder:bg-white') && str_contains($v['dot_on_class'], 'gbuilder:shadow-[') && str_contains($v['dot_mark_class'], 'gbuilder:shadow-[') && str_contains($v['dot_mark_class'], 'gbuilder:bg-[rgba(255,255,255,'), '점: 흰색 + 옅은 그림자(지금 장은 꽉 찬 흰색)');
+    T::true($has($v['dots_class'], 'gbuilder:pointer-events-auto', 'gbuilder:absolute', 'gbuilder:bottom-2', 'gbuilder:left-1/2', 'gbuilder:-translate-x-1/2', 'gbuilder:flex-wrap', 'gbuilder:max-w-full'), '점 줄: 그림 안 아래 가운데, 많으면 줄을 바꿈(그림 밖으로 나가지 않음)');
+    $edge = 'gbuilder:shadow-[0_0_0_1px_rgba(0,0,0,0.55),0_0_3px_rgba(0,0,0,0.7)]';
+    T::true($has($v['dot_on_class'], 'gbuilder:rounded-full', 'gbuilder:bg-white', 'gbuilder:size-3.5', $edge) && $has($v['dot_mark_class'], 'gbuilder:rounded-full', 'gbuilder:bg-[rgba(255,255,255,0.55)]', 'gbuilder:size-2', $edge), '점: 흰색 + 가는 어두운 테와 옅은 그림자(밝은 그림 위에서도 보임), 지금 장은 꽉 찬 흰색이고 더 큼(색과 크기 둘 다로 구분)');
+    T::true($has($v['dot_class'], 'gbuilder:size-6'), '점의 누르는 곳 24px');
     foreach (['btn_class', 'dot_class'] as $k) {
         T::true($has($v[$k], 'gbuilder:focus-visible:outline-2', 'gbuilder:focus-visible:outline-white') && str_contains($v[$k], 'gbuilder:focus-visible:shadow-[0_0_0_4px_rgba(0,0,0,'), $k.': 초점 틀은 흰 선 + 어두운 테(어떤 사진 위에서도 보임)');
     }
@@ -159,12 +167,13 @@ T::case('슬라이더 — 조작부는 그림 안: 화살표는 좌우 끝 세�
     T::true($has($v['clone_class'], 'gbuilder:w-full', 'gbuilder:shrink-0', 'gbuilder:snap-start'), '복제 장 상자는 한 장 자리');
     // every class of the controls has its rule in the built style sheet
     $css = (string) file_get_contents(dirname(__DIR__, 2).'/dist/css/plugin.css');
-    foreach (array_unique(explode(' ', implode(' ', array_intersect_key($v, array_flip(['ctl_class', 'btn_class', 'prev_class', 'next_class', 'btn_mark_class', 'dots_class', 'dot_class', 'dot_mark_class', 'dot_on_class', 'clone_class']))).' gbuilder:px-14 gbuilder:pb-12 gbuilder:max-md:pb-10')) as $class) {
+    foreach (array_unique(explode(' ', implode(' ', array_intersect_key($v, array_flip(['ctl_class', 'btn_class', 'prev_class', 'next_class', 'btn_mark_class', 'dots_class', 'dot_class', 'dot_mark_class', 'dot_on_class', 'clone_class']))).' gbuilder:px-14 gbuilder:pb-12 gbuilder:max-md:pb-10 gbuilder:max-md:line-clamp-3 gbuilder:max-md:line-clamp-4 gbuilder:isolate')) as $class) {
         if ($class === 'gbuilder:group') {
             continue;
         }
-        $bare = preg_replace('/^gbuilder:((?:[a-z-]+:)*)/', '', $class);
-        T::true(str_contains($css, preg_replace('/[^A-Za-z0-9_-]/', '\\\\$0', $bare)), '스타일 규칙 있음: '.$class);
+        // the whole class name as the style sheet writes it (with its `max-md:`, `focus-visible:` … part), then the end of the name
+        $selector = '.'.preg_replace('/[^A-Za-z0-9_-]/', '\\\\$0', $class);
+        T::same(1, preg_match('/'.preg_quote($selector, '/').'[{ ,:]/', $css), '스타일 규칙 있음: '.$class);
     }
 });
 
@@ -307,7 +316,18 @@ T::case('화면 스크립트 — Slider: 단추·점·키보드, 끝에서 이�
         T::true(str_contains($slider, "document.addEventListener('visibilitychange', onShown);") && str_contains($slider, "document.removeEventListener('visibilitychange', onShown);"), $file.': 탭이 가려졌다 돌아오면 타이머를 새로 시작(한꺼번에 넘어가지 않음)');
         T::true(str_contains($slider, "el.addEventListener('scrollend', onEnd);") && str_contains($slider, "el.removeEventListener('scrollend', onEnd);") && str_contains($slider, '}, SLIDER_SETTLE_MS);') && str_contains($slider, 'window.clearTimeout(move.current.timer);'), $file.': 넘김이 끝난 때 = scrollend, 없으면 스크롤이 멎은 뒤(떠날 때 치움)');
         T::true(str_contains($slider, 'React.useLayoutEffect(function () {') && strpos($slider, 'React.useLayoutEffect(function () {') < strpos($slider, 'if (count < 1) {'), $file.': 복제 장은 첫 그림 전에 넣음(훅은 이른 반환보다 앞)');
-        T::true(str_contains($slider, 'if (count < 2 || slides.length !== count) {'), $file.': 한 장이면 복제 장 없음');
+        T::true(str_contains($slider, 'var wanted = !!el && !!boxes[0] && !!boxes[1] && count >= 2 && slides.length === count;'), $file.': 복제 장은 두 장 이상이고 슬라이드가 틀의 자식 그대로일 때만');
+        T::true(str_contains($slider, 'if (from === made.current || move.current.aim >= 0) {') && str_contains($slider, "var nodes = slide.querySelectorAll('img, source, a');"), $file.': 첫·마지막 장이 보여 주는 것이 달라지면 복제 장을 다시 만듦(넘어가는 중에는 미룸)');
+        T::true(strpos($slider, 'empty(boxes[0]);') < strpos($slider, 'fill(boxes[0], slides[count - 1]);'), $file.': 다시 만들 때 먼저 비움(겹쳐 쌓이지 않음)');
+        // a press right after the reader swiped onto a copy: off the copy first, then one slide on — never back across the whole track
+        T::same(3, substr_count($slider, "relocate();"), $file.': 자리 바꿈은 세 곳에서(멎었을 때·화살표·점)');
+        T::true(str_contains($slider, "if (copies.current) {\n                    return -1;\n                }\n                // no copies"), $file.': 반대쪽 끝으로 곧장 가는 것은 복제 장이 없을 때만');
+        T::true(str_contains($slider, 'var to = (m.aim >= 0 ? m.aim : placeNow()) + delta;'), $file.': 넘어가는 중에 누르면 가던 자리에서 셈');
+        T::true(str_contains($slider, 'if (touching.current) {') && str_contains($slider, 'm.tries < 3'), $file.': 손가락이 닿아 있거나 넘김이 덜 끝났으면 자리 바꿈을 미룸');
+        T::true(str_contains($slider, 'el.clientWidth === width.current') && str_contains($slider, 'watch.observe(el);'), $file.': 폭이 바뀌면(숨겨졌다 보일 때 포함) 보던 장으로 되돌림');
+        T::true(str_contains($slider, "stops[i].setAttribute('tabindex', '-1');"), $file.': 복제 장 안의 링크는 탭 순서에서 뺌(inert 를 모르는 브라우저)');
+        T::true(str_contains($slider, "if (event.key === 'Escape') {") && str_contains($slider, 'track.current.focus({ preventScroll: true });'), $file.': Esc 로 자동 넘김 끝냄, 화살표 키 때 장 안의 초점은 틀로');
+        T::true(str_contains($slider, 'if (m.aim < 0 && Date.now() - m.own > SLIDER_OWN_MS) {') && str_contains($slider, "if (event.pointerType === 'pen' &&"), $file.': 방문자가 굴린 스크롤(휠·트랙패드)과 펜도 자동 넘김을 끝냄');
         T::same(0, substr_count($slider, 'innerHTML') + substr_count($slider, '.style'), $file.': HTML 글자·인라인 style 없음');
         T::true(str_contains($slider, "nth.replace('%n', String(i + 1))"), $file.': 점의 이름 = 「n번째 장」');
     }

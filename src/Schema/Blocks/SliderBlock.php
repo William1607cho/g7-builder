@@ -61,6 +61,17 @@ final class SliderBlock implements BlockType
      */
     private const FOCUS_RING = 'gbuilder:focus-visible:outline-2 gbuilder:focus-visible:outline-offset-0 gbuilder:focus-visible:outline-white gbuilder:focus-visible:shadow-[0_0_0_4px_rgba(0,0,0,0.85)]';
 
+    /** The edge of a dot: a thin dark line and a soft shadow around the white mark */
+    private const DOT_EDGE = 'gbuilder:shadow-[0_0_0_1px_rgba(0,0,0,0.55),0_0_3px_rgba(0,0,0,0.7)]';
+
+    /**
+     * On phones a slide's picture is a small square: a long overlay caption is cut to a few lines there (with "…")
+     * instead of running out of the picture at the top. The whole text stays in the page for screen readers.
+     */
+    private const CAPTION_TITLE_ON_PHONES = 'gbuilder:max-md:line-clamp-3';
+
+    private const CAPTION_BODY_ON_PHONES = 'gbuilder:max-md:line-clamp-4';
+
     /** Room an overlay caption leaves for the controls: beside the arrows, above the dots (a little less on phones) */
     private const CAPTION_BESIDE_ARROWS = 'gbuilder:px-14';
 
@@ -143,9 +154,12 @@ final class SliderBlock implements BlockType
         // an overlay caption keeps clear of the controls that are drawn on the picture
         $room = ($arrows ? ' '.self::CAPTION_BESIDE_ARROWS : '').($dots ? ' '.self::CAPTION_ABOVE_DOTS : '');
         foreach ($slides as $i => $slide) {
-            if ($room !== '' && ($slide['overlay'] ?? false) === true) {
-                $slides[$i]['overlay_box_class'] .= $room;
+            if (($slide['overlay'] ?? false) !== true) {
+                continue;
             }
+            $slides[$i]['overlay_box_class'] .= $room;
+            $slides[$i]['ov_title_class'] .= ' '.self::CAPTION_TITLE_ON_PHONES;
+            $slides[$i]['ov_body_class'] .= ' '.self::CAPTION_BODY_ON_PHONES;
         }
         [$text, $title] = self::TONE[$tone ?? ''] ?? self::TONE[''];
         $ratio = self::RATIO[is_string($props['ratio'] ?? null) ? $props['ratio'] : ''] ?? self::RATIO['wide'];
@@ -164,7 +178,9 @@ final class SliderBlock implements BlockType
             // `card_class`: the outer corners turn square on a full-width section
             // While the track (its direct child) has keyboard focus, a frame is drawn over the pictures: the track's
             // own outline sits under its slides and may not show.
-            'card_class' => 'gbuilder:relative gbuilder:w-full gbuilder:overflow-hidden gbuilder:rounded-xl '.self::FOCUS_FRAME,
+            // (`isolate`: the controls and the focus frame are layered inside the card only, never over the site's
+            // own fixed header or menus)
+            'card_class' => 'gbuilder:relative gbuilder:isolate gbuilder:w-full gbuilder:overflow-hidden gbuilder:rounded-xl '.self::FOCUS_FRAME,
             // side by side, one slide per view; plain scrolling and swiping work without the page script
             // (no smooth scrolling as a rule of the track: the script asks for it move by move, and the change of
             // place at the two ends must not be animated)
@@ -190,12 +206,14 @@ final class SliderBlock implements BlockType
             'prev_class' => 'gbuilder:left-3 gbuilder:max-md:left-2',
             'next_class' => 'gbuilder:right-3 gbuilder:max-md:right-2',
             'btn_mark_class' => self::BTN_MARK,
-            'dots_class' => 'gbuilder:pointer-events-auto gbuilder:absolute gbuilder:bottom-2 gbuilder:left-1/2 gbuilder:flex gbuilder:max-w-full gbuilder:-translate-x-1/2 gbuilder:items-center gbuilder:justify-center',
-            // a dot is a 24px button around a small white mark with a soft shadow; the mark of the slide in view is
-            // solid and a little larger
+            // (many dots on a narrow picture take a second row rather than run out of it)
+            'dots_class' => 'gbuilder:pointer-events-auto gbuilder:absolute gbuilder:bottom-2 gbuilder:left-1/2 gbuilder:flex gbuilder:w-max gbuilder:max-w-full gbuilder:-translate-x-1/2 gbuilder:flex-wrap gbuilder:items-center gbuilder:justify-center',
+            // A dot is a 24px button around a small white mark. Every mark has a thin dark edge and a soft shadow, so
+            // it shows on a light picture too; the mark of the slide in view is solid white and larger, the others
+            // are smaller and half see-through — told apart by size as well as by shade.
             'dot_class' => 'gbuilder:flex gbuilder:size-6 gbuilder:shrink-0 gbuilder:cursor-pointer gbuilder:items-center gbuilder:justify-center gbuilder:rounded-full gbuilder:border-0 gbuilder:bg-transparent gbuilder:p-0 '.self::FOCUS_RING,
-            'dot_mark_class' => 'gbuilder:block gbuilder:size-2.5 gbuilder:rounded-full gbuilder:bg-[rgba(255,255,255,0.55)] gbuilder:shadow-[0_0_3px_rgba(0,0,0,0.7)]',
-            'dot_on_class' => 'gbuilder:block gbuilder:size-3 gbuilder:rounded-full gbuilder:bg-white gbuilder:shadow-[0_0_3px_rgba(0,0,0,0.7)]',
+            'dot_mark_class' => 'gbuilder:block gbuilder:size-2 gbuilder:rounded-full gbuilder:bg-[rgba(255,255,255,0.55)] '.self::DOT_EDGE,
+            'dot_on_class' => 'gbuilder:block gbuilder:size-3.5 gbuilder:rounded-full gbuilder:bg-white '.self::DOT_EDGE,
         ];
     }
 

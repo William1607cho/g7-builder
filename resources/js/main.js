@@ -276,6 +276,8 @@
     var SLIDER_SECONDS = [4, 6, 8];
     // how long the track must lie still before a move counts as over (browsers without the `scrollend` event)
     var SLIDER_SETTLE_MS = 140;
+    // scroll events this soon after a move or a change of place of ours are its tail, not the reader's doing
+    var SLIDER_OWN_MS = 400;
     var GLYPH = {
         prev: 'M15.4 7.4L14 6l-6 6 6 6 1.4-1.4L10.8 12z',
         next: 'M8.6 16.6L10 18l6-6-6-6-1.4 1.4L13.2 12z'
@@ -313,7 +315,15 @@
         var held = React.useRef({ pointer: false, focus: false });
         // the move under way: `aim` is the place on the track the slides are heading to (-1 = lying still),
         // `pending` the presses still to be done after it, `timer` the wait for the track to lie still
-        var move = React.useRef({ aim: -1, pending: 0, timer: 0 });
+        // (`tries`: how often the end of a move was called too early; `own`: when we last scrolled the track ourselves)
+        var move = React.useRef({ aim: -1, pending: 0, timer: 0, own: 0, tries: 0 });
+        // a finger is on the slides
+        var touching = React.useRef(false);
+        // the track's width when the slide in view was last put in place, and what the copies were made from
+        var width = React.useRef(0);
+        var made = React.useRef('');
+        // the slide in view when the track last lay still: what a change of the slider's width goes back to
+        var rest = React.useRef(0);
         var live = React.useRef({});
         var index = React.useState(0);
         // the reader moved the slides: automatic advance is over
@@ -361,8 +371,28 @@
             el.scrollTo({ left: place * el.clientWidth, behavior: animated && !reduced[0] ? 'smooth' : 'auto' });
         }
 
-        // The track has stopped. On a copy: change place to the slide that shows the same picture, keeping how far
-        // the track had been pushed (so nothing is seen to move). Then the next press that waited, if any.
+        // On a copy: change place to the slide that shows the same picture, keeping how far the track had been
+        // pushed (so nothing is seen to move).
+        function relocate() {
+            var el = track.current;
+
+            if (!el || !copies.current || el.clientWidth <= 0) {
+                return;
+            }
+
+            var w = el.clientWidth;
+            var place = Math.round(el.scrollLeft / w);
+
+            if (place <= 0) {
+                move.current.own = Date.now();
+                el.scrollTo({ left: el.scrollLeft + count * w, behavior: 'auto' });
+            } else if (place >= count + 1) {
+                move.current.own = Date.now();
+                el.scrollTo({ left: el.scrollLeft - count * w, behavior: 'auto' });
+            }
+        }
+
+        // The track has stopped: off a copy first (see above), then the next press that waited, if any.
         function settle() {
             var el = track.current;
             var m = move.current;
@@ -374,18 +404,26 @@
             if (!el || el.clientWidth <= 0 || count < 1) {
                 return;
             }
+            // a finger is still on the slides: the change of place waits until it is lifted
+            if (touching.current) {
+                arm();
 
-            var w = el.clientWidth;
-            var place = Math.round(el.scrollLeft / w);
+                return;
+            }
+            // called before the move got anywhere near where it is heading (a late event of the move before it, a
+            // busy page): the move is not over — wait again, a few times at most
+            if (m.aim >= 0 && Math.abs(el.scrollLeft - m.aim * el.clientWidth) >= el.clientWidth / 2 && m.tries < 3) {
+                m.tries++;
+                arm();
 
-            if (copies.current && place <= 0) {
-                el.scrollTo({ left: el.scrollLeft + count * w, behavior: 'auto' });
-                place += count;
-            } else if (copies.current && place >= count + 1) {
-                el.scrollTo({ left: el.scrollLeft - count * w, behavior: 'auto' });
-                place -= count;
+                return;
             }
 
+            relocate();
+
+            var place = Math.round(el.scrollLeft / el.clientWidth);
+
+            m.own = Date.now();
             m.aim = -1;
             if (m.pending !== 0) {
                 var next = m.pending > 0 ? 1 : -1;
@@ -395,7 +433,47 @@
 
                 return;
             }
-            index[1](slideAt(place));
+            rest.current = slideAt(place);
+            index[1](rest.current);
+        }
+
+        // The slider changed its width (or came back from being hidden): browsers may leave the track at its very
+        // start, which is the copy of the last slide. Put the slide that was in view back in view.
+        function keep() {
+            var el = track.current;
+
+            // only when the width really changed (not while the reader is moving the slides at the same width)
+            if (!el || el.clientWidth <= 0 || count < 1 || move.current.aim >= 0 || el.clientWidth === width.current) {
+                return;
+            }
+            width.current = el.clientWidth;
+            move.current.own = Date.now();
+            el.scrollTo({ left: (Math.min(rest.current, count - 1) + lead()) * el.clientWidth, behavior: 'auto' });
+        }
+
+        // The slides between the track's two boxes for the copies
+        function slidesNow() {
+            var el = track.current;
+            var out = [];
+
+            for (var i = 0; el && i < el.children.length; i++) {
+                if (el.children[i] !== before.current && el.children[i] !== after.current) {
+                    out.push(el.children[i]);
+                }
+            }
+
+            return out;
+        }
+
+        // The slides are about to slide onto a copy: the slide it stands for gets its picture now, so the change of
+        // place does not show an empty box for a moment.
+        function eager(n) {
+            var slide = slidesNow()[n];
+            var pictures = slide ? slide.querySelectorAll('img') : [];
+
+            for (var i = 0; i < pictures.length; i++) {
+                pictures[i].setAttribute('loading', 'eager');
+            }
         }
 
         // wait for the track to lie still (each scroll event starts the wait again)
@@ -419,6 +497,12 @@
                 return -1;
             }
 
+            if (m.aim < 0) {
+                // not a move of ours under way, but the reader may have just swiped onto a copy: off it first, so
+                // this press goes one slide on from the slide that shows, in the same direction
+                relocate();
+            }
+
             var last = copies.current ? count + 1 : count - 1;
             var to = (m.aim >= 0 ? m.aim : placeNow()) + delta;
 
@@ -430,11 +514,18 @@
 
                     return heading();
                 }
-                // lying still at an end with no copy to slide onto: straight to the other end
+                if (copies.current) {
+                    return -1;
+                }
+                // no copies (the slides could not be copied): straight to the other end
                 to = to < 0 ? last : 0;
             }
 
             m.aim = to;
+            m.tries = 0;
+            if (copies.current && (to === 0 || to === count + 1)) {
+                eager(to === 0 ? count - 1 : 0);
+            }
             scrollToPlace(to, true);
             arm();
             index[1](heading());
@@ -451,8 +542,12 @@
                 return -1;
             }
 
+            if (m.aim < 0) {
+                relocate();
+            }
             m.pending = 0;
             m.aim = n + lead();
+            m.tries = 0;
             scrollToPlace(m.aim, true);
             arm();
             index[1](n);
@@ -464,24 +559,37 @@
         live.current.settle = settle;
         live.current.arm = arm;
         live.current.heading = heading;
+        live.current.keep = keep;
 
-        // a move the reader made: automatic advance is over and the move is told
-        function byReader(n) {
+        // the reader moved the slides in some way: automatic advance is over
+        function reader() {
             if (auto && !stopped[0]) {
                 stopped[1](true);
             }
+        }
+
+        live.current.reader = reader;
+
+        // a move the reader made with a button, a dot or a key: automatic advance is over and the move is told
+        function byReader(n) {
+            reader();
             if (n >= 0) {
                 said[1]((n + 1) + ' / ' + count);
             }
         }
 
         // The copies. Made after the slides are in the page and before the first picture of them is shown, so the
-        // track never shows the copy of the last slide in the first slide's place.
+        // track never shows the copy of the last slide in the first slide's place. Looked at after every drawing:
+        // they are made again when the first or the last slide is no longer what they were made from (another
+        // number of slides, another picture or caption — a page drawn again in place).
         React.useLayoutEffect(function () {
             var el = track.current;
             var boxes = [before.current, after.current];
 
             function empty(box) {
+                if (!box) {
+                    return;
+                }
                 while (box.firstChild) {
                     box.removeChild(box.firstChild);
                 }
@@ -492,16 +600,26 @@
                 var copy = source.cloneNode(true);
                 var marked = copy.querySelectorAll('[id]');
                 var pictures = copy.querySelectorAll('img');
+                var originals = source.querySelectorAll('img');
                 var i;
 
-                // no id twice in the page, and no picture asked for before its slide's own
+                // no id twice in the page, and no picture asked for before its slide's own (a picture the slide has
+                // already got is simply shown: the same address is not fetched again)
                 copy.removeAttribute('id');
                 for (i = 0; i < marked.length; i++) {
                     marked[i].removeAttribute('id');
                 }
                 for (i = 0; i < pictures.length; i++) {
-                    pictures[i].setAttribute('loading', 'lazy');
+                    if (!originals[i] || originals[i].complete !== true) {
+                        pictures[i].setAttribute('loading', 'lazy');
+                    }
                     pictures[i].removeAttribute('fetchpriority');
+                }
+                // browsers that do not know `inert` must not stop at a link inside a copy either
+                var stops = copy.querySelectorAll('a, button, input, select, textarea, iframe, [tabindex]');
+
+                for (i = 0; i < stops.length; i++) {
+                    stops[i].setAttribute('tabindex', '-1');
                 }
                 copy.setAttribute('data-gbuilder-copy', '1');
                 box.setAttribute('inert', '');
@@ -509,36 +627,52 @@
                 box.appendChild(copy);
             }
 
-            copies.current = false;
-            if (!el || !boxes[0] || !boxes[1]) {
-                return undefined;
-            }
+            var slides = slidesNow();
+            // copies only with two slides or more, and only when the slides are the track's own children
+            var wanted = !!el && !!boxes[0] && !!boxes[1] && count >= 2 && slides.length === count;
+            // what a slide shows: its words, pictures and links (not how far a picture has got with loading)
+            var shows = function (slide) {
+                var parts = [slide.className, slide.textContent || ''];
+                var nodes = slide.querySelectorAll('img, source, a');
 
-            var slides = [];
-
-            for (var i = 0; i < el.children.length; i++) {
-                if (el.children[i] !== boxes[0] && el.children[i] !== boxes[1]) {
-                    slides.push(el.children[i]);
+                for (var i = 0; i < nodes.length; i++) {
+                    parts.push(nodes[i].getAttribute('src') || '', nodes[i].getAttribute('srcset') || '', nodes[i].getAttribute('alt') || '', nodes[i].getAttribute('href') || '', nodes[i].className || '');
                 }
+
+                return parts.join('\n');
+            };
+            var from = wanted ? count + '\n' + String(props.cloneClass) + '\n' + shows(slides[0]) + '\n\n' + shows(slides[count - 1]) : '';
+
+            if (from === made.current || move.current.aim >= 0) {
+                // nothing changed — or a move is under way: the next drawing looks again
+                return;
             }
-            if (count < 2 || slides.length !== count) {
-                return undefined;
+
+            empty(boxes[0]);
+            empty(boxes[1]);
+            copies.current = false;
+            made.current = from;
+            if (!wanted) {
+                return;
             }
 
             fill(boxes[0], slides[count - 1]);
             fill(boxes[1], slides[0]);
             copies.current = true;
-            move.current.aim = -1;
             move.current.pending = 0;
             // the slide that was in view stays in view (the first one at the start)
-            el.scrollTo({ left: (Math.min(index[0], count - 1) + 1) * el.clientWidth, behavior: 'auto' });
+            rest.current = Math.min(rest.current, count - 1);
+            width.current = el.clientWidth;
+            move.current.own = Date.now();
+            el.scrollTo({ left: (rest.current + 1) * el.clientWidth, behavior: 'auto' });
+        });
 
+        React.useEffect(function () {
             return function () {
                 copies.current = false;
-                empty(boxes[0]);
-                empty(boxes[1]);
+                made.current = '';
             };
-        }, [count, props.cloneClass]);
+        }, []);
 
         React.useEffect(function () {
             var query = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -573,6 +707,13 @@
 
             // every scroll (a move of ours, a swipe, the scroll bar) starts the wait for the track to lie still again
             var onScroll = function () {
+                var m = move.current;
+
+                // a scroll that is not a move of ours (and not the tail of one): the reader scrolled the slides —
+                // a swipe on a trackpad, the wheel, a pen, the keyboard. Automatic advance is over, as for a button.
+                if (m.aim < 0 && Date.now() - m.own > SLIDER_OWN_MS) {
+                    live.current.reader();
+                }
                 live.current.arm();
                 if (frame) {
                     return;
@@ -589,9 +730,7 @@
             };
             // the slider changed its width: the slide in view stays in view
             var watch = window.ResizeObserver ? new window.ResizeObserver(function () {
-                if (move.current.aim < 0) {
-                    live.current.arm();
-                }
+                live.current.keep();
             }) : null;
 
             el.addEventListener('scroll', onScroll, { passive: true });
@@ -719,17 +858,42 @@
                         held.current.pointer = true;
                     }
                 },
+                // a mouse that was over the slider already when the page came up sends no "enter"
+                onPointerMove: function (event) {
+                    if (event.pointerType === 'mouse') {
+                        held.current.pointer = true;
+                    }
+                },
+                // a pen has no "leaving" either: on the slides it ends automatic advance like a finger
+                onPointerDown: function (event) {
+                    if (event.pointerType === 'pen' && auto && !stopped[0] && track.current && track.current.contains(event.target)) {
+                        stopped[1](true);
+                    }
+                },
                 onPointerLeave: function () {
                     held.current.pointer = false;
                 },
                 onTouchStart: function (event) {
                     // on the slides only: a touch on a button is that button's own business
-                    if (auto && !stopped[0] && track.current && track.current.contains(event.target)) {
-                        stopped[1](true);
+                    if (track.current && track.current.contains(event.target)) {
+                        touching.current = true;
+                        reader();
                     }
                 },
-                onFocus: function () {
+                onTouchEnd: function () {
+                    touching.current = false;
+                    arm();
+                },
+                onTouchCancel: function () {
+                    touching.current = false;
+                    arm();
+                },
+                onFocus: function (event) {
                     held.current.focus = true;
+                    // focus went to something on a slide (the browser scrolls it into view): presses that waited are dropped
+                    if (track.current && event.target !== track.current && track.current.contains(event.target)) {
+                        move.current.pending = 0;
+                    }
                 },
                 onBlur: function (event) {
                     held.current.focus = !!(event.relatedTarget && event.currentTarget.contains(event.relatedTarget));
@@ -739,8 +903,21 @@
                     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
                         return;
                     }
+                    if (event.key === 'Escape') {
+                        // Escape inside the slider ends automatic advance without moving a slide
+                        if (auto && !stopped[0]) {
+                            stopped[1](true);
+                        }
+
+                        return;
+                    }
                     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
                         event.preventDefault();
+                        // focus on a link of a slide would stay behind on a slide that is no longer in view (and Enter
+                        // would open it): it goes to the track, which stays where it is
+                        if (track.current && document.activeElement && document.activeElement !== track.current && track.current.contains(document.activeElement)) {
+                            track.current.focus({ preventScroll: true });
+                        }
                         byReader(step(event.key === 'ArrowLeft' ? -1 : 1));
                     }
                 }
