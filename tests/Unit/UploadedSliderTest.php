@@ -304,3 +304,52 @@ T::case('관리자 칸 — 슬라이드 줄: 그림 칸(누르면 올림)·주�
     $json = (string) json_encode($tree, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     T::true(str_contains($json, 'Number(_global.gbImg?.i ?? -1) >= 0 ? {...b.props, items: (b.props?.items ?? []).map((x, n) => n === Number(_global.gbImg?.i) ? {...x, upload: im.url} : x)}'), '고르기 창: 항목 자리');
 });
+
+T::case('page-import — 이 사이트에 없는 올린 이미지 참조는 비우고 알린다(주소가 있으면 주소가 쓰인다), 있는 참조는 그대로', function (): void {
+    $here = '/api/plugins/g7-builder/images/'.str_repeat('a', 32).'-800x600.webp';
+    $gone = '/api/plugins/g7-builder/images/'.str_repeat('b', 32).'-800x600.webp';
+    $images = new class implements Plugins\G7\Builder\Support\ImageFiles
+    {
+        public function exists(string $base): bool
+        {
+            return str_starts_with($base, str_repeat('a', 32));
+        }
+    };
+    $slide = static fn (string $upload): array => ['src' => 'https://example.com/a.png', 'upload' => $upload, 'alt' => 'x', 'caption_title' => '', 'caption' => '', 'href' => ''];
+    $doc = ['_meta' => ['version' => 2], 'sections' => [['id' => 's1', 'columns' => [['id' => 'c1', 'blocks' => [
+        ['id' => 'b1', 'type' => 'image', 'props' => ['src' => 'https://example.com/a.png', 'upload' => $gone]],
+        ['id' => 'b2', 'type' => 'image', 'props' => ['src' => '', 'upload' => $here]],
+        ['id' => 'b3', 'type' => 'slider', 'props' => ['items' => [$slide($here), $slide($gone)]]],
+    ]]]]]];
+    $read = static function (array $e): array {
+        $blocks = $e['store']->find('embed-pics', Plugins\G7\Builder\Store\PageStore::STATUS_DRAFT)['config']['sections'][0]['columns'][0]['blocks'];
+
+        return [$blocks[0]['props']['upload'], $blocks[0]['props']['src'], $blocks[1]['props']['upload'], $blocks[2]['props']['items'][0]['upload'], $blocks[2]['props']['items'][1]['upload']];
+    };
+    $run = static function (array $e, string $file, ?Plugins\G7\Builder\Support\ImageFiles $images): array {
+        $cmd = new Plugins\G7\Builder\Console\Commands\PageImportCommand;
+        $cmd->g7bOptions = ['page' => 'embed-pics'];
+        $cmd->g7bArguments = ['file' => $file];
+
+        return [$cmd->handle($e['sanitizer'], $e['writer'], $e['bundles'], $images), $cmd];
+    };
+
+    $e = g7b_c5();
+    $f = g7b_c5_file($doc);
+    [$rc, $cmd] = $run($e, $f, $images);
+    T::same(0, $rc, '종료 코드 0');
+    T::same(['', 'https://example.com/a.png', $here, $here, ''], $read($e), '없는 참조 둘만 비움, 주소·있는 참조는 그대로');
+    T::true(in_array('line: 경고: 이 사이트에 없는 올린 이미지 1장의 참조를 비웠습니다.', $cmd->g7bMessages, true), '없는 이미지 수를 알림(같은 이미지를 두 곳에서 써도 1장)');
+    T::same(0, count(array_filter($cmd->g7bMessages, static fn (string $m): bool => str_contains($m, str_repeat('b', 32)))), '참조 값은 출력하지 않음');
+
+    // 다 있는 참조면 알림 없이 그대로
+    $e = g7b_c5();
+    $doc['sections'][0]['columns'][0]['blocks'][0]['props']['upload'] = $here;
+    $doc['sections'][0]['columns'][0]['blocks'][2]['props']['items'][1]['upload'] = $here;
+    $f2 = g7b_c5_file($doc);
+    [$rc, $cmd] = $run($e, $f2, $images);
+    T::same([0, [$here, 'https://example.com/a.png', $here, $here, $here]], [$rc, $read($e)], '있는 참조는 그대로');
+    T::same(0, count(array_filter($cmd->g7bMessages, static fn (string $m): bool => str_contains($m, '올린 이미지 참조'))), '알림 없음');
+    unlink($f);
+    unlink($f2);
+});

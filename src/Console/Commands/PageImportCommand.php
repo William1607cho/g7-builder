@@ -3,10 +3,12 @@
 namespace Plugins\G7\Builder\Console\Commands;
 
 use Illuminate\Console\Command;
+use Plugins\G7\Builder\Schema\ImageRef;
 use Plugins\G7\Builder\Schema\PageSanitizer;
 use Plugins\G7\Builder\Schema\SanitizeResult;
 use Plugins\G7\Builder\Store\BundleStore;
 use Plugins\G7\Builder\Support\BundleLabel;
+use Plugins\G7\Builder\Support\ImageFiles;
 use Plugins\G7\Builder\Support\PageKeys;
 use Plugins\G7\Builder\Support\PageWriter;
 use Plugins\G7\Builder\Support\SafeLog;
@@ -35,7 +37,7 @@ class PageImportCommand extends Command
 
     protected $description = '빌더 구성 JSON 을 검증·정제해 초안으로 넣습니다(--publish 면 발행까지).';
 
-    public function handle(PageSanitizer $sanitizer, PageWriter $writer, BundleStore $bundles): int
+    public function handle(PageSanitizer $sanitizer, PageWriter $writer, BundleStore $bundles, ?ImageFiles $images = null): int
     {
         $page = (string) $this->option('page');
         $file = (string) $this->argument('file');
@@ -64,6 +66,18 @@ class PageImportCommand extends Command
 
         if (is_int($result)) {
             return $result;
+        }
+
+        // a file from another site may point at uploaded images this site does not have: those references are emptied
+        // (the address, if any, is used instead) and only their number is told
+        if ($images !== null && $result->config !== null) {
+            $kept = ImageRef::dropMissing($result->config, $images->exists(...));
+            $dropped = count(ImageRef::collect($result->config)) - count(ImageRef::collect($kept));
+
+            if ($dropped > 0 && is_array($kept)) {
+                $this->line('경고: 이 사이트에 없는 올린 이미지 '.$dropped.'장의 참조를 비웠습니다.');
+                $result = SanitizeResult::ok($kept, $result->notes);
+            }
         }
 
         return $this->write($bundles, $writer, $page, $label, $result);
