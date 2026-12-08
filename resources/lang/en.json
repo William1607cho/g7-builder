@@ -6,9 +6,8 @@
         "slider": "Image slider",
         "prev": "Previous slide",
         "next": "Next slide",
-        "pause": "Pause automatic advance",
-        "resume": "Resume automatic advance",
         "go_to": "Go to slide",
+        "nth": "Slide %n",
         "slides": "Slides"
     },
     "editor": {
@@ -449,7 +448,7 @@
         "slider_alt_missing": "The alternative text is empty — add words that describe the picture for visitors who cannot see it and for search engines.",
         "slider_item_empty": "A slide without a picture is not drawn on the page.",
         "slider_link_rejected": "This link is not allowed — saving clears it.",
-        "slider_autoplay_note": "Off by default. When on, a pause button is always shown on the page, and the slider stops while the pointer is over it or focus is inside it. It never advances by itself for visitors who asked for reduced motion. Buttons, dots and automatic advance need at least two slides.",
+        "slider_autoplay_note": "Off by default. When on, the slider waits while the pointer is over it or focus is inside it, and stops advancing once the visitor moves the slides by hand. It never advances by itself for visitors who asked for reduced motion. Buttons, dots and automatic advance need at least two slides.",
         "social_name_ph": "Name to show",
         "social_link_ph": "https://… or mailto:…",
         "social_link_label": "Link (https:// or mailto:)",

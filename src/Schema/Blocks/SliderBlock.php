@@ -15,12 +15,17 @@ use Plugins\G7\Builder\Schema\LinkUrl;
  * - Shape: 16:9 (default), 4:3, 1:1 or 21:9, filled or fitted. On narrow screens every slide is 1:1 (an uploaded
  *   image then uses its square copy).
  * - The slides sit side by side on a scroll-snap track, so they can be swiped or scrolled without any script. The
- *   page script adds the previous/next buttons, the dots and — only when switched on — the automatic advance with its
- *   pause button. Automatic advance is off by default and never runs for a reader who asked for reduced motion.
- * - Buttons, dots and automatic advance need at least two slides.
+ *   page script adds the previous/next buttons, the dots, going round (after the last slide the first one follows in
+ *   the same direction, and the other way before the first) and — only when switched on — the automatic advance.
+ *   Automatic advance is off by default, has no pause button, and never runs for a reader who asked for reduced
+ *   motion.
+ * - The buttons and dots sit on the picture: an arrow at the middle of each side (a white mark on a dark, half
+ *   see-through disc — 40px to see, 44px to press), the dots at the bottom centre (white with a soft shadow). An
+ *   overlay caption keeps clear of them (room at the sides and above the dots).
+ * - Buttons, dots, going round and automatic advance need at least two slides.
  * - Bots get every slide in order: picture (the 1280 copy of an uploaded image), alternative text, caption, link.
  *
- * On a full-width section the track spans the window with square corners; captions and the button row keep the side
+ * On a full-width section the track spans the window with square corners; captions below the picture keep the side
  * gutter.
  */
 final class SliderBlock implements BlockType
@@ -44,15 +49,22 @@ final class SliderBlock implements BlockType
         'cinema' => 'gbuilder:aspect-[21/9]',
     ];
 
-    /** [caption text, caption title, buttons] per tone */
+    /** [caption text, caption title] per tone (the controls sit on the picture and do not follow the tone) */
     private const TONE = [
-        Contrast::ON_DARK => ['gbuilder:text-white', 'gbuilder:text-white', 'gbuilder:text-white gbuilder:border-white/60 gbuilder:hover:bg-white/15'],
-        Contrast::ON_LIGHT => ['gbuilder:text-black', 'gbuilder:text-black', 'gbuilder:text-black gbuilder:border-black/50 gbuilder:hover:bg-black/10'],
-        '' => [
-            'gbuilder:text-gray-600 gbuilder:dark:text-gray-300', 'gbuilder:text-gray-900 gbuilder:dark:text-gray-100',
-            'gbuilder:text-gray-800 gbuilder:border-gray-400 gbuilder:hover:bg-gray-100 gbuilder:dark:text-gray-100 gbuilder:dark:border-gray-500 gbuilder:dark:hover:bg-gray-700',
-        ],
+        Contrast::ON_DARK => ['gbuilder:text-white', 'gbuilder:text-white'],
+        Contrast::ON_LIGHT => ['gbuilder:text-black', 'gbuilder:text-black'],
+        '' => ['gbuilder:text-gray-600 gbuilder:dark:text-gray-300', 'gbuilder:text-gray-900 gbuilder:dark:text-gray-100'],
     ];
+
+    /**
+     * A focus ring that shows on any picture: a white line with a dark band outside it.
+     */
+    private const FOCUS_RING = 'gbuilder:focus-visible:outline-2 gbuilder:focus-visible:outline-offset-0 gbuilder:focus-visible:outline-white gbuilder:focus-visible:shadow-[0_0_0_4px_rgba(0,0,0,0.85)]';
+
+    /** Room an overlay caption leaves for the controls: beside the arrows, above the dots (a little less on phones) */
+    private const CAPTION_BESIDE_ARROWS = 'gbuilder:px-14';
+
+    private const CAPTION_ABOVE_DOTS = 'gbuilder:pb-12 gbuilder:max-md:pb-10';
 
     /**
      * A frame over everything in the box, shown only while the box's direct child has keyboard focus: blue outside,
@@ -60,8 +72,14 @@ final class SliderBlock implements BlockType
      */
     private const FOCUS_FRAME = "gbuilder:after:pointer-events-none gbuilder:after:absolute gbuilder:after:inset-0 gbuilder:after:z-20 gbuilder:after:hidden gbuilder:after:rounded-[inherit] gbuilder:after:content-[''] gbuilder:after:outline-4 gbuilder:after:-outline-offset-4 gbuilder:after:outline-blue-500 gbuilder:after:shadow-[inset_0_0_0_6px_white] gbuilder:has-[>:focus-visible]:after:block";
 
-    /** The focus outline takes the button's own letter colour, which already contrasts with the section background */
-    private const BTN = 'gbuilder:flex gbuilder:size-9 gbuilder:shrink-0 gbuilder:cursor-pointer gbuilder:items-center gbuilder:justify-center gbuilder:rounded-full gbuilder:border gbuilder:bg-transparent gbuilder:p-0 gbuilder:text-base gbuilder:leading-none gbuilder:focus-visible:outline-2 gbuilder:focus-visible:outline-offset-2 gbuilder:focus-visible:outline-current gbuilder:disabled:cursor-default gbuilder:disabled:opacity-40';
+    /**
+     * An arrow button on the picture: a 44px place to press at the middle of a side; what shows is the disc inside
+     * ({@see BTN_MARK}).
+     */
+    private const BTN = 'gbuilder:group gbuilder:pointer-events-auto gbuilder:absolute gbuilder:top-1/2 gbuilder:flex gbuilder:size-11 gbuilder:-translate-y-1/2 gbuilder:cursor-pointer gbuilder:items-center gbuilder:justify-center gbuilder:rounded-full gbuilder:border-0 gbuilder:bg-transparent gbuilder:p-0 gbuilder:text-white';
+
+    /** The disc of an arrow button: 40px, dark and half see-through (rgba, not a colour mix: see {@see OverlayCaption}) */
+    private const BTN_MARK = 'gbuilder:flex gbuilder:size-10 gbuilder:items-center gbuilder:justify-center gbuilder:rounded-full gbuilder:bg-[rgba(0,0,0,0.55)] gbuilder:group-hover:bg-[rgba(0,0,0,0.75)]';
 
     public function type(): string
     {
@@ -120,7 +138,16 @@ final class SliderBlock implements BlockType
             unset($slides[$i]['title_text']);
         }
         $several = $count > 1;
-        [$text, $title, $button] = self::TONE[$tone ?? ''] ?? self::TONE[''];
+        $arrows = $several && ($props['arrows'] ?? true) !== false;
+        $dots = $several && ($props['dots'] ?? true) !== false;
+        // an overlay caption keeps clear of the controls that are drawn on the picture
+        $room = ($arrows ? ' '.self::CAPTION_BESIDE_ARROWS : '').($dots ? ' '.self::CAPTION_ABOVE_DOTS : '');
+        foreach ($slides as $i => $slide) {
+            if ($room !== '' && ($slide['overlay'] ?? false) === true) {
+                $slides[$i]['overlay_box_class'] .= $room;
+            }
+        }
+        [$text, $title] = self::TONE[$tone ?? ''] ?? self::TONE[''];
         $ratio = self::RATIO[is_string($props['ratio'] ?? null) ? $props['ratio'] : ''] ?? self::RATIO['wide'];
         $interval = in_array($props['interval'] ?? null, self::INTERVALS, true) ? (int) $props['interval'] : (int) self::DEFAULT_INTERVAL;
 
@@ -131,15 +158,19 @@ final class SliderBlock implements BlockType
             'slides' => $slides,
             'autoplay' => $several && ($props['autoplay'] ?? false) === true,
             'interval' => $interval,
-            'arrows' => $several && ($props['arrows'] ?? true) !== false,
-            'dots' => $several && ($props['dots'] ?? true) !== false,
+            'arrows' => $arrows,
+            'dots' => $dots,
             'root_class' => 'gbuilder:flex gbuilder:w-full gbuilder:flex-col gbuilder:gap-2',
             // `card_class`: the outer corners turn square on a full-width section
             // While the track (its direct child) has keyboard focus, a frame is drawn over the pictures: the track's
             // own outline sits under its slides and may not show.
             'card_class' => 'gbuilder:relative gbuilder:w-full gbuilder:overflow-hidden gbuilder:rounded-xl '.self::FOCUS_FRAME,
             // side by side, one slide per view; plain scrolling and swiping work without the page script
-            'track_class' => 'gbuilder:flex gbuilder:w-full gbuilder:snap-x gbuilder:snap-mandatory gbuilder:overflow-x-auto gbuilder:scroll-smooth gbuilder:motion-reduce:scroll-auto gbuilder:[scrollbar-width:none] gbuilder:focus-visible:outline-4 gbuilder:focus-visible:-outline-offset-4 gbuilder:focus-visible:outline-blue-500',
+            // (no smooth scrolling as a rule of the track: the script asks for it move by move, and the change of
+            // place at the two ends must not be animated)
+            'track_class' => 'gbuilder:flex gbuilder:w-full gbuilder:snap-x gbuilder:snap-mandatory gbuilder:overflow-x-auto gbuilder:[scrollbar-width:none] gbuilder:focus-visible:outline-4 gbuilder:focus-visible:-outline-offset-4 gbuilder:focus-visible:outline-blue-500',
+            // the box of a copy the script puts before the first slide and after the last (one slide wide)
+            'clone_class' => 'gbuilder:w-full gbuilder:shrink-0 gbuilder:snap-start',
             // the line that says the place after a move the reader made: for screen readers only
             'live_class' => 'gbuilder:sr-only',
             'slide_class' => 'gbuilder:relative gbuilder:flex gbuilder:w-full gbuilder:shrink-0 gbuilder:snap-start gbuilder:flex-col gbuilder:gap-2',
@@ -151,13 +182,20 @@ final class SliderBlock implements BlockType
             'link_class' => 'gbuilder:absolute gbuilder:inset-0 gbuilder:z-10 gbuilder:block gbuilder:overflow-hidden gbuilder:text-transparent gbuilder:focus-visible:outline-4 gbuilder:focus-visible:-outline-offset-4 gbuilder:focus-visible:outline-blue-400',
             'caption_title_class' => 'gbuilder:m-0 gbuilder:text-base gbuilder:font-bold '.$title,
             'caption_class' => 'gbuilder:m-0 gbuilder:text-sm '.$text,
-            'bar_class' => 'gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:justify-center gbuilder:gap-2',
-            'btn_class' => self::BTN.' '.$button,
-            'dots_class' => 'gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:justify-center',
-            // a dot is a 24px button around a small mark; the mark of the slide in view is solid
-            'dot_class' => 'gbuilder:flex gbuilder:size-6 gbuilder:cursor-pointer gbuilder:items-center gbuilder:justify-center gbuilder:rounded-full gbuilder:border-0 gbuilder:bg-transparent gbuilder:p-0 gbuilder:focus-visible:outline-2 gbuilder:focus-visible:outline-current '.$title,
-            'dot_mark_class' => 'gbuilder:block gbuilder:size-2.5 gbuilder:rounded-full gbuilder:border gbuilder:border-current',
-            'dot_on_class' => 'gbuilder:block gbuilder:size-2.5 gbuilder:rounded-full gbuilder:border gbuilder:border-current gbuilder:bg-current',
+            // The controls: a layer over the picture of the slide in view — the same shape as a slide's picture box, so
+            // "the middle of a side" and "the bottom" are the picture's, whatever stands below it. The layer itself
+            // takes no clicks (a linked picture stays clickable); the buttons do.
+            'ctl_class' => 'gbuilder:pointer-events-none gbuilder:absolute gbuilder:inset-x-0 gbuilder:top-0 gbuilder:z-20 '.$ratio.' gbuilder:max-md:aspect-square',
+            'btn_class' => self::BTN.' '.self::FOCUS_RING,
+            'prev_class' => 'gbuilder:left-3 gbuilder:max-md:left-2',
+            'next_class' => 'gbuilder:right-3 gbuilder:max-md:right-2',
+            'btn_mark_class' => self::BTN_MARK,
+            'dots_class' => 'gbuilder:pointer-events-auto gbuilder:absolute gbuilder:bottom-2 gbuilder:left-1/2 gbuilder:flex gbuilder:max-w-full gbuilder:-translate-x-1/2 gbuilder:items-center gbuilder:justify-center',
+            // a dot is a 24px button around a small white mark with a soft shadow; the mark of the slide in view is
+            // solid and a little larger
+            'dot_class' => 'gbuilder:flex gbuilder:size-6 gbuilder:shrink-0 gbuilder:cursor-pointer gbuilder:items-center gbuilder:justify-center gbuilder:rounded-full gbuilder:border-0 gbuilder:bg-transparent gbuilder:p-0 '.self::FOCUS_RING,
+            'dot_mark_class' => 'gbuilder:block gbuilder:size-2.5 gbuilder:rounded-full gbuilder:bg-[rgba(255,255,255,0.55)] gbuilder:shadow-[0_0_3px_rgba(0,0,0,0.7)]',
+            'dot_on_class' => 'gbuilder:block gbuilder:size-3 gbuilder:rounded-full gbuilder:bg-white gbuilder:shadow-[0_0_3px_rgba(0,0,0,0.7)]',
         ];
     }
 

@@ -98,6 +98,9 @@
   .gbuilder\:\@container {
     container-type: inline-size;
   }
+  .gbuilder\:pointer-events-auto {
+    pointer-events: auto;
+  }
   .gbuilder\:pointer-events-none {
     pointer-events: none;
   }
@@ -127,8 +130,14 @@
   .gbuilder\:inset-0 {
     inset: calc(var(--gbuilder-spacing) * 0);
   }
+  .gbuilder\:inset-x-0 {
+    inset-inline: calc(var(--gbuilder-spacing) * 0);
+  }
   .gbuilder\:inset-y-0 {
     inset-block: calc(var(--gbuilder-spacing) * 0);
+  }
+  .gbuilder\:top-0 {
+    top: calc(var(--gbuilder-spacing) * 0);
   }
   .gbuilder\:top-1\/2 {
     top: calc(1/2 * 100%);
@@ -136,14 +145,26 @@
   .gbuilder\:right-0 {
     right: calc(var(--gbuilder-spacing) * 0);
   }
+  .gbuilder\:right-3 {
+    right: calc(var(--gbuilder-spacing) * 3);
+  }
   .gbuilder\:bottom-0 {
     bottom: calc(var(--gbuilder-spacing) * 0);
+  }
+  .gbuilder\:bottom-2 {
+    bottom: calc(var(--gbuilder-spacing) * 2);
   }
   .gbuilder\:bottom-full {
     bottom: 100%;
   }
   .gbuilder\:left-0 {
     left: calc(var(--gbuilder-spacing) * 0);
+  }
+  .gbuilder\:left-1\/2 {
+    left: calc(1/2 * 100%);
+  }
+  .gbuilder\:left-3 {
+    left: calc(var(--gbuilder-spacing) * 3);
   }
   .gbuilder\:isolate {
     isolation: isolate;
@@ -366,13 +387,13 @@
     width: calc(var(--gbuilder-spacing) * 8);
     height: calc(var(--gbuilder-spacing) * 8);
   }
-  .gbuilder\:size-9 {
-    width: calc(var(--gbuilder-spacing) * 9);
-    height: calc(var(--gbuilder-spacing) * 9);
-  }
   .gbuilder\:size-10 {
     width: calc(var(--gbuilder-spacing) * 10);
     height: calc(var(--gbuilder-spacing) * 10);
+  }
+  .gbuilder\:size-11 {
+    width: calc(var(--gbuilder-spacing) * 11);
+    height: calc(var(--gbuilder-spacing) * 11);
   }
   .gbuilder\:size-12 {
     width: calc(var(--gbuilder-spacing) * 12);
@@ -557,6 +578,10 @@
   }
   .gbuilder\:shrink-0 {
     flex-shrink: 0;
+  }
+  .gbuilder\:-translate-x-1\/2 {
+    --tw-translate-x: calc(calc(1/2 * 100%) * -1);
+    translate: var(--tw-translate-x) var(--tw-translate-y);
   }
   .gbuilder\:-translate-y-1\/2 {
     --tw-translate-y: calc(calc(1/2 * 100%) * -1);
@@ -755,9 +780,6 @@
   .gbuilder\:overflow-y-auto {
     overflow-y: auto;
   }
-  .gbuilder\:scroll-smooth {
-    scroll-behavior: smooth;
-  }
   .gbuilder\:rounded {
     border-radius: 0.25rem;
   }
@@ -872,20 +894,11 @@
   .gbuilder\:border-amber-300 {
     border-color: var(--gbuilder-color-amber-300);
   }
-  .gbuilder\:border-black\/50 {
-    border-color: var(--gbuilder-color-black);
-    @supports (color: color-mix(in lab, red, red)) {
-      border-color: color-mix(in oklab, var(--gbuilder-color-black) 50%, transparent);
-    }
-  }
   .gbuilder\:border-blue-300 {
     border-color: var(--gbuilder-color-blue-300);
   }
   .gbuilder\:border-blue-600 {
     border-color: var(--gbuilder-color-blue-600);
-  }
-  .gbuilder\:border-current {
-    border-color: currentcolor;
   }
   .gbuilder\:border-gray-100 {
     border-color: var(--gbuilder-color-gray-100);
@@ -926,12 +939,6 @@
       border-color: color-mix(in oklab, var(--gbuilder-color-white) 50%, transparent);
     }
   }
-  .gbuilder\:border-white\/60 {
-    border-color: var(--gbuilder-color-white);
-    @supports (color: color-mix(in lab, red, red)) {
-      border-color: color-mix(in oklab, var(--gbuilder-color-white) 60%, transparent);
-    }
-  }
   .gbuilder\:bg-\[color\:var\(--color-primary-700\,\#1d4ed8\)\] {
     background-color: var(--color-primary-700,#1d4ed8);
   }
@@ -965,6 +972,9 @@
   .gbuilder\:bg-\[rgba\(0\,0\,0\,0\.85\)\] {
     background-color: rgba(0,0,0,0.85);
   }
+  .gbuilder\:bg-\[rgba\(255\,255\,255\,0\.55\)\] {
+    background-color: rgba(255,255,255,0.55);
+  }
   .gbuilder\:bg-amber-50 {
     background-color: var(--gbuilder-color-amber-50);
   }
@@ -988,9 +998,6 @@
   }
   .gbuilder\:bg-blue-600 {
     background-color: var(--gbuilder-color-blue-600);
-  }
-  .gbuilder\:bg-current {
-    background-color: currentcolor;
   }
   .gbuilder\:bg-gray-50 {
     background-color: var(--gbuilder-color-gray-50);
@@ -1115,6 +1122,9 @@
   .gbuilder\:px-8 {
     padding-inline: calc(var(--gbuilder-spacing) * 8);
   }
+  .gbuilder\:px-14 {
+    padding-inline: calc(var(--gbuilder-spacing) * 14);
+  }
   .gbuilder\:py-0 {
     padding-block: calc(var(--gbuilder-spacing) * 0);
   }
@@ -1174,6 +1184,9 @@
   }
   .gbuilder\:pb-6 {
     padding-bottom: calc(var(--gbuilder-spacing) * 6);
+  }
+  .gbuilder\:pb-12 {
+    padding-bottom: calc(var(--gbuilder-spacing) * 12);
   }
   .gbuilder\:pl-1\.5 {
     padding-left: calc(var(--gbuilder-spacing) * 1.5);
@@ -1397,6 +1410,10 @@
   .gbuilder\:opacity-60 {
     opacity: 60%;
   }
+  .gbuilder\:shadow-\[0_0_3px_rgba\(0\,0\,0\,0\.7\)\] {
+    --tw-shadow: 0 0 3px var(--tw-shadow-color, rgba(0,0,0,0.7));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
   .gbuilder\:shadow-lg {
     --tw-shadow: 0 10px 15px -3px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 4px 6px -4px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
@@ -1459,6 +1476,13 @@
     &:is(:where(.gbuilder\:group):hover *) {
       @media (hover: hover) {
         scale: 1.03;
+      }
+    }
+  }
+  .gbuilder\:group-hover\:bg-\[rgba\(0\,0\,0\,0\.75\)\] {
+    &:is(:where(.gbuilder\:group):hover *) {
+      @media (hover: hover) {
+        background-color: rgba(0,0,0,0.75);
       }
     }
   }
@@ -1621,16 +1645,6 @@
       }
     }
   }
-  .gbuilder\:hover\:bg-black\/10 {
-    &:hover {
-      @media (hover: hover) {
-        background-color: var(--gbuilder-color-black);
-        @supports (color: color-mix(in lab, red, red)) {
-          background-color: color-mix(in oklab, var(--gbuilder-color-black) 10%, transparent);
-        }
-      }
-    }
-  }
   .gbuilder\:hover\:bg-black\/20 {
     &:hover {
       @media (hover: hover) {
@@ -1690,16 +1704,6 @@
       }
     }
   }
-  .gbuilder\:hover\:bg-white\/15 {
-    &:hover {
-      @media (hover: hover) {
-        background-color: var(--gbuilder-color-white);
-        @supports (color: color-mix(in lab, red, red)) {
-          background-color: color-mix(in oklab, var(--gbuilder-color-white) 15%, transparent);
-        }
-      }
-    }
-  }
   .gbuilder\:hover\:text-blue-800 {
     &:hover {
       @media (hover: hover) {
@@ -1724,6 +1728,12 @@
   .gbuilder\:focus-visible\:opacity-100 {
     &:focus-visible {
       opacity: 100%;
+    }
+  }
+  .gbuilder\:focus-visible\:shadow-\[0_0_0_4px_rgba\(0\,0\,0\,0\.85\)\] {
+    &:focus-visible {
+      --tw-shadow: 0 0 0 4px var(--tw-shadow-color, rgba(0,0,0,0.85));
+      box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
     }
   }
   .gbuilder\:focus-visible\:ring-2 {
@@ -1759,9 +1769,9 @@
       outline-offset: calc(4px * -1);
     }
   }
-  .gbuilder\:focus-visible\:outline-offset-2 {
+  .gbuilder\:focus-visible\:outline-offset-0 {
     &:focus-visible {
-      outline-offset: 2px;
+      outline-offset: 0px;
     }
   }
   .gbuilder\:focus-visible\:outline-blue-400 {
@@ -1774,20 +1784,15 @@
       outline-color: var(--gbuilder-color-blue-500);
     }
   }
-  .gbuilder\:focus-visible\:outline-current {
+  .gbuilder\:focus-visible\:outline-white {
     &:focus-visible {
-      outline-color: currentcolor;
+      outline-color: var(--gbuilder-color-white);
     }
   }
   .gbuilder\:focus-visible\:outline-none {
     &:focus-visible {
       --tw-outline-style: none;
       outline-style: none;
-    }
-  }
-  .gbuilder\:disabled\:cursor-default {
-    &:disabled {
-      cursor: default;
     }
   }
   .gbuilder\:disabled\:cursor-not-allowed {
@@ -1911,9 +1916,14 @@
       --tw-ring-color: var(--gbuilder-color-blue-500);
     }
   }
-  .gbuilder\:motion-reduce\:scroll-auto {
-    @media (prefers-reduced-motion: reduce) {
-      scroll-behavior: auto;
+  .gbuilder\:max-md\:right-2 {
+    @media (width < 48rem) {
+      right: calc(var(--gbuilder-spacing) * 2);
+    }
+  }
+  .gbuilder\:max-md\:left-2 {
+    @media (width < 48rem) {
+      left: calc(var(--gbuilder-spacing) * 2);
     }
   }
   .gbuilder\:max-md\:aspect-square {
@@ -1924,6 +1934,11 @@
   .gbuilder\:max-md\:object-cover {
     @media (width < 48rem) {
       object-fit: cover;
+    }
+  }
+  .gbuilder\:max-md\:pb-10 {
+    @media (width < 48rem) {
+      padding-bottom: calc(var(--gbuilder-spacing) * 10);
     }
   }
   .gbuilder\:\@\[800px\]\:grid-cols-\[repeat\(5\,auto\)\] {

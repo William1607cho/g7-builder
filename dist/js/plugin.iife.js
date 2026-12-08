@@ -316,13 +316,21 @@
      * 0.11.0: `g7-builder.Slider` — the controls of an image slider. The slides are the layout's child nodes, side by
      * side on a scroll-snap track: they can be swiped, scrolled and reached with the keyboard without this component,
      * and a bot that does not know it gets them all in order. This component only adds:
-     * - previous / next buttons and one dot per slide (the dot of the slide in view is marked `aria-current`),
+     * - previous / next buttons and one dot per slide, drawn on the picture (the dot of the slide in view is marked
+     *   `aria-current`),
      * - left / right arrow keys anywhere inside the slider,
-     * - automatic advance, only when `autoplay` is true: a pause button is then always shown. Any move the reader
-     *   makes (a button, a dot, an arrow key, a touch on the slides) stops it until the reader resumes; it also waits
-     *   while a mouse is over the slider, while focus is inside it and while the page is hidden. A reader who asked
-     *   for reduced motion gets no automatic advance at all (and no pause button), and moves between slides are not
-     *   animated.
+     * - going round: with two slides or more a copy of the last slide is put before the first and a copy of the
+     *   first after the last, here in the browser only. A move past an end slides on in the same direction onto the
+     *   copy, and once it has stopped the track changes place — without any motion — to the real slide that shows
+     *   the same picture. The copies are out of the reading order and take no focus (`aria-hidden`, `inert`), carry
+     *   no `id`, and ask for no picture the slides have not already asked for (the same addresses).
+     *   A press while the slides are moving counts from the slide they are heading to; a press that would go past a
+     *   copy waits and is done, one slide at a time, after the change of place.
+     * - automatic advance, only when `autoplay` is true. There is no pause button: any move the reader makes (a
+     *   button, a dot, an arrow key, a touch on the slides) stops it for good; it waits while a mouse is over the
+     *   slider and while focus is inside it, and it does not run while the page is hidden — its timer starts anew
+     *   when the page is shown again, so slides never pile up. A reader who asked for reduced motion gets no
+     *   automatic advance at all, and moves between slides are not animated.
      * - a line that says the place ("2 / 5") after a move the reader made (a scrolling box changes no text, so it
      *   would not be read out otherwise).
      * Which slide is in view is read from the track's scroll position, so swiping and the buttons agree.
@@ -332,12 +340,11 @@
     // the same numbers as the block on the server (most slides, seconds between automatic moves)
     var SLIDER_MAX = 12;
     var SLIDER_SECONDS = [4, 6, 8];
-    var SLIDER_MOVE_MS = 700;
+    // how long the track must lie still before a move counts as over (browsers without the `scrollend` event)
+    var SLIDER_SETTLE_MS = 140;
     var GLYPH = {
         prev: 'M15.4 7.4L14 6l-6 6 6 6 1.4-1.4L10.8 12z',
-        next: 'M8.6 16.6L10 18l6-6-6-6-1.4 1.4L13.2 12z',
-        pause: 'M6 5h4v14H6zm8 0h4v14h-4z',
-        play: 'M8 5v14l11-7z'
+        next: 'M8.6 16.6L10 18l6-6-6-6-1.4 1.4L13.2 12z'
     };
 
     function sliderText(value, last) {
@@ -364,56 +371,240 @@
         var seconds = SLIDER_SECONDS.indexOf(Number(props.interval)) !== -1 ? Number(props.interval) : 6;
         var auto = props.autoplay === true && count > 1;
         var track = React.useRef(null);
+        // the two boxes that hold the copies (before the first slide, after the last), and whether they are filled
+        var before = React.useRef(null);
+        var after = React.useRef(null);
+        var copies = React.useRef(false);
         // pointer over the slider or focus inside it: automatic advance waits
         var held = React.useRef({ pointer: false, focus: false });
-        // where the last move is heading and when it started: a second press during the move counts from there
-        var aim = React.useRef({ n: 0, at: 0 });
+        // the move under way: `aim` is the place on the track the slides are heading to (-1 = lying still),
+        // `pending` the presses still to be done after it, `timer` the wait for the track to lie still
+        var move = React.useRef({ aim: -1, pending: 0, timer: 0 });
+        var live = React.useRef({});
         var index = React.useState(0);
-        var paused = React.useState(false);
+        // the reader moved the slides: automatic advance is over
+        var stopped = React.useState(false);
         // read at once, so a reader who asked for reduced motion never gets a first frame with automatic advance
         var reduced = React.useState(function () {
             return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
         });
+        // the page is shown (not a hidden tab): automatic advance only runs then
+        var shown = React.useState(function () {
+            return document.visibilityState !== 'hidden';
+        });
         // what a move made by the reader is told as ("2 / 5"); automatic advance tells nothing
         var said = React.useState('');
 
-        function inView() {
-            var el = track.current;
-
-            return el && el.clientWidth > 0 ? Math.max(0, Math.min(count - 1, Math.round(el.scrollLeft / el.clientWidth))) : 0;
+        // Places on the track: with the copies in, 0 is the copy of the last slide, 1 … count are the slides and
+        // count + 1 is the copy of the first; without them the slides are 0 … count - 1.
+        function lead() {
+            return copies.current ? 1 : 0;
         }
 
+        // the slide (0 … count - 1) a place on the track shows
+        function slideAt(place) {
+            var n = place - lead();
+
+            return count > 0 ? ((n % count) + count) % count : 0;
+        }
+
+        function placeNow() {
+            var el = track.current;
+
+            return el && el.clientWidth > 0 ? Math.round(el.scrollLeft / el.clientWidth) : lead();
+        }
+
+        // the slide the dots show: where a move is heading (with the presses that wait), else the one in view
         function heading() {
-            return Date.now() - aim.current.at < SLIDER_MOVE_MS ? aim.current.n : inView();
+            var m = move.current;
+
+            return slideAt((m.aim >= 0 ? m.aim : placeNow()) + m.pending);
         }
 
-        function go(to) {
+        function scrollToPlace(place, animated) {
             var el = track.current;
 
-            if (!el || count < 1) {
+            el.scrollTo({ left: place * el.clientWidth, behavior: animated && !reduced[0] ? 'smooth' : 'auto' });
+        }
+
+        // The track has stopped. On a copy: change place to the slide that shows the same picture, keeping how far
+        // the track had been pushed (so nothing is seen to move). Then the next press that waited, if any.
+        function settle() {
+            var el = track.current;
+            var m = move.current;
+
+            if (m.timer) {
+                window.clearTimeout(m.timer);
+                m.timer = 0;
+            }
+            if (!el || el.clientWidth <= 0 || count < 1) {
+                return;
+            }
+
+            var w = el.clientWidth;
+            var place = Math.round(el.scrollLeft / w);
+
+            if (copies.current && place <= 0) {
+                el.scrollTo({ left: el.scrollLeft + count * w, behavior: 'auto' });
+                place += count;
+            } else if (copies.current && place >= count + 1) {
+                el.scrollTo({ left: el.scrollLeft - count * w, behavior: 'auto' });
+                place -= count;
+            }
+
+            m.aim = -1;
+            if (m.pending !== 0) {
+                var next = m.pending > 0 ? 1 : -1;
+
+                m.pending -= next;
+                step(next);
+
+                return;
+            }
+            index[1](slideAt(place));
+        }
+
+        // wait for the track to lie still (each scroll event starts the wait again)
+        function arm() {
+            var m = move.current;
+
+            if (m.timer) {
+                window.clearTimeout(m.timer);
+            }
+            m.timer = window.setTimeout(function () {
+                live.current.settle();
+            }, SLIDER_SETTLE_MS);
+        }
+
+        // one slide on (delta 1) or back (delta -1); returns the slide the slider is now heading to, or -1
+        function step(delta) {
+            var el = track.current;
+            var m = move.current;
+
+            if (!el || el.clientWidth <= 0 || count < 2) {
                 return -1;
             }
 
-            var n = ((to % count) + count) % count;
+            var last = copies.current ? count + 1 : count - 1;
+            var to = (m.aim >= 0 ? m.aim : placeNow()) + delta;
 
-            aim.current = { n: n, at: Date.now() };
-            el.scrollTo({ left: n * el.clientWidth, behavior: reduced[0] ? 'auto' : 'smooth' });
+            if (to < 0 || to > last) {
+                if (m.aim >= 0) {
+                    // heading to a copy already: this press is done after the change of place
+                    m.pending = (m.pending + delta) % count;
+                    index[1](heading());
+
+                    return heading();
+                }
+                // lying still at an end with no copy to slide onto: straight to the other end
+                to = to < 0 ? last : 0;
+            }
+
+            m.aim = to;
+            scrollToPlace(to, true);
+            arm();
+            index[1](heading());
+
+            return heading();
+        }
+
+        // straight to a slide (a dot): what waited is dropped
+        function goTo(n) {
+            var el = track.current;
+            var m = move.current;
+
+            if (!el || el.clientWidth <= 0 || n < 0 || n >= count) {
+                return -1;
+            }
+
+            m.pending = 0;
+            m.aim = n + lead();
+            scrollToPlace(m.aim, true);
+            arm();
             index[1](n);
 
             return n;
         }
 
-        // a move the reader made: automatic advance stops (the pause button then offers to resume) and the move is told
-        function byReader(to) {
-            var n = go(to);
+        // what the listeners and timers set up once call: always the functions of the latest drawing
+        live.current.settle = settle;
+        live.current.arm = arm;
+        live.current.heading = heading;
 
-            if (auto && !paused[0]) {
-                paused[1](true);
+        // a move the reader made: automatic advance is over and the move is told
+        function byReader(n) {
+            if (auto && !stopped[0]) {
+                stopped[1](true);
             }
             if (n >= 0) {
                 said[1]((n + 1) + ' / ' + count);
             }
         }
+
+        // The copies. Made after the slides are in the page and before the first picture of them is shown, so the
+        // track never shows the copy of the last slide in the first slide's place.
+        React.useLayoutEffect(function () {
+            var el = track.current;
+            var boxes = [before.current, after.current];
+
+            function empty(box) {
+                while (box.firstChild) {
+                    box.removeChild(box.firstChild);
+                }
+                box.className = '';
+            }
+
+            function fill(box, source) {
+                var copy = source.cloneNode(true);
+                var marked = copy.querySelectorAll('[id]');
+                var pictures = copy.querySelectorAll('img');
+                var i;
+
+                // no id twice in the page, and no picture asked for before its slide's own
+                copy.removeAttribute('id');
+                for (i = 0; i < marked.length; i++) {
+                    marked[i].removeAttribute('id');
+                }
+                for (i = 0; i < pictures.length; i++) {
+                    pictures[i].setAttribute('loading', 'lazy');
+                    pictures[i].removeAttribute('fetchpriority');
+                }
+                copy.setAttribute('data-gbuilder-copy', '1');
+                box.setAttribute('inert', '');
+                box.className = typeof props.cloneClass === 'string' ? props.cloneClass : '';
+                box.appendChild(copy);
+            }
+
+            copies.current = false;
+            if (!el || !boxes[0] || !boxes[1]) {
+                return undefined;
+            }
+
+            var slides = [];
+
+            for (var i = 0; i < el.children.length; i++) {
+                if (el.children[i] !== boxes[0] && el.children[i] !== boxes[1]) {
+                    slides.push(el.children[i]);
+                }
+            }
+            if (count < 2 || slides.length !== count) {
+                return undefined;
+            }
+
+            fill(boxes[0], slides[count - 1]);
+            fill(boxes[1], slides[0]);
+            copies.current = true;
+            move.current.aim = -1;
+            move.current.pending = 0;
+            // the slide that was in view stays in view (the first one at the start)
+            el.scrollTo({ left: (Math.min(index[0], count - 1) + 1) * el.clientWidth, behavior: 'auto' });
+
+            return function () {
+                copies.current = false;
+                empty(boxes[0]);
+                empty(boxes[1]);
+            };
+        }, [count, props.cloneClass]);
 
         React.useEffect(function () {
             var query = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -446,68 +637,114 @@
                 return undefined;
             }
 
+            // every scroll (a move of ours, a swipe, the scroll bar) starts the wait for the track to lie still again
             var onScroll = function () {
+                live.current.arm();
                 if (frame) {
                     return;
                 }
                 frame = window.requestAnimationFrame(function () {
                     frame = 0;
                     // while a move is running the dot stays on where it is heading
-                    index[1](heading());
+                    index[1](live.current.heading());
                 });
             };
+            // the browser says when a scroll is over (where it does; the wait above covers the others)
+            var onEnd = function () {
+                live.current.settle();
+            };
+            // the slider changed its width: the slide in view stays in view
+            var watch = window.ResizeObserver ? new window.ResizeObserver(function () {
+                if (move.current.aim < 0) {
+                    live.current.arm();
+                }
+            }) : null;
 
             el.addEventListener('scroll', onScroll, { passive: true });
+            el.addEventListener('scrollend', onEnd);
+            if (watch) {
+                watch.observe(el);
+            }
 
             return function () {
                 el.removeEventListener('scroll', onScroll);
+                el.removeEventListener('scrollend', onEnd);
+                if (watch) {
+                    watch.disconnect();
+                }
                 if (frame) {
                     window.cancelAnimationFrame(frame);
+                }
+                if (move.current.timer) {
+                    window.clearTimeout(move.current.timer);
+                    move.current.timer = 0;
                 }
             };
         }, [count]);
 
         React.useEffect(function () {
-            if (!auto || paused[0] || reduced[0]) {
+            var onShown = function () {
+                shown[1](document.visibilityState !== 'hidden');
+            };
+
+            document.addEventListener('visibilitychange', onShown);
+
+            return function () {
+                document.removeEventListener('visibilitychange', onShown);
+            };
+        }, []);
+
+        React.useEffect(function () {
+            // no timer while the page is hidden: it starts anew when the page is shown, so the next slide comes one
+            // full wait later and slides never pile up
+            if (!auto || stopped[0] || reduced[0] || !shown[0]) {
                 return undefined;
             }
 
             var timer = window.setInterval(function () {
-                if (held.current.pointer || held.current.focus || document.hidden) {
+                if (held.current.pointer || held.current.focus || document.hidden || move.current.aim >= 0) {
                     return;
                 }
                 // the place said for the reader's last move is cleared, so the same place can be said again later
                 said[1]('');
-                go(inView() + 1);
+                step(1);
             }, seconds * 1000);
 
             return function () {
                 window.clearInterval(timer);
             };
-        }, [auto, paused[0], reduced[0], seconds, count]);
+        }, [auto, stopped[0], reduced[0], shown[0], seconds, count]);
 
         if (count < 1) {
             return null;
         }
 
         var current = Math.min(index[0], count - 1);
-        var button = embedClass(props.buttonClass);
-        var bar = [];
+        var button = typeof props.buttonClass === 'string' ? props.buttonClass : '';
+        var mark = embedClass(props.buttonMarkClass);
+        // the controls, drawn on the picture: previous and next at the middle of its sides, the dots at its bottom
+        var controls = [];
+
+        function arrow(name, side, label, delta) {
+            return h('button', {
+                key: name,
+                type: 'button',
+                className: embedClass((button + ' ' + (typeof side === 'string' ? side : '')).trim()),
+                'aria-label': label,
+                'data-testid': 'gbuilder-slider-' + name,
+                onClick: function () {
+                    byReader(step(delta));
+                }
+            }, h('span', { className: mark, 'aria-hidden': 'true' }, sliderGlyph(React, name)));
+        }
 
         if (count > 1 && props.arrows === true) {
-            bar.push(h('button', {
-                key: 'prev',
-                type: 'button',
-                className: button,
-                'aria-label': sliderText(props.prevLabel, 'Previous slide'),
-                'data-testid': 'gbuilder-slider-prev',
-                onClick: function () {
-                    byReader(heading() - 1);
-                }
-            }, sliderGlyph(React, 'prev')));
+            controls.push(arrow('prev', props.prevClass, sliderText(props.prevLabel, 'Previous slide'), -1));
+            controls.push(arrow('next', props.nextClass, sliderText(props.nextLabel, 'Next slide'), 1));
         }
         if (count > 1 && props.dots === true) {
-            var goTo = sliderText(props.goToLabel, 'Go to slide');
+            // "%n" in the label is the slide's number ("Slide 3")
+            var nth = sliderText(props.nthLabel, 'Slide %n');
             var dots = [];
 
             for (var i = 0; i < count; i++) {
@@ -515,46 +752,22 @@
                     key: 'dot' + i,
                     type: 'button',
                     className: embedClass(props.dotClass),
-                    'aria-label': goTo + ' ' + (i + 1) + ' / ' + count,
+                    'aria-label': nth.replace('%n', String(i + 1)),
                     'aria-current': i === current ? 'true' : undefined,
                     'data-testid': 'gbuilder-slider-dot',
                     onClick: (function (n) {
                         return function () {
-                            byReader(n);
+                            byReader(goTo(n));
                         };
                     })(i)
                 }, h('span', { className: embedClass(i === current ? props.dotOnClass : props.dotMarkClass), 'aria-hidden': 'true' })));
             }
-            bar.push(h('div', { key: 'dots', className: embedClass(props.dotsClass), role: 'group', 'aria-label': goTo }, dots));
+            controls.push(h('div', { key: 'dots', className: embedClass(props.dotsClass), role: 'group', 'aria-label': sliderText(props.goToLabel, 'Go to slide'), 'data-testid': 'gbuilder-slider-dots' }, dots));
         }
-        if (count > 1 && props.arrows === true) {
-            bar.push(h('button', {
-                key: 'next',
-                type: 'button',
-                className: button,
-                'aria-label': sliderText(props.nextLabel, 'Next slide'),
-                'data-testid': 'gbuilder-slider-next',
-                onClick: function () {
-                    byReader(heading() + 1);
-                }
-            }, sliderGlyph(React, 'next')));
-        }
-        if (auto && !reduced[0]) {
-            bar.push(h('button', {
-                key: 'pause',
-                type: 'button',
-                className: button,
-                'aria-label': paused[0] ? sliderText(props.resumeLabel, 'Resume automatic advance') : sliderText(props.pauseLabel, 'Pause automatic advance'),
-                'data-testid': 'gbuilder-slider-pause',
-                onClick: function () {
-                    if (paused[0]) {
-                        // resuming: focus stays on this button, and that alone must not keep the slider waiting
-                        held.current.focus = false;
-                    }
-                    paused[1](!paused[0]);
-                }
-            }, sliderGlyph(React, paused[0] ? 'play' : 'pause')));
-        }
+        // the boxes of the two copies: empty here, filled once the slides are in the page (see the effect above)
+        var copyBox = function (key, ref) {
+            return count > 1 ? h('div', { key: key, ref: ref, 'aria-hidden': 'true', 'data-testid': 'gbuilder-slider-copy' }) : null;
+        };
 
         return h(
             'section',
@@ -564,7 +777,7 @@
                 'aria-roledescription': 'carousel',
                 'aria-label': sliderText(props.label, 'Image slider'),
                 'data-testid': typeof props['data-testid'] === 'string' ? props['data-testid'] : undefined,
-                'data-gbuilder-auto': auto && !reduced[0] && !paused[0] ? '1' : '0',
+                'data-gbuilder-auto': auto && !reduced[0] && !stopped[0] ? '1' : '0',
                 // a mouse over the slider holds automatic advance while it is there; a finger has no "leaving", so a
                 // touch stops it like any other move made by the reader
                 onPointerEnter: function (event) {
@@ -576,9 +789,9 @@
                     held.current.pointer = false;
                 },
                 onTouchStart: function (event) {
-                    // on the slides only: a touch on the pause button is that button's own business
-                    if (auto && !paused[0] && track.current && track.current.contains(event.target)) {
-                        paused[1](true);
+                    // on the slides only: a touch on a button is that button's own business
+                    if (auto && !stopped[0] && track.current && track.current.contains(event.target)) {
+                        stopped[1](true);
                     }
                 },
                 onFocus: function () {
@@ -594,11 +807,12 @@
                     }
                     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
                         event.preventDefault();
-                        byReader(heading() + (event.key === 'ArrowLeft' ? -1 : 1));
+                        byReader(step(event.key === 'ArrowLeft' ? -1 : 1));
                     }
                 }
             },
             h('div', { key: 'view', className: embedClass(props.viewClass) }, h('div', {
+                key: 'track',
                 ref: track,
                 className: embedClass(props.trackClass),
                 // a scrolling box must be reachable by keyboard, and what has focus needs a role and a name
@@ -606,8 +820,8 @@
                 role: 'group',
                 'aria-label': sliderText(props.trackLabel, 'Slides'),
                 'data-testid': 'gbuilder-slider-track'
-            }, props.children)),
-            bar.length > 0 ? h('div', { key: 'bar', className: embedClass(props.barClass), 'data-testid': 'gbuilder-slider-bar' }, bar) : null,
+            }, copyBox('copy-last', before), props.children, copyBox('copy-first', after)),
+            controls.length > 0 ? h('div', { key: 'ctl', className: embedClass(props.ctlClass), 'data-testid': 'gbuilder-slider-ctl' }, controls) : null),
             // scrolling changes no text, so a move would not be read out: the place is said here, for the reader's own moves
             h('div', { key: 'said', className: embedClass(props.liveClass), 'aria-live': 'polite', 'aria-atomic': 'true', 'data-testid': 'gbuilder-slider-said' }, said[0])
         );

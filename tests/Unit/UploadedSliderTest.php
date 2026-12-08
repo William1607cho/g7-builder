@@ -95,7 +95,15 @@ T::case('슬라이더 — 겹침 캡션은 공용 부품 그대로, 글이 없�
     ]]);
     $want = OverlayCaption::view('제목', '설명', 'top', '80');
     $a = $v['slides'][0];
-    T::same($want, array_intersect_key($a, $want), '겹침 캡션 화면 데이터 = 공용 부품');
+    // the shared part as it is, plus room for the controls that sit on the picture (two slides: arrows and dots)
+    $room = ' gbuilder:px-14 gbuilder:pb-12 gbuilder:max-md:pb-10';
+    T::same(array_replace($want, ['overlay_box_class' => $want['overlay_box_class'].$room]), array_intersect_key($a, $want),'겹침 캡션 화면 데이터 = 공용 부품 + 조작부 자리(옆·아래 여백)');
+    $noDots = g7b_sl_view(['caption_pos' => 'overlay', 'dots' => false, 'items' => [g7b_sl_item(['src' => '/a.png', 'caption' => 'c']), g7b_sl_item(['src' => '/b.png'])]])['slides'][0];
+    $noArrows = g7b_sl_view(['caption_pos' => 'overlay', 'arrows' => false, 'items' => [g7b_sl_item(['src' => '/a.png', 'caption' => 'c']), g7b_sl_item(['src' => '/b.png'])]])['slides'][0];
+    T::same([' gbuilder:px-14', ' gbuilder:pb-12 gbuilder:max-md:pb-10'],[substr($noDots['overlay_box_class'], strlen(OverlayCaption::view('', 'c', null, null)['overlay_box_class'])), substr($noArrows['overlay_box_class'], strlen(OverlayCaption::view('', 'c', null, null)['overlay_box_class']))], '점이 없으면 아래 여백 없음, 화살표가 없으면 옆 여백 없음');
+    T::same(OverlayCaption::view('', 'c', null, null)['overlay_box_class'], g7b_sl_view(['caption_pos' => 'overlay', 'items' => [g7b_sl_item(['src' => '/a.png', 'caption' => 'c'])]])['slides'][0]['overlay_box_class'], '한 장이면 조작부가 없어 공용 부품 그대로');
+    $image = BlockRegistry::defaults()->get('image')->view(FieldSanitizer::sanitizeAll(BlockRegistry::defaults()->get('image')->fields(), ['src' => '/a.png', 'caption_title' => 't', 'caption' => 'b', 'caption_pos' => 'overlay']));
+    T::same(OverlayCaption::view('t', 'b', 'bottom', '60', 'gbuilder:rounded-lg'), array_intersect_key($image, $want), '이미지 블록의 겹침 캡션은 그대로(공용 부품은 바뀌지 않음 — 조작부 자리 없음)');
     T::same([false, false], [$a['has_caption_title'], $a['has_caption']], '겹침이면 아래 캡션은 없음');
     T::same(false, $v['slides'][1]['overlay'], '글이 없는 항목은 어두운 막도 없음');
     T::same(OverlayCaption::view('t', '', null, null), array_intersect_key(g7b_sl_view(['caption_pos' => 'overlay', 'caption_v' => 'x', 'overlay' => '99', 'items' => [g7b_sl_item(['src' => '/a.png', 'caption_title' => 't'])]])['slides'][0], $want), '범위 밖 자리·세기는 기본값');
@@ -115,17 +123,49 @@ T::case('슬라이더 — 비율·채우기·휴대폰 1:1, 단추·점·자동 
     T::same([true, 4, false, false], [$on['autoplay'], $on['interval'], $on['arrows'], $on['dots']], '켠 값');
     $one = g7b_sl_view(['items' => [g7b_sl_item(['src' => '/a.png'])], 'autoplay' => true]);
     T::same([false, false, false], [$one['autoplay'], $one['arrows'], $one['dots']], '한 장이면 넘길 것이 없음');
-    T::true(str_contains($v['track_class'], 'gbuilder:snap-x') && str_contains($v['track_class'], 'gbuilder:overflow-x-auto') && str_contains($v['track_class'], 'gbuilder:motion-reduce:scroll-auto'), '가로 스크롤 스냅, 움직임 줄이기면 부드러운 넘김 없음');
+    T::true(str_contains($v['track_class'], 'gbuilder:snap-x') && str_contains($v['track_class'], 'gbuilder:overflow-x-auto'), '가로 스크롤 스냅');
+    T::same(0, preg_match('/scroll-smooth|scroll-auto/', $v['track_class']), '부드러운 넘김은 스크립트가 넘길 때만 고른다(틀의 규칙으로 두면 자리 바꿈까지 움직임이 생김)');
     T::true(str_contains($v['slide_class'], 'gbuilder:snap-start') && str_contains($v['slide_class'], 'gbuilder:shrink-0') && str_contains($v['slide_class'], 'gbuilder:w-full'), '한 장이 틀 폭을 다 씀');
     T::same('gbuilder:w-full', $v['wrap_class'], '감싸개는 폭 제한 없음');
 });
 
-T::case('슬라이더 — 글자·단추 색은 섹션 배경 톤을 따른다', function (): void {
+T::case('슬라이더 — 아래 캡션 글자 색은 섹션 배경 톤을 따르고, 조작부는 그림 위라 톤과 상관없이 같다', function (): void {
     $p = ['items' => [g7b_sl_item(['src' => '/a.png', 'caption' => 'c']), g7b_sl_item(['src' => '/b.png'])]];
-    T::true(str_contains(g7b_sl_view($p, 'on-dark')['caption_class'], 'gbuilder:text-white') && str_contains(g7b_sl_view($p, 'on-dark')['btn_class'], 'gbuilder:text-white'), '어두운 배경');
-    T::true(str_contains(g7b_sl_view($p, 'on-light')['caption_class'], 'gbuilder:text-black') && str_contains(g7b_sl_view($p, 'on-light')['btn_class'], 'gbuilder:text-black'), '밝은 배경');
-    T::true(str_contains(g7b_sl_view($p)['caption_class'], 'gbuilder:dark:text-gray-300') && str_contains(g7b_sl_view($p)['btn_class'], 'gbuilder:dark:text-gray-100'), '배경 없음: 어두운 모드 짝');
+    T::true(str_contains(g7b_sl_view($p, 'on-dark')['caption_class'], 'gbuilder:text-white'), '어두운 배경');
+    T::true(str_contains(g7b_sl_view($p, 'on-light')['caption_class'], 'gbuilder:text-black'), '밝은 배경');
+    T::true(str_contains(g7b_sl_view($p)['caption_class'], 'gbuilder:dark:text-gray-300'), '배경 없음: 어두운 모드 짝');
     T::true(str_contains(g7b_sl_view($p, 'other')['caption_class'], 'gbuilder:dark:text-gray-300'), '모르는 톤은 배경 없음처럼');
+    $keys = ['ctl_class', 'btn_class', 'prev_class', 'next_class', 'btn_mark_class', 'dots_class', 'dot_class', 'dot_mark_class', 'dot_on_class'];
+    T::same(array_intersect_key(g7b_sl_view($p), array_flip($keys)), array_intersect_key(g7b_sl_view($p, 'on-dark'), array_flip($keys)), '조작부 클래스는 톤과 무관');
+    T::same(count($keys), count(array_intersect_key(g7b_sl_view($p, 'on-light'), array_flip($keys))), '조작부 클래스가 모두 있음');
+});
+
+T::case('슬라이더 — 조작부는 그림 안: 화살표는 좌우 끝 세로 가운데(누르는 곳 44px·보이는 원 40px), 점은 아래 가운데, 사진 위에서도 보이는 색', function (): void {
+    $two = [g7b_sl_item(['src' => '/a.png']), g7b_sl_item(['src' => '/b.png'])];
+    $v = g7b_sl_view(['items' => $two, 'ratio' => 'cinema']);
+    $has = static fn (string $class, string ...$words): bool => array_diff($words, explode(' ', $class)) === [];
+    // the layer of the controls is the picture's own box: the same shape as a slide's picture, on top of the track
+    T::true($has($v['ctl_class'], 'gbuilder:pointer-events-none', 'gbuilder:absolute', 'gbuilder:inset-x-0', 'gbuilder:top-0', 'gbuilder:z-20', 'gbuilder:aspect-[21/9]', 'gbuilder:max-md:aspect-square'), '조작부 층 = 그림 상자와 같은 모양(휴대폰 1:1 포함), 빈 곳은 누름을 통과시킴');
+    T::true($has($v['frame_class'], 'gbuilder:aspect-[21/9]', 'gbuilder:max-md:aspect-square'), '그림 상자와 같은 비율');
+    T::true($has($v['btn_class'], 'gbuilder:pointer-events-auto', 'gbuilder:absolute', 'gbuilder:top-1/2', 'gbuilder:-translate-y-1/2', 'gbuilder:size-11', 'gbuilder:rounded-full', 'gbuilder:text-white', 'gbuilder:bg-transparent'), '화살표: 세로 가운데, 누르는 곳 44px, 흰 아이콘');
+    T::true($has($v['btn_mark_class'], 'gbuilder:size-10', 'gbuilder:rounded-full', 'gbuilder:bg-[rgba(0,0,0,0.55)]'), '보이는 원 40px, 반투명 어두운 바탕');
+    T::true($has($v['prev_class'], 'gbuilder:left-3', 'gbuilder:max-md:left-2') && $has($v['next_class'], 'gbuilder:right-3', 'gbuilder:max-md:right-2'), '모서리에서 여백을 둔 좌우 끝(휴대폰은 조금 좁게)');
+    T::true($has($v['dots_class'], 'gbuilder:pointer-events-auto', 'gbuilder:absolute', 'gbuilder:bottom-2', 'gbuilder:left-1/2', 'gbuilder:-translate-x-1/2'), '점 줄: 그림 안 아래 가운데');
+    T::true($has($v['dot_on_class'], 'gbuilder:rounded-full', 'gbuilder:bg-white') && str_contains($v['dot_on_class'], 'gbuilder:shadow-[') && str_contains($v['dot_mark_class'], 'gbuilder:shadow-[') && str_contains($v['dot_mark_class'], 'gbuilder:bg-[rgba(255,255,255,'), '점: 흰색 + 옅은 그림자(지금 장은 꽉 찬 흰색)');
+    foreach (['btn_class', 'dot_class'] as $k) {
+        T::true($has($v[$k], 'gbuilder:focus-visible:outline-2', 'gbuilder:focus-visible:outline-white') && str_contains($v[$k], 'gbuilder:focus-visible:shadow-[0_0_0_4px_rgba(0,0,0,'), $k.': 초점 틀은 흰 선 + 어두운 테(어떤 사진 위에서도 보임)');
+    }
+    T::same([false, false], [array_key_exists('bar_class', $v), str_contains(json_encode($v), 'border-gray-400')], '그림 아래 단추 줄과 그 색은 없음');
+    T::true($has($v['clone_class'], 'gbuilder:w-full', 'gbuilder:shrink-0', 'gbuilder:snap-start'), '복제 장 상자는 한 장 자리');
+    // every class of the controls has its rule in the built style sheet
+    $css = (string) file_get_contents(dirname(__DIR__, 2).'/dist/css/plugin.css');
+    foreach (array_unique(explode(' ', implode(' ', array_intersect_key($v, array_flip(['ctl_class', 'btn_class', 'prev_class', 'next_class', 'btn_mark_class', 'dots_class', 'dot_class', 'dot_mark_class', 'dot_on_class', 'clone_class']))).' gbuilder:px-14 gbuilder:pb-12 gbuilder:max-md:pb-10')) as $class) {
+        if ($class === 'gbuilder:group') {
+            continue;
+        }
+        $bare = preg_replace('/^gbuilder:((?:[a-z-]+:)*)/', '', $class);
+        T::true(str_contains($css, preg_replace('/[^A-Za-z0-9_-]/', '\\\\$0', $bare)), '스타일 규칙 있음: '.$class);
+    }
 });
 
 T::case('슬라이더 — 섹션 안: 첫 섹션 첫 장만 곧바로, sizes 는 섹션 폭으로, 전체 폭은 창 끝까지 사각', function (): void {
@@ -146,7 +186,8 @@ T::case('슬라이더 — 섹션 안: 첫 섹션 첫 장만 곧바로, sizes 는
     T::same(['eager', 'lazy', 'lazy'], [$a['loading'], $b['loading'], $c['loading']], '장마다 불러오기 방식(주소 이미지 포함)');
     T::true(str_contains($full['card_class'], PageViewBuilder::SQUARE), '전체 폭: 틀 바깥 모서리 사각');
     T::same(false, str_contains($full['wrap_class'], 'gbuilder-fb'), '전체 폭: 틀은 창 끝까지(감싸개 여백 없음)');
-    T::true(str_contains($full['caption_class'], 'gbuilder-fb') && str_contains($full['bar_class'], 'gbuilder-fb'), '전체 폭: 아래 캡션·단추 줄은 옆 여백');
+    T::true(str_contains($full['caption_class'], 'gbuilder-fb'), '전체 폭: 아래 캡션은 옆 여백');
+    T::same(false, str_contains($full['ctl_class'].$full['btn_class'].$full['dots_class'], 'gbuilder-fb'), '전체 폭: 조작부는 그림 안이라 옆 여백 없음');
 
     $outer = $build([$section('s1', 'outer', [['id' => 't', 'type' => 'image', 'props' => ['src' => '/first.png']], $slider]), $section('s2', 'outer', [$slider])]);
     $after = $outer[0]['cols'][0]['blocks'][1];
@@ -201,7 +242,14 @@ T::case('레이아웃 — 슬라이드는 g7-builder.Slider 의 자식 목록(�
         foreach (['src', 'href', 'height', 'width', 'alt', 'style', 'title'] as $attr) {
             T::same(false, array_key_exists($attr, $s['props']), $file.': Slider prop 에 '.$attr.' 없음');
         }
-        T::same(1, count($s['children']), $file.': 자식 = 슬라이드 반복 하나');
+        // the controls sit on the picture: their classes, and no pause button (so no label for one)
+        T::same(['{{blk.ctl_class}}', '{{blk.btn_class}}', '{{blk.prev_class}}', '{{blk.next_class}}', '{{blk.btn_mark_class}}', '{{blk.dots_class}}', '{{blk.dot_class}}', '{{blk.dot_mark_class}}', '{{blk.dot_on_class}}', '{{blk.clone_class}}'], [
+            $s['props']['ctlClass'] ?? null, $s['props']['buttonClass'] ?? null, $s['props']['prevClass'] ?? null, $s['props']['nextClass'] ?? null, $s['props']['buttonMarkClass'] ?? null,
+            $s['props']['dotsClass'] ?? null, $s['props']['dotClass'] ?? null, $s['props']['dotMarkClass'] ?? null, $s['props']['dotOnClass'] ?? null, $s['props']['cloneClass'] ?? null,
+        ], $file.': 조작부·복제 장 클래스는 화면 데이터에서');
+        T::same([false, false, false], [array_key_exists('pauseLabel', $s['props']), array_key_exists('resumeLabel', $s['props']), array_key_exists('barClass', $s['props'])], $file.': 멈춤 단추·아래 단추 줄 없음');
+        T::same(['$t:g7-builder.page.prev', '$t:g7-builder.page.next', '$t:g7-builder.page.go_to', '$t:g7-builder.page.nth'], [$s['props']['prevLabel'], $s['props']['nextLabel'], $s['props']['goToLabel'], $s['props']['nthLabel'] ?? null], $file.': 단추·점의 이름');
+        T::same(1, count($s['children']), $file.': 자식 = 슬라이드 반복 하나(복제 장은 레이아웃에 없음)');
         $slide = $s['children'][0];
         T::same(['Div', '{{blk.slides ?? []}}', 'sl', 'group', 'slide', '{{sl.label}}'], [$slide['name'], $slide['iteration']['source'], $slide['iteration']['item_var'], $slide['props']['role'], $slide['props']['aria-roledescription'], $slide['props']['aria-label']], $file.': 슬라이드(차례 이름)');
         [$frame, $title, $caption] = $slide['children'];
@@ -222,32 +270,51 @@ T::case('레이아웃 — 슬라이드는 g7-builder.Slider 의 자식 목록(�
  * that the component is registered and that its guards are there. Whether the slider really moves, pauses and stays
  * still is checked in a browser.
  */
-T::case('화면 스크립트 — Slider: 단추·점·키보드, 자동 넘김은 켰을 때만·멈춤 단추와 함께, 움직임 줄이기면 없음', function (): void {
+T::case('화면 스크립트 — Slider: 단추·점·키보드, 끝에서 이어 돌기, 자동 넘김은 켰을 때만(멈춤 단추 없음), 움직임 줄이기면 없음', function (): void {
     $root = dirname(__DIR__, 2);
     foreach (['resources/js/main.js', 'dist/js/plugin.iife.js'] as $file) {
         $src = (string) file_get_contents($root.'/'.$file);
+        $slider = substr($src, (int) strpos($src, 'function Slider(props) {'), (int) strpos($src, 'function register() {') - (int) strpos($src, 'function Slider(props) {'));
         T::true(str_contains($src, "registry.registerExtensionComponent(SLIDER, Slider, { name: SLIDER, type: 'composite' });"), $file.': 등록');
-        T::true(str_contains($src, "'aria-roledescription': 'carousel',") && str_contains($src, "'aria-current': i === current ? 'true' : undefined,"), $file.': 틀·점의 이름');
-        T::true(str_contains($src, "var auto = props.autoplay === true && count > 1;"), $file.': 자동 넘김은 켠 값이 참이고 두 장 이상일 때만');
-        T::true(str_contains($src, 'if (!auto || paused[0] || reduced[0]) {'), $file.': 멈춤·움직임 줄이기면 타이머를 만들지 않음');
-        T::true(str_contains($src, 'if (held.current.pointer || held.current.focus || document.hidden) {'), $file.': 마우스를 올리거나 초점이 안에 있거나 화면이 가려지면 넘기지 않음');
-        T::true(str_contains($src, 'if (auto && !reduced[0]) {') && str_contains($src, "'data-testid': 'gbuilder-slider-pause',"), $file.': 자동 넘김이 도는 동안 멈춤 단추가 늘 있음');
-        T::true(str_contains($src, "window.matchMedia('(prefers-reduced-motion: reduce)')") && str_contains($src, "behavior: reduced[0] ? 'auto' : 'smooth'"), $file.': 움직임 줄이기: 넘김 움직임 없음');
-        T::true(str_contains($src, "if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {"), $file.': 키보드 좌우');
-        $mods = strpos($src, "if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {\n                        return;");
-        T::true($mods !== false && $mods < strpos($src, "if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {"), $file.': 수정 키와 함께 누른 화살표는 브라우저에 맡김');
-        T::true(str_contains($src, 'if (auto && !paused[0]) {'."\n".'                paused[1](true);') && substr_count($src, 'byReader(') >= 5, $file.': 방문자가 넘기면(단추·점·키보드) 자동 넘김이 멈춤');
-        T::true(str_contains($src, "if (event.pointerType === 'mouse') {") && str_contains($src, 'onTouchStart: function (event) {') && str_contains($src, 'track.current.contains(event.target)'), $file.': 마우스만 「올린 동안 대기」, 슬라이드를 손가락으로 건드리면 멈춤');
-        T::true(str_contains($src, "'aria-live': 'polite', 'aria-atomic': 'true', 'data-testid': 'gbuilder-slider-said' }, said[0])") && str_contains($src, "said[1]((n + 1) + ' / ' + count);"), $file.': 방문자가 넘긴 자리를 따로 알림');
-        T::same(1, substr_count($src, "'aria-live':"), $file.': 알림 자리는 하나(트랙은 알림 영역이 아님)');
-        T::true(str_contains($src, "role: 'group',\n                'aria-label': sliderText(props.trackLabel, 'Slides'),"), $file.': 초점을 받는 틀에 역할·이름');
-        T::true(str_contains($src, "return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);"), $file.': 움직임 줄이기를 첫 그림부터 읽음');
-        T::true(str_contains($src, 'Date.now() - aim.current.at < SLIDER_MOVE_MS ? aim.current.n : inView()'), $file.': 넘어가는 중에 또 누르면 가던 장에서 셈');
-        T::true(str_contains($src, "if (paused[0]) {\n                        // resuming: focus stays on this button, and that alone must not keep the slider waiting\n                        held.current.focus = false;"), $file.': 다시 시작을 누르면 그 단추에 남은 초점 때문에 기다리지 않음');
-        T::true(str_contains($src, "said[1]('');\n                go(inView() + 1);"), $file.': 자동으로 넘어가면 알림 자리를 비움');
-        T::true(str_contains($src, 'tabIndex: 0,') && str_contains($src, 'props.children'), $file.': 틀은 키보드로 닿고, 슬라이드는 레이아웃이 준 자식 그대로');
-        T::same(1, substr_count($src, '}, seconds * 1000);'), $file.': 자동 넘김 타이머는 한 곳(고른 간격)');
-        T::true(str_contains($src, 'window.clearInterval(timer);') && str_contains($src, "el.removeEventListener('scroll', onScroll);"), $file.': 떠날 때 타이머·듣기를 치움');
+        T::true(str_contains($slider, "'aria-roledescription': 'carousel',") && str_contains($slider, "'aria-current': i === current ? 'true' : undefined,"), $file.': 틀·점의 이름');
+        T::true(str_contains($slider, "var auto = props.autoplay === true && count > 1;"), $file.': 자동 넘김은 켠 값이 참이고 두 장 이상일 때만');
+        T::true(str_contains($slider, 'if (!auto || stopped[0] || reduced[0] || !shown[0]) {'), $file.': 방문자가 넘겼거나·움직임 줄이기거나·탭이 가려져 있으면 타이머를 만들지 않음');
+        T::true(str_contains($slider, 'if (held.current.pointer || held.current.focus || document.hidden || move.current.aim >= 0) {'), $file.': 마우스를 올리거나 초점이 안에 있거나 화면이 가려지거나 넘어가는 중이면 넘기지 않음');
+        // no pause button: nothing draws one and no label for one is read
+        T::same(0, substr_count($slider, 'pause') + substr_count($slider, 'resume') + substr_count($slider, 'Pause') + substr_count($slider, 'Resume'), $file.': 멈춤·다시 시작 단추 없음');
+        T::same([false, false], [str_contains($src, "pause: 'M6 5h4v14H6zm8 0h4v14h-4z'"), str_contains($src, 'gbuilder-slider-pause')], $file.': 멈춤 단추의 그림·표식도 없음');
+        T::true(str_contains($slider, "window.matchMedia('(prefers-reduced-motion: reduce)')") && str_contains($slider, "behavior: animated && !reduced[0] ? 'smooth' : 'auto'"), $file.': 움직임 줄이기: 넘김 움직임 없음');
+        T::true(str_contains($slider, "if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {"), $file.': 키보드 좌우');
+        $mods = strpos($slider, "if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {\n                        return;");
+        T::true($mods !== false && $mods < strpos($slider, "if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {"), $file.': 수정 키와 함께 누른 화살표는 브라우저에 맡김');
+        T::true(str_contains($slider, 'if (auto && !stopped[0]) {'."\n".'                stopped[1](true);'), $file.': 방문자가 넘기면 자동 넘김이 끝남');
+        T::same([1, 1, 1], [substr_count($slider, 'byReader(step(delta));'), substr_count($slider, 'byReader(goTo(n));'), substr_count($slider, "byReader(step(event.key === 'ArrowLeft' ? -1 : 1));")], $file.': 방문자의 넘김 = 화살표 단추·점·화살표 키');
+        T::true(str_contains($slider, "if (event.pointerType === 'mouse') {") && str_contains($slider, 'onTouchStart: function (event) {') && str_contains($slider, 'track.current.contains(event.target)'), $file.': 마우스만 「올린 동안 대기」, 슬라이드를 손가락으로 건드리면 멈춤');
+        T::true(str_contains($slider, "'aria-live': 'polite', 'aria-atomic': 'true', 'data-testid': 'gbuilder-slider-said' }, said[0])") && str_contains($slider, "said[1]((n + 1) + ' / ' + count);"), $file.': 방문자가 넘긴 자리를 따로 알림');
+        T::same(1, substr_count($slider, "'aria-live':"), $file.': 알림 자리는 하나(트랙은 알림 영역이 아님)');
+        T::true(str_contains($slider, "role: 'group',\n                'aria-label': sliderText(props.trackLabel, 'Slides'),"), $file.': 초점을 받는 틀에 역할·이름');
+        T::true(str_contains($slider, "return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);"), $file.': 움직임 줄이기를 첫 그림부터 읽음');
+        T::true(str_contains($slider, 'tabIndex: 0,') && str_contains($slider, 'props.children'), $file.': 틀은 키보드로 닿고, 슬라이드는 레이아웃이 준 자식 그대로');
+        T::same(1, substr_count($slider, '}, seconds * 1000);'), $file.': 자동 넘김 타이머는 한 곳(고른 간격)');
+        T::true(str_contains($slider, 'window.clearInterval(timer);') && str_contains($slider, "el.removeEventListener('scroll', onScroll);"), $file.': 떠날 때 타이머·듣기를 치움');
+        // going round: a copy of the last slide before the first and of the first after the last, made here only
+        T::true(str_contains($slider, 'source.cloneNode(true)') && str_contains($slider, "box.setAttribute('inert', '');") && str_contains($slider, "'aria-hidden': 'true',"), $file.': 복제 장은 스크립트가 만들고, 읽기 트리와 초점에서 뺌');
+        T::true(str_contains($slider, "copy.removeAttribute('id');") && str_contains($slider, "marked[i].removeAttribute('id');"), $file.': 복제 장에는 id 가 없음(겹치지 않음)');
+        T::true(str_contains($slider, "pictures[i].setAttribute('loading', 'lazy');") && str_contains($slider, "pictures[i].removeAttribute('fetchpriority');"), $file.': 복제 장의 그림은 늦게·보통 우선순위로(같은 주소라 새로 받지 않음)');
+        T::true(str_contains($slider, 'el.scrollLeft + count * w') && str_contains($slider, 'el.scrollLeft - count * w'), $file.': 복제 장에 닿으면 같은 그림의 실제 장으로, 밀린 만큼 그대로 자리만 바꿈');
+        T::same(0, substr_count($slider, "behavior: 'instant'"), $file.': 자리 바꿈은 움직임 없는 기본 스크롤(옛 브라우저가 모르는 값 안 씀)');
+        T::true(str_contains($slider, 'm.pending = (m.pending + delta) % count;') && str_contains($slider, 'if (m.pending !== 0) {'), $file.': 끝 너머로 누른 것은 기다렸다 자리 바꿈 뒤 한 장씩(한 바퀴를 넘겨 쌓이지 않음)');
+        T::true(str_contains($slider, "document.addEventListener('visibilitychange', onShown);") && str_contains($slider, "document.removeEventListener('visibilitychange', onShown);"), $file.': 탭이 가려졌다 돌아오면 타이머를 새로 시작(한꺼번에 넘어가지 않음)');
+        T::true(str_contains($slider, "el.addEventListener('scrollend', onEnd);") && str_contains($slider, "el.removeEventListener('scrollend', onEnd);") && str_contains($slider, '}, SLIDER_SETTLE_MS);') && str_contains($slider, 'window.clearTimeout(move.current.timer);'), $file.': 넘김이 끝난 때 = scrollend, 없으면 스크롤이 멎은 뒤(떠날 때 치움)');
+        T::true(str_contains($slider, 'React.useLayoutEffect(function () {') && strpos($slider, 'React.useLayoutEffect(function () {') < strpos($slider, 'if (count < 1) {'), $file.': 복제 장은 첫 그림 전에 넣음(훅은 이른 반환보다 앞)');
+        T::true(str_contains($slider, 'if (count < 2 || slides.length !== count) {'), $file.': 한 장이면 복제 장 없음');
+        T::same(0, substr_count($slider, 'innerHTML') + substr_count($slider, '.style'), $file.': HTML 글자·인라인 style 없음');
+        T::true(str_contains($slider, "nth.replace('%n', String(i + 1))"), $file.': 점의 이름 = 「n번째 장」');
+    }
+    foreach (['ko' => '%n번째 장', 'en' => 'Slide %n'] as $lang => $text) {
+        $words = json_decode((string) file_get_contents($root.'/resources/lang/'.$lang.'.json'), true);
+        T::same([$text, false, false], [$words['page']['nth'] ?? null, array_key_exists('pause', $words['page']), array_key_exists('resume', $words['page'])], $lang.': 점 이름 문구 있음, 멈춤·다시 시작 문구 없음');
+        T::same(0, preg_match('/멈춤 단추|pause button/i', (string) ($words['admin']['slider_autoplay_note'] ?? 'pause button')), $lang.': 관리자 자동 넘김 안내에 멈춤 단추 말 없음');
     }
 });
 
