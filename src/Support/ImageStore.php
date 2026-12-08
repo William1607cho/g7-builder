@@ -36,14 +36,23 @@ final class ImageStore implements ImageFileStore
 
         if (! $reused) {
             // the 1280 copy is the one a reference points at: written last, so a reference never finds a half-written set
-            foreach (array_reverse($names) as $name) {
-                if (! $this->storage->put(self::CATEGORY, $name, $files[$name])) {
-                    foreach ($names as $written) {
-                        $this->storage->delete(self::CATEGORY, $written);
+            // a set that could not be written whole is taken away again, whether the storage said no or threw
+            try {
+                foreach (array_reverse($names) as $name) {
+                    if (! $this->storage->put(self::CATEGORY, $name, $files[$name])) {
+                        throw new \RuntimeException('image write failed');
                     }
-
-                    throw new \RuntimeException('image write failed');
                 }
+            } catch (\Throwable $e) {
+                foreach ($names as $written) {
+                    try {
+                        $this->storage->delete(self::CATEGORY, $written);
+                    } catch (\Throwable) {
+                        // keep taking the rest away
+                    }
+                }
+
+                throw $e;
             }
         }
 

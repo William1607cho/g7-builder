@@ -113,6 +113,26 @@ namespace App\Contracts\Repositories {
     }
 }
 
+namespace App\Contracts\Extension {
+    if (! interface_exists(StorageInterface::class, false)) {
+        /** The part of the extension storage contract the plugin's file stores use */
+        interface StorageInterface
+        {
+            public function put(string $category, string $path, mixed $content): bool;
+
+            public function exists(string $category, string $path): bool;
+
+            public function delete(string $category, string $path): bool;
+
+            public function files(string $category, string $directory = ''): array;
+
+            public function getBasePath(string $category): string;
+
+            public function response(string $category, string $path, string $filename, array $headers = []): mixed;
+        }
+    }
+}
+
 namespace Plugins\G7\Webzine\Addon\PublicApi {
     if (! class_exists(WebzineCards::class, false)) {
         final class WebzineCards

@@ -6,7 +6,7 @@ use Plugins\G7\Builder\Schema\Contrast;
 use Plugins\G7\Builder\Schema\LinkUrl;
 
 /**
- * `image` — 이미지 한 장(1d-1). 이미지는 주소 입력(사이트 경로·https 만 — 결정 D-6, 업로드 보류).
+ * `image` — 이미지 한 장. 이미지는 올리거나 주소로 넣는다(주소는 사이트 경로·https 만).
  * An uploaded image ({@see UploadedPicture}) is shown instead of the address when one is set: a `<picture>` with the
  * stored copies, 1:1 on narrow screens.
  *

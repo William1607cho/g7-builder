@@ -77,6 +77,7 @@ final class ImageHeader
         $at = 2;
         $width = $height = 0;
         $orientation = 1;
+        $sequential = true;
 
         while ($at + 2 <= $len) {
             if ($b[$at] !== "\xFF") {
@@ -90,7 +91,7 @@ final class ImageHeader
                 continue;
             }
             if ($marker === 0xD9) {
-                return $width > 0 ? self::result('jpg', $width, $height, false, $at + 2 !== $len, $orientation) : null;
+                return $width > 0 ? self::result('jpg', $width, $height, false, $at + 2 !== $len, $orientation, $sequential) : null;
             }
             if ($marker === 0x01 || ($marker >= 0xD0 && $marker <= 0xD7)) {
                 $at += 2;
@@ -111,6 +112,9 @@ final class ImageHeader
                 }
                 $height = (ord($b[$at + 5]) << 8) | ord($b[$at + 6]);
                 $width = (ord($b[$at + 7]) << 8) | ord($b[$at + 8]);
+                // only a baseline or extended sequential frame (C0, C1) can be decoded at a reduced size without
+                // holding the whole picture; one frame of any other kind makes the file a whole-picture decode
+                $sequential = $sequential && ($marker === 0xC0 || $marker === 0xC1);
             } elseif ($marker === 0xE1 && $orientation === 1) {
                 $orientation = self::exifOrientation(substr($b, $at + 4, $size - 2));
             }
@@ -227,15 +231,19 @@ final class ImageHeader
     }
 
     /**
-     * @return array{type: string, width: int, height: int, animated: bool, trailing: bool, orientation: int}|null
+     * @return array{type: string, width: int, height: int, animated: bool, trailing: bool, orientation: int, whole: bool}|null
+     *         whole: a decoder has to hold the whole picture (every PNG and WebP, and a JPEG that is not sequential)
      */
-    private static function result(string $type, int $width, int $height, bool $animated, bool $trailing, int $orientation = 1): ?array
+    private static function result(string $type, int $width, int $height, bool $animated, bool $trailing, int $orientation = 1, bool $sequential = false): ?array
     {
         if ($width < 1 || $height < 1) {
             return null;
         }
 
-        return ['type' => $type, 'width' => $width, 'height' => $height, 'animated' => $animated, 'trailing' => $trailing, 'orientation' => $orientation];
+        return [
+            'type' => $type, 'width' => $width, 'height' => $height, 'animated' => $animated, 'trailing' => $trailing,
+            'orientation' => $orientation, 'whole' => ! $sequential,
+        ];
     }
 
     private static function u32be(string $b, int $at): int

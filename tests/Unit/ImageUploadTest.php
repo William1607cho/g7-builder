@@ -2,7 +2,10 @@
 
 use Plugins\G7\Builder\Schema\ImageRef;
 use Plugins\G7\Builder\Store\RefUsage;
+use App\Contracts\Extension\StorageInterface;
+use Plugins\G7\Builder\Support\ImageEncoder;
 use Plugins\G7\Builder\Support\ImageFileStore;
+use Plugins\G7\Builder\Support\ImageStore;
 use Plugins\G7\Builder\Support\ImageHeader;
 use Plugins\G7\Builder\Schema\ImageSizes;
 use Plugins\G7\Builder\Support\ImageUpload;
@@ -14,7 +17,7 @@ use Plugins\G7\Builder\Support\ImageUploadFlow;
  * Every upload is stored as resized copies only: 1280 wide, 2560 wide (when the original is wider than 1280) and
  * 640 × 640 squares cut at nine places (when the largest copy is at least 640 on its short side). Never larger than
  * the original. The server names the files from the content and the original size.
- * The real encoders need image extensions this test container lacks — they are checked on a server that has them.
+ * The encoders themselves need an image library (Imagick or GD); what is tested here is everything around them.
  */
 
 /** A PNG made of chunks only (header parsing reads sizes without decoding pixels). */
@@ -73,6 +76,52 @@ function g7b_jpg_turned(int $orientation, bool $bigEndian = false): string
     return substr($jpg, 0, 2)."\xFF\xE1".pack('n', strlen($app1) + 2).$app1.substr($jpg, 2);
 }
 
+/** The sample JPEG with another size and kind of frame written into its frame header (pixels are never decoded here). */
+function g7b_jpg_sized(int $w, int $h, int $marker = 0xC0): string
+{
+    $jpg = base64_decode(G7B_JPG);
+    $at = false;
+    foreach ([0xC0, 0xC1, 0xC2] as $m) {
+        $at = $at === false ? strpos($jpg, "\xFF".chr($m)."\x00") : $at;
+    }
+
+    return substr($jpg, 0, $at + 1).chr($marker).substr($jpg, $at + 2, 3).pack('nn', $h, $w).substr($jpg, $at + 9);
+}
+
+T::case('머리 정보 — 줄여 읽을 수 없는 JPEG(순차식이 아닌 것)를 알아본다', function (): void {
+    T::same([false, false, true, true], [
+        ImageHeader::read(g7b_jpg_sized(4, 3, 0xC0))['whole'], ImageHeader::read(g7b_jpg_sized(4, 3, 0xC1))['whole'],
+        ImageHeader::read(g7b_jpg_sized(4, 3, 0xC2))['whole'], ImageHeader::read(g7b_jpg_sized(4, 3, 0xC9))['whole'],
+    ], '기본·확장 순차식만 줄여 읽음');
+    T::same([true, true], [ImageHeader::read(base64_decode(G7B_PNG))['whole'], ImageHeader::read(base64_decode(G7B_WEBP))['whole']], 'PNG·WebP 는 늘 통째');
+    T::same([6000, 5000], array_slice(array_values(ImageHeader::read(g7b_jpg_sized(6000, 5000, 0xC2))), 1, 2), '고쳐 쓴 크기 읽기');
+    T::same([40000000, 20000000, 20000000], [ImageUpload::maxPixels('jpg', false), ImageUpload::maxPixels('jpg', true), ImageUpload::maxPixels('png', false)], '점진식 JPG 는 PNG 와 같은 상한');
+    T::same(true, ImageUpload::inspect(g7b_jpg_sized(5000, 4000, 0xC2), 'jpg')['reason'] !== 'too_many_pixels', '꼭 2천만 화소 점진식 JPG 는 화소 수로는 거부하지 않음');
+    T::same(true, ImageUpload::inspect(g7b_jpg_sized(8000, 5000, 0xC0), 'jpg')['reason'] !== 'too_many_pixels', '꼭 4천만 화소 순차식 JPG 도');
+    T::same(16383, ImageUpload::MAX_SIDE, '한 변 상한');
+    T::same(false, in_array(ImageUpload::inspect(g7b_png_bytes(1000, 16383), 'png')['reason'], ['too_long', 'too_many_pixels'], true), '꼭 16383 인 변은 길이로 거부하지 않음');
+});
+
+T::case('벌 만들기 — GD 는 메모리 한도 안에서 될 때만, 한도 값 읽기', function (): void {
+    $m = 1048576;
+    T::same([0, 0, 268435456, 134217728, 2 * 1073741824, 1024, 0], [
+        ImageEncoder::memoryLimit('-1'), ImageEncoder::memoryLimit(''), ImageEncoder::memoryLimit('256M'), ImageEncoder::memoryLimit('134217728'),
+        ImageEncoder::memoryLimit('2g'), ImageEncoder::memoryLimit('1K'), ImageEncoder::memoryLimit('lots'),
+    ], '한도 값');
+    T::same(true, ImageEncoder::gdRoom(12000000, 1, 0, 0), '한도 없음: 1,200만 화소까지');
+    T::same(false, ImageEncoder::gdRoom(12000001, 1, 0, 0), '1,200만 화소 초과');
+    T::same([true, false], [ImageEncoder::gdRoom(6000000, 6, 0, 0), ImageEncoder::gdRoom(6000001, 6, 0, 0)], '돌려야 하는 사진은 절반까지');
+    T::same(false, ImageEncoder::gdRoom(6000001, 2, 0, 0), '뒤집는 사진도');
+    T::same(false, ImageEncoder::gdRoom(0, 1, 0, 0), '화소 0');
+    // 1,000만 화소 × 2벌 × 5바이트 + 여유 32MiB
+    $need = 100000000 + 32 * $m;
+    T::same([true, false], [ImageEncoder::gdRoom(10000000, 1, $need, 0), ImageEncoder::gdRoom(10000000, 1, $need - 1, 0)], '한도에 꼭 맞음·1바이트 모자람');
+    T::same([true, false], [ImageEncoder::gdRoom(10000000, 1, $need + 5 * $m, 5 * $m), ImageEncoder::gdRoom(10000000, 1, $need + 5 * $m, 5 * $m + 1)], '이미 쓴 메모리를 뺌');
+    // 돌릴 때는 한 벌 더: 500만 화소 × 3벌 × 5바이트
+    $turn = 75000000 + 32 * $m;
+    T::same([true, false, true], [ImageEncoder::gdRoom(5000000, 8, $turn, 0), ImageEncoder::gdRoom(5000000, 8, $turn - 1, 0), ImageEncoder::gdRoom(5000000, 1, $turn - 1, 0)], '돌릴 때는 한 벌 더');
+});
+
 T::case('카메라 방향 — 옆으로 저장된 사진은 세운 크기로 본다', function (): void {
     foreach ([1 => [4, 3], 3 => [4, 3], 6 => [3, 4], 8 => [3, 4], 5 => [3, 4]] as $o => $size) {
         foreach ([false, true] as $be) {
@@ -111,7 +160,12 @@ T::case('업로드 검사 — 거부: SVG·바꾼 확장자·5MB 초과·화소 
         ['png', g7b_png_bytes(8000, 5001), 'too_many_pixels'],
         ['png', g7b_png_bytes(5000, 4001), 'too_many_pixels'],
         ['webp', g7b_webp_x(5000, 4001, 0), 'too_many_pixels'],
-        ['png', g7b_png_bytes(40001, 1000), 'too_many_pixels'],
+        ['png', g7b_png_bytes(40001, 400), 'too_long'],
+        ['png', g7b_png_bytes(1000, 16384), 'too_long'],
+        ['png', g7b_png_bytes(100000, 100), 'too_long'],
+        ['webp', g7b_webp_x(16384, 100, 0), 'too_long'],
+        ['jpg', g7b_jpg_sized(6000, 5000, 0xC2), 'too_many_pixels'],
+        ['jpg', g7b_jpg_sized(8000, 5001, 0xC0), 'too_many_pixels'],
         ['webp', g7b_webp_x(9000, 7000, 0), 'too_many_pixels'],
         ['webp', g7b_webp_x(4, 3, 0x02), 'animated'],
         ['png', $png.'<?php echo 1;', 'trailing'],
@@ -355,4 +409,163 @@ T::case('지우기 흐름 — 쓰는 이미지는 못 지우고, 이력에만 �
     T::same(true, $store->exists($name), '아직 있음');
     T::same([200, 'image_deleted'], array_slice(array_values($flow->delete($name, RefUsage::HISTORY, true)), 0, 2), '이력에만 — 확인 뒤');
     T::same(false, $store->exists($name), '지워짐');
+});
+
+/** an in-memory extension storage that records what is done to it */
+final class G7bFakeStorage implements StorageInterface
+{
+    /** @var array<string, string> category/name => bytes */
+    public array $files = [];
+
+    /** @var list<string> put:<name> · delete:<name> in the order they happened */
+    public array $log = [];
+
+    /** name whose write answers false · name whose write throws */
+    public string $refuse = '';
+
+    public string $throwOn = '';
+
+    /** @var array{0: string, 1: string, 2: string, 3: array<string, string>}|null what the last response() was asked for */
+    public ?array $asked = null;
+
+    public function put(string $category, string $path, mixed $content): bool
+    {
+        $this->log[] = 'put:'.$path;
+        if ($path === $this->throwOn) {
+            throw new RuntimeException('disk');
+        }
+        if ($path === $this->refuse) {
+            return false;
+        }
+        $this->files[$category.'/'.$path] = (string) $content;
+
+        return true;
+    }
+
+    public function exists(string $category, string $path): bool
+    {
+        return isset($this->files[$category.'/'.$path]);
+    }
+
+    public function delete(string $category, string $path): bool
+    {
+        $this->log[] = 'delete:'.$path;
+        unset($this->files[$category.'/'.$path]);
+
+        return true;
+    }
+
+    public function files(string $category, string $directory = ''): array
+    {
+        return array_keys($this->files);
+    }
+
+    public function getBasePath(string $category): string
+    {
+        return '/nowhere/'.$category;
+    }
+
+    public function response(string $category, string $path, string $filename, array $headers = []): mixed
+    {
+        $this->asked = [$category, $path, $filename, $headers];
+
+        return null;
+    }
+}
+
+T::case('이미지 저장소 — 계획한 이름만 쓰고, 1280 벌을 마지막에 쓴다', function (): void {
+    $disk = new G7bFakeStorage;
+    $store = new ImageStore($disk);
+    $base = ImageRef::baseName(str_repeat('a', 32), 4000, 3000, 'webp');
+    $names = ImageRef::fileNames($base);
+    $files = array_combine($names, array_map(static fn (string $n): string => 'bytes of '.$n, $names));
+
+    $r = $store->put($base, $files);
+    T::same([$base, ImageRef::PREFIX.$base, false], [$r['name'], $r['url'], $r['reused']], '새로 저장');
+    T::same(array_map(static fn (string $n): string => 'put:'.$n, array_reverse($names)), $disk->log, '쓰는 차례: 1280 벌이 맨 끝');
+    T::same('put:'.$base, $disk->log[count($disk->log) - 1], '마지막에 쓴 것 = 참조가 가리키는 벌');
+    T::same(count($names), count($disk->files), '파일 수 = 계획한 벌 수');
+    T::same('bytes of '.$names[1], $disk->files[ImageStore::CATEGORY.'/'.$names[1]], '분류 images 아래에 내용 그대로');
+    T::same(true, $store->exists($base), '있음');
+
+    $disk->log = [];
+    T::same(true, $store->put($base, $files)['reused'], '같은 이름 다시 → 다시 씀');
+    T::same([], $disk->log, '다시 쓸 때는 아무것도 쓰지 않음');
+
+    foreach ([array_slice($files, 1), $files + ['extra.webp' => 'x'], array_reverse($files, true)] as $i => $bad) {
+        $thrown = false;
+        try {
+            (new ImageStore(new G7bFakeStorage))->put($base, $bad);
+        } catch (RuntimeException) {
+            $thrown = true;
+        }
+        T::same(true, $thrown, '계획과 다른 파일 묶음 #'.$i.' 은 쓰지 않음');
+    }
+    $thrown = false;
+    try {
+        $store->put('../x.webp', ['../x.webp' => 'x']);
+    } catch (RuntimeException) {
+        $thrown = true;
+    }
+    T::same(true, $thrown, '이름 꼴이 아닌 것은 쓰지 않음');
+    T::same(false, $store->exists('../x.webp'), '이름 꼴이 아닌 것은 있는지도 묻지 않음');
+});
+
+T::case('이미지 저장소 — 쓰다가 실패하면 쓴 것을 모두 거둔다(거절이든 오류든)', function (): void {
+    $base = ImageRef::baseName(str_repeat('b', 32), 4000, 3000, 'webp');
+    $names = ImageRef::fileNames($base);
+    $files = array_combine($names, $names);
+    foreach (['refuse', 'throwOn'] as $how) {
+        $disk = new G7bFakeStorage;
+        $disk->{$how} = $names[2];
+        $thrown = false;
+        try {
+            (new ImageStore($disk))->put($base, $files);
+        } catch (RuntimeException) {
+            $thrown = true;
+        }
+        T::same(true, $thrown, $how.': 실패를 알림');
+        T::same([], $disk->files, $how.': 남은 파일 없음');
+        T::same(false, in_array('put:'.$base, $disk->log, true), $how.': 1280 벌은 쓰지 않았음');
+    }
+});
+
+T::case('이미지 저장소 — 지우기는 1280 벌부터, 목록은 1280 벌이 있는 것만', function (): void {
+    $disk = new G7bFakeStorage;
+    $store = new ImageStore($disk);
+    $a = ImageRef::baseName(str_repeat('a', 32), 4000, 3000, 'webp');
+    $b = ImageRef::baseName(str_repeat('b', 32), 600, 400, 'png');
+    foreach ([$a, $b] as $base) {
+        $names = ImageRef::fileNames($base);
+        $store->put($base, array_combine($names, $names));
+    }
+    // 1280 벌 없이 남은 조각과 이름 꼴이 아닌 파일
+    $orphan = ImageRef::fileNames(ImageRef::baseName(str_repeat('c', 32), 4000, 3000, 'webp'))[1];
+    $disk->files[ImageStore::CATEGORY.'/'.$orphan] = 'x';
+    $disk->files[ImageStore::CATEGORY.'/notes.txt'] = 'x';
+    T::same([[$a, 11], [$b, 1]], array_map(static fn (array $i): array => [$i['name'], $i['files']], $store->items()), '목록: 이름 차례, 파일 수');
+
+    $disk->log = [];
+    T::same(true, $store->delete($a), '지움');
+    T::same('delete:'.$a, $disk->log[0], '1280 벌을 먼저 지움');
+    T::same(11, count($disk->log), '그 이미지의 벌만 지움');
+    T::same([true, true, true], [$store->exists($b), isset($disk->files[ImageStore::CATEGORY.'/'.$orphan]), isset($disk->files[ImageStore::CATEGORY.'/notes.txt'])], '다른 파일은 그대로');
+    T::same([false, false], [$store->delete($a), $store->delete('../'.$b)], '없는 것·이름 꼴이 아닌 것');
+});
+
+T::case('이미지 저장소 — 응답: 확인한 이름만, 형식은 이름에서, 페이지로 열리지 않게', function (): void {
+    $disk = new G7bFakeStorage;
+    $store = new ImageStore($disk);
+    $name = ImageRef::fileNames(ImageRef::baseName(str_repeat('a', 32), 4000, 3000, 'webp'))[1];
+    $store->response($name);
+    T::same([ImageStore::CATEGORY, $name, $name], array_slice((array) $disk->asked, 0, 3), '저장소에 그 이름 그대로 물음');
+    T::same(['image/webp', 'nosniff', "default-src 'none'; sandbox", 'inline; filename="'.$name.'"'], [
+        $disk->asked[3]['Content-Type'], $disk->asked[3]['X-Content-Type-Options'], $disk->asked[3]['Content-Security-Policy'], $disk->asked[3]['Content-Disposition'],
+    ], '머리');
+    T::same(['image/jpeg', 'image/png'], [ImageStore::headers('x.jpg')['Content-Type'], ImageStore::headers('x.png')['Content-Type']], '형식별');
+    $disk->asked = null;
+    foreach (['../../x.webp', 'x.svg', str_repeat('a', 32).'.webp', $name.'/..'] as $bad) {
+        T::same(null, $store->response($bad), '이름 꼴이 아니면 없음: '.$bad);
+    }
+    T::same(null, $disk->asked, '이름 꼴이 아니면 저장소에 묻지 않음');
 });

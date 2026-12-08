@@ -109,12 +109,23 @@ T::case('화면 데이터 — sizes 는 섹션 폭과 열 수로, 첫 섹션의 
     T::same('(min-width: 896px) 299px, 34vw', $pic(2, 0, 0)['sizes'], '본문 폭 3열');
     T::true(str_contains($view['sections'][0]['cols'][0]['blocks'][0]['img_class'], PageViewBuilder::SQUARE), '전체 폭: 바깥 모서리 사각 그대로');
 
-    $late = $builder->build(['sections' => [$section('s1', 'full', [['id' => 'c1', 'blocks' => [['id' => 't', 'type' => 'image', 'props' => ['src' => '/a.png']]]]]), $section('s2', 'full', [['id' => 'c1', 'blocks' => [$img('b1')]]])]], 1);
+    $late = $builder->build(['sections' => [$section('s1', 'full', [['id' => 'c1', 'blocks' => [['id' => 't', 'type' => 'image', 'props' => ['src' => '']]]]]), $section('s2', 'full', [['id' => 'c1', 'blocks' => [$img('b1')]]])]], 1);
     T::same(['lazy', 'auto'], [$late['sections'][1]['cols'][0]['blocks'][0]['pic']['loading'], $late['sections'][1]['cols'][0]['blocks'][0]['pic']['priority']], '둘째 섹션의 그림은 첫 화면 그림이 아님');
     T::same('eager', $builder->build($config, 1)['sections'][0]['cols'][0]['blocks'][0]['pic']['loading'], '다시 만들어도 같은 결과(앞 호출의 상태가 남지 않음)');
     $hero = $builder->build(['sections' => [$section('s1', 'outer', [['id' => 'c1', 'blocks' => [['id' => 'h', 'type' => 'hero', 'props' => ['title' => 't', 'background' => 'image', 'bg_upload' => $ref]]]]])]], 1);
     $hp = $hero['sections'][0]['cols'][0]['blocks'][0]['pic'];
     T::same(['(min-width: 1216px) 1216px, 100vw', 'eager', 'high'], [$hp['sizes'], $hp['loading'], $hp['priority']], '배너 배경도 같은 규칙');
+
+    $byAddress = ['id' => 't', 'type' => 'image', 'props' => ['src' => '/a.png']];
+    $after = $builder->build(['sections' => [$section('s1', 'full', [['id' => 'c1', 'blocks' => [$byAddress, $img('b1')]]])]], 1);
+    T::same(['lazy', 'auto'], [$after['sections'][0]['cols'][0]['blocks'][1]['pic']['loading'], $after['sections'][0]['cols'][0]['blocks'][1]['pic']['priority']], '주소 이미지 뒤의 올린 그림은 첫 그림이 아님');
+    $heroFirst = ['id' => 'h', 'type' => 'hero', 'props' => ['title' => 't', 'background' => 'image', 'bg_image' => '/a.png']];
+    $after = $builder->build(['sections' => [$section('s1', 'full', [['id' => 'c1', 'blocks' => [$heroFirst, $img('b1')]]])]], 1);
+    T::same('lazy', $after['sections'][0]['cols'][0]['blocks'][1]['pic']['loading'], '주소 배경 배너 뒤의 올린 그림도');
+    $empty = ['id' => 't', 'type' => 'image', 'props' => ['src' => '']];
+    $plain = ['id' => 'h', 'type' => 'hero', 'props' => ['title' => 't', 'background' => 'color']];
+    $after = $builder->build(['sections' => [$section('s1', 'full', [['id' => 'c1', 'blocks' => [$empty, $plain, $img('b1')]]])]], 1);
+    T::same('eager', $after['sections'][0]['cols'][0]['blocks'][2]['pic']['loading'], '그림이 없는 블록 뒤라면 첫 그림');
 });
 
 T::case('레이아웃 — 올린 이미지는 g7-builder.Picture 안의 Img, 주소 이미지는 옛 노드', function (): void {
@@ -135,7 +146,7 @@ T::case('화면 스크립트 — Picture 는 저장된 정방형 벌 주소와 m
         T::true(str_contains($src, 'SQUARE_URL.test(props.square)') && str_contains($src, 'MEDIA_RULE.test(props.media)'), $file.': 두 값 모두 꼴 검사');
         T::true(str_contains($src, "React.createElement(\n            'picture'") && str_contains($src, "React.createElement('source'"), $file.': picture · source 요소');
         T::same(0, substr_count($src, 'innerHTML') + substr_count($src, 'dangerouslySetInnerHTML'), $file.': HTML 문자열을 넣지 않음');
-        T::true(str_contains($src, "registerHandler(ID + '.setImage', setImage") && str_contains($src, '!IMAGE_REF.test(p.url)') && str_contains($src, '!FIELD_RULE.test(p.field)') && str_contains($src, "local.gbImgBusy !== p.block + ':' + p.field"), $file.': 이미지 넣기 핸들러 — 참조 꼴·칸 이름·올리기 표식');
+        T::true(str_contains($src, "registerHandler(ID + '.setImage', setImage") && str_contains($src, '!IMAGE_REF.test(p.url)') && str_contains($src, '!FIELD_RULE.test(p.field)') && str_contains($src, 'var FIELD_RULE = /^(?:[a-z]{1,12}_)?upload$/;') && str_contains($src, "local.gbImgBusy !== p.block + ':' + p.field"), $file.': 이미지 넣기 핸들러 — 참조 꼴·칸 이름·올리기 표식');
     }
     $rule = '/^\/api\/plugins\/g7-builder\/images\/[a-f0-9]{32}-[1-9][0-9]{0,4}x[1-9][0-9]{0,4}-s[1-9]\.(?:webp|jpg|png)$/';
     T::same(1, preg_match($rule, ImageRef::picture(g7b_ref('a', 4000, 3000), 7)['square_src']), '서버가 주는 정방형 주소는 스크립트 규칙에 맞음');
@@ -294,7 +305,7 @@ T::case('관리자 — 「올린 파일」: 아이콘·이미지 탭, 이미지 
     }
     foreach (['ko', 'en'] as $lang) {
         $m = require dirname(__DIR__, 2).'/lang/'.$lang.'/messages.php';
-        foreach (['uploaded', 'reused', 'missing', 'rejected_empty', 'rejected_too_large', 'rejected_type', 'rejected_content', 'rejected_mismatch', 'rejected_animated', 'rejected_trailing', 'rejected_too_many_pixels', 'rejected_unsupported', 'save_failed', 'not_found', 'in_use', 'history_confirm', 'deleted'] as $k) {
+        foreach (['uploaded', 'reused', 'missing', 'rejected_empty', 'rejected_too_large', 'rejected_type', 'rejected_content', 'rejected_mismatch', 'rejected_animated', 'rejected_trailing', 'rejected_too_long', 'rejected_too_many_pixels', 'rejected_unsupported', 'save_failed', 'not_found', 'in_use', 'history_confirm', 'deleted'] as $k) {
             T::true(is_string($m['image_'.$k] ?? null) && $m['image_'.$k] !== '', $lang.': 응답 문구 image_'.$k);
         }
     }

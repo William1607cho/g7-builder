@@ -10,8 +10,9 @@ use finfo;
  * - Taken: PNG, WebP and JPEG only. The file name extension, the file's own header ({@see ImageHeader}), the content
  *   type read from the bytes (fileinfo) and the image header type and size (getimagesize) must all agree.
  * - Refused: SVG and every other format, moving images (APNG, animated WebP), anything after the end of the image,
- *   more than {@see MAX_BYTES}, more than {@see MAX_PIXELS} pixels for a JPEG or {@see MAX_PIXELS_WHOLE} for a PNG or
- *   WebP by the header (a small file that claims a huge picture never reaches a decoder).
+ *   more than {@see MAX_BYTES}, a side longer than {@see MAX_SIDE}, more than {@see MAX_PIXELS} pixels for a
+ *   sequential JPEG or {@see MAX_PIXELS_WHOLE} for a PNG, a WebP or a progressive JPEG — all by the header (a small
+ *   file that claims a huge picture never reaches a decoder).
  */
 final class ImageUpload
 {
@@ -29,15 +30,22 @@ final class ImageUpload
         'webp' => [['webp'], 'image/webp', IMAGETYPE_WEBP],
     ];
 
-    /** Pixel limit of a type (png · jpg · webp) */
-    public static function maxPixels(string $type): int
+    /** Longest side taken (the longest side a WebP file can have) */
+    public const MAX_SIDE = 16383;
+
+    /**
+     * Pixel limit of a type (png · jpg · webp).
+     *
+     * @param  bool  $whole  a JPEG that is not sequential (progressive and the like): decoded whole, so limited like a PNG
+     */
+    public static function maxPixels(string $type, bool $whole = false): int
     {
-        return $type === 'jpg' ? self::MAX_PIXELS : self::MAX_PIXELS_WHOLE;
+        return $type === 'jpg' && ! $whole ? self::MAX_PIXELS : self::MAX_PIXELS_WHOLE;
     }
 
     /**
      * @return array{ok: bool, reason: string|null, type: string|null, width: int, height: int, orientation: int}
-     *         reason: empty · too_large · type · content · mismatch · animated · trailing · too_many_pixels;
+     *         reason: empty · too_large · type · content · mismatch · animated · trailing · too_long · too_many_pixels;
      *         width × height: as shown (a picture stored on its side is reported upright); orientation: 1–8 as stored
      */
     public static function inspect(string $bytes, string $extension): array
@@ -75,8 +83,11 @@ final class ImageUpload
         if ($head['trailing']) {
             return $fail('trailing');
         }
-        // int overflow cannot happen: each side is at most 2^32 and PHP ints are 64 bit
-        if ($head['width'] * $head['height'] > self::maxPixels($type)) {
+        // a side no copy could be stored with is refused here, before anything is decoded
+        if ($head['width'] > self::MAX_SIDE || $head['height'] > self::MAX_SIDE) {
+            return $fail('too_long');
+        }
+        if ($head['width'] * $head['height'] > self::maxPixels($type, $head['whole'])) {
             return $fail('too_many_pixels');
         }
 

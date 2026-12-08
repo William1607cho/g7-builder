@@ -176,6 +176,9 @@ final class PageViewBuilder
                     // an uploaded picture: how wide it can be here, and whether it is the first one of the page
                     $view['pic'] = self::placePicture($view['pic'], $widthKey, count($section['columns'] ?? []), $this->leadPicture);
                     $this->leadPicture = false;
+                } elseif (($view['has_image'] ?? false) === true || ($view['has_bg_image'] ?? false) === true) {
+                    // a picture by address comes first: no uploaded picture after it is the first one any more
+                    $this->leadPicture = false;
                 }
 
                 if ($view['type'] === 'faq') {

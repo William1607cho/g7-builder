@@ -277,7 +277,7 @@
      * unsaved mark; no network. A block that is no longer there resolves false.
      */
     var IMAGE_REF = /^\/api\/plugins\/g7-builder\/images\/[a-f0-9]{32}-[1-9][0-9]{0,4}x[1-9][0-9]{0,4}\.(?:webp|jpg|png)$/;
-    var FIELD_RULE = /^[a-z][a-z_]{0,30}$/;
+    var FIELD_RULE = /^(?:[a-z]{1,12}_)?upload$/;
 
     function setImage(action) {
         var p = action && action.params ? action.params : {};
