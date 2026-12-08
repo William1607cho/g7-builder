@@ -78,17 +78,36 @@ final class PageLinks
      * A link has no record of its own (it is the code in the page body), so the time is read from the page's saved
      * versions: when the code came into the body and stayed since. The earliest time wins, a link older than the
      * versions read comes before every known time and a link whose time is not known after them; equal ones fall
-     * back to the lower page number. Only pages that hold a code are read.
+     * back to the lower page number. The history is read only for a template linked to two pages or more.
      *
      * @param  list<array<string, mixed>>  $pages
      * @return list<array<string, mixed>>
      */
     private function markFirst(array $pages): array
     {
-        $best = [];
+        $holders = [];
         foreach ($pages as $i => $p) {
-            // a page without a code reads no history (nothing to look for)
-            foreach ($this->linkedSince((int) $p['id'], $p['codes']) as $name => $at) {
+            foreach ($p['codes'] as $name) {
+                $holders[$name][] = $i;
+            }
+        }
+        // a template linked to one page only needs no history: that page is the answer
+        $ask = [];
+        foreach ($holders as $name => $at) {
+            if (count($at) === 1) {
+                $pages[$at[0]]['first'][] = (string) $name;
+
+                continue;
+            }
+            foreach ($at as $i) {
+                $ask[$i][] = (string) $name;
+            }
+        }
+
+        $best = [];
+        foreach ($ask as $i => $names) {
+            $p = $pages[$i];
+            foreach ($this->linkedSince((int) $p['id'], $names) as $name => $at) {
                 $mine = [$at, (int) $p['id'], $i];
                 if (! isset($best[$name]) || [$mine[0], $mine[1]] < [$best[$name][0], $best[$name][1]]) {
                     $best[$name] = $mine;
@@ -124,8 +143,9 @@ final class PageLinks
                     if (! isset($has[$name])) {
                         // the code was not there in this older version: the link starts at the version after it
                         unset($open[$name]);
-                    } elseif ((int) $version['at'] > 0) {
-                        $since[$name] = (int) $version['at'];
+                    } else {
+                        // the oldest version that holds the code gives the time; a version without a time gives none
+                        $since[$name] = (int) $version['at'] > 0 ? (int) $version['at'] : self::UNKNOWN;
                     }
                 }
                 if ($open === []) {
@@ -136,8 +156,9 @@ final class PageLinks
                 break;
             }
         }
-        if ($read >= self::VERSIONS) {
-            // in every version that was read: linked before all of them
+        if ($open !== [] && $read >= self::VERSIONS && $this->pages->versions($pageId, 1, $read) !== []) {
+            // in every version that was read, and there are older ones: linked before all that were read.
+            // (When the oldest one read is the page's first version, its time stands.)
             foreach (array_keys($open) as $name) {
                 $since[$name] = 0;
             }

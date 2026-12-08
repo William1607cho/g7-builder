@@ -174,6 +174,7 @@ T::case('먼저 연결된 페이지 — 연결 0·1·2개, 기준은 코드가 �
     [$g, $links] = g7b_pl_kit(['content' => ['ko' => $code]]);
     $g->history[9] = [['at' => 500, 'content' => ['ko' => $code]]];
     T::same([9 => ['demo']], g7b_pl_first($links->overview()), '연결 1개 — 그 페이지');
+    T::same([], $g->versionReads, '연결이 하나뿐이면 판 이력을 읽지 않음');
 
     // page 9 was linked later (at 300) than page 12 (at 100): the lower page number does not win
     [$g, $links] = g7b_pl_kit(['content' => ['ko' => $code]]);
@@ -226,7 +227,19 @@ T::case('먼저 연결된 페이지 — 읽는 판 수를 넘는 옛 연결은 �
     }
     T::same([12 => ['demo']], g7b_pl_first($links->overview()), '읽은 판 전부에 코드가 있으면 그보다 앞 — 자주 고친 페이지가 뒤로 밀리지 않음');
     $reads = array_values(array_filter($g->versionReads, static fn (array $r): bool => $r[0] === 12));
-    T::same([PageLinks::VERSIONS, [12, PageLinks::VERSION_BATCH, PageLinks::VERSIONS - PageLinks::VERSION_BATCH]], [array_sum(array_column($reads, 1)), end($reads)], '상한까지만, 묶음으로 이어 읽음');
+    $peek = array_pop($reads);
+    T::same([PageLinks::VERSIONS, [12, PageLinks::VERSION_BATCH, PageLinks::VERSIONS - PageLinks::VERSION_BATCH], [12, 1, PageLinks::VERSIONS]], [array_sum(array_column($reads, 1)), end($reads), $peek], '상한까지만 묶음으로 이어 읽고, 더 옛 판이 있는지 한 판만 확인');
+
+    // exactly as many versions as are read, the code in all of them: the oldest is the page's first version, so
+    // its time (2100) is the time of the link — not "before"
+    $g->history[12] = array_slice($g->history[12], 0, PageLinks::VERSIONS);
+    T::same([9 => ['demo']], g7b_pl_first($links->overview()), '읽은 판이 전부이면(더 옛 판 없음) 가장 옛 판의 시각 그대로 — 1500 이 먼저');
+    $g->history[9] = [['at' => 2150, 'content' => ['ko' => $code]]];
+    T::same([12 => ['demo']], g7b_pl_first($links->overview()), '같은 경우, 다른 쪽이 2150 이면 2100 이 먼저');
+    $g->history[9] = [['at' => 1500, 'content' => ['ko' => $code]], ['at' => 1400, 'content' => ['ko' => '<p>x</p>']]];
+    for ($i = PageLinks::VERSIONS; $i < 60; $i++) {
+        $g->history[12][] = ['at' => 7000 - $i * 100, 'content' => ['ko' => $code.'<p>'.$i.'</p>']];
+    }
 
     // exactly the number of versions read, the oldest one without the code: a known time, not "before"
     $g->history[12] = array_slice($g->history[12], 0, PageLinks::VERSIONS - 1);
@@ -253,10 +266,13 @@ T::case('먼저 연결된 페이지 — 읽는 판 수를 넘는 옛 연결은 �
     T::same([12 => ['demo']], g7b_pl_first($links->overview()), '읽을 수 있는데 코드로 인식되지 않으면 끊긴 것(400)');
 
     // a template name that looks like a number stays a string in the answer
-    [$g, $links] = g7b_pl_kit(['content' => ['ko' => '<p>[빌더페이지내용:123]</p>']]);
+    [$g, $links] = g7b_pl_kit(['content' => ['ko' => '<p>[빌더페이지내용:123]</p><p>[빌더페이지내용:456]</p>']]);
+    $g->rows[12] = $page(12, '<p>[빌더페이지내용:123]</p>');
     $g->history[9] = [['at' => 100, 'content' => ['ko' => '<p>[빌더페이지내용:123]</p>']]];
+    $g->history[12] = [['at' => 200, 'content' => ['ko' => '<p>[빌더페이지내용:123]</p>']]];
     $p = $links->overview()['pages'][0];
-    T::same([['123'], ['123']], [$p['codes'], $p['first']], '숫자처럼 생긴 이름도 문자열');
+    sort($p['first']);
+    T::same([['123', '456'], ['123', '456']], [$p['codes'], $p['first']], '숫자처럼 생긴 이름도 문자열(두 페이지에 걸린 이름·한 페이지뿐인 이름 모두)');
 });
 
 T::case('템플릿 삭제 「코드도 지움」 — 코드가 든 페이지마다 해제, 못 지운 페이지는 이름으로', function (): void {
