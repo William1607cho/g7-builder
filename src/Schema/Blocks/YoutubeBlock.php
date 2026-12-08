@@ -13,7 +13,11 @@ use Plugins\G7\Builder\Schema\YoutubeUrl;
  * - First there is only the thumbnail and a play button; the player (`www.youtube-nocookie.com`) is made when the
  *   button is pressed. A playlist has no thumbnail: a dark box with the play button.
  * - Shape: 16:9 (default), 4:3 or upright 9:16. A shorts address is always upright. Upright is at most 360px wide,
- *   the others at most 1216px, centred — also on a full-width section.
+ *   centred; the others are as wide as the place they are in (the section's width and the column's).
+ * - Height (not for upright): "fit the video" (default — the height that goes with the width) or a height in
+ *   pixels ({@see HEIGHT_MIN}–{@see HEIGHT_MAX}). With a set height the video stays as wide as the block and is
+ *   centred up and down: a block flatter than the video cuts it at the top and bottom, a taller one leaves the black
+ *   of the box above and below. The thumbnail and the player follow the same rule, so pressing play moves nothing.
  * - Start time in seconds (0 = the one in the address, if any). No autoplay field.
  * - Title: the name of the player frame and of the play button (empty: a default from the language file).
  * - Bots get the thumbnail, a link to the video and the caption — no frame.
@@ -26,14 +30,29 @@ final class YoutubeBlock implements BlockType
 
     public const TITLE_MAX = 100;
 
-    /** shape => [box ratio, widest] */
-    private const SHAPE = [
-        'wide' => 'gbuilder:aspect-video gbuilder:max-w-[1216px]',
-        'classic' => 'gbuilder:aspect-[4/3] gbuilder:max-w-[1216px]',
-        'tall' => 'gbuilder:aspect-[9/16] gbuilder:max-w-[360px]',
+    public const HEIGHT_MIN = 160;
+
+    public const HEIGHT_MAX = 1200;
+
+    public const HEIGHT_DEFAULT = 400;
+
+    /** Shown in the admin form only while the video is not upright (the shape field, or a shorts address) */
+    private const UPRIGHT = "(blk.props?.aspect ?? 'wide') === 'tall' || String(blk.props?.url ?? '').includes('/shorts/')";
+
+    /** shape => ratio */
+    private const RATIO = [
+        'wide' => 'gbuilder:aspect-video',
+        'classic' => 'gbuilder:aspect-[4/3]',
+        'tall' => 'gbuilder:aspect-[9/16]',
     ];
 
     private const BOX = 'gbuilder:relative gbuilder:mx-auto gbuilder:w-full gbuilder:overflow-hidden gbuilder:rounded-xl gbuilder:bg-black';
+
+    /** The player or the thumbnail filling a box that has the video's ratio */
+    private const FILL = 'gbuilder:absolute gbuilder:inset-0 gbuilder:size-full';
+
+    /** The player or the thumbnail in a box of a set height: as wide as the box, its own ratio, centred up and down */
+    private const CENTRED = 'gbuilder:absolute gbuilder:left-0 gbuilder:top-1/2 gbuilder:h-auto gbuilder:w-full gbuilder:-translate-y-1/2';
 
     private const CAPTION = [
         Contrast::ON_DARK => 'gbuilder:text-gray-200',
@@ -50,7 +69,10 @@ final class YoutubeBlock implements BlockType
     {
         return [
             'url' => ['kind' => 'youtube', 'default' => ''],
-            'aspect' => ['kind' => 'enum', 'values' => array_keys(self::SHAPE), 'default' => 'wide'],
+            'aspect' => ['kind' => 'enum', 'values' => array_keys(self::RATIO), 'default' => 'wide'],
+            // a block saved without these reads as "fit the video"
+            'height_mode' => ['kind' => 'enum', 'values' => ['auto', 'fixed'], 'default' => 'auto', 'hide_when' => self::UPRIGHT],
+            'height' => ['kind' => 'int', 'min' => self::HEIGHT_MIN, 'max' => self::HEIGHT_MAX, 'default' => self::HEIGHT_DEFAULT, 'show_when' => ['height_mode', 'fixed'], 'hide_when' => self::UPRIGHT, 'note' => 'youtube_height_note', 'note_always' => true],
             'start' => ['kind' => 'int', 'min' => 0, 'max' => YoutubeUrl::START_MAX, 'default' => 0, 'note' => 'youtube_start_note'],
             'title' => ['kind' => 'text', 'max' => self::TITLE_MAX, 'default' => ''],
             'caption' => ['kind' => 'text', 'max' => self::TEXT_MAX, 'default' => ''],
@@ -64,7 +86,14 @@ final class YoutubeBlock implements BlockType
         if (! $read['ok']) {
             return ['wrap_class' => 'gbuilder:w-full', 'has_video' => false];
         }
-        $shape = $read['vertical'] ? 'tall' : (isset(self::SHAPE[$str('aspect')]) ? $str('aspect') : 'wide');
+        $shape = $read['vertical'] ? 'tall' : (isset(self::RATIO[$str('aspect')]) ? $str('aspect') : 'wide');
+        $tall = $shape === 'tall';
+        $fixed = ! $tall && ($props['height_mode'] ?? 'auto') === 'fixed';
+        $height = is_int($props['height'] ?? null) && $props['height'] >= self::HEIGHT_MIN && $props['height'] <= self::HEIGHT_MAX ? $props['height'] : self::HEIGHT_DEFAULT;
+        // a set height: the box has the height and the player (or the thumbnail) keeps the ratio inside it
+        // (the class is written out in full: the style sheet is built from the class names found in the source)
+        $box = $fixed ? 'gbuilder:h-[var(--gbuilder-yt-h,400px)]' : self::RATIO[$shape].($tall ? ' gbuilder:max-w-[360px]' : '');
+        $media = $fixed ? self::CENTRED.' '.self::RATIO[$shape] : self::FILL;
 
         return [
             'wrap_class' => 'gbuilder:w-full',
@@ -77,16 +106,18 @@ final class YoutubeBlock implements BlockType
             'frame_title' => $str('title'),
             // the words of the link a bot gets: the title, or the service's own name (the same in every language)
             'link_text' => $str('title') !== '' ? $str('title') : 'YouTube',
-            'box_class' => self::BOX.' '.self::SHAPE[$shape],
+            // the pixel value the page script hands to the box as a CSS variable ('' = the box has the video's ratio)
+            'height_px' => $fixed ? $height.'px' : '',
+            'box_class' => self::BOX.' '.$box,
             'button_class' => 'gbuilder:group gbuilder:absolute gbuilder:inset-0 gbuilder:flex gbuilder:size-full gbuilder:cursor-pointer gbuilder:items-center gbuilder:justify-center gbuilder:border-0 gbuilder:bg-transparent gbuilder:p-0 gbuilder:focus-visible:outline-4 gbuilder:focus-visible:-outline-offset-4 gbuilder:focus-visible:outline-blue-400',
-            'thumb_class' => 'gbuilder:absolute gbuilder:inset-0 gbuilder:size-full gbuilder:object-cover',
+            'thumb_class' => $media.' gbuilder:object-cover',
             'badge_class' => 'gbuilder:relative gbuilder:flex gbuilder:size-16 gbuilder:items-center gbuilder:justify-center gbuilder:rounded-full gbuilder:bg-black/75 gbuilder:text-white gbuilder:ring-2 gbuilder:ring-white/80 gbuilder:group-hover:bg-red-600',
             'icon_class' => 'gbuilder:ml-1 gbuilder:size-6',
-            'player_class' => 'gbuilder:absolute gbuilder:inset-0 gbuilder:size-full gbuilder:border-0',
+            'player_class' => $media.' gbuilder:border-0',
             // what a bot gets instead of the player: the thumbnail inside a link to the video
             'link_class' => 'gbuilder:flex gbuilder:size-full gbuilder:items-end gbuilder:justify-center gbuilder:p-3 gbuilder:text-sm gbuilder:text-white gbuilder:underline',
             'caption' => $str('caption'), 'has_caption' => $str('caption') !== '',
-            'caption_class' => 'gbuilder:m-0 gbuilder:mx-auto gbuilder:mt-2 gbuilder:text-center gbuilder:text-sm '.($shape === 'tall' ? 'gbuilder:max-w-[360px]' : 'gbuilder:max-w-[1216px]').' '.(self::CAPTION[$tone ?? ''] ?? self::CAPTION['']),
+            'caption_class' => 'gbuilder:m-0 gbuilder:mx-auto gbuilder:mt-2 gbuilder:text-center gbuilder:text-sm '.($tall ? 'gbuilder:max-w-[360px] ' : '').(self::CAPTION[$tone ?? ''] ?? self::CAPTION['']),
         ];
     }
 }

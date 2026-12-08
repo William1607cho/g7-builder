@@ -816,18 +816,23 @@ final class AdminLayoutGenerator
                     continue;
                 }
                 $node = $this->field($type, $name, $field, "blk.props?.{$name}", fn (string $value): string => $this->mapBlock("{...b, props: {...b.props, {$name}: {$value}}}"), 7);
-                $node['if'] = "{{blk.type === '{$type}'}}";
+                // `hide_when`: an expression on the block that takes the field away (e.g. the height of an upright video)
+                $hide = is_string($field['hide_when'] ?? null) ? " && !({$field['hide_when']})" : '';
+                $node['if'] = "{{blk.type === '{$type}'{$hide}}}";
+                // where the field's note is shown: with the field, or (`note_always`) also while `show_when` hides the field
+                $noteIf = $node['if'];
                 if (is_array($field['show_when'] ?? null)) {
                     // shown only while another field has a given value (e.g. overlay fields while the caption is over the image)
                     [$on, $is] = $field['show_when'];
                     $default = (string) ($this->blocks->get($type)->fields()[$on]['default'] ?? '');
-                    $node['if'] = "{{blk.type === '{$type}' && (blk.props?.{$on} ?? '{$default}') === '{$is}'}}";
+                    $node['if'] = "{{blk.type === '{$type}' && (blk.props?.{$on} ?? '{$default}') === '{$is}'{$hide}}}";
+                    $noteIf = ($field['note_always'] ?? false) === true ? $noteIf : $node['if'];
                 }
                 $forms[] = $node;
 
                 if (is_string($field['note'] ?? null)) {
                     // a one-line note under the field, shown with it (e.g. how the band colour picks its letter colour)
-                    $forms[] = ['type' => 'basic', 'name' => 'P', 'if' => $node['if'], 'props' => ['className' => self::C_MUTED, 'data-testid' => "gbuilder-admin-note-{$type}-{$name}"], 'text' => self::LANG.$field['note']];
+                    $forms[] = ['type' => 'basic', 'name' => 'P', 'if' => $noteIf, 'props' => ['className' => self::C_MUTED, 'data-testid' => "gbuilder-admin-note-{$type}-{$name}"], 'text' => self::LANG.$field['note']];
                 }
 
                 if ($type === 'hero' && $name === 'heading') {

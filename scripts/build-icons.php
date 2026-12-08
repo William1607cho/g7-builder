@@ -152,7 +152,12 @@ const MAP_H_WRITE = "box.style = { '--gbuilder-map-h': ";
 if (substr_count($bundle, MAP_H_WRITE) !== 1) {
     $problems[] = '지도 높이 변수 쓰기가 정확히 1건이 아님';
 }
-$checked = str_replace([SBW_WRITE, MAP_H_WRITE], '', $bundle);
+// and the height set for a YouTube block, on its own box
+const YT_H_WRITE = "box.style = { '--gbuilder-yt-h': ";
+if (substr_count($bundle, YT_H_WRITE) !== 1) {
+    $problems[] = '유튜브 높이 변수 쓰기가 정확히 1건이 아님';
+}
+$checked = str_replace([SBW_WRITE, MAP_H_WRITE, YT_H_WRITE], '', $bundle);
 if (str_contains($checked, 'style'.'="') || str_contains($checked, '<'.'style') || str_contains($checked, '.style')) {
     $problems[] = '묶음에 style 문자열';
 }

@@ -72,10 +72,16 @@ T::case('전체 폭 — 이미지 아래 캡션·캡션 제목은 바깥 틀 여
     T::same(false, str_contains(json_encode($outer), 'gbuilder-fb'), '와이드 섹션은 그대로');
 });
 
-T::case('전체 폭 — 유튜브·지도: 캡션만 바깥 틀 여백, 지도는 창 끝까지 사각, 유튜브 상자는 가운데 최대 폭 그대로', function (): void {
+T::case('전체 폭 — 유튜브·지도: 캡션만 바깥 틀 여백, 지도와 가로 영상은 창 끝까지 사각, 세로 영상은 가운데 360px 그대로', function (): void {
     $yt = g7b_fb_block('youtube', 'full', G7B_FB_YT);
     T::true(str_contains($yt['caption_class'], 'gbuilder-fb'), '유튜브 캡션 옆 여백');
-    T::same([true, false], [str_contains($yt['box_class'], 'gbuilder:max-w-[1216px]') && str_contains($yt['box_class'], 'gbuilder:mx-auto'), str_contains($yt['box_class'], PageViewBuilder::SQUARE)], '유튜브 상자: 와이드 폭까지·둥근 모서리 그대로');
+    T::same([0, true], [preg_match('/gbuilder:max-w-/', $yt['box_class']), str_contains($yt['box_class'], PageViewBuilder::SQUARE)], '가로 영상 상자: 창 끝까지(폭 묶음 없음)·사각');
+    $fixed = g7b_fb_block('youtube', 'full', G7B_FB_YT + ['height_mode' => 'fixed', 'height' => 400]);
+    T::same([0, true, '400px'], [preg_match('/gbuilder:max-w-/', $fixed['box_class']), str_contains($fixed['box_class'], PageViewBuilder::SQUARE), $fixed['height_px']], '직접 입력 높이도 창 끝까지·사각');
+    foreach (['outer', 'content'] as $width) {
+        $box = g7b_fb_block('youtube', $width, G7B_FB_YT)['box_class'];
+        T::same([0, false, true], [preg_match('/gbuilder:max-w-/', $box), str_contains($box, PageViewBuilder::SQUARE), str_contains($box, 'gbuilder:rounded-xl')], $width.' 섹션: 폭은 섹션·열 그대로, 둥근 모서리');
+    }
     $map = g7b_fb_block('map', 'full', G7B_FB_MAP);
     T::true(str_contains($map['caption_class'], 'gbuilder-fb'), '지도 캡션 옆 여백');
     T::same([true, 0], [str_contains($map['card_class'], PageViewBuilder::SQUARE), preg_match('/gbuilder:(max-w-|mx-auto)/', $map['card_class'])], '지도 상자: 창 끝까지·사각');
@@ -85,6 +91,7 @@ T::case('전체 폭 — 유튜브·지도: 캡션만 바깥 틀 여백, 지도�
     }
     $tall = g7b_fb_block('youtube', 'full', ['url' => 'https://www.youtube.com/shorts/aBcDeFgHiJk']);
     T::true(str_contains($tall['box_class'], 'gbuilder:max-w-[360px]') && str_contains($tall['box_class'], 'gbuilder:aspect-[9/16]'), '세로 영상은 전체 폭에서도 360px 까지');
+    T::same([false, true], [str_contains($tall['box_class'], PageViewBuilder::SQUARE), str_contains($tall['box_class'], 'gbuilder:rounded-xl')], '세로 영상은 가운데 놓여 둥근 모서리 그대로');
 });
 
 T::case('전체 폭 아닌 섹션 — 블록 화면 데이터 그대로(바깥 틀 여백 없음)', function (): void {

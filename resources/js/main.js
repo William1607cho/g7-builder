@@ -101,7 +101,8 @@
      *   requested. Pressing it replaces the button with the player frame, which then gets keyboard focus.
      * - Map: the frame at once, with `loading="lazy"`.
      * - Class names come from the server (`className`, `buttonClass`, `thumbClass`, `badgeClass`, `iconClass`,
-     *   `playerClass`); the only inline style is the map height as a CSS variable.
+     *   `playerClass`); the only inline style is a height as a CSS variable (the map's, or the one set for a
+     *   YouTube block).
      * - The layout's child nodes (a plain link, for bots that do not know this component) are not drawn here.
      */
     var EMBED = ID + '.Embed';
@@ -110,6 +111,8 @@
     var MAP_SRC = /^https:\/\/www\.google\.com\/maps\/embed\?pb=(?:[A-Za-z0-9!._~:+-]|%[0-9A-Fa-f]{2})+$/;
     var MAP_SRC_MAX = 1837;
     var MAP_HEIGHT = /^(?:[2-7][0-9]{2}|800)px$/;
+    // 160–1200 px, the range of the block's height field
+    var YT_HEIGHT = /^(?:1[6-9][0-9]|[2-9][0-9]{2}|1[01][0-9]{2}|1200)px$/;
     var YT_ALLOW = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     // Both frames are sandboxed: scripts and links that open a new window, nothing that moves this window.
     // Both keep their own origin: without it the player does not start and the map may stay blank until it is zoomed.
@@ -186,6 +189,12 @@
 
         if (props.kind !== 'youtube' || !YT_SRC.test(src)) {
             return null;
+        }
+
+        // a height set for the block: the box gets it as a CSS variable, the same before and after play
+        // (`boxHeight`, not `height`: a bot would carry `height` over as an attribute of its plain box)
+        if (typeof props.boxHeight === 'string' && YT_HEIGHT.test(props.boxHeight)) {
+            box.style = { '--gbuilder-yt-h': props.boxHeight };
         }
 
         if (playing) {

@@ -1600,6 +1600,7 @@
                                                                 "title": "{{blk.frame_title}}",
                                                                 "fallbackTitle": "$t:g7-builder.page.video",
                                                                 "playLabel": "$t:g7-builder.page.play",
+                                                                "boxHeight": "{{blk.height_px}}",
                                                                 "className": "{{blk.box_class}}",
                                                                 "buttonClass": "{{blk.button_class}}",
                                                                 "thumbClass": "{{blk.thumb_class}}",

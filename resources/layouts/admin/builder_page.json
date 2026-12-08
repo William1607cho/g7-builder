@@ -2572,7 +2572,7 @@
                  "handler": "setState",
                  "params": {
                   "target": "$parent._local",
-                  "sections": "{{($parent._local?.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_global.gbAddCol?.s ?? -1) ? {...x, columns: x.columns.map((c, k) => k === (_global.gbAddCol?.c ?? -1) ? {...c, blocks: [...(c.blocks ?? []), {id: 'b' + Date.now(), type: 'youtube', props: {url: \"\", aspect: \"wide\", start: 0, title: \"\", caption: \"\"}}]} : c)} : x)}}",
+                  "sections": "{{($parent._local?.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_global.gbAddCol?.s ?? -1) ? {...x, columns: x.columns.map((c, k) => k === (_global.gbAddCol?.c ?? -1) ? {...c, blocks: [...(c.blocks ?? []), {id: 'b' + Date.now(), type: 'youtube', props: {url: \"\", aspect: \"wide\", height_mode: \"auto\", height: 400, start: 0, title: \"\", caption: \"\"}}]} : c)} : x)}}",
                   "dirty": true
                  }
                 },
@@ -17952,6 +17952,106 @@
                 }
                ],
                "if": "{{blk.type === 'youtube'}}"
+              },
+              {
+               "type": "basic",
+               "name": "Div",
+               "props": {
+                "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-1"
+               },
+               "children": [
+                {
+                 "type": "basic",
+                 "name": "Label",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
+                 },
+                 "text": "$t:g7-builder.admin.field.youtube.height_mode"
+                },
+                {
+                 "type": "basic",
+                 "name": "Select",
+                 "props": {
+                  "className": "gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100",
+                  "value": "{{blk.props?.height_mode ?? 'auto'}}",
+                  "options": [
+                   {
+                    "value": "auto",
+                    "label": "$t:g7-builder.admin.option.youtube.height_mode.auto"
+                   },
+                   {
+                    "value": "fixed",
+                    "label": "$t:g7-builder.admin.option.youtube.height_mode.fixed"
+                   }
+                  ],
+                  "data-testid": "gbuilder-admin-f-youtube-height_mode"
+                 },
+                 "actions": [
+                  {
+                   "type": "change",
+                   "handler": "setState",
+                   "params": {
+                    "target": "local",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, height_mode: $event.target.value}}) : b)}) : c)}) : x)}}",
+                    "dirty": true
+                   }
+                  }
+                 ]
+                }
+               ],
+               "if": "{{blk.type === 'youtube' && !((blk.props?.aspect ?? 'wide') === 'tall' || String(blk.props?.url ?? '').includes('/shorts/'))}}"
+              },
+              {
+               "type": "basic",
+               "name": "Div",
+               "props": {
+                "className": "gbuilder:flex gbuilder:flex-col gbuilder:gap-1"
+               },
+               "children": [
+                {
+                 "type": "basic",
+                 "name": "Label",
+                 "props": {
+                  "className": "gbuilder:text-sm gbuilder:font-medium gbuilder:text-gray-700 gbuilder:dark:text-gray-200"
+                 },
+                 "text": "$t:g7-builder.admin.field.youtube.height"
+                },
+                {
+                 "type": "basic",
+                 "name": "Input",
+                 "props": {
+                  "className": "gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-900 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-100",
+                  "type": "number",
+                  "min": 160,
+                  "max": 1200,
+                  "step": 1,
+                  "value": "{{String(blk.props?.height ?? '')}}",
+                  "data-testid": "gbuilder-admin-f-youtube-height"
+                 },
+                 "actions": [
+                  {
+                   "type": "change",
+                   "handler": "setState",
+                   "params": {
+                    "target": "local",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) ? ({...x, columns: x.columns.map((c, k) => k === ci ? ({...c, blocks: c.blocks.map((b, j) => j === bi ? ({...b, props: {...b.props, height: ($event.target.value === '' ? blk.props?.height : Math.max(160, Math.min(1200, Math.round(Number($event.target.value) || 0))))}}) : b)}) : c)}) : x)}}",
+                    "dirty": true
+                   }
+                  }
+                 ]
+                }
+               ],
+               "if": "{{blk.type === 'youtube' && (blk.props?.height_mode ?? 'auto') === 'fixed' && !((blk.props?.aspect ?? 'wide') === 'tall' || String(blk.props?.url ?? '').includes('/shorts/'))}}"
+              },
+              {
+               "type": "basic",
+               "name": "P",
+               "if": "{{blk.type === 'youtube' && !((blk.props?.aspect ?? 'wide') === 'tall' || String(blk.props?.url ?? '').includes('/shorts/'))}}",
+               "props": {
+                "className": "gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:text-gray-400",
+                "data-testid": "gbuilder-admin-note-youtube-height"
+               },
+               "text": "$t:g7-builder.admin.youtube_height_note"
               },
               {
                "type": "basic",

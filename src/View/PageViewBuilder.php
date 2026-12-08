@@ -161,6 +161,10 @@ final class PageViewBuilder
                             $view[$k] .= ' '.self::SQUARE;
                         }
                     }
+                    // a YouTube box spans the window too — except an upright one, which stays a centred card
+                    if ($view['type'] === 'youtube' && isset($view['box_class']) && ($view['shape'] ?? '') !== 'tall') {
+                        $view['box_class'] .= ' '.self::SQUARE;
+                    }
                 }
 
                 if ($widthKey === 'full' && in_array($view['type'], ['image', 'youtube', 'map', 'slider'], true)) {

@@ -27,7 +27,14 @@ function g7b_mb_view(string $type, array $props, ?string $tone = null): array
 
 T::case('유튜브 블록 — 저장: 주소는 앞뒤만 정리, 받지 않는 주소는 빈 값, 나머지 칸은 범위 안', function (): void {
     $f = (new YoutubeBlock)->fields();
-    T::same(['url', 'aspect', 'start', 'title', 'caption'], array_keys($f), '칸(자동 재생 칸 없음)');
+    T::same(['url', 'aspect', 'height_mode', 'height', 'start', 'title', 'caption'], array_keys($f), '칸(자동 재생 칸 없음)');
+    $h = FieldSanitizer::sanitizeAll($f, ['url' => 'https://youtu.be/dQw4w9WgXcQ']);
+    T::same(['auto', 400], [$h['height_mode'], $h['height']], '높이 칸이 없는 옛 블록 = 영상에 맞춤(직접 입력 기본 400)');
+    // (digits typed as text are read as the number, like every number field)
+    foreach ([[159, 400], [160, 160], [1200, 1200], [1201, 400], ['900', 900], [400.5, 400], ['400px', 400], [null, 400]] as [$in, $want]) {
+        T::same(['fixed', $want], array_values(array_intersect_key(FieldSanitizer::sanitizeAll($f, ['height_mode' => 'fixed', 'height' => $in]), ['height_mode' => 1, 'height' => 1])), '직접 입력 160~1200px 정수만: '.json_encode($in));
+    }
+    T::same('auto', FieldSanitizer::sanitizeAll($f, ['height_mode' => 'full'])['height_mode'], '모르는 높이 방식은 영상에 맞춤');
     $v = FieldSanitizer::sanitizeAll($f, ['url' => '  https://youtu.be/dQw4w9WgXcQ?t=42 ', 'aspect' => 'tall', 'start' => 90, 'title' => '<b>t</b>', 'caption' => str_repeat('가', 200), 'autoplay' => true]);
     T::same(['https://youtu.be/dQw4w9WgXcQ?t=42', 'tall', 90], [$v['url'], $v['aspect'], $v['start']], '주소·모양·시작 시각');
     T::same([false, 120], [array_key_exists('autoplay', $v), mb_strlen($v['caption'])], '모르는 칸은 버림, 캡션 120자');
@@ -49,7 +56,8 @@ T::case('유튜브 블록 — 화면 데이터: 재생 주소·보러 가는 주
     T::same($odd, FieldSanitizer::sanitizeAll((new YoutubeBlock)->fields(), ['url' => $odd])['url'], '저장 값은 넣은 주소 그대로');
     $json = json_encode(g7b_mb_view('youtube', ['url' => $odd]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     T::same([0, 0, 0, 0], [substr_count($json, 'svg'), substr_count($json, 'onload'), substr_count($json, '{{'), substr_count($json, '">')], '화면 데이터에는 없음');
-    T::true(str_contains($v['box_class'], 'gbuilder:aspect-video') && str_contains($v['box_class'], 'gbuilder:max-w-[1216px]'), '가로 16:9, 와이드 폭까지');
+    T::true(str_contains($v['box_class'], 'gbuilder:aspect-video') && str_contains($v['box_class'], 'gbuilder:w-full'), '가로 16:9, 폭은 놓인 자리(섹션·열)를 그대로');
+    T::same([0, 0, ''], [preg_match('/gbuilder:max-w-/', $v['box_class']), preg_match('/gbuilder:max-w-/', $v['caption_class']), $v['height_px']], '가로 영상에는 폭을 묶는 규칙 없음(캡션도), 영상에 맞춤이면 높이 값 없음');
 
     T::same('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=7', g7b_mb_view('youtube', ['url' => 'https://youtu.be/dQw4w9WgXcQ?t=42', 'start' => 7])['embed'], '시작 시각 칸이 주소의 것보다 먼저');
     T::same('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=42', g7b_mb_view('youtube', ['url' => 'https://youtu.be/dQw4w9WgXcQ?t=42', 'start' => 0])['embed'], '시작 시각 0 이면 주소의 것');
@@ -73,6 +81,51 @@ T::case('유튜브 블록 — 화면 데이터: 재생 주소·보러 가는 주
     T::same(['https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ', 'wide'], [$raw['embed'], $raw['shape']], '범위 밖 시작 시각·모양은 쓰지 않음');
     T::same(YoutubeUrl::parse('https://youtu.be/dQw4w9WgXcQ?t=5'), YoutubeUrl::from(YoutubeUrl::parse('https://youtu.be/dQw4w9WgXcQ?t=5'), 0), '시작 시각 0 은 읽은 그대로');
     T::same(false, YoutubeUrl::from(YoutubeUrl::parse('https://evil.example/'), 9)['ok'], '읽지 못한 주소는 그대로 실패');
+});
+
+T::case('유튜브 블록 — 높이: 영상에 맞춤(폭에 맞춘 비율) / 직접 입력(그 높이로 고정, 영상은 폭에 맞춰 가운데)', function (): void {
+    $url = 'https://youtu.be/dQw4w9WgXcQ';
+    $auto = g7b_mb_view('youtube', ['url' => $url]);
+    $fixed = g7b_mb_view('youtube', ['url' => $url, 'height_mode' => 'fixed', 'height' => 900]);
+    // fixed: the box has the height (a CSS variable), no ratio of its own, and cuts what does not fit
+    T::same('900px', $fixed['height_px'], '높이 값(px) — 스크립트가 CSS 변수로 넘긴다');
+    T::true(str_contains($fixed['box_class'], 'gbuilder:h-[var(--gbuilder-yt-h,400px)]') && str_contains($fixed['box_class'], 'gbuilder:overflow-hidden') && str_contains($fixed['box_class'], 'gbuilder:bg-black'), '상자: 높이 고정·넘치는 곳 자름·검은 바탕');
+    T::same([0, 0], [preg_match('/gbuilder:aspect-/', $fixed['box_class']), preg_match('/gbuilder:max-w-/', $fixed['box_class'])], '상자: 비율·최대 폭 없음');
+    // the player and the thumbnail are the same box: as wide as the block, 16:9, centred up and down — so a flat block
+    // cuts them at the top and bottom and a tall one leaves the black of the box above and below
+    foreach (['player_class', 'thumb_class'] as $k) {
+        foreach (['gbuilder:absolute', 'gbuilder:left-0', 'gbuilder:top-1/2', 'gbuilder:-translate-y-1/2', 'gbuilder:w-full', 'gbuilder:h-auto', 'gbuilder:aspect-video'] as $class) {
+            T::true(in_array($class, explode(' ', $fixed[$k]), true), "직접 입력 {$k}: {$class}");
+        }
+        T::same(0, preg_match('/gbuilder:(inset-0|size-full|h-full)\b/', $fixed[$k]), "직접 입력 {$k}: 상자를 꽉 채우는 규칙 없음");
+    }
+    T::same(str_replace(' gbuilder:border-0', '', $fixed['player_class']), str_replace(' gbuilder:object-cover', '', $fixed['thumb_class']), '재생 전(썸네일)과 뒤(재생기)의 자리 규칙이 같음');
+    T::true(str_contains($fixed['button_class'], 'gbuilder:inset-0'), '재생 단추는 상자 전체(초점 틀이 잘리지 않음)');
+    // auto: as before — the box has the ratio and the player fills it
+    T::true(str_contains($auto['player_class'], 'gbuilder:inset-0') && str_contains($auto['thumb_class'], 'gbuilder:inset-0') && ! str_contains($auto['box_class'], '--gbuilder-yt-h'), '영상에 맞춤: 상자가 비율을 갖고 재생기가 채움');
+    // 4:3 keeps its ratio in both ways
+    $classic = g7b_mb_view('youtube', ['url' => $url, 'aspect' => 'classic', 'height_mode' => 'fixed', 'height' => 300]);
+    T::true(str_contains($classic['player_class'], 'gbuilder:aspect-[4/3]') && str_contains($classic['thumb_class'], 'gbuilder:aspect-[4/3]') && $classic['height_px'] === '300px', '4:3 직접 입력');
+    // upright videos keep 360px and take no height
+    foreach ([['url' => $url, 'aspect' => 'tall'], ['url' => 'https://www.youtube.com/shorts/aBcDeFgHiJk']] as $i => $props) {
+        $tall = g7b_mb_view('youtube', $props + ['height_mode' => 'fixed', 'height' => 900]);
+        T::same(g7b_mb_view('youtube', $props), $tall, '세로 영상은 높이 칸을 쓰지 않음 #'.$i);
+        T::true(str_contains($tall['box_class'], 'gbuilder:max-w-[360px]') && $tall['height_px'] === '', '세로 영상 360px 그대로 #'.$i);
+    }
+    // values that did not pass the form (a raw call) fall back
+    $raw = (new YoutubeBlock)->view(['url' => $url, 'height_mode' => 'fixed', 'height' => '900']);
+    T::same('400px', $raw['height_px'], '높이가 정수가 아니면 기본 400');
+    T::same('', (new YoutubeBlock)->view(['url' => $url, 'height_mode' => 'x', 'height' => 900])['height_px'], '모르는 방식은 영상에 맞춤');
+    // a block stored before the height fields existed (read without going through the form's defaults)
+    $old = (new YoutubeBlock)->view(['url' => $url, 'aspect' => 'wide', 'start' => 0, 'title' => '', 'caption' => '']);
+    T::same(['', true], [$old['height_px'], str_contains($old['box_class'], 'gbuilder:aspect-video')], '높이 칸이 없는 옛 블록은 영상에 맞춤');
+    // every class of the set-height box has its rule in the built style sheet (a class put together at run time would have none)
+    $css = (string) file_get_contents(dirname(__DIR__, 2).'/dist/css/plugin.css');
+    foreach (array_unique(explode(' ', $fixed['box_class'].' '.$fixed['player_class'].' '.$fixed['thumb_class'].' '.$classic['player_class'])) as $class) {
+        $selector = '.'.preg_replace('/[^A-Za-z0-9_-]/', '\\\\$0', $class);
+        T::true(str_contains($css, $selector.'{') || str_contains($css, $selector.' {') || str_contains($css, $selector.','), '스타일 규칙 있음: '.$class);
+    }
+    T::true(str_contains($css, 'var(--gbuilder-yt-h,'.YoutubeBlock::HEIGHT_DEFAULT.'px)'), '높이 변수의 기본값 = 칸의 기본값');
 });
 
 T::case('유튜브 블록 — 글자 색은 섹션 배경 톤을 따른다', function (): void {
@@ -203,6 +256,8 @@ T::case('레이아웃 — 유튜브·지도는 g7-builder.Embed 안에 봇용 �
         T::same([false, false], [array_key_exists('src', $yt['props']) || array_key_exists('href', $yt['props']), array_key_exists('src', $map['props']) || array_key_exists('href', $map['props'])], $file.': 프레임 주소는 src·href 이름으로 넘기지 않음');
         T::same(['{{blk.link_text}}', '{{blk.link_text}}'], [$yt['children'][0]['children'][1]['text'], $map['children'][0]['text']], $file.': 봇 링크의 글자는 화면 데이터 값');
         T::same(false, array_key_exists('style', $yt['props']) || array_key_exists('style', $map['props']), $file.': 인라인 style 없음');
+        // the height typed for a YouTube block goes to the page script by a name a bot does not carry over
+        T::same('{{blk.height_px}}', $yt['props']['boxHeight'] ?? null, $file.': 유튜브 높이는 boxHeight 로(스크립트가 CSS 변수로 넘김)');
         // 봇은 이 컴포넌트를 몰라 자식만 그린다: 유튜브 = 영상 링크 안의 썸네일, 지도 = 지도 링크
         $link = $yt['children'][0];
         T::same(['A', '{{blk.watch}}', 'noopener noreferrer', 'Img', '{{blk.thumb}}', '{{blk.has_thumb === true}}'], [$link['name'], $link['props']['href'], $link['props']['rel'], $link['children'][0]['name'], $link['children'][0]['props']['src'], $link['children'][0]['if']], $file.': 유튜브 봇 링크');
@@ -232,6 +287,17 @@ T::case('화면 스크립트 — Embed: 서버가 만드는 꼴의 주소만 프
         T::true(str_contains($src, "var YT_SANDBOX = 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation';"), $file.': 유튜브 sandbox 값');
         T::same([1, 1], [substr_count($src, 'sandbox: MAP_SANDBOX,'), substr_count($src, 'sandbox: YT_SANDBOX,')], $file.': 프레임마다 sandbox');
         T::same(0, substr_count($src, 'allow-top-navigation') + substr_count($src, 'allow-forms') + substr_count($src, 'allow-modals') + substr_count($src, 'allow-downloads'), $file.': 넓은 허용 없음');
+        // the typed height: only a pixel value of the block's range becomes the box's CSS variable — before and after play
+        T::true(str_contains($src, "box.style = { '--gbuilder-yt-h': props.boxHeight };") && str_contains($src, "typeof props.boxHeight === 'string' && YT_HEIGHT.test(props.boxHeight)"), $file.': 유튜브 높이는 CSS 변수 하나');
+        T::true(strpos($src, "'--gbuilder-yt-h'") > strpos($src, "if (props.kind !== 'youtube' || !YT_SRC.test(src)) {") && strpos($src, "'--gbuilder-yt-h'") < strpos($src, 'if (playing) {'), $file.': 재생 전후가 같은 상자(누르기 전에 한 번 정함)');
+        T::same(2, substr_count($src, 'box.style = '), $file.': 인라인 style 은 CSS 변수 둘뿐(지도 높이·유튜브 높이)');
+    }
+    $height = '~'.(preg_match('~var YT_HEIGHT = /(.+)/;~', (string) file_get_contents($root.'/resources/js/main.js'), $hm) === 1 ? $hm[1] : 'x^').'~D';
+    foreach ([YoutubeBlock::HEIGHT_MIN, 199, 200, 999, 1000, 1199, YoutubeBlock::HEIGHT_MAX] as $px) {
+        T::same(1, preg_match($height, $px.'px'), '스크립트가 받는 높이: '.$px);
+    }
+    foreach ([(YoutubeBlock::HEIGHT_MIN - 1).'px', (YoutubeBlock::HEIGHT_MAX + 1).'px', '400', '400px;color:red', '0400px', '40%', '', "400px\n"] as $bad) {
+        T::same(0, preg_match($height, $bad), '스크립트가 받지 않는 높이: '.json_encode($bad));
     }
     // 스크립트의 주소 꼴은 서버가 만드는 주소를 받고, 그 밖은 받지 않는다(같은 정규식을 PHP 로 옮겨 대조)
     $js = (string) file_get_contents($root.'/resources/js/main.js');
@@ -261,6 +327,44 @@ T::case('화면 스크립트 — Embed: 서버가 만드는 꼴의 주소만 프
         'https://www.google.com/maps/embed?pb=!1m1"onload="x', 'http://www.google.com/maps/embed?pb=!1m1', 'https://www.google.com/maps/embed?pb=', "https://www.google.com/maps/embed?pb=!1m1\n",
     ] as $bad) {
         T::same(0, preg_match($map, $bad), '스크립트가 받지 않음: '.json_encode($bad));
+    }
+});
+
+T::case('관리자 칸 — 유튜브 높이: 「영상에 맞춤 / 직접 입력」, 직접 입력일 때만 px 칸, 안내 한 줄, 세로 영상에는 없음', function (): void {
+    $root = dirname(__DIR__, 2);
+    $tree = json_decode((string) file_get_contents($root.'/resources/layouts/admin/builder_page.json'), true, 64, JSON_THROW_ON_ERROR);
+    // the node that holds a field (its `if` decides whether the field is drawn)
+    $holder = static function (array $node, string $testId) use (&$holder): ?array {
+        foreach ($node['children'] ?? [] as $child) {
+            if (is_array($child) && ($child['props']['data-testid'] ?? '') === $testId) {
+                return $node;
+            }
+        }
+        foreach ($node as $child) {
+            if (is_array($child) && ($found = $holder($child, $testId)) !== null) {
+                return $found;
+            }
+        }
+
+        return null;
+    };
+    $upright = "((blk.props?.aspect ?? 'wide') === 'tall' || String(blk.props?.url ?? '').includes('/shorts/'))";
+    $mode = g7b_one_node($tree, 'gbuilder-admin-f-youtube-height_mode');
+    T::same(['Select', ['auto', 'fixed'], "{{blk.props?.height_mode ?? 'auto'}}"], [$mode['name'] ?? null, array_column($mode['props']['options'] ?? [], 'value'), $mode['props']['value'] ?? null], '높이 방식: 두 가지, 기본 영상에 맞춤');
+    T::same("{{blk.type === 'youtube' && !{$upright}}}", $holder($tree, 'gbuilder-admin-f-youtube-height_mode')['if'] ?? null, '세로 영상(모양 세로·쇼츠 주소)에는 높이 칸 없음');
+    $px = g7b_one_node($tree, 'gbuilder-admin-f-youtube-height');
+    T::same(['number', YoutubeBlock::HEIGHT_MIN, YoutubeBlock::HEIGHT_MAX], [$px['props']['type'] ?? null, $px['props']['min'] ?? null, $px['props']['max'] ?? null], 'px 칸 범위');
+    T::same("{{blk.type === 'youtube' && (blk.props?.height_mode ?? 'auto') === 'fixed' && !{$upright}}}", $holder($tree, 'gbuilder-admin-f-youtube-height')['if'] ?? null, 'px 칸은 직접 입력일 때만');
+    $note = g7b_one_node($tree, 'gbuilder-admin-note-youtube-height');
+    T::same(['$t:g7-builder.admin.youtube_height_note', "{{blk.type === 'youtube' && !{$upright}}}"], [$note['text'] ?? null, $note['if'] ?? null], '안내 한 줄은 높이 칸과 함께 늘 보임(방식과 상관없이)');
+    $ko = json_decode((string) file_get_contents($root.'/resources/lang/ko.json'), true);
+    $en = json_decode((string) file_get_contents($root.'/resources/lang/en.json'), true);
+    T::same('창이 넓어 높이가 모자라면 위아래가 잘리고(재생 막대가 가려질 수 있음), 남으면 검은 띠가 생깁니다.', $ko['admin']['youtube_height_note'] ?? null, '안내 문구(ko)');
+    T::same(['영상에 맞춤', '직접 입력'], [$ko['admin']['option']['youtube']['height_mode']['auto'] ?? null, $ko['admin']['option']['youtube']['height_mode']['fixed'] ?? null], '선택지 문구(ko)');
+    foreach ([$ko, $en] as $i => $words) {
+        foreach ([$words['admin']['youtube_height_note'] ?? '', $words['admin']['field']['youtube']['height_mode'] ?? '', $words['admin']['field']['youtube']['height'] ?? '', $words['admin']['option']['youtube']['height_mode']['auto'] ?? '', $words['admin']['option']['youtube']['height_mode']['fixed'] ?? ''] as $j => $text) {
+            T::true(is_string($text) && $text !== '', "문구 {$i}-{$j}");
+        }
     }
 });
 
