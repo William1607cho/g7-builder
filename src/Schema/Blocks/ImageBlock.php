@@ -20,15 +20,6 @@ final class ImageBlock implements BlockType
     /** Caption title (bold text, not a heading) */
     public const TITLE_MAX = 60;
 
-    /** Overlay caption: vertical place over the image */
-    private const CAPTION_V = ['top' => 'gbuilder:justify-start', 'middle' => 'gbuilder:justify-center', 'bottom' => 'gbuilder:justify-end'];
-
-    /**
-     * Overlay: a black layer 55–85% from the hero's class table (white text keeps 4.5:1 over any photo from 55% —
-     * Contrast::whiteOnOverlay). A class, not a variable: the white text sits on the image for bots too, so the layer
-     * must reach them as well (like the hero).
-     */
-    private const OVERLAY_BOX = 'gbuilder:absolute gbuilder:inset-0 gbuilder:flex gbuilder:flex-col gbuilder:gap-1 gbuilder:p-4';
     private const RADIUS = [
         'none' => 'gbuilder:rounded-none',
         'sm' => 'gbuilder:rounded',
@@ -72,8 +63,8 @@ final class ImageBlock implements BlockType
             'caption_pos' => ['kind' => 'enum', 'values' => ['below', 'overlay'], 'default' => 'below', 'optional' => true],
             'caption_title' => ['kind' => 'text', 'max' => self::TITLE_MAX, 'default' => '', 'optional' => true],
             'caption' => ['kind' => 'text', 'max' => self::TEXT_MAX, 'default' => ''],
-            'caption_v' => ['kind' => 'enum', 'values' => array_keys(self::CAPTION_V), 'default' => 'bottom', 'optional' => true, 'show_when' => ['caption_pos', 'overlay']],
-            'overlay' => ['kind' => 'enum', 'values' => HeroBlock::OVERLAYS, 'default' => '60', 'optional' => true, 'show_when' => ['caption_pos', 'overlay']],
+            // vertical place and layer strength: the shared overlay caption fields, shown only over the image
+            ...OverlayCaption::fields(['caption_pos', 'overlay']),
             'href' => ['kind' => 'link', 'default' => ''],
             'fit' => ['kind' => 'enum', 'values' => ['contain', 'cover'], 'default' => 'contain'],
             'radius' => ['kind' => 'enum', 'values' => array_keys(self::RADIUS), 'default' => 'md'],
@@ -132,20 +123,9 @@ final class ImageBlock implements BlockType
             ];
         }
 
-        $v = self::CAPTION_V[$props['caption_v'] ?? ''] ?? self::CAPTION_V['bottom'];
-        $layer = in_array($props['overlay'] ?? null, HeroBlock::OVERLAYS, true) ? $props['overlay'] : '60';
-
         // over the image: the caption below is not drawn; the figure (image only) holds the box, which lets clicks
         // through to a linked image; title and body in white
-        return ['has_caption' => false, 'figure_class' => $view['figure_class'].' gbuilder:relative'] + $view + [
-            'overlay' => true,
-            'overlay_box_class' => self::OVERLAY_BOX.' '.HeroBlock::OVERLAY_CLASS[$layer].' gbuilder:pointer-events-none '.$v.' '.$radius,
-            'has_ov_title' => $title !== '',
-            'ov_title' => $title,
-            'ov_title_class' => 'gbuilder:m-0 gbuilder:text-lg gbuilder:font-bold gbuilder:text-white',
-            'has_ov_body' => $view['caption'] !== '',
-            'ov_body' => $view['caption'],
-            'ov_body_class' => 'gbuilder:m-0 gbuilder:text-sm gbuilder:text-white',
-        ];
+        return ['has_caption' => false, 'figure_class' => $view['figure_class'].' gbuilder:relative'] + $view
+            + OverlayCaption::view($title, $view['caption'], $props['caption_v'] ?? null, $props['overlay'] ?? null, $radius);
     }
 }

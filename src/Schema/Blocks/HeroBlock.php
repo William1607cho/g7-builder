@@ -17,7 +17,8 @@ use Plugins\G7\Builder\Schema\LinkUrl;
  */
 final class HeroBlock implements BlockType
 {
-    public const OVERLAYS = ['55', '60', '65', '70', '75', '80', '85'];
+    /** Dark layer strengths over a background image — the shared overlay table */
+    public const OVERLAYS = OverlayCaption::LAYERS;
 
     private const HEIGHT = ['auto' => 'gbuilder:min-h-0', 'md' => 'gbuilder:min-h-[20rem]', 'lg' => 'gbuilder:min-h-[28rem]'];
 
@@ -25,15 +26,8 @@ final class HeroBlock implements BlockType
 
     private const ALIGN = ['left' => 'gbuilder:items-start gbuilder:text-left', 'center' => 'gbuilder:items-center gbuilder:text-center'];
 
-    /**
-     * 1d-2(4-7, 1d-1 검토 #6): `bg-black/60` 은 color-mix 를 못 쓰는 옛 브라우저에서 불투명 검정 대체값이 되어 사진을 가린다 →
-     * rgba 값을 바로 쓴다(어느 브라우저에서나 같은 반투명, 대비 계산 그대로).
-     */
-    public const OVERLAY_CLASS = [
-        '55' => 'gbuilder:bg-[rgba(0,0,0,0.55)]', '60' => 'gbuilder:bg-[rgba(0,0,0,0.6)]', '65' => 'gbuilder:bg-[rgba(0,0,0,0.65)]',
-        '70' => 'gbuilder:bg-[rgba(0,0,0,0.7)]', '75' => 'gbuilder:bg-[rgba(0,0,0,0.75)]', '80' => 'gbuilder:bg-[rgba(0,0,0,0.8)]',
-        '85' => 'gbuilder:bg-[rgba(0,0,0,0.85)]',
-    ];
+    /** Layer classes (rgba values — the same translucency in every browser), from the shared overlay table */
+    public const OVERLAY_CLASS = OverlayCaption::LAYER_CLASS;
 
     /** [머리글, 제목, 부제] 글자 톤 — '' = 배경 없음 */
     private const TONE = [
@@ -80,7 +74,7 @@ final class HeroBlock implements BlockType
         $hasBg = $image !== '' || $color !== '';
         $align = isset(self::ALIGN[$str('align')]) ? $str('align') : 'center';
         $height = isset(self::HEIGHT[$str('height')]) ? $str('height') : 'md';
-        $overlay = in_array($str('overlay'), self::OVERLAYS, true) ? $str('overlay') : '60';
+        $overlay = OverlayCaption::layer($str('overlay'));
         $buttons = ButtonItems::view($props['buttons'] ?? [], $own);
         $base = 'gbuilder:relative gbuilder:z-10 gbuilder:flex gbuilder:flex-col gbuilder:justify-center gbuilder:gap-4 '.self::ALIGN[$align];
 
