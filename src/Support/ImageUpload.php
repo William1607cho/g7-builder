@@ -30,7 +30,7 @@ final class ImageUpload
         'webp' => [['webp'], 'image/webp', IMAGETYPE_WEBP],
     ];
 
-    /** Longest side taken (the longest side a WebP file can have) */
+    /** Longest side taken (a lossy WebP cannot be longer) */
     public const MAX_SIDE = 16383;
 
     /**

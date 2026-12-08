@@ -134,12 +134,14 @@ final class ImageEncoder
         // found are put back afterwards.
         $limits = [\Imagick::RESOURCETYPE_MEMORY => self::IMAGICK_MEMORY, \Imagick::RESOURCETYPE_MAP => 0, \Imagick::RESOURCETYPE_DISK => 0];
         $found = [];
-        foreach ($limits as $kind => $most) {
-            $found[$kind] = \Imagick::getResourceLimit($kind);
-            \Imagick::setResourceLimit($kind, (int) min($most, $found[$kind]));
-        }
-        $im = new \Imagick;
+        $im = null;
         try {
+            foreach ($limits as $kind => $most) {
+                $was = \Imagick::getResourceLimit($kind);
+                $found[$kind] = $was;
+                \Imagick::setResourceLimit($kind, self::limitFor($was, $most));
+            }
+            $im = new \Imagick;
             if ($type === 'jpg') {
                 // ask the JPEG reader for a reduced decode (it picks 1/2, 1/4 or 1/8, never below this size)
                 $turned = $orientation >= 5;
@@ -199,11 +201,26 @@ final class ImageEncoder
 
             throw $e;
         } finally {
-            $im->clear();
+            $im?->clear();
             foreach ($found as $kind => $was) {
-                \Imagick::setResourceLimit($kind, $was);
+                \Imagick::setResourceLimit($kind, self::limitBack($was));
             }
         }
+    }
+
+    /**
+     * The limit to set for one upload: `$most`, or the limit found when that is lower. A limit found as "none"
+     * (reported as a negative number or as one beyond what an int holds) counts as higher than any.
+     */
+    public static function limitFor(int|float $found, int $most): int
+    {
+        return $found < 0 || $found > $most ? $most : (int) $found;
+    }
+
+    /** The limit found, as it is given back to the library ("none" as the largest number it takes). */
+    public static function limitBack(int|float $found): int
+    {
+        return $found < 0 || $found >= PHP_INT_MAX ? PHP_INT_MAX : (int) $found;
     }
 
     /** The picture as it is now, encoded in the stored type (the picture itself is left as it is). */

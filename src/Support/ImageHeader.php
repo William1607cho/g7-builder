@@ -14,7 +14,7 @@ final class ImageHeader
     private const PNG_SIGNATURE = "\x89PNG\r\n\x1a\n";
 
     /**
-     * @return array{type: string, width: int, height: int, animated: bool, trailing: bool}|null
+     * @return array{type: string, width: int, height: int, animated: bool, trailing: bool, orientation: int, whole: bool}|null
      */
     public static function read(string $bytes): ?array
     {
@@ -32,7 +32,7 @@ final class ImageHeader
     }
 
     /**
-     * @return array{type: string, width: int, height: int, animated: bool, trailing: bool}|null
+     * @return array{type: string, width: int, height: int, animated: bool, trailing: bool, orientation: int, whole: bool}|null
      */
     private static function png(string $b): ?array
     {
@@ -69,7 +69,7 @@ final class ImageHeader
     }
 
     /**
-     * @return array{type: string, width: int, height: int, animated: bool, trailing: bool}|null
+     * @return array{type: string, width: int, height: int, animated: bool, trailing: bool, orientation: int, whole: bool}|null
      */
     private static function jpeg(string $b): ?array
     {
@@ -78,6 +78,8 @@ final class ImageHeader
         $width = $height = 0;
         $orientation = 1;
         $sequential = true;
+        $components = 0;
+        $scans = 0;
 
         while ($at + 2 <= $len) {
             if ($b[$at] !== "\xFF") {
@@ -114,7 +116,13 @@ final class ImageHeader
                 $width = (ord($b[$at + 7]) << 8) | ord($b[$at + 8]);
                 // only a baseline or extended sequential frame (C0, C1) can be decoded at a reduced size without
                 // holding the whole picture; one frame of any other kind makes the file a whole-picture decode
-                $sequential = $sequential && ($marker === 0xC0 || $marker === 0xC1);
+                $sequential = $sequential && ($marker === 0xC0 || $marker === 0xC1) && $components === 0;
+                $components = $size >= 8 ? ord($b[$at + 9]) : 0;
+            } elseif ($marker === 0xDA) {
+                // a scan that does not carry every component of the frame, or a second scan: the picture comes in
+                // several passes, and a decoder holds all of it
+                $scans++;
+                $sequential = $sequential && $scans === 1 && $size >= 3 && $components > 0 && ord($b[$at + 4]) === $components;
             } elseif ($marker === 0xE1 && $orientation === 1) {
                 $orientation = self::exifOrientation(substr($b, $at + 4, $size - 2));
             }
@@ -143,7 +151,7 @@ final class ImageHeader
     }
 
     /**
-     * @return array{type: string, width: int, height: int, animated: bool, trailing: bool}|null
+     * @return array{type: string, width: int, height: int, animated: bool, trailing: bool, orientation: int, whole: bool}|null
      */
     private static function webp(string $b): ?array
     {

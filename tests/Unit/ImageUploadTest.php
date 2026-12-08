@@ -12,8 +12,9 @@ use Plugins\G7\Builder\Support\ImageUpload;
 use Plugins\G7\Builder\Support\ImageUploadFlow;
 
 /*
- * Uploaded images: PNG, WebP and JPEG whose extension and content agree, at most 5 MB and 40 million pixels (read from
- * the file header before anything is decoded). SVG, moving images and files with anything after the image are refused.
+ * Uploaded images: PNG, WebP and JPEG whose extension and content agree, at most 5 MB, 16,383 pixels a side and 40
+ * million pixels for a sequential JPEG or 20 million for anything decoded whole (read from the file header before
+ * anything is decoded). SVG, moving images and files with anything after the image are refused.
  * Every upload is stored as resized copies only: 1280 wide, 2560 wide (when the original is wider than 1280) and
  * 640 × 640 squares cut at nine places (when the largest copy is at least 640 on its short side). Never larger than
  * the original. The server names the files from the content and the original size.
@@ -96,10 +97,50 @@ T::case('머리 정보 — 줄여 읽을 수 없는 JPEG(순차식이 아닌 것
     T::same([true, true], [ImageHeader::read(base64_decode(G7B_PNG))['whole'], ImageHeader::read(base64_decode(G7B_WEBP))['whole']], 'PNG·WebP 는 늘 통째');
     T::same([6000, 5000], array_slice(array_values(ImageHeader::read(g7b_jpg_sized(6000, 5000, 0xC2))), 1, 2), '고쳐 쓴 크기 읽기');
     T::same([40000000, 20000000, 20000000], [ImageUpload::maxPixels('jpg', false), ImageUpload::maxPixels('jpg', true), ImageUpload::maxPixels('png', false)], '점진식 JPG 는 PNG 와 같은 상한');
-    T::same(true, ImageUpload::inspect(g7b_jpg_sized(5000, 4000, 0xC2), 'jpg')['reason'] !== 'too_many_pixels', '꼭 2천만 화소 점진식 JPG 는 화소 수로는 거부하지 않음');
-    T::same(true, ImageUpload::inspect(g7b_jpg_sized(8000, 5000, 0xC0), 'jpg')['reason'] !== 'too_many_pixels', '꼭 4천만 화소 순차식 JPG 도');
+    T::same([true, null], array_slice(array_values(ImageUpload::inspect(g7b_jpg_sized(5000, 4000, 0xC2), 'jpg')), 0, 2), '꼭 2천만 화소 점진식 JPG 는 받음');
+    T::same([true, null], array_slice(array_values(ImageUpload::inspect(g7b_jpg_sized(8000, 5000, 0xC0), 'jpg')), 0, 2), '꼭 4천만 화소 순차식 JPG 도');
     T::same(16383, ImageUpload::MAX_SIDE, '한 변 상한');
-    T::same(false, in_array(ImageUpload::inspect(g7b_png_bytes(1000, 16383), 'png')['reason'], ['too_long', 'too_many_pixels'], true), '꼭 16383 인 변은 길이로 거부하지 않음');
+    T::same([true, null], array_slice(array_values(ImageUpload::inspect(g7b_png_bytes(1000, 16383), 'png')), 0, 2), '꼭 16383 인 변은 받음');
+    T::same('too_long', ImageUpload::inspect(g7b_jpg_sized(16384, 100, 0xC0), 'jpg')['reason'], '한 변 16384 JPG');
+
+    // 프레임이 둘(계층식), 성분을 나눠 담은 스캔, 스캔이 둘: 표식이 순차식이어도 통째로 읽힌다
+    $jpg = g7b_jpg_sized(4, 3, 0xC0);
+    $sof = strpos($jpg, "\xFF\xC0\x00");
+    $sofLen = 2 + ((ord($jpg[$sof + 2]) << 8) | ord($jpg[$sof + 3]));
+    $twoFrames = substr($jpg, 0, $sof + $sofLen).substr($jpg, $sof, $sofLen).substr($jpg, $sof + $sofLen);
+    T::same(true, ImageHeader::read($twoFrames)['whole'], '프레임 둘');
+    $sos = strpos($jpg, "\xFF\xDA\x00");
+    $parts = ord($jpg[$sof + 9]);
+    T::same([true, ord($jpg[$sos + 4])], [$parts >= 1, $parts], '표본: 한 스캔에 모든 성분');
+    if ($parts > 1) {
+        $split = $jpg;
+        $split[$sos + 4] = chr($parts - 1);
+        T::same(true, ImageHeader::read($split)['whole'] ?? true, '성분을 나눠 담은 스캔');
+    }
+    $sosLen = 2 + ((ord($jpg[$sos + 2]) << 8) | ord($jpg[$sos + 3]));
+    $eoi = strrpos($jpg, "\xFF\xD9");
+    $twoScans = substr($jpg, 0, $eoi).substr($jpg, $sos, $sosLen)."\x00".substr($jpg, $eoi);
+    T::same(true, ImageHeader::read($twoScans)['whole'], '스캔 둘');
+    $big = g7b_jpg_sized(8000, 5000, 0xC0);
+    $bigEoi = strrpos($big, "\xFF\xD9");
+    $bigTwoScans = substr($big, 0, $bigEoi).substr($big, $sos, $sosLen)."\x00".substr($big, $bigEoi);
+    T::same('too_many_pixels', ImageUpload::inspect($bigTwoScans, 'jpg')['reason'], '스캔이 둘인 4천만 화소 JPG 는 통째 상한에 걸림');
+});
+
+T::case('벌 만들기 — 라이브러리 한도 고르기: 찾은 한도가 더 낮으면 그것, 「한도 없음」은 가장 높은 것으로', function (): void {
+    $most = ImageEncoder::IMAGICK_MEMORY;
+    T::same(536870912, $most, '올리기 1건의 상한 512MiB');
+    T::same([$most, $most, $most, $most, 268435456, 0, $most], [
+        ImageEncoder::limitFor(1073741824, $most), ImageEncoder::limitFor(-1, $most), ImageEncoder::limitFor(PHP_INT_MAX, $most),
+        ImageEncoder::limitFor(1.8446744073709552E+19, $most), ImageEncoder::limitFor(268435456, $most), ImageEncoder::limitFor(0, $most),
+        ImageEncoder::limitFor($most, $most),
+    ], '고르기');
+    T::same([0, 0, 0, 0], [ImageEncoder::limitFor(2147483648, 0), ImageEncoder::limitFor(-1, 0), ImageEncoder::limitFor(1.8446744073709552E+19, 0), ImageEncoder::limitFor(0, 0)], '0 으로 묶는 종류');
+    T::same([1073741824, PHP_INT_MAX, PHP_INT_MAX, PHP_INT_MAX, 0, 2147483648, 0], [
+        ImageEncoder::limitBack(1073741824), ImageEncoder::limitBack(-1), ImageEncoder::limitBack(PHP_INT_MAX),
+        ImageEncoder::limitBack(1.8446744073709552E+19), ImageEncoder::limitBack(0), ImageEncoder::limitBack(2147483648.0), ImageEncoder::limitBack(0.0),
+    ], '되돌릴 값: 「한도 없음」은 받을 수 있는 가장 큰 수, 나머지는 그대로(정수로)');
+    T::same([536870912, 0], [ImageEncoder::limitFor(1073741824.0, $most), ImageEncoder::limitFor(2147483648.0, 0)], '소수 꼴로 읽힌 한도');
 });
 
 T::case('벌 만들기 — GD 는 메모리 한도 안에서 될 때만, 한도 값 읽기', function (): void {
@@ -425,6 +466,8 @@ final class G7bFakeStorage implements StorageInterface
 
     public string $throwOn = '';
 
+    public string $throwOnDelete = '';
+
     /** @var array{0: string, 1: string, 2: string, 3: array<string, string>}|null what the last response() was asked for */
     public ?array $asked = null;
 
@@ -450,6 +493,9 @@ final class G7bFakeStorage implements StorageInterface
     public function delete(string $category, string $path): bool
     {
         $this->log[] = 'delete:'.$path;
+        if ($path === $this->throwOnDelete) {
+            throw new LogicException('delete');
+        }
         unset($this->files[$category.'/'.$path]);
 
         return true;
@@ -528,6 +574,20 @@ T::case('이미지 저장소 — 쓰다가 실패하면 쓴 것을 모두 거둔
         T::same([], $disk->files, $how.': 남은 파일 없음');
         T::same(false, in_array('put:'.$base, $disk->log, true), $how.': 1280 벌은 쓰지 않았음');
     }
+
+    // 거두는 중에 지우기 하나가 실패해도 나머지를 계속 거두고, 알리는 것은 처음 실패다
+    $disk = new G7bFakeStorage;
+    $disk->throwOn = $names[2];
+    $disk->throwOnDelete = $names[5];
+    $caught = null;
+    try {
+        (new ImageStore($disk))->put($base, $files);
+    } catch (Throwable $e) {
+        $caught = $e;
+    }
+    T::same([true, 'disk'], [$caught instanceof RuntimeException, $caught?->getMessage()], '처음 실패(쓰기)를 그대로 알림');
+    T::same([ImageStore::CATEGORY.'/'.$names[5]], array_keys($disk->files), '지우지 못한 하나만 남고 나머지는 거둠');
+    T::same(count($names), count(array_filter($disk->log, static fn (string $l): bool => str_starts_with($l, 'delete:'))), '모든 벌에 지우기를 시도');
 });
 
 T::case('이미지 저장소 — 지우기는 1280 벌부터, 목록은 1280 벌이 있는 것만', function (): void {
