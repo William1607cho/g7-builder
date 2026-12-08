@@ -82,9 +82,9 @@ g7-home-widgets 0.5.0 홈 섹션을 쓰던 사이트는 아래 순서로 옮깁�
 | `stats` | 항목 1~6개(정수 0~999,999,999·앞뒤 글자 8자·설명 80자·아이콘)·열 수(데스크톱 2~4·모바일 1~2)·모양(평면·카드)·숫자 올라가는 움직임 | 실제 숫자(천 단위 쉼표)는 늘 문서에 있음. 움직임은 CSS 만 — 움직임 줄이기·봇·스크립트 없는 화면은 끝 숫자. **알려진 한계:** 움직이는 동안 세는 숫자에는 천 단위 쉼표가 없음 |
 | `faq` | 질문·답 1~30쌍(일반 텍스트, 질문 200자·답 2000자·줄바꿈)·펼침(여럿·하나)·처음에 첫 답 펼침·모양(줄·카드) | 코어 레이아웃 상태로 열고 닫음(플러그인 스크립트 없음). 답은 모두 문서에 있고 클래스로 숨김, 봇 화면은 모두 펼침. 질문은 `aria-expanded`·`aria-controls` 가 있는 단추 |
 | `social` | 항목 1~12개(이름 40자·링크 `https://`·`mailto:` 만·올린 아이콘)·표시 방식(아이콘만·아이콘+이름)·새 창·크기·테두리(원·사각·없음)·정렬 | 올린 아이콘이 있으면 아이콘, 없으면 이름 글자로 그림. 링크마다 `aria-label` = 이름(아이콘만일 때는 `title`·그림 `alt` 도 이름), 새 창은 `rel="noopener noreferrer"`, 메일 링크는 늘 같은 창. 상표 로고는 동봉하지 않음(아래 「SNS 아이콘 올리기」) |
-| `youtube` | 주소(영상·쇼츠·라이브·재생목록 — `youtube.com`·`youtu.be`·`youtube-nocookie.com` 만)·모양(16:9·4:3·세로 9:16)·시작 시각(초)·제목 100자·캡션 120자 | 처음에는 썸네일(`i.ytimg.com`, 재생목록은 없음)과 재생 단추만. 방문자가 누른 뒤에만 재생 프레임(`www.youtube-nocookie.com/embed/…`)을 만듦. 세로 모양은 최대 폭 360px, 쇼츠는 늘 세로. 프레임은 sandbox 안(스크립트·새 창 링크·자기 출처·다른 화면으로 보내기). 자동 재생 칸 없음. 봇 화면은 썸네일이 든 영상 링크 |
+| `youtube` | 주소(영상·쇼츠·라이브·재생목록 — `youtube.com`·`youtu.be`·`youtube-nocookie.com` 만)·모양(16:9·4:3·세로 9:16)·높이(「영상에 맞춤」 기본 / 「직접 입력」 160~1200px, 기본 400)·시작 시각(초)·제목 100자·캡션 120자 | 처음에는 썸네일(`i.ytimg.com`, 재생목록은 없음)과 재생 단추만. 방문자가 누른 뒤에만 재생 프레임(`www.youtube-nocookie.com/embed/…`)을 만듦. 가로 영상(16:9·4:3)의 폭은 섹션·칸을 그대로 따름(전체 폭 섹션이면 창 끝에서 끝까지, 사각 모서리). 「영상에 맞춤」은 그 폭에서 모양대로의 높이, 「직접 입력」은 어느 화면에서나 적은 높이 — 창이 넓어 높이가 모자라면 위아래가 잘리고(재생 막대가 가려질 수 있음), 남으면 검은 띠가 생김. 썸네일도 같은 상자라 재생을 눌러도 자리가 바뀌지 않음. 세로 모양은 최대 폭 360px, 쇼츠는 늘 세로(둘 다 높이 칸 없음). 프레임은 sandbox 안(스크립트·새 창 링크·자기 출처·다른 화면으로 보내기). 자동 재생 칸 없음. 봇 화면은 썸네일이 든 영상 링크 |
 | `map` | 지도 코드(구글 지도 「공유 → 지도 퍼가기 → HTML 복사」)·높이 200~800px(기본 400)·둥근 모서리·제목 100자·캡션 120자 | 코드에서 지도 주소만 읽어 `https://www.google.com/maps/embed?pb=…` 꼴로 다시 만들어 저장(다른 프레임 주소·덧붙은 마크업은 거부, 코드의 다른 속성(폭·높이·모양 등)은 저장하지 않음, 짧은 주소·지도 화면 주소·API 키 주소는 코드 받는 방법 안내). 프레임은 처음부터 있음(`loading="lazy"`, sandbox 안 — 스크립트·새 창 링크·자기 출처만). 봇 화면은 지도 링크 |
-| `slider` | 슬라이드 1~12장(올린 이미지 또는 주소·대체 글 120자·캡션 제목 60자·캡션 120자·링크)·모양(16:9·4:3·1:1·21:9)·맞춤(채우기·전체 보이기)·캡션 자리(아래·그림 위)·자동 넘김(기본 끔, 4·6·8초)·앞뒤 단추·점 | 가로 스크롤 스냅 줄이라 슬라이더 스크립트 없이도 손가락·스크롤로 넘어감. 단추·점·화살표 키는 작은 스크립트. 휴대폰에서는 늘 1:1. 자동 넘김을 켜면 멈춤 단추가 늘 보이고, 마우스를 올리거나 초점이 안에 있으면 기다리며, 방문자가 직접 넘기면 「다시 시작」을 누를 때까지 멈춤. 「움직임 줄이기」 방문자에게는 넘기지 않음. 슬라이드는 늦게 불러오고, 슬라이더가 첫 섹션의 첫 그림일 때만 첫 장을 바로 불러옴 |
+| `slider` | 슬라이드 1~12장(올린 이미지 또는 주소·대체 글 120자·캡션 제목 60자·캡션 120자·링크)·모양(16:9·4:3·1:1·21:9)·맞춤(채우기·전체 보이기)·캡션 자리(아래·그림 위)·자동 넘김(기본 끔, 4·6·8초)·앞뒤 단추·점 | 가로 스크롤 스냅 줄이라 슬라이더 스크립트 없이도 손가락·스크롤로 넘어감. 단추·점·화살표 키는 작은 스크립트. 앞뒤 단추는 그림 안 왼쪽·오른쪽 가장자리의 세로 가운데(반투명 어두운 원에 흰 화살표, 누르는 넓이 44px), 점은 그림 안 아래 가운데. 그림 위 캡션은 단추·점을 피해 놓이고, 휴대폰에서 긴 캡션은 몇 줄로 줄임. 끝없이 돎 — 마지막 장에서 「다음」이면 같은 방향으로 첫 장, 첫 장에서 「이전」이면 마지막 장(단추·키·손가락·자동 넘김 모두). 한 장이면 단추·점 없음. 휴대폰에서는 늘 1:1. 자동 넘김을 켜도 멈춤 단추는 없다: 마우스를 올린 동안·초점이 안에 있는 동안·화면이 가려진 동안은 기다리고, 방문자가 직접 넘기면(단추·점·키·손가락·휠·Esc) 끝남. 「움직임 줄이기」 방문자에게는 넘기지 않음. 슬라이드는 늦게 불러오고, 슬라이더가 첫 섹션의 첫 그림일 때만 첫 장을 바로 불러옴 |
 
 - **링크 주소 검사기**(`Schema/LinkUrl`, 하나뿐인 구현): 사이트 경로(`/…`, `//` 거부)·`#` 앵커·`https://`·`http://`·`mailto:`·`tel:` 만.
   그 밖의 체계·제어 문자·역슬래시·HTML 엔티티·2048자 초과·빈 값은 거부해 빈 값으로 저장하고, 출력 때 한 번 더 검사한다.
@@ -143,6 +143,7 @@ g7-home-widgets 0.5.0 홈 섹션을 쓰던 사이트는 아래 순서로 옮깁�
 - 발행·초안 버리기·이력 되돌리기·프리셋 적용·템플릿 지우기는 확인 창(엔진 모달)을 거칩니다. 발행·프리셋·지우기 확인 창에는 템플릿 이름이 나옵니다. 되돌리기는 이력을 **초안**으로만 가져오고 발행하지 않습니다. 프리셋은 목록에서는 고른 템플릿, 편집 화면에서는 편집 중인 템플릿의 초안에 적용합니다.
 - 저장하지 않은 변경이 있으면 발행 버튼·「빌더 홈」·편집 방식 단추가 막힙니다(발행은 저장된 초안을 올립니다). 저장(바로 편집 「저장」·「초안 저장」)하거나, 저장해 둔 초안이 있으면 「초안 버리기」(그 초안도 지움)를 한 뒤 다시 켜집니다.
 - 편집 화면 「연결할 페이지」의 연결된 페이지 주소(`/page/<슬러그>`)는 새 창 링크입니다(비공개 페이지면 404 가 날 수 있습니다).
+- 「연결할 페이지」 고르기 칸은 연결할 수 있는 페이지를 모두 보여 주고, 처음부터 연결된 페이지가 골라져 있습니다(여러 개면 먼저 연결된 것, 없으면 「―」). 보이는 페이지가 이미 연결돼 있으면 「연결」 단추가 흐리고 「이미 연결됨」이 보이며, 다른 페이지를 고르면 누를 수 있습니다(0.11.0).
 - 입력 폼은 블록 등록부의 칸 선언(`fields()`)과 섹션 설정 칸 선언에서 생성기가 만듭니다(`scripts/build-admin.php`).
 
 ## 프리셋
@@ -331,7 +332,9 @@ Only the published layout reaches visitors and search bots. This is version 0.11
 1280 px, up to 2560 px and 640 px squares that phones get — in `storage/app/plugins/g7-builder/images/`, metadata dropped,
 never deleted automatically) and three blocks: YouTube (thumbnail first, the `youtube-nocookie.com` player only after the
 visitor presses play), Google map (from the "Embed a map" code, rebuilt as a `www.google.com/maps/embed` address) and an image
-slider (auto-advance off by default, with a pause button). The builder makes requests to other sites only for a YouTube or
+slider (buttons and dots on the picture, slides go round; auto-advance off by default, and no pause button even when it is on).
+A YouTube video is as wide as its section or column; its height either fits the video or is a fixed number of pixels (a flatter
+box cuts the top and bottom, a taller one leaves black bands). The builder makes requests to other sites only for a YouTube or
 Google map block and for an image, banner background or slide given by an address on another site (what an HTML block's own
 markup loads is apart). The player and map frames are sandboxed.
 Upgrading from 0.10.0 needs `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` run twice with the same zip (no migration;
