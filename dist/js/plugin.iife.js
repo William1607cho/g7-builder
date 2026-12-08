@@ -178,8 +178,8 @@
     var MAP_HEIGHT = /^(?:[2-7][0-9]{2}|800)px$/;
     var YT_ALLOW = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     // Both frames are sandboxed: scripts and links that open a new window, nothing that moves this window.
-    // The player does not start without its own origin; the map moves and zooms without it.
-    var MAP_SANDBOX = 'allow-scripts allow-popups allow-popups-to-escape-sandbox';
+    // Both keep their own origin: without it the player does not start and the map may stay blank until it is zoomed.
+    var MAP_SANDBOX = 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox';
     var YT_SANDBOX = 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation';
 
     function embedText(value, fallback, last) {
