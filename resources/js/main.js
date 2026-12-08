@@ -572,6 +572,9 @@
         live.current.heading = heading;
         live.current.keep = keep;
         live.current.back = back;
+        live.current.copied = function () {
+            return copies.current;
+        };
 
         // the reader moved the slides in some way: automatic advance is over
         function reader() {
@@ -723,18 +726,18 @@
                 var was = m.last;
 
                 m.last = el.scrollLeft;
-                if (m.aim < 0 && Date.now() - m.own > SLIDER_OWN_MS) {
-                    // The track sprang to its very start in one go, nobody moving it: a browser put it there (it
-                    // may when it lays the page out anew). The start is the copy of the last slide — back to the
-                    // slide that was in view.
-                    if (el.clientWidth > 0 && el.scrollLeft < 1 && was - el.scrollLeft >= el.clientWidth * 0.9) {
-                        live.current.back();
+                // The track sprang to its very start in one go while no move of ours was under way: a browser put it
+                // there (it may when it lays the page out anew). With the copies in, the start is the copy of the
+                // last slide, and nothing here ever scrolls to it in one go — back to the slide that was in view.
+                if (m.aim < 0 && live.current.copied() && el.clientWidth > 0 && el.scrollLeft < 1 && was - el.scrollLeft >= el.clientWidth * 0.9) {
+                    live.current.back();
 
-                        return;
-                    }
-                    // any other scroll that is not a move of ours (and not the tail of one): the reader scrolled
-                    // the slides — a swipe on a trackpad, the wheel, a pen, the keyboard. Automatic advance is
-                    // over, as for a button.
+                    return;
+                }
+                // any other scroll that is not a move of ours (and not the tail of one): the reader scrolled the
+                // slides — a swipe on a trackpad, the wheel, a pen, the keyboard. Automatic advance is over, as for
+                // a button.
+                if (m.aim < 0 && Date.now() - m.own > SLIDER_OWN_MS) {
                     live.current.reader();
                 }
                 live.current.arm();
