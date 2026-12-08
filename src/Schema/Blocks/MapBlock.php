@@ -80,7 +80,7 @@ final class MapBlock implements BlockType
             'player_class' => 'gbuilder:absolute gbuilder:inset-0 gbuilder:size-full gbuilder:border-0',
             'link_class' => 'gbuilder:flex gbuilder:size-full gbuilder:items-center gbuilder:justify-center gbuilder:p-3 gbuilder:text-sm gbuilder:underline',
             'caption' => $str('caption'), 'has_caption' => $str('caption') !== '',
-            'caption_class' => 'gbuilder:m-0 gbuilder:mt-2 gbuilder:text-center gbuilder:text-sm '.self::CAPTION[$tone ?? ''],
+            'caption_class' => 'gbuilder:m-0 gbuilder:mt-2 gbuilder:text-center gbuilder:text-sm '.(self::CAPTION[$tone ?? ''] ?? self::CAPTION['']),
         ];
     }
 }

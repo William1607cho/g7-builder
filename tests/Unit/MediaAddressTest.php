@@ -156,7 +156,7 @@ T::case('구글 지도 — 받는 꼴: 퍼가기 주소 하나, 또는 그 ifram
         [g7b_gm_iframe(), G7B_GM, '지도 퍼가기 원문 그대로'],
         [G7B_GM, G7B_GM, 'src 주소만'],
         ['  '.g7b_gm_iframe()."\n", G7B_GM, '앞뒤 공백·줄바꿈'],
-        ['<iframe src="'.str_replace('&', '&amp;', G7B_GM).'"></iframe>', G7B_GM, '속성 값 엔티티 한 번'],
+        ['<iframe src="'.str_replace(':', '&colon;', G7B_GM).'"></iframe>', G7B_GM, '속성 값 엔티티 한 번(이름 있는 엔티티)'],
         ["<iframe src='".G7B_GM."' title='지도'></iframe>", G7B_GM, '홑따옴표'],
         ['<IFRAME SRC="'.G7B_GM.'"></IFRAME>', G7B_GM, '대문자 태그'],
         ['<iframe src="'.G7B_GM.'" width="100%"></iframe>', G7B_GM, '다른 속성은 버림'],

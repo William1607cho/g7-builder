@@ -80,6 +80,10 @@ T::case('유튜브 블록 — 글자 색은 섹션 배경 톤을 따른다', fun
     T::true(str_contains(g7b_mb_view('youtube', $p, 'on-dark')['caption_class'], 'gbuilder:text-gray-200'), '어두운 배경');
     T::true(str_contains(g7b_mb_view('youtube', $p, 'on-light')['caption_class'], 'gbuilder:text-gray-700'), '밝은 배경');
     T::true(str_contains(g7b_mb_view('youtube', $p)['caption_class'], 'gbuilder:dark:text-gray-300'), '배경 없음: 어두운 모드 짝');
+    T::true(str_contains(g7b_mb_view('youtube', $p, 'other')['caption_class'], 'gbuilder:dark:text-gray-300') && str_contains(g7b_mb_view('map', ['code' => G7B_MB_MAP, 'caption' => 'c'], 'other')['caption_class'], 'gbuilder:dark:text-gray-300'), '모르는 톤은 배경 없음처럼');
+    // 스크립트의 지도 높이 꼴은 서버 범위(200~800)와 같다
+    T::same(1, preg_match('~var MAP_HEIGHT = /(.+)/;~', (string) file_get_contents(dirname(__DIR__, 2).'/resources/js/main.js'), $hm), '지도 높이 꼴 정의');
+    T::same([1, 1, 0, 0, 0], array_map(static fn (string $v): int => (int) preg_match('~'.$hm[1].'~D', $v), ['200px', '800px', '199px', '801px', '80px']), '지도 높이 꼴: 200~800px');
 });
 
 T::case('지도 블록 — 저장: 붙여 넣은 코드가 아니라 다시 만든 주소 하나', function (): void {
@@ -148,7 +152,7 @@ T::case('판정 안내 — 관리자 폼에 돌려주는 답: 상태 · 문구 �
     foreach ($cases as $i => [$kind, $value, $state, $message]) {
         T::same(['state' => $state, 'message' => $message, 'value' => $value], MediaCheck::verdict($kind, $value), "#{$i} {$kind}");
     }
-    foreach ([['vimeo', 'x'], [null, 'x'], ['youtube', null], ['map', ['x']], ['youtube', str_repeat('a', MediaCheck::MAX_INPUT + 1)]] as $i => [$kind, $value]) {
+    foreach ([['vimeo', 'x'], [null, 'x'], ['youtube', null], ['map', ['x']], ['youtube', str_repeat('a', MediaCheck::MAX_INPUT + 1)], ['youtube', "\xFF"], ['map', "a\xFF"]] as $i => [$kind, $value]) {
         T::same(['state' => 'bad', 'message' => 'media_bad_input', 'value' => ''], MediaCheck::verdict($kind, $value), '읽을 수 없는 요청 #'.$i);
     }
     $root = dirname(__DIR__, 2);
@@ -220,7 +224,7 @@ T::case('화면 스크립트 — Embed: 서버가 만드는 꼴의 주소만 프
         // 누른 것은 주소로 기억한다: 같은 노드에 다른 영상이 오면 다시 단추부터
         T::true(str_contains($src, "var played = React.useState('');") && str_contains($src, "var playing = props.kind === 'youtube' && src !== '' && played[0] === src;") && str_contains($src, 'played[1](src);'), $file.': 누른 상태 = 누른 주소');
         T::true(str_contains($src, "broken[0] !== props.thumb") && str_contains($src, 'broken[1](thumb);'), $file.': 실패한 썸네일도 주소로 기억');
-        T::true(str_contains($src, "props.kind === 'map' ? 'Map' : 'Video'") && str_contains($src, "embedText(props.playLabel, '', 'Play')") && str_contains($src, "'aria-label': play + ': ' + title,"), $file.': 번역 키가 풀리지 않아도 이름이 비지 않음');
+        T::true(str_contains($src, "props.kind === 'map' ? 'Map' : 'Video'") && str_contains($src, "embedText('', props.playLabel, 'Play')") && str_contains($src, "'aria-label': play + ': ' + title,"), $file.': 번역 키가 풀리지 않아도 이름이 비지 않음');
         T::same(0, substr_count($src, 'dangerouslySetInnerHTML') + substr_count($src, 'innerHTML') + substr_count($src, 'document.write'), $file.': HTML 글자 넣기 없음');
         T::true(str_contains($src, "referrerPolicy: 'no-referrer',") && str_contains($src, "loading: 'lazy',"), $file.': 썸네일은 참조 주소 없이·늦게');
     }

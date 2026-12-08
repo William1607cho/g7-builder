@@ -21,7 +21,7 @@ final class MediaCheck
      */
     public static function verdict(mixed $kind, mixed $value): array
     {
-        if (! is_string($kind) || ! in_array($kind, self::KINDS, true) || ! is_string($value) || strlen($value) > self::MAX_INPUT) {
+        if (! is_string($kind) || ! in_array($kind, self::KINDS, true) || ! is_string($value) || strlen($value) > self::MAX_INPUT || ! mb_check_encoding($value, 'UTF-8')) {
             return ['state' => 'bad', 'message' => 'media_bad_input', 'value' => ''];
         }
 

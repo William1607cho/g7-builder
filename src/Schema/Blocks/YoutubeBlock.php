@@ -86,7 +86,7 @@ final class YoutubeBlock implements BlockType
             // what a bot gets instead of the player: the thumbnail inside a link to the video
             'link_class' => 'gbuilder:flex gbuilder:size-full gbuilder:items-end gbuilder:justify-center gbuilder:p-3 gbuilder:text-sm gbuilder:text-white gbuilder:underline',
             'caption' => $str('caption'), 'has_caption' => $str('caption') !== '',
-            'caption_class' => 'gbuilder:m-0 gbuilder:mx-auto gbuilder:mt-2 gbuilder:text-center gbuilder:text-sm '.($shape === 'tall' ? 'gbuilder:max-w-[360px]' : 'gbuilder:max-w-[1216px]').' '.self::CAPTION[$tone ?? ''],
+            'caption_class' => 'gbuilder:m-0 gbuilder:mx-auto gbuilder:mt-2 gbuilder:text-center gbuilder:text-sm '.($shape === 'tall' ? 'gbuilder:max-w-[360px]' : 'gbuilder:max-w-[1216px]').' '.(self::CAPTION[$tone ?? ''] ?? self::CAPTION['']),
         ];
     }
 }

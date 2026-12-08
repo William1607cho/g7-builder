@@ -109,7 +109,7 @@
     var YT_THUMB = /^https:\/\/i\.ytimg\.com\/vi\/[A-Za-z0-9_-]{11}\/hqdefault\.jpg$/;
     var MAP_SRC = /^https:\/\/www\.google\.com\/maps\/embed\?pb=(?:[A-Za-z0-9!._~:+-]|%[0-9A-Fa-f]{2})+$/;
     var MAP_SRC_MAX = 1837;
-    var MAP_HEIGHT = /^[2-8][0-9]{2}px$/;
+    var MAP_HEIGHT = /^(?:[2-7][0-9]{2}|800)px$/;
     var YT_ALLOW = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
 
     function embedText(value, fallback, last) {
@@ -197,7 +197,7 @@
             }));
         }
 
-        var play = embedText(props.playLabel, '', 'Play');
+        var play = embedText('', props.playLabel, 'Play');
         var thumb = typeof props.thumb === 'string' && YT_THUMB.test(props.thumb) && broken[0] !== props.thumb ? props.thumb : '';
 
         return h('div', box, h(
