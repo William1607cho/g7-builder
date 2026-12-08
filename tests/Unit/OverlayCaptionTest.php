@@ -28,10 +28,22 @@ T::case('진하기·세로 위치 — 허용 밖 값은 기본값', function ():
     T::same(['top', 'middle', 'bottom'], array_keys(OverlayCaption::PLACES), '세로 위치 셋');
     T::same([OverlayCaption::PLACES['bottom'], OverlayCaption::PLACES['bottom'], OverlayCaption::PLACES['top']],
         [OverlayCaption::place(null), OverlayCaption::place('left'), OverlayCaption::place('top')], '세로 위치');
+    $bottom = OverlayCaption::PLACES['bottom'];
+    T::same([$bottom, $bottom, $bottom, $bottom], [OverlayCaption::place([]), OverlayCaption::place(0), OverlayCaption::place(true), OverlayCaption::place(1.5)], '글자가 아닌 세로 위치 → 기본값(예외 없음)');
+    T::same(['60', '60'], [OverlayCaption::layer([]), OverlayCaption::layer(60.0)], '글자가 아닌 진하기 → 기본값');
+    $hero = new HeroBlock;
+    foreach ([[], ['overlay' => '40'], ['overlay' => 60]] as $extra) {
+        $v = $hero->view(['title' => '제목', 'background' => 'image', 'bg_image' => '/h.png'] + $extra);
+        T::true(str_contains($v['overlay_class'], 'gbuilder:bg-[rgba(0,0,0,0.6)]'), '히어로 덮개 기본 60%: '.json_encode($extra));
+    }
 });
 
 T::case('칸 선언 — 세로 위치·진하기 두 칸(선택 칸, 겹침일 때만 보임)', function (): void {
-    $f = OverlayCaption::fields(['caption_pos', 'overlay']);
+    $plain = OverlayCaption::fields();
+    T::same([['kind', 'values', 'default'], ['kind', 'values', 'default']], [array_keys($plain['caption_v']), array_keys($plain['overlay'])], '목록 항목용: 선택 표식·조건 없음');
+    T::same(['x', 'y'], OverlayCaption::fields(['x', 'y'])['overlay']['show_when'], '조건은 준 그대로');
+    T::same(false, array_key_exists('optional', OverlayCaption::fields(['x', 'y'])['caption_v']), '선택 표식은 달라고 할 때만');
+    $f = OverlayCaption::fields(['caption_pos', 'overlay'], true);
     T::same(['caption_v', 'overlay'], array_keys($f), '두 칸');
     T::same(['kind' => 'enum', 'values' => ['top', 'middle', 'bottom'], 'default' => 'bottom', 'optional' => true, 'show_when' => ['caption_pos', 'overlay']], $f['caption_v'], '세로 위치 칸');
     T::same(['kind' => 'enum', 'values' => OverlayCaption::LAYERS, 'default' => '60', 'optional' => true, 'show_when' => ['caption_pos', 'overlay']], $f['overlay'], '진하기 칸');
@@ -39,7 +51,9 @@ T::case('칸 선언 — 세로 위치·진하기 두 칸(선택 칸, 겹침일 �
     T::same([$f['caption_v'], $f['overlay']], [$img['caption_v'], $img['overlay']], '이미지 블록 칸 = 공용 칸');
 });
 
-T::case('화면 데이터 — 상자·제목·본문 일곱 키, 이미지 블록이 그대로 쓴다', function (): void {
+T::case('화면 데이터 — 상자·제목·본문 여덟 키, 이미지 블록이 그대로 쓴다', function (): void {
+    T::same('gbuilder:absolute gbuilder:inset-0 gbuilder:flex gbuilder:flex-col gbuilder:gap-1 gbuilder:p-4 gbuilder:bg-[rgba(0,0,0,0.6)] gbuilder:pointer-events-none gbuilder:justify-end',
+        OverlayCaption::view('a', 'b', null, null)['overlay_box_class'], '모서리 클래스가 없으면 끝에 빈칸도 없음');
     $v = OverlayCaption::view('제목', '설명', 'top', '75', 'gbuilder:rounded-2xl');
     T::same(['overlay', 'overlay_box_class', 'has_ov_title', 'ov_title', 'ov_title_class', 'has_ov_body', 'ov_body', 'ov_body_class'], array_keys($v), '키 차례');
     T::same('gbuilder:absolute gbuilder:inset-0 gbuilder:flex gbuilder:flex-col gbuilder:gap-1 gbuilder:p-4 gbuilder:bg-[rgba(0,0,0,0.75)] gbuilder:pointer-events-none gbuilder:justify-start gbuilder:rounded-2xl', $v['overlay_box_class'], '상자 클래스');

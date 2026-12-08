@@ -64,7 +64,7 @@ final class ImageBlock implements BlockType
             'caption_title' => ['kind' => 'text', 'max' => self::TITLE_MAX, 'default' => '', 'optional' => true],
             'caption' => ['kind' => 'text', 'max' => self::TEXT_MAX, 'default' => ''],
             // vertical place and layer strength: the shared overlay caption fields, shown only over the image
-            ...OverlayCaption::fields(['caption_pos', 'overlay']),
+            ...OverlayCaption::fields(['caption_pos', 'overlay'], true),
             'href' => ['kind' => 'link', 'default' => ''],
             'fit' => ['kind' => 'enum', 'values' => ['contain', 'cover'], 'default' => 'contain'],
             'radius' => ['kind' => 'enum', 'values' => array_keys(self::RADIUS), 'default' => 'md'],

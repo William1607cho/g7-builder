@@ -59,7 +59,7 @@ final class HeroBlock implements BlockType
             // show_when: admin form only (the field shows while the background kind matches) — stored data unchanged
             'bg_color' => ['kind' => 'color', 'default' => '', 'show_when' => ['background', 'color']],
             'bg_image' => ['kind' => 'image', 'default' => '', 'show_when' => ['background', 'image']],
-            'overlay' => ['kind' => 'enum', 'values' => self::OVERLAYS, 'default' => '60', 'show_when' => ['background', 'image']],
+            'overlay' => ['kind' => 'enum', 'values' => self::OVERLAYS, 'default' => OverlayCaption::DEFAULT_LAYER, 'show_when' => ['background', 'image']],
         ];
     }
 
