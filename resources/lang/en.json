@@ -442,7 +442,6 @@
         "slider_title_ph": "Caption title (60, optional)",
         "slider_caption_ph": "Caption (120, optional)",
         "slider_link_ph": "Link (optional) — /boards/free or https://…",
-        "slider_focus_label": "Where the phone square is cut",
         "slider_alt_missing": "The alternative text is empty — add words that describe the picture for visitors who cannot see it and for search engines.",
         "slider_item_empty": "A slide without a picture is not drawn on the page.",
         "slider_link_rejected": "This link is not allowed — saving clears it.",

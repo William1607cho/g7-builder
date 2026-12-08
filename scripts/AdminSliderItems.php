@@ -11,12 +11,13 @@ namespace G7BuilderDev;
  *
  * One row, all leaves in one grid (the depth limit leaves no room for wrappers):
  *
- *   [ picture box ] [ image address                ] [↑] [↓] [remove]
- *   [  88 × 88    ] [ alternative text                               ]
- *   [             ] [ pick an uploaded image ] [ where the square is cut ]
- *   [ caption title                                                   ]
- *   [ caption                                                         ]
- *   [ link                                                            ]
+ *   [ picture box ] [ image address         ] [1][2][3]   where the square
+ *   [  88 × 88    ] [ alternative text      ] [4][5][6]   copy is cut
+ *   [             ] [ pick an uploaded image] [7][8][9]   (3 × 3 buttons)
+ *   [ caption title                                   ]
+ *   [ caption                                         ]
+ *   [ link                                            ]
+ *   [↑ ↓] [remove]
  *   notes: no alternative text · address or link not taken · upload refused
  *
  * Pressing the picture box opens the file dialog and uploads at once; the reference goes onto the item through
@@ -24,7 +25,7 @@ namespace G7BuilderDev;
  */
 trait AdminSliderItems
 {
-    private const C_SLIDE_ROW = 'gbuilder:grid gbuilder:grid-cols-[88px_minmax(0,1fr)_auto_auto_auto] gbuilder:items-center gbuilder:gap-x-2 gbuilder:gap-y-1 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-200 gbuilder:p-2 gbuilder:dark:border-gray-700';
+    private const C_SLIDE_ROW = 'gbuilder:grid gbuilder:grid-cols-[88px_minmax(0,1fr)_repeat(3,26px)] gbuilder:items-center gbuilder:gap-x-2 gbuilder:gap-y-1 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-200 gbuilder:p-2 gbuilder:dark:border-gray-700';
 
     /** every part of the picture box sits in the same cell: first column, lines 1–3 */
     private const C_SLIDE_CELL = 'gbuilder:col-start-1 gbuilder:row-start-1 gbuilder:row-span-3 gbuilder:self-start';
@@ -186,29 +187,34 @@ trait AdminSliderItems
             ],
         ]], ['aria-haspopup' => 'dialog', 'disabled' => "{{{$busy}}}", 'title' => "{{{$busy} ? '".self::LANG."image_busy' : ''}}", 'data-testid' => "{$testid}-pick-{{ii + 1}}-{{ci + 1}}-{{bi + 1}}"]);
 
-        $places = [];
+        // where the square copy is cut: 3 × 3 buttons at the end of the first three lines (the same buttons as in the
+        // image cell of a block), dimmed with the reason while there is no square copy to cut
+        $focus = [];
+        $at = 'Number(it.focus ?? 5)';
+        $off = "!({$up} !== '' && {$square})";
         foreach (array_keys(self::FOCUS_POSITION) as $f) {
-            $places[] = ['value' => (string) $f, 'label' => self::LANG."focus.{$f}"];
+            $place = 'gbuilder:col-start-'.(3 + ($f - 1) % 3).' gbuilder:row-start-'.(1 + intdiv($f - 1, 3));
+            $focus[] = [
+                'type' => 'basic',
+                'name' => 'Button',
+                'props' => [
+                    'type' => 'button',
+                    'className' => "{{{$at} === {$f} && !({$off}) ? '".self::C_FOCUS_ON." {$place}' : '".self::C_FOCUS_OFF." {$place}'}}",
+                    'disabled' => "{{{$off}}}",
+                    'aria-pressed' => "{{{$at} === {$f} && !({$off}) ? 'true' : 'false'}}",
+                    'aria-label' => self::LANG."focus.{$f}",
+                    'title' => "{{{$up} === '' ? '".self::LANG."focus_off.none' : ({$square} ? '".self::LANG."focus.{$f}' : '".self::LANG."focus_off.small')}}",
+                    'data-testid' => "{$testid}-focus-{{ii + 1}}-{$f}",
+                ],
+                'actions' => [$this->edit($set('focus', "'{$f}'"))],
+                'text' => "{{{$at} === {$f} && !({$off}) ? '●' : ''}}",
+            ];
         }
-        // where the square copy is cut: dimmed with the reason while there is no square copy to cut
-        $focus = [
-            'type' => 'basic',
-            'name' => 'Select',
-            'props' => [
-                'className' => self::C_TILE_INPUT.' gbuilder:col-span-3 gbuilder:col-start-3 gbuilder:row-start-3 gbuilder:disabled:opacity-40',
-                'value' => "{{String(it.focus ?? '5')}}",
-                'options' => $places,
-                'disabled' => "{{!({$up} !== '' && {$square})}}",
-                'aria-label' => self::LANG.'slider_focus_label',
-                'title' => "{{{$up} === '' ? '".self::LANG."focus_off.none' : ({$square} ? '".self::LANG."slider_focus_label' : '".self::LANG."focus_off.small')}}",
-                'data-testid' => "{$testid}-focus-{{ii + 1}}",
-            ],
-            'actions' => [$this->edit($set('focus', '$event.target.value'), [], 'change')],
-        ];
 
         // a button that cannot be used is dimmed and says why (hover text and its name) — also while an image is uploading
         $move = function (string $k, string $text, string $label, string $off, string $why, string $col, string $sections) use ($testid, $busy, $tidy): array {
-            return $this->button(self::C_TILE_BTN.' '.$col, $text, [$this->edit($sections, $tidy)], [
+            // the tile buttons of the social link row, on this row's last line instead of its first
+            return $this->button(str_replace('gbuilder:row-start-1 ', 'gbuilder:row-start-7 ', self::C_TILE_BTN).' '.$col, $text, [$this->edit($sections, $tidy)], [
                 'disabled' => "{{{$off} || {$busy}}}",
                 'title' => "{{{$busy} ? '".self::LANG."list_busy' : ({$off} ? '".self::LANG.$why."' : '".self::LANG.$label."')}}",
                 'aria-label' => "{{{$busy} ? '".self::LANG.$label."_off.list_busy' : ({$off} ? '".self::LANG.$label.'_off.'.$why."' : '".self::LANG.$label."')}}",
@@ -227,15 +233,16 @@ trait AdminSliderItems
         $row = $this->div(self::C_SLIDE_ROW, [
             ...$box,
             $line('src', 'image_address_ph', 'gbuilder:col-start-2 gbuilder:row-start-1', $address),
-            $move('up', '↑', 'move_up', 'ii === 0', 'list_first', 'gbuilder:col-start-3', $update("ii > 0 ? {$list}.map((x, k) => k === ii - 1 ? {$list}[ii] : (k === ii ? {$list}[ii - 1] : x)) : {$list}")),
-            $move('down', '↓', 'move_down', "ii >= {$list}.length - 1", 'list_last', 'gbuilder:col-start-4', $update("ii < {$list}.length - 1 ? {$list}.map((x, k) => k === ii + 1 ? {$list}[ii] : (k === ii ? {$list}[ii + 1] : x)) : {$list}")),
-            $move('remove', self::LANG.'remove', 'remove', "{$list}.length <= {$min}", 'list_min', 'gbuilder:col-start-5', $update("{$list}.filter((x, k) => k !== ii)")),
-            $line('alt', 'slider_alt_ph', 'gbuilder:col-span-4 gbuilder:col-start-2 gbuilder:row-start-2'),
+            $line('alt', 'slider_alt_ph', 'gbuilder:col-start-2 gbuilder:row-start-2'),
             $pick,
-            $focus,
+            ...$focus,
             $line('caption_title', 'slider_title_ph', 'gbuilder:col-span-full gbuilder:row-start-4'),
             $line('caption', 'slider_caption_ph', 'gbuilder:col-span-full gbuilder:row-start-5'),
             $line('href', 'slider_link_ph', 'gbuilder:col-span-full gbuilder:row-start-6', $address),
+            // last line: up and down at the start, remove at the end
+            $move('up', '↑', 'move_up', 'ii === 0', 'list_first', 'gbuilder:col-start-1 gbuilder:justify-self-start', $update("ii > 0 ? {$list}.map((x, k) => k === ii - 1 ? {$list}[ii] : (k === ii ? {$list}[ii - 1] : x)) : {$list}")),
+            $move('down', '↓', 'move_down', "ii >= {$list}.length - 1", 'list_last', 'gbuilder:col-start-1 gbuilder:justify-self-end', $update("ii < {$list}.length - 1 ? {$list}.map((x, k) => k === ii + 1 ? {$list}[ii] : (k === ii ? {$list}[ii + 1] : x)) : {$list}")),
+            $move('remove', self::LANG.'remove', 'remove', "{$list}.length <= {$min}", 'list_min', 'gbuilder:col-start-2 gbuilder:justify-self-start', $update("{$list}.filter((x, k) => k !== ii)")),
             // a slide that shows a picture needs words for it
             $note(self::C_WARN, self::LANG.'slider_alt_missing', "{{{$shown} !== '' && String(it.alt ?? '').trim() === ''}}", "{$testid}-alt-{{ii + 1}}-missing"),
             $note(self::C_MUTED, self::LANG.'slider_item_empty', "{{{$shown} === ''}}", "{$testid}-upload-{{ii + 1}}-empty"),

@@ -225,9 +225,14 @@ T::case('관리자 칸 — 슬라이드 줄: 그림 칸(누르면 올림)·주�
     $pick = g7b_one_node($tree, $t.'-pick-{{ii + 1}}-{{ci + 1}}-{{bi + 1}}');
     $g = $pick['actions'][0]['actions'][0]['params']['gbImg'];
     T::same(['upload', '{{ii}}', '{{ci}}', '{{bi}}'], [$g['f'], $g['i'], $g['c'], $g['b']], '고르기 창에 블록·항목 자리를 넘김');
-    $focus = g7b_one_node($tree, $t.'-focus-{{ii + 1}}');
-    T::same(['Select', 9, "{{String(it.focus ?? '5')}}"], [$focus['name'], count($focus['props']['options']), $focus['props']['value']], '자르기 기준 9곳');
-    T::true(str_contains($focus['props']['disabled'], 'has_square === true') && str_contains($focus['props']['title'], 'focus_off.none') && str_contains($focus['props']['title'], 'focus_off.small'), '정방형 벌이 없으면 흐림 + 이유');
+    foreach ([1, 5, 9] as $f) {
+        $focus = g7b_one_node($tree, $t.'-focus-{{ii + 1}}-'.$f);
+        T::same(['Button', '$t:g7-builder.admin.focus.'.$f], [$focus['name'], $focus['props']['aria-label']], "자르기 기준 {$f}: 단추");
+        T::true(str_contains($focus['props']['aria-pressed'], "Number(it.focus ?? 5) === {$f}"), "자르기 기준 {$f}: 고른 곳이 눌림");
+        T::true(str_contains($focus['props']['className'], 'gbuilder:col-start-'.(3 + ($f - 1) % 3).' gbuilder:row-start-'.(1 + intdiv($f - 1, 3))), "자르기 기준 {$f}: 3×3 자리");
+        T::true(str_contains($focus['props']['disabled'], 'has_square === true') && str_contains($focus['props']['title'], 'focus_off.none') && str_contains($focus['props']['title'], 'focus_off.small'), "자르기 기준 {$f}: 정방형 벌이 없으면 흐림 + 이유");
+        T::true(str_contains($focus['actions'][0]['params']['sections'], "focus: '{$f}'"), "자르기 기준 {$f}: 누르면 그 항목의 기준을 바꿈");
+    }
     foreach (['up' => '↑', 'down' => '↓'] as $k => $text) {
         $b = g7b_one_node($tree, $t.'-'.$k.'-{{ii + 1}}');
         T::true($b['text'] === $text && str_contains($b['props']['disabled'], '(_local.gbImgBusy ?? null) !== null') && str_contains($b['props']['aria-label'], '_off.'), $k.': 쓸 수 없으면 흐림 + 이유');

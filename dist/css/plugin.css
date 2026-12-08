@@ -603,8 +603,8 @@
   .gbuilder\:grid-cols-\[56px_minmax\(0\,1fr\)_auto_auto_auto\] {
     grid-template-columns: 56px minmax(0,1fr) auto auto auto;
   }
-  .gbuilder\:grid-cols-\[88px_minmax\(0\,1fr\)_auto_auto_auto\] {
-    grid-template-columns: 88px minmax(0,1fr) auto auto auto;
+  .gbuilder\:grid-cols-\[88px_minmax\(0\,1fr\)_repeat\(3\,26px\)\] {
+    grid-template-columns: 88px minmax(0,1fr) repeat(3,26px);
   }
   .gbuilder\:grid-cols-\[repeat\(3\,32px\)_minmax\(0\,1fr\)\] {
     grid-template-columns: repeat(3,32px) minmax(0,1fr);
@@ -721,6 +721,9 @@
   }
   .gbuilder\:justify-self-center {
     justify-self: center;
+  }
+  .gbuilder\:justify-self-end {
+    justify-self: flex-end;
   }
   .gbuilder\:justify-self-start {
     justify-self: flex-start;

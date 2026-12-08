@@ -442,7 +442,6 @@
         "slider_title_ph": "캡션 제목(60자, 선택)",
         "slider_caption_ph": "캡션(120자, 선택)",
         "slider_link_ph": "링크(선택) — /boards/free 또는 https://…",
-        "slider_focus_label": "휴대폰 정방형 자르기 기준",
         "slider_alt_missing": "대체 글이 비어 있습니다 — 그림을 보지 못하는 방문자와 검색 엔진을 위해 그림을 설명하는 글을 넣어 주세요.",
         "slider_item_empty": "그림이 없는 슬라이드는 화면에 그리지 않습니다.",
         "slider_link_rejected": "허용되지 않는 링크입니다 — 저장하면 빈 값이 됩니다.",
