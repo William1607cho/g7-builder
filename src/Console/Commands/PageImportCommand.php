@@ -71,7 +71,16 @@ class PageImportCommand extends Command
         // a file from another site may point at uploaded images this site does not have: those references are emptied
         // (the address, if any, is used instead) and only their number is told
         if ($images !== null && $result->config !== null) {
-            $kept = ImageRef::dropMissing($result->config, $images->exists(...));
+            try {
+                $kept = ImageRef::dropMissing($result->config, $images->exists(...));
+            } catch (Throwable $e) {
+                SafeLog::error('page import failed', $e);
+                $this->error('올린 이미지를 확인하지 못했습니다(예외 '.SafeLog::shortName($e).').');
+                $this->line('결과: 쓰지 않음');
+
+                return self::FAILURE;
+            }
+
             $dropped = count(ImageRef::collect($result->config)) - count(ImageRef::collect($kept));
 
             if ($dropped > 0 && is_array($kept)) {

@@ -349,7 +349,21 @@ T::case('page-import — 이 사이트에 없는 올린 이미지 참조는 비�
     $f2 = g7b_c5_file($doc);
     [$rc, $cmd] = $run($e, $f2, $images);
     T::same([0, [$here, 'https://example.com/a.png', $here, $here, $here]], [$rc, $read($e)], '있는 참조는 그대로');
-    T::same(0, count(array_filter($cmd->g7bMessages, static fn (string $m): bool => str_contains($m, '올린 이미지 참조'))), '알림 없음');
+    T::same(0, count(array_filter($cmd->g7bMessages, static fn (string $m): bool => str_contains($m, '참조를 비웠습니다'))), '알림 없음');
+
+    // 올린 이미지를 확인하다 예외가 나면 아무것도 쓰지 않고, 예외 글은 내지 않는다(종류 이름만)
+    $e = g7b_c5();
+    $broken = new class implements Plugins\G7\Builder\Support\ImageFiles
+    {
+        public function exists(string $base): bool
+        {
+            throw new RuntimeException('the disk somewhere is gone');
+        }
+    };
+    [$rc, $cmd] = $run($e, $f2, $broken);
+    T::same([Plugins\G7\Builder\Console\Commands\PageImportCommand::FAILURE, null], [$rc, $e['store']->find('embed-pics', Plugins\G7\Builder\Store\PageStore::STATUS_DRAFT)], '확인 실패 → 쓰지 않음');
+    T::true(in_array('error: 올린 이미지를 확인하지 못했습니다(예외 RuntimeException).', $cmd->g7bMessages, true) && in_array('line: 결과: 쓰지 않음', $cmd->g7bMessages, true), '종류 이름만 안내');
+    T::same(0, count(array_filter($cmd->g7bMessages, static fn (string $m): bool => str_contains($m, 'somewhere'))), '예외 글은 출력하지 않음');
     unlink($f);
     unlink($f2);
 });
