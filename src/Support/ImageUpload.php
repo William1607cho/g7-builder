@@ -11,7 +11,7 @@ use finfo;
  *   type read from the bytes (fileinfo) and the image header type and size (getimagesize) must all agree.
  * - Refused: SVG and every other format, moving images (APNG, animated WebP), anything after the end of the image,
  *   more than {@see MAX_BYTES}, a side longer than {@see MAX_SIDE}, more than {@see MAX_PIXELS} pixels for a
- *   sequential JPEG or {@see MAX_PIXELS_WHOLE} for a PNG, a WebP or a progressive JPEG — all by the header (a small
+ *   sequential JPEG or {@see MAX_PIXELS_WHOLE} for a PNG, a WebP or a JPEG decoded in passes — all by the header (a small
  *   file that claims a huge picture never reaches a decoder).
  */
 final class ImageUpload
@@ -36,7 +36,7 @@ final class ImageUpload
     /**
      * Pixel limit of a type (png · jpg · webp).
      *
-     * @param  bool  $whole  a JPEG that is not sequential (progressive and the like): decoded whole, so limited like a PNG
+     * @param  bool  $whole  a JPEG decoded in passes (progressive, several scans or frames): held whole, so limited like a PNG
      */
     public static function maxPixels(string $type, bool $whole = false): int
     {

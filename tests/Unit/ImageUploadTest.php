@@ -111,12 +111,13 @@ T::case('머리 정보 — 줄여 읽을 수 없는 JPEG(순차식이 아닌 것
     T::same(true, ImageHeader::read($twoFrames)['whole'], '프레임 둘');
     $sos = strpos($jpg, "\xFF\xDA\x00");
     $parts = ord($jpg[$sof + 9]);
-    T::same([true, ord($jpg[$sos + 4])], [$parts >= 1, $parts], '표본: 한 스캔에 모든 성분');
-    if ($parts > 1) {
-        $split = $jpg;
-        $split[$sos + 4] = chr($parts - 1);
-        T::same(true, ImageHeader::read($split)['whole'] ?? true, '성분을 나눠 담은 스캔');
-    }
+    T::same([3, 3, false], [$parts, ord($jpg[$sos + 4]), ImageHeader::read($jpg)['whole']], '표본: 성분 3, 한 스캔에 모두, 순차식');
+    $split = $jpg;
+    $split[$sos + 4] = chr(2);
+    T::same(true, ImageHeader::read($split)['whole'], '성분을 나눠 담은 스캔');
+    $noParts = $jpg;
+    $noParts[$sof + 9] = chr(0);
+    T::same(true, ImageHeader::read(substr($noParts, 0, $sof + $sofLen).substr($jpg, $sof, $sofLen).substr($jpg, $sof + $sofLen))['whole'], '성분 수가 0 으로 적힌 프레임 뒤의 둘째 프레임');
     $sosLen = 2 + ((ord($jpg[$sos + 2]) << 8) | ord($jpg[$sos + 3]));
     $eoi = strrpos($jpg, "\xFF\xD9");
     $twoScans = substr($jpg, 0, $eoi).substr($jpg, $sos, $sosLen)."\x00".substr($jpg, $eoi);

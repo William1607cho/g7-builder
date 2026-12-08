@@ -79,6 +79,7 @@ final class ImageHeader
         $orientation = 1;
         $sequential = true;
         $components = 0;
+        $frames = 0;
         $scans = 0;
 
         while ($at + 2 <= $len) {
@@ -116,7 +117,8 @@ final class ImageHeader
                 $width = (ord($b[$at + 7]) << 8) | ord($b[$at + 8]);
                 // only a baseline or extended sequential frame (C0, C1) can be decoded at a reduced size without
                 // holding the whole picture; one frame of any other kind makes the file a whole-picture decode
-                $sequential = $sequential && ($marker === 0xC0 || $marker === 0xC1) && $components === 0;
+                $frames++;
+                $sequential = $sequential && ($marker === 0xC0 || $marker === 0xC1) && $frames === 1;
                 $components = $size >= 8 ? ord($b[$at + 9]) : 0;
             } elseif ($marker === 0xDA) {
                 // a scan that does not carry every component of the frame, or a second scan: the picture comes in
@@ -240,7 +242,7 @@ final class ImageHeader
 
     /**
      * @return array{type: string, width: int, height: int, animated: bool, trailing: bool, orientation: int, whole: bool}|null
-     *         whole: a decoder has to hold the whole picture (every PNG and WebP, and a JPEG that is not sequential)
+     *         whole: a decoder has to hold the whole picture (every PNG and WebP, and a JPEG that is decoded in passes)
      */
     private static function result(string $type, int $width, int $height, bool $animated, bool $trailing, int $orientation = 1, bool $sequential = false): ?array
     {

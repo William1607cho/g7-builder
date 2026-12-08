@@ -201,9 +201,18 @@ final class ImageEncoder
 
             throw $e;
         } finally {
-            $im?->clear();
+            // every limit is put back, whatever else fails here
+            try {
+                $im?->clear();
+            } catch (Throwable) {
+                // nothing more to free
+            }
             foreach ($found as $kind => $was) {
-                \Imagick::setResourceLimit($kind, self::limitBack($was));
+                try {
+                    \Imagick::setResourceLimit($kind, self::limitBack($was));
+                } catch (Throwable) {
+                    // go on with the others
+                }
             }
         }
     }
