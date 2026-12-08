@@ -220,6 +220,9 @@
   .gbuilder\:row-start-9 {
     grid-row-start: 9;
   }
+  .gbuilder\:row-start-10 {
+    grid-row-start: 10;
+  }
   .gbuilder\:m-0 {
     margin: calc(var(--gbuilder-spacing) * 0);
   }
@@ -1518,6 +1521,68 @@
       color: var(--gbuilder-color-gray-500);
     }
   }
+  .gbuilder\:after\:pointer-events-none {
+    &::after {
+      content: var(--tw-content);
+      pointer-events: none;
+    }
+  }
+  .gbuilder\:after\:absolute {
+    &::after {
+      content: var(--tw-content);
+      position: absolute;
+    }
+  }
+  .gbuilder\:after\:inset-0 {
+    &::after {
+      content: var(--tw-content);
+      inset: calc(var(--gbuilder-spacing) * 0);
+    }
+  }
+  .gbuilder\:after\:z-20 {
+    &::after {
+      content: var(--tw-content);
+      z-index: 20;
+    }
+  }
+  .gbuilder\:after\:hidden {
+    &::after {
+      content: var(--tw-content);
+      display: none;
+    }
+  }
+  .gbuilder\:after\:rounded-\[inherit\] {
+    &::after {
+      content: var(--tw-content);
+      border-radius: inherit;
+    }
+  }
+  .gbuilder\:after\:shadow-\[inset_0_0_0_6px_white\] {
+    &::after {
+      content: var(--tw-content);
+      --tw-shadow: inset 0 0 0 6px var(--tw-shadow-color, white);
+      box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    }
+  }
+  .gbuilder\:after\:outline-4 {
+    &::after {
+      content: var(--tw-content);
+      outline-style: var(--tw-outline-style);
+      outline-width: 4px;
+    }
+  }
+  .gbuilder\:after\:-outline-offset-4 {
+    &::after {
+      content: var(--tw-content);
+      outline-offset: calc(4px * -1);
+    }
+  }
+  .gbuilder\:after\:outline-blue-500 {
+    &::after {
+      content: var(--tw-content);
+      outline-color: var(--gbuilder-color-blue-500);
+    }
+  }
   .gbuilder\:hover\:border-blue-400 {
     &:hover {
       @media (hover: hover) {
@@ -1670,11 +1735,6 @@
       --tw-ring-color: var(--gbuilder-color-blue-500);
     }
   }
-  .gbuilder\:focus-visible\:ring-white {
-    &:focus-visible {
-      --tw-ring-color: var(--gbuilder-color-white);
-    }
-  }
   .gbuilder\:focus-visible\:outline-2 {
     &:focus-visible {
       outline-style: var(--tw-outline-style);
@@ -1718,11 +1778,6 @@
       outline-style: none;
     }
   }
-  .gbuilder\:focus-visible\:ring-inset {
-    &:focus-visible {
-      --tw-ring-inset: inset;
-    }
-  }
   .gbuilder\:disabled\:cursor-default {
     &:disabled {
       cursor: default;
@@ -1741,6 +1796,14 @@
   .gbuilder\:disabled\:opacity-50 {
     &:disabled {
       opacity: 50%;
+    }
+  }
+  .gbuilder\:has-\[\>\:focus-visible\]\:after\:block {
+    &:has(>:focus-visible) {
+      &::after {
+        content: var(--tw-content);
+        display: block;
+      }
     }
   }
   .gbuilder\:aria-pressed\:border-blue-600 {
@@ -2713,6 +2776,11 @@
   syntax: "*";
   inherits: false;
 }
+@property --tw-content {
+  syntax: "*";
+  initial-value: "";
+  inherits: false;
+}
 @property --tw-outline-style {
   syntax: "*";
   inherits: false;
@@ -2747,6 +2815,7 @@
       --tw-ring-offset-color: #fff;
       --tw-ring-offset-shadow: 0 0 #0000;
       --tw-duration: initial;
+      --tw-content: "";
       --tw-outline-style: solid;
       --gbuilder-cur: 0;
     }

@@ -371,7 +371,8 @@
                 }
                 frame = window.requestAnimationFrame(function () {
                     frame = 0;
-                    index[1](inView());
+                    // while a move is running the dot stays on where it is heading
+                    index[1](heading());
                 });
             };
 
@@ -394,6 +395,8 @@
                 if (held.current.pointer || held.current.focus || document.hidden) {
                     return;
                 }
+                // the place said for the reader's last move is cleared, so the same place can be said again later
+                said[1]('');
                 go(inView() + 1);
             }, seconds * 1000);
 
@@ -463,6 +466,10 @@
                 'aria-label': paused[0] ? sliderText(props.resumeLabel, 'Resume automatic advance') : sliderText(props.pauseLabel, 'Pause automatic advance'),
                 'data-testid': 'gbuilder-slider-pause',
                 onClick: function () {
+                    if (paused[0]) {
+                        // resuming: focus stays on this button, and that alone must not keep the slider waiting
+                        held.current.focus = false;
+                    }
                     paused[1](!paused[0]);
                 }
             }, sliderGlyph(React, paused[0] ? 'play' : 'pause')));

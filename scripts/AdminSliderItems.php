@@ -194,8 +194,9 @@ trait AdminSliderItems
         $at = 'Number(it.focus ?? 5)';
         $off = "!({$up} !== '' && {$square})";
         foreach (array_keys(self::FOCUS_POSITION) as $f) {
-            // wide: at the end of the first three lines; narrow: under the fields, next to up · down · remove
-            $place = 'gbuilder:col-start-'.(3 + ($f - 1) % 3).' gbuilder:row-start-'.(7 + intdiv($f - 1, 3)).' gbuilder:@md:row-start-'.(1 + intdiv($f - 1, 3));
+            // wide: at the end of the first three lines; narrow: under up · down · remove (a line of their own, so a
+            // very narrow row cannot push "remove" into them)
+            $place = 'gbuilder:col-start-'.(3 + ($f - 1) % 3).' gbuilder:row-start-'.(8 + intdiv($f - 1, 3)).' gbuilder:@md:row-start-'.(1 + intdiv($f - 1, 3));
             $focus[] = [
                 'type' => 'basic',
                 'name' => 'Button',

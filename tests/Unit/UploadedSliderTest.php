@@ -243,6 +243,8 @@ T::case('화면 스크립트 — Slider: 단추·점·키보드, 자동 넘김�
         T::true(str_contains($src, "role: 'group',\n                'aria-label': sliderText(props.trackLabel, 'Slides'),"), $file.': 초점을 받는 틀에 역할·이름');
         T::true(str_contains($src, "return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);"), $file.': 움직임 줄이기를 첫 그림부터 읽음');
         T::true(str_contains($src, 'Date.now() - aim.current.at < SLIDER_MOVE_MS ? aim.current.n : inView()'), $file.': 넘어가는 중에 또 누르면 가던 장에서 셈');
+        T::true(str_contains($src, "if (paused[0]) {\n                        // resuming: focus stays on this button, and that alone must not keep the slider waiting\n                        held.current.focus = false;"), $file.': 다시 시작을 누르면 그 단추에 남은 초점 때문에 기다리지 않음');
+        T::true(str_contains($src, "said[1]('');\n                go(inView() + 1);"), $file.': 자동으로 넘어가면 알림 자리를 비움');
         T::true(str_contains($src, 'tabIndex: 0,') && str_contains($src, 'props.children'), $file.': 틀은 키보드로 닿고, 슬라이드는 레이아웃이 준 자식 그대로');
         T::same(1, substr_count($src, '}, seconds * 1000);'), $file.': 자동 넘김 타이머는 한 곳(고른 간격)');
         T::true(str_contains($src, 'window.clearInterval(timer);') && str_contains($src, "el.removeEventListener('scroll', onScroll);"), $file.': 떠날 때 타이머·듣기를 치움');
@@ -280,7 +282,7 @@ T::case('관리자 칸 — 슬라이드 줄: 그림 칸(누르면 올림)·주�
         $focus = g7b_one_node($tree, $t.'-focus-{{ii + 1}}-'.$f);
         T::same(['Button', '$t:g7-builder.admin.focus.'.$f], [$focus['name'], $focus['props']['aria-label']], "자르기 기준 {$f}: 단추");
         T::true(str_contains($focus['props']['aria-pressed'], "Number(it.focus ?? 5) === {$f}"), "자르기 기준 {$f}: 고른 곳이 눌림");
-        T::true(str_contains($focus['props']['className'], 'gbuilder:col-start-'.(3 + ($f - 1) % 3).' gbuilder:row-start-'.(7 + intdiv($f - 1, 3)).' gbuilder:@md:row-start-'.(1 + intdiv($f - 1, 3))), "자르기 기준 {$f}: 3×3 자리(좁으면 칸들 아래, 넓으면 첫 세 줄 끝)");
+        T::true(str_contains($focus['props']['className'], 'gbuilder:col-start-'.(3 + ($f - 1) % 3).' gbuilder:row-start-'.(8 + intdiv($f - 1, 3)).' gbuilder:@md:row-start-'.(1 + intdiv($f - 1, 3))), "자르기 기준 {$f}: 3×3 자리(좁으면 위·아래·삭제 줄 아래, 넓으면 첫 세 줄 끝)");
         T::true(str_contains($focus['props']['disabled'], 'has_square === true') && str_contains($focus['props']['title'], 'focus_off.none') && str_contains($focus['props']['title'], 'focus_off.small'), "자르기 기준 {$f}: 정방형 벌이 없으면 흐림 + 이유");
         T::true(str_contains($focus['actions'][0]['params']['sections'], "focus: '{$f}'"), "자르기 기준 {$f}: 누르면 그 항목의 기준을 바꿈");
     }

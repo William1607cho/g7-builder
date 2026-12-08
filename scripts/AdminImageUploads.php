@@ -351,7 +351,7 @@ trait AdminImageUploads
         foreach (array_slice($fields, 1) as $name) {
             $props = "(({$g}?.f ?? '') === '{$name}' ? {...b.props, {$name}: {$value}} : {$props})";
         }
-        // an item of a list (slider slides): `i` is the item's place; block fields leave it out
+        // an item of a list (slider slides): `i` is the item's place; block fields send -1
         $props = "(Number({$g}?.i ?? -1) >= 0 ? {...b.props, items: (b.props?.items ?? []).map((x, n) => n === Number({$g}?.i) ? {...x, upload: {$value}} : x)} : {$props})";
 
         return self::PARENT_S.".map((x, i) => i === ({$g}?.s ?? -1) ? {...x, columns: x.columns.map((c, k) => k === ({$g}?.c ?? -1) ? "
