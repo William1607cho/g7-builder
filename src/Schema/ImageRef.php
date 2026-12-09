@@ -11,7 +11,7 @@ namespace Plugins\G7\Builder\Schema;
  *   <32 hex>-<W>x<H>-x.<ext>      the copy up to 2560 wide (when the largest copy is wider than 1280)
  *   <32 hex>-<W>x<H>-s<1–9>.<ext> the 640 × 640 squares, one per place
  *
- * The 32 hex digits are random: nothing in a name is made from the uploaded bytes, so a name cannot be worked out
+ * The 32 hex digits are random: no value computed from the file's content is in a name, so a name cannot be worked out
  * from a file someone holds. `W`×`H` is the size of the largest stored copy (never more than {@see ImageSizes::LARGE}
  * wide; the same as the original's size when the original is no wider than that), so which copies exist and how large
  * they are follows from the name alone ({@see ImageSizes}); a name of a size no stored copy can have, or of a copy that cannot exist for that size, is

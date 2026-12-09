@@ -16,7 +16,7 @@ use Throwable;
  * The uploaded bytes themselves are never stored.
  *
  * Names: an image gets a random name plus the size of its largest stored copy ({@see ImageRef}) — for an original up
- * to 2560 wide that is the original's own size. Nothing in the name is made from the uploaded bytes, so holding a file
+ * to 2560 wide that is the original's own size. No value computed from the file's content is in the name, so holding a file
  * does not tell its address.
  * The same content uploaded again is found by its content hash, which only the store remembers ({@see ImageFileStore::find()}).
  *
