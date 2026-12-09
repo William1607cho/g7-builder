@@ -90,14 +90,25 @@ final class ImageStore implements ImageFileStore
         foreach ($this->entries() as $entry) {
             if (str_starts_with($entry, $key.'.')) {
                 $base = substr($entry, strlen($key) + 1);
-                // an entry whose image is gone finds nothing
                 if ($this->exists($base)) {
                     return $base;
                 }
+                // an entry whose image is gone finds nothing and is not kept on record
+                $this->forget($entry);
             }
         }
 
         return null;
+    }
+
+    /** Takes one index entry away; a failure leaves an entry that finds nothing. */
+    private function forget(string $entry): void
+    {
+        try {
+            $this->storage->delete(self::INDEX, $entry);
+        } catch (\Throwable) {
+            // nothing more to do
+        }
     }
 
     /**
@@ -154,22 +165,29 @@ final class ImageStore implements ImageFileStore
         if ($names === [] || ! $this->storage->exists(self::CATEGORY, $base)) {
             return false;
         }
-        // the 1280 copy first: from then on the image is gone for every reference
-        foreach ($names as $name) {
-            $this->storage->delete(self::CATEGORY, $name);
-        }
-        // and what was remembered about it, so the upload it came from is not kept on record
+        // what was remembered about it goes first, so the upload it came from is not kept on record whatever happens next
         foreach ($this->entries() as $entry) {
             if (preg_match('/^[a-f0-9]{64}\./', $entry) === 1 && substr($entry, 65) === $base) {
-                try {
-                    $this->storage->delete(self::INDEX, $entry);
-                } catch (\Throwable) {
-                    // the image itself is gone; an entry left behind finds nothing
-                }
+                $this->forget($entry);
+            }
+        }
+        // the 1280 copy first: from then on the image is gone for every reference. A copy that cannot be deleted does
+        // not stop the rest from being deleted — a copy left behind would still be served but no longer be listed
+        foreach ($names as $name) {
+            try {
+                $this->storage->delete(self::CATEGORY, $name);
+            } catch (\Throwable) {
+                // keep deleting the rest; what is left is found below
+            }
+        }
+        // deleted only when no copy is left, whatever the storage said about each delete
+        foreach ($names as $name) {
+            if ($this->storage->exists(self::CATEGORY, $name)) {
+                return false;
             }
         }
 
-        return ! $this->storage->exists(self::CATEGORY, $base);
+        return true;
     }
 
     public function response(string $name): ?StreamedResponse

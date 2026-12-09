@@ -15,8 +15,9 @@ use Throwable;
  * every copy again by its own header (planned name, planned size, one frame, nothing after it) → store the copies.
  * The uploaded bytes themselves are never stored.
  *
- * Names: an image gets a random name plus the size of its largest stored copy ({@see ImageRef}). Nothing in the name
- * is made from the uploaded bytes or tells the size of the original, so holding a file does not tell its address.
+ * Names: an image gets a random name plus the size of its largest stored copy ({@see ImageRef}) — for an original up
+ * to 2560 wide that is the original's own size. Nothing in the name is made from the uploaded bytes, so holding a file
+ * does not tell its address.
  * The same content uploaded again is found by its content hash, which only the store remembers ({@see ImageFileStore::find()}).
  *
  * @phpstan-type Result array{status: int, message: string, data: array<string, mixed>, error: Throwable|null}
@@ -52,7 +53,7 @@ final class ImageUploadFlow
         }
 
         $type = (string) $check['type'];
-        // every size is counted from the largest stored copy, so a name need not carry the size of the original
+        // every size is counted from the largest stored copy: that size is what a name carries
         $plan = ImageSizes::stored($check['width'], $check['height']);
         [$width, $height] = $plan['source'];
         $key = hash('sha256', $bytes);

@@ -148,11 +148,11 @@ T::case('화면 스크립트 — Picture 는 저장된 정방형 벌 주소와 m
         T::same(0, substr_count($src, 'innerHTML') + substr_count($src, 'dangerouslySetInnerHTML'), $file.': HTML 문자열을 넣지 않음');
         T::true(str_contains($src, "registerHandler(ID + '.setImage', setImage") && str_contains($src, '!IMAGE_REF.test(p.url)') && str_contains($src, '!FIELD_RULE.test(p.field)') && str_contains($src, 'var FIELD_RULE = /^(?:[a-z]{1,12}_)?upload$/;') && str_contains($src, "local.gbImgBusy !== p.block + ':' + p.field"), $file.': 이미지 넣기 핸들러 — 참조 꼴·칸 이름·올리기 표식');
     }
-    $rule = '/^\/api\/plugins\/g7-builder\/images\/[a-f0-9]{32}-[1-9][0-9]{0,4}x[1-9][0-9]{0,4}-s[1-9]\.(?:webp|jpg|png)$/';
+    $rule = '/^\/api\/plugins\/g7-builder\/images\/[a-f0-9]{32}-[1-9][0-9]{0,3}x[1-9][0-9]{0,4}-s[1-9]\.(?:webp|jpg|png)$/';
     T::same(1, preg_match($rule, ImageRef::picture(g7b_ref('a', 2560, 1920), 7)['square_src']), '서버가 주는 정방형 주소는 스크립트 규칙에 맞음');
     T::same(0, preg_match($rule, g7b_ref('a', 2560, 1920)), '다른 벌 주소는 source 가 되지 않음');
     T::same(1, preg_match('/^\(max-width: [1-9][0-9]{2,3}px\)$/', UploadedPicture::NARROW), '서버가 주는 조건도 규칙에 맞음');
-    T::same(1, preg_match('/^\/api\/plugins\/g7-builder\/images\/[a-f0-9]{32}-[1-9][0-9]{0,4}x[1-9][0-9]{0,4}\.(?:webp|jpg|png)$/', g7b_ref('a', 2560, 1920)), '참조는 이미지 넣기 핸들러 규칙에 맞음');
+    T::same(1, preg_match('/^\/api\/plugins\/g7-builder\/images\/[a-f0-9]{32}-[1-9][0-9]{0,3}x[1-9][0-9]{0,4}\.(?:webp|jpg|png)$/', g7b_ref('a', 2560, 1920)), '참조는 이미지 넣기 핸들러 규칙에 맞음');
 });
 
 T::case('라우트·응답 — 공개 읽기는 이름 꼴 고정, 올리기·지우기는 관리자 묶음 안, 찾은 파일만 오래 캐시', function (): void {

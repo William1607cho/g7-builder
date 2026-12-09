@@ -13,8 +13,8 @@ namespace Plugins\G7\Builder\Schema;
  *
  * The 32 hex digits are random: nothing in a name is made from the uploaded bytes, so a name cannot be worked out
  * from a file someone holds. `W`×`H` is the size of the largest stored copy (never more than {@see ImageSizes::LARGE}
- * wide) — not of the original — so which copies exist and how large they are follows from the name alone
- * ({@see ImageSizes}); a name of a size no stored copy can have, or of a copy that cannot exist for that size, is
+ * wide; the same as the original's size when the original is no wider than that), so which copies exist and how large
+ * they are follows from the name alone ({@see ImageSizes}); a name of a size no stored copy can have, or of a copy that cannot exist for that size, is
  * not a name. Files are served at {@see PREFIX}`<name>`. Only references of exactly that shape are kept in a layout.
  */
 final class ImageRef

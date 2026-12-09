@@ -57,7 +57,7 @@
      * inline style. Bots do not know this component: they get a div with the child image (the 1280 copy and its alt).
      */
     var PICTURE = ID + '.Picture';
-    var SQUARE_URL = /^\/api\/plugins\/g7-builder\/images\/[a-f0-9]{32}-[1-9][0-9]{0,4}x[1-9][0-9]{0,4}-s[1-9]\.(?:webp|jpg|png)$/;
+    var SQUARE_URL = /^\/api\/plugins\/g7-builder\/images\/[a-f0-9]{32}-[1-9][0-9]{0,3}x[1-9][0-9]{0,4}-s[1-9]\.(?:webp|jpg|png)$/;
     var MEDIA_RULE = /^\(max-width: [1-9][0-9]{2,3}px\)$/;
 
     function Picture(props) {
@@ -1197,7 +1197,7 @@
      * while the page still carries this field's upload mark (`gbImgBusy`). Touches nothing but that one field and the
      * unsaved mark; no network. A block that is no longer there resolves false.
      */
-    var IMAGE_REF = /^\/api\/plugins\/g7-builder\/images\/[a-f0-9]{32}-[1-9][0-9]{0,4}x[1-9][0-9]{0,4}\.(?:webp|jpg|png)$/;
+    var IMAGE_REF = /^\/api\/plugins\/g7-builder\/images\/[a-f0-9]{32}-[1-9][0-9]{0,3}x[1-9][0-9]{0,4}\.(?:webp|jpg|png)$/;
     var FIELD_RULE = /^(?:[a-z]{1,12}_)?upload$/;
 
     function setImage(action) {
