@@ -15,13 +15,29 @@ use Throwable;
  * every copy again by its own header (planned name, planned size, one frame, nothing after it) → store the copies.
  * The uploaded bytes themselves are never stored.
  *
+ * Names: an image gets a random name plus the size of its largest stored copy ({@see ImageRef}). Nothing in the name
+ * is made from the uploaded bytes or tells the size of the original, so holding a file does not tell its address.
+ * The same content uploaded again is found by its content hash, which only the store remembers ({@see ImageFileStore::find()}).
+ *
  * @phpstan-type Result array{status: int, message: string, data: array<string, mixed>, error: Throwable|null}
  */
 final class ImageUploadFlow
 {
     private const OUT_TYPES = ['webp', 'jpg', 'png'];
 
-    public function __construct(private readonly ImageFileStore $files) {}
+    /** How many random names are tried before giving up (one taken already is next to impossible) */
+    private const NAME_TRIES = 3;
+
+    /** @var \Closure(): string */
+    private readonly \Closure $token;
+
+    /**
+     * @param  callable|null  $token  gives the 32 hex digits of a new name; random by default, fixed in tests
+     */
+    public function __construct(private readonly ImageFileStore $files, ?callable $token = null)
+    {
+        $this->token = $token !== null ? $token(...) : static fn (): string => bin2hex(random_bytes(16));
+    }
 
     /**
      * @param  callable|null  $make  (bytes, type, plan, orientation) →['ext' => …, 'files' => [l · x · s1…s9 => bytes]] or null when
@@ -36,16 +52,16 @@ final class ImageUploadFlow
         }
 
         $type = (string) $check['type'];
-        $plan = ImageSizes::plan($check['width'], $check['height']);
-        $hex = substr(hash('sha256', $bytes), 0, 32);
-        $meta = ['width' => $check['width'], 'height' => $check['height'], 'has_square' => $plan['square']];
+        // every size is counted from the largest stored copy, so a name need not carry the size of the original
+        $plan = ImageSizes::stored($check['width'], $check['height']);
+        [$width, $height] = $plan['source'];
+        $key = hash('sha256', $bytes);
+        $meta = ['width' => $width, 'height' => $height, 'has_square' => $plan['square']];
 
         // the same content uploaded again: the copies already kept are used (whatever format they were stored in)
-        foreach (self::OUT_TYPES as $ext) {
-            $known = ImageRef::baseName($hex, $check['width'], $check['height'], $ext);
-            if ($this->files->exists($known)) {
-                return self::result(200, 'image_reused', ['name' => $known, 'url' => ImageRef::PREFIX.$known, 'reused' => true] + $meta);
-            }
+        $known = $this->files->find($key);
+        if ($known !== null) {
+            return self::result(200, 'image_reused', ['name' => $known, 'url' => ImageRef::PREFIX.$known, 'reused' => true] + $meta);
         }
 
         try {
@@ -58,19 +74,46 @@ final class ImageUploadFlow
         }
 
         $ext = is_string($made['ext'] ?? null) ? $made['ext'] : '';
-        $base = ImageRef::baseName($hex, $check['width'], $check['height'], $ext);
-        $named = in_array($ext, self::OUT_TYPES, true) ? self::named($base, $ext, $plan, is_array($made['files'] ?? null) ? $made['files'] : []) : null;
-        if ($named === null) {
+        if (! in_array($ext, self::OUT_TYPES, true)) {
             return self::result(422, 'image_rejected_content');
+        }
+        try {
+            $base = $this->freeName($width, $height, $ext);
+        } catch (Throwable $e) {
+            return self::result(500, 'image_save_failed', [], $e);
+        }
+        $named = $base !== null ? self::named($base, $ext, $plan, is_array($made['files'] ?? null) ? $made['files'] : []) : null;
+        if ($base !== null && $named === null) {
+            return self::result(422, 'image_rejected_content');
+        }
+        if ($named === null) {
+            return self::result(500, 'image_save_failed');
         }
 
         try {
-            $saved = $this->files->put($base, $named);
+            $saved = $this->files->put($base, $named, $key);
         } catch (Throwable $e) {
             return self::result(500, 'image_save_failed', [], $e);
         }
 
-        return $saved['reused'] ? self::result(200, 'image_reused', $saved + $meta) : self::result(201, 'image_uploaded', $saved + $meta);
+        return self::result(201, 'image_uploaded', $saved + ['reused' => false] + $meta);
+    }
+
+    /**
+     * A name no stored image has: a new random value (never anything of the upload) with the size of the largest copy.
+     * Null when no try gives a name of the stored shape ({@see ImageRef::fileNames()}) that is still free — nothing is
+     * stored then.
+     */
+    private function freeName(int $width, int $height, string $ext): ?string
+    {
+        for ($i = 0; $i < self::NAME_TRIES; $i++) {
+            $base = ImageRef::baseName(($this->token)(), $width, $height, $ext);
+            if (ImageRef::fileNames($base) !== [] && ! $this->files->exists($base)) {
+                return $base;
+            }
+        }
+
+        return null;
     }
 
     /**

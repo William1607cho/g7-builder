@@ -17,9 +17,11 @@ use Plugins\G7\Builder\Support\SafeLog;
 /**
  * Uploaded images (builder permission by the route group — `auth:sanctum` + `permission:admin,g7-builder.pages.manage`).
  *
- * GET    /api/plugins/g7-builder/admin/images          every uploaded image: original size, stored size, where it is used
+ * GET    /api/plugins/g7-builder/admin/images          every uploaded image: size of its largest stored copy, stored
+ *                                                      size, where it is used
  * POST   /api/plugins/g7-builder/admin/images          multipart field `image` — checked ({@see ImageUpload}), stored as
- *                                                      resized copies only, under names made from its content
+ *                                                      resized copies only, under a random name (nothing of the
+ *                                                      uploaded file is in it)
  * DELETE /api/plugins/g7-builder/admin/images/{name}   delete by hand (all copies): refused while a published layout, a
  *                                                      draft or a preset slot uses it; when only history uses it,
  *                                                      `?confirm=history` is needed

@@ -5,27 +5,29 @@ namespace Plugins\G7\Builder\Schema;
 /**
  * References to uploaded images — pure functions.
  *
- * The server names every stored file from the content and the original size:
+ * The server gives every uploaded image a random name and adds the size of its largest stored copy:
  *
  *   <32 hex>-<W>x<H>.<ext>        the 1280-wide copy — this address is the reference a block stores
- *   <32 hex>-<W>x<H>-x.<ext>      the 2560-wide copy (originals wider than 1280)
+ *   <32 hex>-<W>x<H>-x.<ext>      the copy up to 2560 wide (when the largest copy is wider than 1280)
  *   <32 hex>-<W>x<H>-s<1–9>.<ext> the 640 × 640 squares, one per place
  *
- * `W`×`H` is the size of the original, so which copies exist and how large they are follows from the name alone
- * ({@see ImageSizes}); a name of a copy that cannot exist for that size is not a name.
- * Files are served at {@see PREFIX}`<name>`. Only references of exactly that shape are kept in a layout.
+ * The 32 hex digits are random: nothing in a name is made from the uploaded bytes, so a name cannot be worked out
+ * from a file someone holds. `W`×`H` is the size of the largest stored copy (never more than {@see ImageSizes::LARGE}
+ * wide) — not of the original — so which copies exist and how large they are follows from the name alone
+ * ({@see ImageSizes}); a name of a size no stored copy can have, or of a copy that cannot exist for that size, is
+ * not a name. Files are served at {@see PREFIX}`<name>`. Only references of exactly that shape are kept in a layout.
  */
 final class ImageRef
 {
     public const PREFIX = '/api/plugins/g7-builder/images/';
 
     /** Route constraint of a stored file name (the shape only — {@see parse()} also checks the copy can exist) */
-    public const ROUTE_PATTERN = '[a-f0-9]{32}-[1-9][0-9]{0,4}x[1-9][0-9]{0,4}(-x|-s[1-9])?\.(webp|jpg|png)';
+    public const ROUTE_PATTERN = '[a-f0-9]{32}-[1-9][0-9]{0,3}x[1-9][0-9]{0,4}(-x|-s[1-9])?\.(webp|jpg|png)';
 
-    public const BASE_ROUTE_PATTERN = '[a-f0-9]{32}-[1-9][0-9]{0,4}x[1-9][0-9]{0,4}\.(webp|jpg|png)';
+    public const BASE_ROUTE_PATTERN = '[a-f0-9]{32}-[1-9][0-9]{0,3}x[1-9][0-9]{0,4}\.(webp|jpg|png)';
 
-    /** Largest original a name may claim (the upload check refuses more) */
-    public const MAX_PIXELS = 40000000;
+    /** Tallest stored copy a name may claim (the upload check refuses a longer side) */
+    public const MAX_HEIGHT = 16383;
 
     public static function baseName(string $hex, int $width, int $height, string $ext): string
     {
@@ -38,12 +40,13 @@ final class ImageRef
      */
     public static function parse(mixed $name): ?array
     {
-        if (! is_string($name) || preg_match('/^([a-f0-9]{32})-([1-9][0-9]{0,4})x([1-9][0-9]{0,4})(?:-(x|s[1-9]))?\.(webp|jpg|png)$/D', $name, $m) !== 1) {
+        if (! is_string($name) || preg_match('/^([a-f0-9]{32})-([1-9][0-9]{0,3})x([1-9][0-9]{0,4})(?:-(x|s[1-9]))?\.(webp|jpg|png)$/D', $name, $m) !== 1) {
             return null;
         }
         $width = (int) $m[2];
         $height = (int) $m[3];
-        if ($width * $height > self::MAX_PIXELS) {
+        // the size in a name is that of the largest stored copy: no copy is wider than LARGE or taller than an upload may be
+        if ($width > ImageSizes::LARGE || $height > self::MAX_HEIGHT) {
             return null;
         }
         $variant = $m[4];

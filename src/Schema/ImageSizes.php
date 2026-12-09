@@ -40,6 +40,20 @@ final class ImageSizes
     }
 
     /**
+     * The plan the stored copies are made by: counted from the largest copy, not from the original, so every size
+     * follows from the size of that copy alone (a stored name carries that size and nothing of the original).
+     * The same as {@see plan()} for an original up to {@see LARGE} wide.
+     *
+     * @return array{l: array{0: int, 1: int}, x: array{0: int, 1: int}|null, square: bool, source: array{0: int, 1: int}}
+     */
+    public static function stored(int $width, int $height): array
+    {
+        $source = self::plan($width, $height)['source'];
+
+        return self::plan($source[0], $source[1]);
+    }
+
+    /**
      * The square to cut out of a `$width` × `$height` picture for a place: [left, top, side].
      *
      * @return array{0: int, 1: int, 2: int}

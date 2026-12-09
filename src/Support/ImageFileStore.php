@@ -8,11 +8,23 @@ namespace Plugins\G7\Builder\Support;
 interface ImageFileStore extends ImageFiles
 {
     /**
-     * @param  array<string, string>  $files  file name => bytes (every copy of one image)
-     * @return array{name: string, url: string, reused: bool}
+     * The stored image that was made from the upload with this content key, if it is still there. The key is kept
+     * where no public address reads it.
+     *
+     * @param  string  $key  64 hex digits (the content hash of the uploaded bytes)
+     * @return string|null base name
      */
-    public function put(string $base, array $files): array;
+    public function find(string $key): ?string;
 
-    /** Deletes every copy of the image. */
+    /**
+     * @param  array<string, string>  $files  file name => bytes (every copy of one image)
+     * @param  string  $key  content key of the upload the copies were made from, remembered for {@see find()}
+     * @return array{name: string, url: string}
+     *
+     * @throws \RuntimeException when the name is not a planned one, is already taken, or a file cannot be written
+     */
+    public function put(string $base, array $files, string $key): array;
+
+    /** Deletes every copy of the image and what was remembered about it. */
     public function delete(string $base): bool;
 }

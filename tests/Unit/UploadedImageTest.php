@@ -39,7 +39,7 @@ T::case('칸 — 올린 이미지 참조와 자르기 기준(선택 칸), 주소
     T::same(['address' => 'bg_image', 'focus' => 'bg_focus', 'show_when' => ['background', 'image']], array_intersect_key($h['bg_upload'], ['address' => 1, 'focus' => 1, 'show_when' => 1]), '배너 배경 참조 칸');
     T::same(true, $h['bg_focus']['optional'] && $h['bg_upload']['optional'], '배너 두 칸도 선택 칸');
 
-    $ref = g7b_ref('a', 4000, 3000);
+    $ref = g7b_ref('a', 2560, 1920);
     $old = FieldSanitizer::sanitizeAll($f, ['src' => '/a.png']);
     T::same(false, array_key_exists('upload', $old) || array_key_exists('focus', $old), '옛 블록에는 새 칸이 생기지 않음');
     $s = FieldSanitizer::sanitizeAll($f, ['upload' => $ref, 'focus' => '9']);
@@ -52,7 +52,7 @@ T::case('칸 — 올린 이미지 참조와 자르기 기준(선택 칸), 주소
 T::case('이미지 블록 — 올린 이미지가 있으면 picture 재료, 없으면 옛 화면 데이터 그대로', function (): void {
     $b = new ImageBlock;
     $view = static fn (array $p): array => $b->view(FieldSanitizer::sanitizeAll($b->fields(), $p));
-    $ref = g7b_ref('a', 4000, 3000);
+    $ref = g7b_ref('a', 2560, 1920);
     $plain = $view(['src' => '/a.png', 'alt' => '대체', 'fit' => 'cover']);
     T::same(false, isset($plain['has_picture']) || isset($plain['pic']), '주소 이미지에는 새 키 없음');
     T::same(json_encode($plain), json_encode($view(['src' => '/a.png', 'alt' => '대체', 'fit' => 'cover', 'upload' => '', 'focus' => '3'])), '빈 참조면 같은 바이트');
@@ -63,8 +63,8 @@ T::case('이미지 블록 — 올린 이미지가 있으면 picture 재료, 없�
     T::same(['has_picture', 'pic'], array_slice(array_keys($v), -2), '새 키는 화면 데이터 끝에');
     T::same([
         'src' => $ref, 'width' => 1280, 'height' => 960,
-        'srcset' => $ref.' 1280w, '.ImageRef::PREFIX.str_repeat('a', 32).'-4000x3000-x.webp 2560w', 'sizes' => '100vw',
-        'square' => ImageRef::PREFIX.str_repeat('a', 32).'-4000x3000-s3.webp', 'square_size' => 640,
+        'srcset' => $ref.' 1280w, '.ImageRef::PREFIX.str_repeat('a', 32).'-2560x1920-x.webp 2560w', 'sizes' => '100vw',
+        'square' => ImageRef::PREFIX.str_repeat('a', 32).'-2560x1920-s3.webp', 'square_size' => 640,
         'media' => '(max-width: 767px)', 'loading' => 'lazy', 'priority' => 'auto',
     ], $v['pic'], 'picture 재료');
     T::true(str_ends_with($v['img_class'], ' gbuilder:max-md:aspect-square gbuilder:max-md:object-cover'), '휴대폰 폭에서 1:1');
@@ -79,7 +79,7 @@ T::case('이미지 블록 — 올린 이미지가 있으면 picture 재료, 없�
 T::case('배너(히어로) — 배경이 이미지일 때만 올린 배경을 쓰고, 휴대폰에서 1:1', function (): void {
     $b = new HeroBlock;
     $view = static fn (array $p): array => $b->view(FieldSanitizer::sanitizeAll($b->fields(), ['title' => '제목'] + $p));
-    $ref = g7b_ref('c', 3000, 2000);
+    $ref = g7b_ref('c', 2400, 1600);
     $plain = $view(['background' => 'image', 'bg_image' => '/h.png']);
     T::same(false, isset($plain['has_bg_picture']) || isset($plain['pic']) || str_contains($plain['wrap_class'], 'max-md'), '주소 배경은 그대로');
     $v = $view(['background' => 'image', 'bg_image' => '/h.png', 'bg_upload' => $ref, 'bg_focus' => '2']);
@@ -91,7 +91,7 @@ T::case('배너(히어로) — 배경이 이미지일 때만 올린 배경을 �
 });
 
 T::case('화면 데이터 — sizes 는 섹션 폭과 열 수로, 첫 섹션의 첫 그림만 곧바로·높은 우선순위', function (): void {
-    $ref = g7b_ref('a', 4000, 3000);
+    $ref = g7b_ref('a', 2560, 1920);
     $img = static fn (string $id, array $props = []): array => ['id' => $id, 'type' => 'image', 'props' => ['upload' => $ref] + $props];
     $section = static fn (string $id, string $width, array $columns): array => ['id' => $id, 'settings' => ['width' => $width, 'padding' => 'md', 'background' => ''], 'columns' => $columns];
     $config = ['sections' => [
@@ -149,10 +149,10 @@ T::case('화면 스크립트 — Picture 는 저장된 정방형 벌 주소와 m
         T::true(str_contains($src, "registerHandler(ID + '.setImage', setImage") && str_contains($src, '!IMAGE_REF.test(p.url)') && str_contains($src, '!FIELD_RULE.test(p.field)') && str_contains($src, 'var FIELD_RULE = /^(?:[a-z]{1,12}_)?upload$/;') && str_contains($src, "local.gbImgBusy !== p.block + ':' + p.field"), $file.': 이미지 넣기 핸들러 — 참조 꼴·칸 이름·올리기 표식');
     }
     $rule = '/^\/api\/plugins\/g7-builder\/images\/[a-f0-9]{32}-[1-9][0-9]{0,4}x[1-9][0-9]{0,4}-s[1-9]\.(?:webp|jpg|png)$/';
-    T::same(1, preg_match($rule, ImageRef::picture(g7b_ref('a', 4000, 3000), 7)['square_src']), '서버가 주는 정방형 주소는 스크립트 규칙에 맞음');
-    T::same(0, preg_match($rule, g7b_ref('a', 4000, 3000)), '다른 벌 주소는 source 가 되지 않음');
+    T::same(1, preg_match($rule, ImageRef::picture(g7b_ref('a', 2560, 1920), 7)['square_src']), '서버가 주는 정방형 주소는 스크립트 규칙에 맞음');
+    T::same(0, preg_match($rule, g7b_ref('a', 2560, 1920)), '다른 벌 주소는 source 가 되지 않음');
     T::same(1, preg_match('/^\(max-width: [1-9][0-9]{2,3}px\)$/', UploadedPicture::NARROW), '서버가 주는 조건도 규칙에 맞음');
-    T::same(1, preg_match('/^\/api\/plugins\/g7-builder\/images\/[a-f0-9]{32}-[1-9][0-9]{0,4}x[1-9][0-9]{0,4}\.(?:webp|jpg|png)$/', g7b_ref('a', 4000, 3000)), '참조는 이미지 넣기 핸들러 규칙에 맞음');
+    T::same(1, preg_match('/^\/api\/plugins\/g7-builder\/images\/[a-f0-9]{32}-[1-9][0-9]{0,4}x[1-9][0-9]{0,4}\.(?:webp|jpg|png)$/', g7b_ref('a', 2560, 1920)), '참조는 이미지 넣기 핸들러 규칙에 맞음');
 });
 
 T::case('라우트·응답 — 공개 읽기는 이름 꼴 고정, 올리기·지우기는 관리자 묶음 안, 찾은 파일만 오래 캐시', function (): void {
@@ -167,15 +167,15 @@ T::case('라우트·응답 — 공개 읽기는 이름 꼴 고정, 올리기·�
     T::true(str_contains($routes, "->where('name', ImageRef::ROUTE_PATTERN)") && str_contains($routes, "->where('name', ImageRef::BASE_ROUTE_PATTERN)"), '이름 꼴 제약');
     T::true(str_contains($routes, "->middleware(['throttle:g7-builder-images'])") && str_contains($routes, "->middleware('throttle:g7-builder-image-upload')"), '따로 세는 한도');
     T::true(str_contains($routes, "->middleware(['auth:sanctum', 'permission:admin,g7-builder.pages.manage'])"), '관리자 묶음 권한 그대로');
-    foreach ([[str_repeat('a', 32).'-4000x3000.webp', 1], [str_repeat('a', 32).'-4000x3000-x.jpg', 1], [str_repeat('a', 32).'-4000x3000-s9.png', 1], ['../'.str_repeat('a', 32).'-4000x3000.webp', 0], [str_repeat('a', 32).'-4000x3000.svg', 0], [str_repeat('a', 32).'.webp', 0]] as [$name, $ok]) {
+    foreach ([[str_repeat('a', 32).'-2560x1920.webp', 1], [str_repeat('a', 32).'-2560x1920-x.jpg', 1], [str_repeat('a', 32).'-2560x1920-s9.png', 1], ['../'.str_repeat('a', 32).'-2560x1920.webp', 0], [str_repeat('a', 32).'-2560x1920.svg', 0], [str_repeat('a', 32).'.webp', 0]] as [$name, $ok]) {
         T::same($ok, preg_match('/^(?:'.ImageRef::ROUTE_PATTERN.')$/D', $name), '공개 이름 꼴: '.$name);
     }
-    T::same(0, preg_match('/^(?:'.ImageRef::BASE_ROUTE_PATTERN.')$/D', str_repeat('a', 32).'-4000x3000-x.webp'), '지우기는 기준 이름만');
+    T::same(0, preg_match('/^(?:'.ImageRef::BASE_ROUTE_PATTERN.')$/D', str_repeat('a', 32).'-2560x1920-x.webp'), '지우기는 기준 이름만');
 
     $provider = (string) file_get_contents(dirname(__DIR__, 2).'/src/Providers/BuilderServiceProvider.php');
     T::true(str_contains($provider, "RateLimiter::for(self::IMAGE_UPLOAD_LIMIT, static fn (Request \$r): Limit => Limit::perMinute(30)->by('iu'"), '올리기 한도: 사용자당 분당 30회(아이콘과 같음, 따로 셈)');
     T::true(str_contains($provider, "RateLimiter::for(self::IMAGE_READ_LIMIT, static fn (Request \$r): Limit => Limit::perMinute(1200)->by('i'"), '읽기 한도: 주소당 분당 1200회');
-    $h = ImageStore::headers(str_repeat('a', 32).'-4000x3000-s5.webp');
+    $h = ImageStore::headers(str_repeat('a', 32).'-2560x1920-s5.webp');
     T::same(['image/webp', 'nosniff', "default-src 'none'; sandbox"], [$h['Content-Type'], $h['X-Content-Type-Options'], $h['Content-Security-Policy']], '머리');
     T::same('images', ImageStore::CATEGORY, '아이콘과 다른 하위 폴더');
     $req = static fn (?string $route): object => new class ($route)

@@ -38,7 +38,7 @@ Route::get('icons/{name}', [IconController::class, 'show'])
     ->middleware(['throttle:g7-builder-icons'])
     ->name('icons.show');
 
-// Stored copies of uploaded images for visitors — read only, file name shape fixed (content + original size + copy)
+// Stored copies of uploaded images for visitors — read only, file name shape fixed (random value + size of the largest stored copy + copy)
 Route::get('images/{name}', [ImageController::class, 'show'])
     ->where('name', ImageRef::ROUTE_PATTERN)
     ->middleware(['throttle:g7-builder-images'])

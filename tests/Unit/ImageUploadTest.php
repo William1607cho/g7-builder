@@ -17,7 +17,8 @@ use Plugins\G7\Builder\Support\ImageUploadFlow;
  * anything is decoded). SVG, moving images and files with anything after the image are refused.
  * Every upload is stored as resized copies only: 1280 wide, 2560 wide (when the original is wider than 1280) and
  * 640 × 640 squares cut at nine places (when the largest copy is at least 640 on its short side). Never larger than
- * the original. The server names the files from the content and the original size.
+ * the original. The server names the files with a random value and the size of the largest stored copy — nothing in a
+ * name comes from the uploaded bytes; the content hash used to find an upload again is kept apart from the public files.
  * The encoders themselves need an image library (Imagick or GD); what is tested here is everything around them.
  */
 
@@ -243,6 +244,19 @@ T::case('크기 계획 — 1280·2560·정방형, 원본보다 크게 만들지 
     T::same([640, 1280, 2560], [ImageSizes::SQUARE, ImageSizes::BASE, ImageSizes::LARGE], '기준 크기');
 });
 
+T::case('크기 계획 — 저장하는 벌은 가장 큰 벌의 크기에서 센다(원본 크기를 몰라도 같은 답)', function (): void {
+    foreach ([[4000, 3000], [5200, 3000], [3000, 4000], [8000, 5000], [2561, 1000], [16383, 2441], [2600, 16383]] as [$w, $h]) {
+        $s = ImageSizes::stored($w, $h);
+        T::same(ImageSizes::plan($w, $h)['source'], $s['source'], $w.'x'.$h.': 가장 큰 벌은 원본에서 센 것과 같음');
+        T::same($s, ImageSizes::plan($s['source'][0], $s['source'][1]), $w.'x'.$h.': 나머지는 가장 큰 벌만으로 다시 셀 수 있음');
+        T::same([$s['source'], true], [$s['x'], $s['source'][0] <= ImageSizes::LARGE], $w.'x'.$h.': 큰 벌 = 가장 큰 벌, 2560 이하');
+    }
+    foreach ([[2560, 1920], [2000, 1000], [1280, 720], [600, 400], [640, 640], [1, 16383]] as [$w, $h]) {
+        T::same(ImageSizes::plan($w, $h), ImageSizes::stored($w, $h), $w.'x'.$h.': 2560 이하 원본은 그대로');
+    }
+    T::same([[1280, 739], [2560, 1477]], [ImageSizes::stored(5200, 3000)['l'], ImageSizes::stored(5200, 3000)['x']], '1280 벌의 높이도 가장 큰 벌에서 센다');
+});
+
 T::case('정방형 자르기 — 3×3 아홉 곳, 기본은 가운데', function (): void {
     T::same([1, 2, 3, 4, 5, 6, 7, 8, 9], ImageSizes::FOCI, '아홉 곳');
     T::same(5, ImageSizes::DEFAULT_FOCUS, '기본 가운데');
@@ -255,41 +269,56 @@ T::case('정방형 자르기 — 3×3 아홉 곳, 기본은 가운데', function
     T::same([['left', 'top'], ['center', 'center'], ['right', 'bottom']], [ImageSizes::position(1), ImageSizes::position(5), ImageSizes::position(9)], '자리 이름');
 });
 
-T::case('참조 — 서버가 지은 이름 꼴만 받는다(내용 해시 + 원본 크기 + 형식)', function (): void {
+T::case('참조 — 이름의 크기는 저장된 가장 큰 벌의 크기다(그런 벌이 있을 수 없는 크기는 이름이 아니다)', function (): void {
+    $hex = str_repeat('c', 32);
+    foreach (['2560x1920', '2560x16383', '1x1', '1280x720', '2000x1000', '9x16383'] as $size) {
+        T::same(true, ImageRef::parse($hex.'-'.$size.'.webp') !== null, '저장될 수 있는 크기: '.$size);
+    }
+    foreach (['2561x1920', '4000x3000', '5200x3000', '8000x5000', '10000x1', '2560x16384', '2560x99999', '99999x1', '0x10', '10x0'] as $size) {
+        T::same(null, ImageRef::parse($hex.'-'.$size.'.webp'), '저장된 벌이 가질 수 없는 크기: '.$size);
+        T::same('', ImageRef::clean(ImageRef::PREFIX.$hex.'-'.$size.'.webp'), '참조로도 받지 않음: '.$size);
+        T::same([], ImageRef::fileNames($hex.'-'.$size.'.webp'), '벌 이름도 없음: '.$size);
+    }
+    T::same(0, preg_match('#^'.ImageRef::ROUTE_PATTERN.'$#D', $hex.'-25600x100.webp'), '라우트 꼴: 가로는 네 자리까지');
+    T::same(1, preg_match('#^'.ImageRef::ROUTE_PATTERN.'$#D', $hex.'-2560x16383-s9.webp'), '라우트 꼴: 가장 큰 이름');
+    T::same(0, preg_match('#^'.ImageRef::BASE_ROUTE_PATTERN.'$#D', $hex.'-2560x1920-x.webp'), '기준 이름 라우트 꼴에는 벌 꼬리가 없음');
+});
+
+T::case('참조 — 서버가 지은 이름 꼴만 받는다(무작위 값 + 가장 큰 벌 크기 + 형식)', function (): void {
     $hex = str_repeat('a', 32);
-    $base = ImageRef::baseName($hex, 4000, 3000, 'webp');
-    T::same($hex.'-4000x3000.webp', $base, '기준 이름');
+    $base = ImageRef::baseName($hex, 2560, 1920, 'webp');
+    T::same($hex.'-2560x1920.webp', $base, '기준 이름');
     T::same(ImageRef::PREFIX.$base, ImageRef::clean(ImageRef::PREFIX.$base), '참조 = 1280 벌 주소');
     foreach ([
         '', null, 5, ['x'], '/a.png', 'https://example.com/a.png', ImageRef::PREFIX.$hex.'.webp', ImageRef::PREFIX.$base.'?x=1',
-        ImageRef::PREFIX.$hex.'-0x3000.webp', ImageRef::PREFIX.$hex.'-4000x3000.gif', ImageRef::PREFIX.$hex.'-4000x3000-x.webp',
-        ImageRef::PREFIX.$hex.'-4000x3000-s5.webp', ImageRef::PREFIX.'../'.$base, ImageRef::PREFIX.strtoupper($hex).'-4000x3000.webp',
+        ImageRef::PREFIX.$hex.'-0x3000.webp', ImageRef::PREFIX.$hex.'-2560x1920.gif', ImageRef::PREFIX.$hex.'-2560x1920-x.webp',
+        ImageRef::PREFIX.$hex.'-2560x1920-s5.webp', ImageRef::PREFIX.'../'.$base, ImageRef::PREFIX.strtoupper($hex).'-2560x1920.webp',
         ImageRef::PREFIX.$hex.'-400000x3000.webp', ' '.ImageRef::PREFIX.$base, ImageRef::PREFIX.$hex.'-9000x9000.webp',
     ] as $i => $bad) {
         T::same('', ImageRef::clean($bad), '참조 아님 #'.$i);
     }
-    $p = ImageRef::parse($hex.'-4000x3000-s7.webp');
-    T::same([$hex, 4000, 3000, 's7', 'webp', $base], [$p['hex'], $p['width'], $p['height'], $p['variant'], $p['ext'], $p['base']], '벌 이름 풀기');
-    T::same(null, ImageRef::parse($hex.'-4000x3000-s0.webp'), '없는 자리');
-    T::same(null, ImageRef::parse($hex.'-4000x3000-y.webp'), '없는 벌');
+    $p = ImageRef::parse($hex.'-2560x1920-s7.webp');
+    T::same([$hex, 2560, 1920, 's7', 'webp', $base], [$p['hex'], $p['width'], $p['height'], $p['variant'], $p['ext'], $p['base']], '벌 이름 풀기');
+    T::same(null, ImageRef::parse($hex.'-2560x1920-s0.webp'), '없는 자리');
+    T::same(null, ImageRef::parse($hex.'-2560x1920-y.webp'), '없는 벌');
     T::same(null, ImageRef::parse($hex.'-600x400-x.webp'), '그 크기에는 없는 큰 벌');
     T::same(null, ImageRef::parse($hex.'-600x400-s5.webp'), '그 크기에는 없는 정방형');
 });
 
 T::case('참조 — 벌 이름·그림 재료를 순수 계산으로 낸다', function (): void {
     $hex = str_repeat('b', 32);
-    $base = ImageRef::baseName($hex, 4000, 3000, 'webp');
+    $base = ImageRef::baseName($hex, 2560, 1920, 'webp');
     $names = ImageRef::fileNames($base);
     T::same(11, count($names), '1280 + 2560 + 정방형 아홉');
-    T::same([$base, $hex.'-4000x3000-x.webp', $hex.'-4000x3000-s1.webp', $hex.'-4000x3000-s9.webp'], [$names[0], $names[1], $names[2], $names[10]], '이름');
+    T::same([$base, $hex.'-2560x1920-x.webp', $hex.'-2560x1920-s1.webp', $hex.'-2560x1920-s9.webp'], [$names[0], $names[1], $names[2], $names[10]], '이름');
     T::same([ImageRef::baseName($hex, 600, 400, 'jpg')], ImageRef::fileNames(ImageRef::baseName($hex, 600, 400, 'jpg')), '작은 이미지는 한 벌');
     T::same([], ImageRef::fileNames('nope'), '이름 꼴이 아니면 없음');
 
     $pic = ImageRef::picture(ImageRef::PREFIX.$base, 3);
     T::same([ImageRef::PREFIX.$base, 1280, 960], [$pic['src'], $pic['width'], $pic['height']], '기본 = 1280 벌');
-    T::same(ImageRef::PREFIX.$base.' 1280w, '.ImageRef::PREFIX.$hex.'-4000x3000-x.webp 2560w', $pic['srcset'], '넓은 화면: 1280·2560');
-    T::same([true, ImageRef::PREFIX.$hex.'-4000x3000-s3.webp', 640], [$pic['has_square'], $pic['square_src'], $pic['square_size']], '휴대폰: 고른 자리의 정방형');
-    T::same(ImageRef::PREFIX.$hex.'-4000x3000-s5.webp', ImageRef::picture(ImageRef::PREFIX.$base, 'x')['square_src'], '밖 값 → 가운데');
+    T::same(ImageRef::PREFIX.$base.' 1280w, '.ImageRef::PREFIX.$hex.'-2560x1920-x.webp 2560w', $pic['srcset'], '넓은 화면: 1280·2560');
+    T::same([true, ImageRef::PREFIX.$hex.'-2560x1920-s3.webp', 640], [$pic['has_square'], $pic['square_src'], $pic['square_size']], '휴대폰: 고른 자리의 정방형');
+    T::same(ImageRef::PREFIX.$hex.'-2560x1920-s5.webp', ImageRef::picture(ImageRef::PREFIX.$base, 'x')['square_src'], '밖 값 → 가운데');
     $small = ImageRef::picture(ImageRef::PREFIX.ImageRef::baseName($hex, 600, 400, 'png'), 5);
     T::same([false, '', 600, 400, ''], [$small['has_square'], $small['square_src'], $small['width'], $small['height'], $small['srcset']], '작은 이미지: 정방형·srcset 없음');
     T::same(null, ImageRef::picture('/a.png', 5), '참조가 아니면 없음');
@@ -314,6 +343,12 @@ final class G7bFakeImageFiles implements ImageFileStore
     /** @var array<string, array<string, string>> base name => file name => bytes */
     public array $sets = [];
 
+    /** @var array<string, string> content key => base name (never part of what a visitor can ask for) */
+    public array $keys = [];
+
+    /** @var list<string> every key find() was asked for */
+    public array $asked = [];
+
     public bool $failPut = false;
 
     public function exists(string $base): bool
@@ -321,17 +356,26 @@ final class G7bFakeImageFiles implements ImageFileStore
         return isset($this->sets[$base]);
     }
 
-    public function put(string $base, array $files): array
+    public function find(string $key): ?string
+    {
+        $this->asked[] = $key;
+        $base = $this->keys[$key] ?? null;
+
+        return $base !== null && isset($this->sets[$base]) ? $base : null;
+    }
+
+    public function put(string $base, array $files, string $key): array
     {
         if ($this->failPut) {
             throw new RuntimeException('disk');
         }
-        $reused = isset($this->sets[$base]);
-        if (! $reused) {
-            $this->sets[$base] = $files;
+        if (isset($this->sets[$base])) {
+            throw new RuntimeException('taken');
         }
+        $this->sets[$base] = $files;
+        $this->keys[$key] = $base;
 
-        return ['name' => $base, 'url' => ImageRef::PREFIX.$base, 'reused' => $reused];
+        return ['name' => $base, 'url' => ImageRef::PREFIX.$base];
     }
 
     public function delete(string $base): bool
@@ -340,9 +384,18 @@ final class G7bFakeImageFiles implements ImageFileStore
             return false;
         }
         unset($this->sets[$base]);
+        $this->keys = array_filter($this->keys, static fn (string $b): bool => $b !== $base);
 
         return true;
     }
+}
+
+/** Names handed out in turn instead of random ones (the flow asks once per try). */
+function g7b_fake_tokens(string ...$hex): callable
+{
+    return static function () use (&$hex): string {
+        return (string) array_shift($hex);
+    };
 }
 
 /** A fake encoder: makes header-only PNG files of exactly the planned sizes. */
@@ -370,18 +423,100 @@ T::case('올리기 흐름 — 검사 → 벌 만들기 → 벌마다 다시 검�
     $calls = [];
     $src = g7b_png_bytes(4000, 3000);
     $r = $flow->upload($src, 'png', g7b_fake_make($calls));
-    $base = ImageRef::baseName(substr(hash('sha256', $src), 0, 32), 4000, 3000, 'png');
-    T::same([201, 'image_uploaded', $base, ImageRef::PREFIX.$base, false], [$r['status'], $r['message'], $r['data']['name'], $r['data']['url'], $r['data']['reused']], '새 이미지');
+    $base = (string) $r['data']['name'];
+    $p = ImageRef::parse($base);
+    T::same([201, 'image_uploaded', ImageRef::PREFIX.$base, false], [$r['status'], $r['message'], $r['data']['url'], $r['data']['reused']], '새 이미지');
+    T::same([2560, 1920, '', 'png'], [$p['width'] ?? 0, $p['height'] ?? 0, $p['variant'] ?? '?', $p['ext'] ?? ''], '이름의 크기 = 저장된 가장 큰 벌');
     T::same(ImageRef::fileNames($base), array_keys($store->sets[$base]), '저장한 파일 = 계획한 벌 이름 그대로');
     T::same(false, in_array($src, $store->sets[$base], true), '원본 바이트는 저장하지 않음');
-    T::same([4000, 3000, true], [$r['data']['width'], $r['data']['height'], $r['data']['has_square']], '원본 크기·정방형 유무');
+    T::same([2560, 1920, true], [$r['data']['width'], $r['data']['height'], $r['data']['has_square']], '알리는 크기도 가장 큰 벌·정방형 유무');
 
     $again = $flow->upload($src, 'png', g7b_fake_make($calls));
-    T::same([200, 'image_reused', true], [$again['status'], $again['message'], $again['data']['reused']], '같은 내용 → 다시 씀');
+    T::same([200, 'image_reused', true, $base], [$again['status'], $again['message'], $again['data']['reused'], $again['data']['name']], '같은 내용 → 다시 씀');
     T::same(['png'], $calls, '다시 쓸 때는 벌을 다시 만들지 않음');
 
     $small = $flow->upload(g7b_png_bytes(600, 400), 'png', g7b_fake_make());
     T::same([201, 1, false], [$small['status'], count($store->sets[$small['data']['name']]), $small['data']['has_square']], '작은 이미지: 한 벌');
+});
+
+T::case('올리기 흐름 — 공개 이름에는 올린 파일에서 나온 것이 없다(내용 해시·원본 크기)', function (): void {
+    $src = g7b_png_bytes(5200, 3000);
+    $names = [];
+    foreach ([1, 2, 3] as $n) {
+        // 저장소마다 처음 올리는 같은 파일: 이름이 내용에서 나온다면 셋이 같아진다
+        $r = (new ImageUploadFlow(new G7bFakeImageFiles))->upload($src, 'png', g7b_fake_make());
+        $names[] = (string) $r['data']['name'];
+    }
+    T::same(3, count(array_unique($names)), '같은 파일도 올릴 때마다 다른 이름');
+    $sums = [hash('sha256', $src), hash('md5', $src), hash('sha1', $src), hash('sha512', $src), hash('crc32b', $src)];
+    foreach ($names as $name) {
+        $hex = (string) (ImageRef::parse($name)['hex'] ?? '');
+        T::same(32, strlen($hex), '이름 앞은 32자');
+        foreach ($sums as $sum) {
+            T::same(false, str_contains($sum, $hex) || str_contains($name, substr($sum, 0, 16)), '이름에 내용 해시가 없음');
+        }
+        // 무작위 16진 글자에는 숫자가 우연히 섞일 수 있어, 크기는 이름의 크기 칸(-<가로>x<세로>.)에서만 본다
+        $size = substr($name, 32);
+        T::same([false, false], [str_contains($size, '5200'), str_contains($size, '3000')], '이름의 크기 칸에 원본 가로·세로가 없음');
+        T::same(true, str_contains($name, '-2560x1477.'), '이름의 크기는 가장 큰 벌(2560×1477)');
+    }
+
+    // 이름은 주어진 무작위 값 그대로 — 내용은 이름 짓기에 들어가지 않는다
+    $store = new G7bFakeImageFiles;
+    $flow = new ImageUploadFlow($store, g7b_fake_tokens(str_repeat('1', 32), str_repeat('2', 32)));
+    $a = $flow->upload($src, 'png', g7b_fake_make());
+    $b = $flow->upload(g7b_png_bytes(5200, 3001), 'png', g7b_fake_make());
+    T::same([str_repeat('1', 32).'-2560x1477.png', str_repeat('2', 32).'-2560x1477.png'], [$a['data']['name'], $b['data']['name']], '이름 = 무작위 값 + 가장 큰 벌 크기');
+    T::same([hash('sha256', $src)], array_slice($store->asked, 0, 1), '다시 쓰기 판정은 내용 키로 저장소(비공개 색인)에 묻는다');
+    T::same(false, isset($store->sets[hash('sha256', $src)]) || $store->exists(substr(hash('sha256', $src), 0, 32).'-2560x1477.png'), '내용 키는 파일 이름이 아님');
+    T::same([200, $a['data']['name']], [$flow->upload($src, 'png', g7b_fake_make())['status'], $flow->upload($src, 'png', g7b_fake_make())['data']['name']], '같은 내용 → 색인이 가리키는 그 이름');
+
+    // 저장된 벌의 실제 크기 = 이름만으로 센 크기(원본 5200×3000 에서 따로 세면 1280 벌 높이가 738 로 1 어긋난다)
+    $pic = ImageRef::picture(ImageRef::PREFIX.$a['data']['name'], 5);
+    $files = $store->sets[$a['data']['name']];
+    $stored = static fn (string $name): array => [ImageHeader::read($files[$name])['width'], ImageHeader::read($files[$name])['height']];
+    T::same([[1280, 739], [$pic['width'], $pic['height']]], [$stored((string) $a['data']['name']), $stored((string) $a['data']['name'])], '1280 벌: 파일 크기 = 이름에서 센 크기');
+    T::same([2560, 1477], $stored(ImageRef::fileNames((string) $a['data']['name'])[1]), '큰 벌: 파일 크기 = 이름의 크기');
+
+    // 지운 뒤 다시 올리면 새 이름(옛 이름으로 돌아오지 않는다)
+    $flow2 = new ImageUploadFlow($store, g7b_fake_tokens(str_repeat('3', 32)));
+    $flow2->delete((string) $a['data']['name'], RefUsage::UNUSED, false);
+    $c = $flow2->upload($src, 'png', g7b_fake_make());
+    T::same([201, str_repeat('3', 32).'-2560x1477.png'], [$c['status'], $c['data']['name']], '지운 뒤 같은 파일 → 새 이름으로 새로 저장');
+});
+
+T::case('올리기 흐름 — 이름이 겹치면 다른 무작위 값을 쓰고, 값 꼴이 아니면 저장하지 않는다', function (): void {
+    // 크기는 같고 내용만 다른 두 파일(빈 글 조각 하나 차이)
+    $src = g7b_png_bytes(800, 600);
+    $twin = g7b_png_bytes(800, 600, pack('N', 0).'tEXt'.pack('N', crc32('tEXt')));
+    $store = new G7bFakeImageFiles;
+    $one = str_repeat('1', 32);
+    $first = (new ImageUploadFlow($store, g7b_fake_tokens($one)))->upload($src, 'png', g7b_fake_make());
+    T::same([201, $one.'-800x600.png'], [$first['status'], $first['data']['name']], '첫 이미지');
+    $kept = $store->sets[$one.'-800x600.png'];
+    $other = (new ImageUploadFlow($store, g7b_fake_tokens($one, str_repeat('2', 32))))->upload($twin, 'png', g7b_fake_make());
+    T::same([201, str_repeat('2', 32).'-800x600.png'], [$other['status'], $other['data']['name']], '겹치는 값은 건너뛰고 다음 값');
+    T::same([2, $kept], [count($store->sets), $store->sets[$one.'-800x600.png']], '먼저 있던 이미지는 그대로');
+
+    foreach (['', 'zz', str_repeat('A', 32), str_repeat('a', 31), str_repeat('a', 33), '../'.str_repeat('a', 29), substr(hash('sha256', 'x'), 0, 31).'/'] as $i => $bad) {
+        $s = new G7bFakeImageFiles;
+        $r = (new ImageUploadFlow($s, static fn (): string => $bad))->upload(g7b_png_bytes(800, 600), 'png', g7b_fake_make());
+        T::same([500, 'image_save_failed', []], [$r['status'], $r['message'], $s->sets], '값 꼴이 아니면 저장하지 않음 #'.$i);
+    }
+    $s = new G7bFakeImageFiles;
+    $taken = str_repeat('9', 32);
+    (new ImageUploadFlow($s, g7b_fake_tokens($taken)))->upload($src, 'png', g7b_fake_make());
+    $calls = 0;
+    $always = static function () use (&$calls, $taken): string {
+        $calls++;
+
+        return $taken;
+    };
+    $r = (new ImageUploadFlow($s, $always))->upload($src, 'png', g7b_fake_make());
+    T::same([200, 0], [$r['status'], $calls], '같은 내용은 색인으로 다시 씀(이름을 새로 짓지 않음)');
+    $before = $s->sets;
+    $r = (new ImageUploadFlow($s, $always))->upload($twin, 'png', g7b_fake_make());
+    T::same([500, 'image_save_failed', $before, 3], [$r['status'], $r['message'], $s->sets, $calls], '끝내 겹치는 이름만 나오면 세 번 해 보고 저장하지 않음(있던 것을 덮지 않음)');
 });
 
 T::case('올리기 흐름 — 거부와 실패', function (): void {
@@ -504,7 +639,9 @@ final class G7bFakeStorage implements StorageInterface
 
     public function files(string $category, string $directory = ''): array
     {
-        return array_keys($this->files);
+        $this->log[] = 'files:'.$category;
+
+        return array_values(array_filter(array_keys($this->files), static fn (string $k): bool => str_starts_with($k, $category.'/')));
     }
 
     public function getBasePath(string $category): string
@@ -523,26 +660,35 @@ final class G7bFakeStorage implements StorageInterface
 T::case('이미지 저장소 — 계획한 이름만 쓰고, 1280 벌을 마지막에 쓴다', function (): void {
     $disk = new G7bFakeStorage;
     $store = new ImageStore($disk);
-    $base = ImageRef::baseName(str_repeat('a', 32), 4000, 3000, 'webp');
+    $base = ImageRef::baseName(str_repeat('a', 32), 2560, 1920, 'webp');
     $names = ImageRef::fileNames($base);
     $files = array_combine($names, array_map(static fn (string $n): string => 'bytes of '.$n, $names));
 
-    $r = $store->put($base, $files);
-    T::same([$base, ImageRef::PREFIX.$base, false], [$r['name'], $r['url'], $r['reused']], '새로 저장');
-    T::same(array_map(static fn (string $n): string => 'put:'.$n, array_reverse($names)), $disk->log, '쓰는 차례: 1280 벌이 맨 끝');
-    T::same('put:'.$base, $disk->log[count($disk->log) - 1], '마지막에 쓴 것 = 참조가 가리키는 벌');
-    T::same(count($names), count($disk->files), '파일 수 = 계획한 벌 수');
+    $key = hash('sha256', 'the uploaded bytes');
+    $r = $store->put($base, $files, $key);
+    T::same([$base, ImageRef::PREFIX.$base], [$r['name'], $r['url']], '새로 저장');
+    $puts = array_values(array_filter($disk->log, static fn (string $l): bool => str_starts_with($l, 'put:')));
+    T::same(array_map(static fn (string $n): string => 'put:'.$n, array_reverse($names)), array_slice($puts, 0, count($names)), '쓰는 차례: 1280 벌이 벌 가운데 맨 끝');
+    T::same('put:'.$key.'.'.$base, $puts[count($puts) - 1], '색인 줄은 벌을 다 쓴 뒤에');
+    $images = array_filter(array_keys($disk->files), static fn (string $k): bool => str_starts_with($k, ImageStore::CATEGORY.'/'));
+    T::same(count($names), count($images), '분류 images 의 파일 수 = 계획한 벌 수(색인은 거기 없음)');
     T::same('bytes of '.$names[1], $disk->files[ImageStore::CATEGORY.'/'.$names[1]], '분류 images 아래에 내용 그대로');
     T::same(true, $store->exists($base), '있음');
 
     $disk->log = [];
-    T::same(true, $store->put($base, $files)['reused'], '같은 이름 다시 → 다시 씀');
-    T::same([], $disk->log, '다시 쓸 때는 아무것도 쓰지 않음');
+    $thrown = false;
+    try {
+        $store->put($base, $files, hash('sha256', 'other bytes'));
+    } catch (RuntimeException) {
+        $thrown = true;
+    }
+    T::same([true, []], [$thrown, array_values(array_filter($disk->log, static fn (string $l): bool => ! str_starts_with($l, 'files:')))], '이미 있는 이름에는 쓰지 않음(덮지 않고 거절)');
+    T::same('bytes of '.$base, $disk->files[ImageStore::CATEGORY.'/'.$base], '먼저 있던 파일 그대로');
 
     foreach ([array_slice($files, 1), $files + ['extra.webp' => 'x'], array_reverse($files, true)] as $i => $bad) {
         $thrown = false;
         try {
-            (new ImageStore(new G7bFakeStorage))->put($base, $bad);
+            (new ImageStore(new G7bFakeStorage))->put($base, $bad, $key);
         } catch (RuntimeException) {
             $thrown = true;
         }
@@ -550,16 +696,87 @@ T::case('이미지 저장소 — 계획한 이름만 쓰고, 1280 벌을 마지�
     }
     $thrown = false;
     try {
-        $store->put('../x.webp', ['../x.webp' => 'x']);
+        $store->put('../x.webp', ['../x.webp' => 'x'], $key);
     } catch (RuntimeException) {
         $thrown = true;
     }
     T::same(true, $thrown, '이름 꼴이 아닌 것은 쓰지 않음');
     T::same(false, $store->exists('../x.webp'), '이름 꼴이 아닌 것은 있는지도 묻지 않음');
+    foreach (['', 'nope', strtoupper($key), substr($key, 1), $key.'a', '../'.substr($key, 3)] as $i => $badKey) {
+        $d = new G7bFakeStorage;
+        $thrown = false;
+        try {
+            (new ImageStore($d))->put($base, $files, $badKey);
+        } catch (RuntimeException) {
+            $thrown = true;
+        }
+        T::same([true, []], [$thrown, $d->files], '내용 키 꼴이 아니면 아무것도 쓰지 않음 #'.$i);
+    }
+});
+
+T::case('이미지 저장소 — 내용 키는 비공개 색인에만 있고, 공개 응답은 그 자리를 읽지 않는다', function (): void {
+    $disk = new G7bFakeStorage;
+    $store = new ImageStore($disk);
+    $base = ImageRef::baseName(str_repeat('a', 32), 2560, 1920, 'webp');
+    $names = ImageRef::fileNames($base);
+    $key = hash('sha256', 'the uploaded bytes');
+    $store->put($base, array_combine($names, $names), $key);
+
+    T::same(true, ImageStore::INDEX !== ImageStore::CATEGORY && ! str_starts_with(ImageStore::INDEX, ImageStore::CATEGORY.'/'), '색인은 이미지와 다른 분류');
+    T::same([ImageStore::INDEX.'/'.$key.'.'.$base], array_values(array_filter(array_keys($disk->files), static fn (string $k): bool => str_contains($k, $key))), '내용 키가 든 것은 색인 줄 하나뿐');
+    foreach (array_keys($disk->files) as $path) {
+        if (str_starts_with($path, ImageStore::CATEGORY.'/')) {
+            T::same(false, str_contains($path, substr($key, 0, 16)), '공개 분류의 파일 이름에는 내용 키가 없음');
+        }
+    }
+    T::same($base, $store->find($key), '내용 키로 찾음');
+    T::same([null, null, null, null], [$store->find(hash('sha256', 'other')), $store->find(''), $store->find(strtoupper($key)), $store->find('../'.$key)], '모르는 키·키 꼴이 아닌 것');
+
+    // 색인 자리에 키 꼴이 아닌 줄이 끼어 있어도 키 꼴이 아닌 물음에는 답하지 않는다
+    $disk->files[ImageStore::INDEX.'/.'.$base] = '';
+    $disk->files[ImageStore::INDEX.'/ZZ.'.$base] = '';
+    T::same([null, null], [$store->find(''), $store->find('ZZ')], '키 꼴이 아니면 찾지 않음');
+    unset($disk->files[ImageStore::INDEX.'/.'.$base], $disk->files[ImageStore::INDEX.'/ZZ.'.$base]);
+
+    // 공개 응답: 색인 줄 이름·내용 키·키 앞부분으로 지은 이름 어느 것도 저장소에 묻지 않는다(있어도 없다고만 답한다)
+    $disk->asked = null;
+    foreach ([$key, $key.'.'.$base, substr($key, 0, 32).'.webp', '../'.ImageStore::INDEX.'/'.$key.'.'.$base, ImageStore::INDEX.'/'.$key.'.'.$base] as $bad) {
+        T::same(null, $store->response($bad), '공개 이름이 아님');
+    }
+    T::same(null, $disk->asked, '색인 쪽 이름으로는 저장소에 묻지 않음');
+    $guess = substr($key, 0, 32).'-2560x1920.webp';
+    $store->response($guess);
+    T::same([ImageStore::CATEGORY, $guess], array_slice((array) $disk->asked, 0, 2), '이름 꼴이면 images 분류에서만 찾는다');
+    T::same(false, $store->exists($guess), '내용 키 앞부분으로 지은 이름의 파일은 없다');
+
+    // 목록에는 색인이 섞이지 않는다
+    T::same([[$base, count($names)]], array_map(static fn (array $i): array => [$i['name'], $i['files']], $store->items()), '목록은 이미지뿐');
+
+    // 벌이 사라진 색인 줄은 찾은 것으로 치지 않는다
+    unset($disk->files[ImageStore::CATEGORY.'/'.$base]);
+    T::same(null, $store->find($key), '1280 벌이 없으면 없는 것');
+    $disk->files[ImageStore::CATEGORY.'/'.$base] = 'x';
+
+    // 지우면 색인 줄도 함께 지운다(같은 이미지의 줄만)
+    $other = ImageRef::baseName(str_repeat('b', 32), 600, 400, 'png');
+    $otherKey = hash('sha256', 'another upload');
+    $store->put($other, [$other => 'x'], $otherKey);
+    T::same(true, $store->delete($base), '지움');
+    T::same([ImageStore::INDEX.'/'.$otherKey.'.'.$other], array_values(array_filter(array_keys($disk->files), static fn (string $k): bool => str_starts_with($k, ImageStore::INDEX.'/'))), '지운 이미지의 색인 줄만 사라짐');
+    T::same([null, $other], [$store->find($key), $store->find($otherKey)], '지운 것은 못 찾고 남은 것은 찾음');
+
+    // 색인 줄을 못 써도 이미지는 저장된 것이다(다시 쓰기만 못 한다)
+    $d = new G7bFakeStorage;
+    $d->refuse = $key.'.'.$base;
+    $r = (new ImageStore($d))->put($base, array_combine($names, $names), $key);
+    T::same([$base, count($names), null], [$r['name'], count($d->files), (new ImageStore($d))->find($key)], '색인 쓰기 실패는 올리기 실패가 아님');
+    $d = new G7bFakeStorage;
+    $d->throwOn = $key.'.'.$base;
+    T::same($base, (new ImageStore($d))->put($base, array_combine($names, $names), $key)['name'], '색인 쓰기 오류도 마찬가지');
 });
 
 T::case('이미지 저장소 — 쓰다가 실패하면 쓴 것을 모두 거둔다(거절이든 오류든)', function (): void {
-    $base = ImageRef::baseName(str_repeat('b', 32), 4000, 3000, 'webp');
+    $base = ImageRef::baseName(str_repeat('b', 32), 2560, 1920, 'webp');
     $names = ImageRef::fileNames($base);
     $files = array_combine($names, $names);
     foreach (['refuse', 'throwOn'] as $how) {
@@ -567,12 +784,12 @@ T::case('이미지 저장소 — 쓰다가 실패하면 쓴 것을 모두 거둔
         $disk->{$how} = $names[2];
         $thrown = false;
         try {
-            (new ImageStore($disk))->put($base, $files);
+            (new ImageStore($disk))->put($base, $files, hash('sha256', 'k'));
         } catch (RuntimeException) {
             $thrown = true;
         }
         T::same(true, $thrown, $how.': 실패를 알림');
-        T::same([], $disk->files, $how.': 남은 파일 없음');
+        T::same([], $disk->files, $how.': 남은 파일 없음(색인 줄도 없음)');
         T::same(false, in_array('put:'.$base, $disk->log, true), $how.': 1280 벌은 쓰지 않았음');
     }
 
@@ -582,7 +799,7 @@ T::case('이미지 저장소 — 쓰다가 실패하면 쓴 것을 모두 거둔
     $disk->throwOnDelete = $names[5];
     $caught = null;
     try {
-        (new ImageStore($disk))->put($base, $files);
+        (new ImageStore($disk))->put($base, $files, hash('sha256', 'k'));
     } catch (Throwable $e) {
         $caught = $e;
     }
@@ -594,22 +811,23 @@ T::case('이미지 저장소 — 쓰다가 실패하면 쓴 것을 모두 거둔
 T::case('이미지 저장소 — 지우기는 1280 벌부터, 목록은 1280 벌이 있는 것만', function (): void {
     $disk = new G7bFakeStorage;
     $store = new ImageStore($disk);
-    $a = ImageRef::baseName(str_repeat('a', 32), 4000, 3000, 'webp');
+    $a = ImageRef::baseName(str_repeat('a', 32), 2560, 1920, 'webp');
     $b = ImageRef::baseName(str_repeat('b', 32), 600, 400, 'png');
     foreach ([$a, $b] as $base) {
         $names = ImageRef::fileNames($base);
-        $store->put($base, array_combine($names, $names));
+        $store->put($base, array_combine($names, $names), hash('sha256', $base));
     }
     // 1280 벌 없이 남은 조각과 이름 꼴이 아닌 파일
-    $orphan = ImageRef::fileNames(ImageRef::baseName(str_repeat('c', 32), 4000, 3000, 'webp'))[1];
+    $orphan = ImageRef::fileNames(ImageRef::baseName(str_repeat('c', 32), 2560, 1920, 'webp'))[1];
     $disk->files[ImageStore::CATEGORY.'/'.$orphan] = 'x';
     $disk->files[ImageStore::CATEGORY.'/notes.txt'] = 'x';
     T::same([[$a, 11], [$b, 1]], array_map(static fn (array $i): array => [$i['name'], $i['files']], $store->items()), '목록: 이름 차례, 파일 수');
 
     $disk->log = [];
     T::same(true, $store->delete($a), '지움');
-    T::same('delete:'.$a, $disk->log[0], '1280 벌을 먼저 지움');
-    T::same(11, count($disk->log), '그 이미지의 벌만 지움');
+    $deletes = array_values(array_filter($disk->log, static fn (string $l): bool => str_starts_with($l, 'delete:')));
+    T::same('delete:'.$a, $deletes[0], '1280 벌을 먼저 지움');
+    T::same([12, 'delete:'.hash('sha256', $a).'.'.$a], [count($deletes), $deletes[11]], '그 이미지의 벌 11개와 색인 줄 하나만 지움');
     T::same([true, true, true], [$store->exists($b), isset($disk->files[ImageStore::CATEGORY.'/'.$orphan]), isset($disk->files[ImageStore::CATEGORY.'/notes.txt'])], '다른 파일은 그대로');
     T::same([false, false], [$store->delete($a), $store->delete('../'.$b)], '없는 것·이름 꼴이 아닌 것');
 });
@@ -617,7 +835,7 @@ T::case('이미지 저장소 — 지우기는 1280 벌부터, 목록은 1280 벌
 T::case('이미지 저장소 — 응답: 확인한 이름만, 형식은 이름에서, 페이지로 열리지 않게', function (): void {
     $disk = new G7bFakeStorage;
     $store = new ImageStore($disk);
-    $name = ImageRef::fileNames(ImageRef::baseName(str_repeat('a', 32), 4000, 3000, 'webp'))[1];
+    $name = ImageRef::fileNames(ImageRef::baseName(str_repeat('a', 32), 2560, 1920, 'webp'))[1];
     $store->response($name);
     T::same([ImageStore::CATEGORY, $name, $name], array_slice((array) $disk->asked, 0, 3), '저장소에 그 이름 그대로 물음');
     T::same(['image/webp', 'nosniff', "default-src 'none'; sandbox", 'inline; filename="'.$name.'"'], [

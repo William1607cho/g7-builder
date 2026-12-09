@@ -38,7 +38,7 @@ final class NoStoreResponse
     /** public uploaded icon route — its found files may be cached ({@see isIconFile()}) */
     public const ICON_ROUTE = self::ROUTE_NAME_PREFIX.'icons.show';
 
-    /** public uploaded image route — the same: every stored copy is named from the content, the original size and the copy */
+    /** public uploaded image route — the same: a stored copy has a random name that is never given to other bytes */
     public const IMAGE_ROUTE = self::ROUTE_NAME_PREFIX.'images.show';
 
     public const ICON_CACHE = 'public, max-age=31536000, immutable';
@@ -81,9 +81,9 @@ final class NoStoreResponse
     }
 
     /**
-     * An uploaded icon file sent by the public icon route (status 200 only). Its name is made from its content, so the
-     * same address always means the same bytes: it may be stored by anyone for a long time. Every other answer of that
-     * route (404, 429) keeps the no-store headers.
+     * An uploaded icon or image file sent by its public route (status 200 only). An icon's name is made from its stored
+     * content and an image's name is random and never written over, so the same address always means the same bytes:
+     * it may be stored by anyone for a long time. Every other answer of those routes (404, 429) keeps the no-store headers.
      *
      * @param  object  $request  Laravel request (`route()`)
      */

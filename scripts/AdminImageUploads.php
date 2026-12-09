@@ -15,7 +15,7 @@ namespace G7BuilderDev;
  *   (the same build as the social link icon box). An uploaded image is shown instead of the address.
  * - Buttons never move: the nine place buttons are always there, dimmed with the reason while they cannot be used
  *   (no uploaded image, or an image too small for a square copy).
- * - "Uploaded files" (header button): two tabs, icons and images. Every image with its original size, the size of
+ * - "Uploaded files" (header button): two tabs, icons and images. Every image with the size of its largest stored copy, the size of
  *   its stored copies and its use. Delete is by hand only, one image at a time, dimmed with the reason while in use.
  */
 trait AdminImageUploads
@@ -140,7 +140,7 @@ trait AdminImageUploads
         $url = "String(blk.props?.{$addr} ?? '').trim()";
         // compared as a number: quoted words inside a class expression would be read as class names by the layout checks
         $focus = "Number(blk.props?.{$focusName} ?? 5)";
-        // the uploaded image the block names, as the list knows it (original size, whether it has square copies)
+        // the uploaded image the block names, as the list knows it (size of the largest stored copy, whether it has square copies)
         $known = "(gbuilderImages?.data?.images ?? []).filter((x) => x.url === {$up})";
         $square = "({$known}[0]?.has_square === true)";
         // a picture to show: the uploaded one, else an address that looks usable
@@ -459,7 +459,7 @@ trait AdminImageUploads
 
         $row = $this->div(self::C_ROW.' gbuilder:flex-wrap', [
             ['type' => 'basic', 'name' => 'Img', 'props' => ['src' => '{{im.thumb}}', 'alt' => '', 'loading' => 'lazy', 'className' => self::C_FILE_THUMB]],
-            // original size, then what is stored: number of copies and their total size
+            // size of the largest stored copy, then what is stored: number of copies and their total size
             ['type' => 'basic', 'name' => 'Span', 'props' => ['className' => self::C_MUTED.' gbuilder:w-28 gbuilder:shrink-0', 'data-testid' => 'gbuilder-admin-image-size-{{im.name}}'], 'text' => '{{im.width}} × {{im.height}}'],
             ['type' => 'basic', 'name' => 'Span', 'props' => ['className' => self::C_MUTED.' gbuilder:w-36 gbuilder:shrink-0', 'data-testid' => 'gbuilder-admin-image-bytes-{{im.name}}'], 'text' => self::LANG.'image_stored|n={{im.files}}|kb={{Math.max(1, Math.round((im.bytes ?? 0) / 1024))}}'],
             ...$usage,

@@ -15,7 +15,7 @@ use Plugins\G7\Builder\View\PageViewBuilder;
  * the script, get every slide in order.
  */
 
-function g7b_sl_ref(string $c = 'a', int $w = 4000, int $h = 3000): string
+function g7b_sl_ref(string $c = 'a', int $w = 2560, int $h = 1920): string
 {
     return ImageRef::PREFIX.ImageRef::baseName(str_repeat($c, 32), $w, $h, 'webp');
 }

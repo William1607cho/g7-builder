@@ -13,10 +13,19 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * does, one image at a time (all its copies together).
  *
  * Every name is checked against the shape the server itself gives ({@see ImageRef::parse()}) before it reaches the storage.
+ *
+ * Which upload an image was made from is remembered apart from the files, in the category {@see INDEX}: one empty
+ * entry `<content hash of the upload>.<base name>` per image. Visitors are only ever answered from {@see CATEGORY}
+ * and only for a checked image name ({@see response()}), so no public address tells whether a given file was uploaded.
  */
 final class ImageStore implements ImageFileStore
 {
     public const CATEGORY = 'images';
+
+    /** Not served anywhere: content hash of an upload → the image made from it */
+    public const INDEX = 'image-index';
+
+    private const KEY_PATTERN = '/^[a-f0-9]{64}$/D';
 
     private const TYPES = ['png' => 'image/png', 'jpg' => 'image/jpeg', 'webp' => 'image/webp'];
 
@@ -24,44 +33,89 @@ final class ImageStore implements ImageFileStore
 
     /**
      * @param  array<string, string>  $files  file name => bytes
-     * @return array{name: string, url: string, reused: bool}
+     * @return array{name: string, url: string}
      */
-    public function put(string $base, array $files): array
+    public function put(string $base, array $files, string $key): array
     {
         $names = ImageRef::fileNames($base);
-        if ($names === [] || array_keys($files) !== $names) {
+        if ($names === [] || array_keys($files) !== $names || preg_match(self::KEY_PATTERN, $key) !== 1) {
             throw new \RuntimeException('image names');
         }
-        $reused = $this->exists($base);
-
-        if (! $reused) {
-            // the 1280 copy is the one a reference points at: written last, so a reference never finds a half-written set
-            // a set that could not be written whole is taken away again, whether the storage said no or threw
-            try {
-                foreach (array_reverse($names) as $name) {
-                    if (! $this->storage->put(self::CATEGORY, $name, $files[$name])) {
-                        throw new \RuntimeException('image write failed');
-                    }
-                }
-            } catch (\Throwable $e) {
-                foreach ($names as $written) {
-                    try {
-                        $this->storage->delete(self::CATEGORY, $written);
-                    } catch (\Throwable) {
-                        // keep taking the rest away
-                    }
-                }
-
-                throw $e;
-            }
+        // names are random, so a name that is there belongs to another image: never written over
+        if ($this->storage->exists(self::CATEGORY, $base)) {
+            throw new \RuntimeException('image name taken');
         }
 
-        return ['name' => $base, 'url' => ImageRef::PREFIX.$base, 'reused' => $reused];
+        // the 1280 copy is the one a reference points at: written last, so a reference never finds a half-written set
+        // a set that could not be written whole is taken away again, whether the storage said no or threw
+        try {
+            foreach (array_reverse($names) as $name) {
+                if (! $this->storage->put(self::CATEGORY, $name, $files[$name])) {
+                    throw new \RuntimeException('image write failed');
+                }
+            }
+        } catch (\Throwable $e) {
+            foreach ($names as $written) {
+                try {
+                    $this->storage->delete(self::CATEGORY, $written);
+                } catch (\Throwable) {
+                    // keep taking the rest away
+                }
+            }
+
+            throw $e;
+        }
+
+        // remembered last and only for a whole set; when this cannot be written the image is stored all the same —
+        // the same file uploaded again is then simply stored once more
+        try {
+            $this->storage->put(self::INDEX, $key.'.'.$base, '');
+        } catch (\Throwable) {
+            // nothing to undo
+        }
+
+        return ['name' => $base, 'url' => ImageRef::PREFIX.$base];
     }
 
     public function exists(string $base): bool
     {
         return ImageRef::fileNames($base) !== [] && $this->storage->exists(self::CATEGORY, $base);
+    }
+
+    public function find(string $key): ?string
+    {
+        if (preg_match(self::KEY_PATTERN, $key) !== 1) {
+            return null;
+        }
+        foreach ($this->entries() as $entry) {
+            if (str_starts_with($entry, $key.'.')) {
+                $base = substr($entry, strlen($key) + 1);
+                // an entry whose image is gone finds nothing
+                if ($this->exists($base)) {
+                    return $base;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return list<string> entry names of the index (`<64 hex>.<base name>`)
+     */
+    private function entries(): array
+    {
+        try {
+            $paths = $this->storage->files(self::INDEX);
+        } catch (\Throwable) {
+            return [];
+        }
+        $out = [];
+        foreach ($paths as $path) {
+            $out[] = basename((string) $path);
+        }
+
+        return $out;
     }
 
     /**
@@ -103,6 +157,16 @@ final class ImageStore implements ImageFileStore
         // the 1280 copy first: from then on the image is gone for every reference
         foreach ($names as $name) {
             $this->storage->delete(self::CATEGORY, $name);
+        }
+        // and what was remembered about it, so the upload it came from is not kept on record
+        foreach ($this->entries() as $entry) {
+            if (preg_match('/^[a-f0-9]{64}\./', $entry) === 1 && substr($entry, 65) === $base) {
+                try {
+                    $this->storage->delete(self::INDEX, $entry);
+                } catch (\Throwable) {
+                    // the image itself is gone; an entry left behind finds nothing
+                }
+            }
         }
 
         return ! $this->storage->exists(self::CATEGORY, $base);
