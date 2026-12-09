@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.11.0] - Unreleased
+## [0.11.0] - 2026-12-09
 
 Image uploads for the image, banner and slider blocks, and three new blocks — YouTube, Google map and image slider. No migration; published layouts and visitor pages are unchanged (an image given by address is drawn as before).
 
@@ -24,7 +24,7 @@ Upgrade from 0.10.0: requires core 7.2.0 or later. Run `plugin:update g7-builder
 
 ### Requests to other sites
 - The player and map frames are sandboxed: they may run scripts, keep their own origin and open links in a new window, and cannot move the page they sit in (the YouTube player may also present to another screen).
-- Two of the new blocks make requests to other sites: a YouTube block (the thumbnail from `i.ytimg.com` when the block comes near the screen; the player from `www.youtube-nocookie.com` and what it loads only after play is pressed) and a Google map block (`www.google.com` and what it loads, when the map comes near the screen). Images, banner backgrounds and slider slides given by an address on another site are requested from that site (images and banners as before). Apart from these and from what an HTML block's own markup loads, the builder adds no request to other sites.
+- Two of the new blocks make requests to other sites: a YouTube block (the thumbnail from `i.ytimg.com` when the block comes near the screen; the player from `www.youtube-nocookie.com` and what it loads only after play is pressed) and a Google map block (`www.google.com` and what it loads, when the map comes near the screen). Images, banner backgrounds and slider slides given by an address on another site are requested from that site (images and banners as before). Apart from these and from what an HTML block's own markup loads, the builder adds no request to other sites. If you use these blocks, check that your site's privacy policy covers embedded videos and maps from other sites.
 
 ### Admin screen
 - The add-block grid has the three new blocks in the media group (image, image slider, YouTube, Google map).
