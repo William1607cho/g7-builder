@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * Every name is checked against the shape the server itself gives ({@see ImageRef::parse()}) before it reaches the storage.
  *
  * Which upload an image was made from is remembered apart from the files, in the category {@see INDEX}: one empty
- * entry `<content hash of the upload>.<base name>` per image. Visitors are only ever answered from {@see CATEGORY}
+ * entry `<content hash of the upload>.<base name>.ref` per image (the ending keeps an entry from being taken for a picture). Visitors are only ever answered from {@see CATEGORY}
  * and only for a checked image name ({@see response()}), so no public address tells whether a given file was uploaded.
  */
 final class ImageStore implements ImageFileStore
@@ -26,6 +26,11 @@ final class ImageStore implements ImageFileStore
     public const INDEX = 'image-index';
 
     private const KEY_PATTERN = '/^[a-f0-9]{64}$/D';
+
+    /** An index entry: content hash, base name, {@see ENTRY_END} */
+    private const ENTRY_PATTERN = '/^([a-f0-9]{64})\.(.+)\.ref$/D';
+
+    private const ENTRY_END = '.ref';
 
     private const TYPES = ['png' => 'image/png', 'jpg' => 'image/jpeg', 'webp' => 'image/webp'];
 
@@ -69,7 +74,7 @@ final class ImageStore implements ImageFileStore
         // remembered last and only for a whole set; when this cannot be written the image is stored all the same —
         // the same file uploaded again is then simply stored once more
         try {
-            $this->storage->put(self::INDEX, $key.'.'.$base, '');
+            $this->storage->put(self::INDEX, $key.'.'.$base.self::ENTRY_END, '');
         } catch (\Throwable) {
             // nothing to undo
         }
@@ -88,8 +93,8 @@ final class ImageStore implements ImageFileStore
             return null;
         }
         foreach ($this->entries() as $entry) {
-            if (str_starts_with($entry, $key.'.')) {
-                $base = substr($entry, strlen($key) + 1);
+            if (preg_match(self::ENTRY_PATTERN, $entry, $m) === 1 && $m[1] === $key) {
+                $base = $m[2];
                 if ($this->exists($base)) {
                     return $base;
                 }
@@ -112,7 +117,7 @@ final class ImageStore implements ImageFileStore
     }
 
     /**
-     * @return list<string> entry names of the index (`<64 hex>.<base name>`)
+     * @return list<string> names of the files in the index category (entries are `<64 hex>.<base name>.ref`)
      */
     private function entries(): array
     {
@@ -159,15 +164,33 @@ final class ImageStore implements ImageFileStore
         return $out;
     }
 
+    /**
+     * Whether any copy of the image is stored — also the copies a delete that failed half-way left behind (they have no
+     * 1280 copy, so {@see exists()} says no and the list does not show them, but they would still be served).
+     */
+    public function any(string $base): bool
+    {
+        foreach (ImageRef::fileNames($base) as $name) {
+            if ($this->storage->exists(self::CATEGORY, $name)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Deletes every copy. Also takes away what an earlier delete could not ({@see any()}), so trying again clears it.
+     */
     public function delete(string $base): bool
     {
         $names = ImageRef::fileNames($base);
-        if ($names === [] || ! $this->storage->exists(self::CATEGORY, $base)) {
+        if (! $this->any($base)) {
             return false;
         }
         // what was remembered about it goes first, so the upload it came from is not kept on record whatever happens next
         foreach ($this->entries() as $entry) {
-            if (preg_match('/^[a-f0-9]{64}\./', $entry) === 1 && substr($entry, 65) === $base) {
+            if (preg_match(self::ENTRY_PATTERN, $entry, $m) === 1 && $m[2] === $base) {
                 $this->forget($entry);
             }
         }

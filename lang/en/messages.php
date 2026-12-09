@@ -35,6 +35,7 @@ return [
     'image_in_use' => 'In use by a published layout, a draft or a preset slot; it cannot be deleted.',
     'image_history_confirm' => 'Only history uses this image. Once deleted, restoring that history shows an empty image there.',
     'image_deleted' => 'Image deleted.',
+    'image_delete_failed' => 'The image could not be deleted completely. Please delete it again later.',
     'media_bad_input' => 'This value cannot be read.',
     'media_youtube_video' => 'Read as: a video',
     'media_youtube_vertical' => 'Read as: an upright video (short) — always shown upright, at most 360px wide',

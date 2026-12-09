@@ -124,7 +124,8 @@ final class ImageUploadFlow
      */
     public function delete(string $base, string $usage, bool $confirmed): array
     {
-        if (! $this->files->exists($base)) {
+        // copies an earlier delete could not take away count as there: deleting again clears them
+        if (! $this->files->any($base)) {
             return self::result(404, 'image_not_found');
         }
         if ($usage === RefUsage::CURRENT) {
@@ -134,7 +135,8 @@ final class ImageUploadFlow
             return self::result(409, 'image_history_confirm');
         }
 
-        return $this->files->delete($base) ? self::result(200, 'image_deleted', ['deleted' => true]) : self::result(404, 'image_not_found');
+        // something was there: when a copy is left, the answer says so instead of "no such image"
+        return $this->files->delete($base) ? self::result(200, 'image_deleted', ['deleted' => true]) : self::result(500, 'image_delete_failed');
     }
 
     /**

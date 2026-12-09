@@ -272,7 +272,7 @@ T::case('관리자 — 이미지 칸: 미리보기 칸·주소·고르기·자�
     T::same(2, substr_count($json, "\"if\":\"{{blk.type === 'hero' && (blk.props?.background ?? 'none') === 'image'}}\""), '배경이 이미지일 때만: 올린 배경 칸·덮개(주소 칸은 그 칸 안)');
 });
 
-T::case('관리자 — 「올린 파일」: 아이콘·이미지 탭, 이미지 줄(원본 크기·저장 벌·쓰임), 지우기는 흐림 + 이유', function (): void {
+T::case('관리자 — 「올린 파일」: 아이콘·이미지 탭, 이미지 줄(가장 큰 벌의 크기·저장 벌·쓰임), 지우기는 흐림 + 이유', function (): void {
     $l = g7b_ts_layout();
     $json = (string) json_encode($l, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     $toggle = g7b_one_node($l,'gbuilder-admin-icons-toggle');

@@ -380,13 +380,30 @@ final class G7bFakeImageFiles implements ImageFileStore
         return ['name' => $base, 'url' => ImageRef::PREFIX.$base];
     }
 
+    /** @var array<string, true> base names with copies a failed delete left behind (no 1280 copy) */
+    public array $leftovers = [];
+
+    /** the next delete leaves a copy behind */
+    public bool $failDelete = false;
+
+    public function any(string $base): bool
+    {
+        return isset($this->sets[$base]) || isset($this->leftovers[$base]);
+    }
+
     public function delete(string $base): bool
     {
-        if (! isset($this->sets[$base])) {
+        if (! $this->any($base)) {
             return false;
         }
         unset($this->sets[$base]);
         $this->keys = array_filter($this->keys, static fn (string $b): bool => $b !== $base);
+        if ($this->failDelete) {
+            $this->leftovers[$base] = true;
+
+            return false;
+        }
+        unset($this->leftovers[$base]);
 
         return true;
     }
@@ -592,6 +609,24 @@ T::case('지우기 흐름 — 쓰는 이미지는 못 지우고, 이력에만 �
     T::same(true, $store->exists($name), '아직 있음');
     T::same([200, 'image_deleted'], array_slice(array_values($flow->delete($name, RefUsage::HISTORY, true)), 0, 2), '이력에만 — 확인 뒤');
     T::same(false, $store->exists($name), '지워짐');
+    T::same([404, 'image_not_found'], array_slice(array_values($flow->delete($name, RefUsage::UNUSED, false)), 0, 2), '지운 것을 다시 지우면 없는 이미지');
+});
+
+T::case('지우기 흐름 — 벌을 다 지우지 못하면 「없다」고 하지 않고, 다시 지우면 남은 벌을 치운다', function (): void {
+    $store = new G7bFakeImageFiles;
+    $flow = new ImageUploadFlow($store);
+    $name = $flow->upload(g7b_png_bytes(800, 600), 'png', g7b_fake_make())['data']['name'];
+    $store->failDelete = true;
+    T::same([500, 'image_delete_failed'], array_slice(array_values($flow->delete($name, RefUsage::UNUSED, false)), 0, 2), '벌이 남으면 실패로 알림');
+    T::same([false, true], [$store->exists($name), $store->any($name)], '참조가 가리키는 벌은 없지만 남은 벌이 있음');
+    T::same([500, 'image_delete_failed'], array_slice(array_values($flow->delete($name, RefUsage::UNUSED, false)), 0, 2), '또 실패하면 또 실패로 알림(없다고 하지 않음)');
+    $store->failDelete = false;
+    T::same([200, 'image_deleted'], array_slice(array_values($flow->delete($name, RefUsage::UNUSED, false)), 0, 2), '다시 지우면 남은 벌을 치움');
+    T::same([false, [404, 'image_not_found']], [$store->any($name), array_slice(array_values($flow->delete($name, RefUsage::UNUSED, false)), 0, 2)], '다 치운 뒤에는 없는 이미지');
+    foreach (['ko', 'en'] as $lang) {
+        $m = require dirname(__DIR__, 2).'/lang/'.$lang.'/messages.php';
+        T::same(true, is_string($m['image_delete_failed'] ?? null) && $m['image_delete_failed'] !== '', $lang.': 실패 문구가 있음');
+    }
 });
 
 /** an in-memory extension storage that records what is done to it */
@@ -681,7 +716,7 @@ T::case('이미지 저장소 — 계획한 이름만 쓰고, 1280 벌을 마지�
     T::same([$base, ImageRef::PREFIX.$base], [$r['name'], $r['url']], '새로 저장');
     $puts = array_values(array_filter($disk->log, static fn (string $l): bool => str_starts_with($l, 'put:')));
     T::same(array_map(static fn (string $n): string => 'put:'.$n, array_reverse($names)), array_slice($puts, 0, count($names)), '쓰는 차례: 1280 벌이 벌 가운데 맨 끝');
-    T::same('put:'.$key.'.'.$base, $puts[count($puts) - 1], '색인 줄은 벌을 다 쓴 뒤에');
+    T::same('put:'.$key.'.'.$base.'.ref', $puts[count($puts) - 1], '색인 줄은 벌을 다 쓴 뒤에');
     $images = array_filter(array_keys($disk->files), static fn (string $k): bool => str_starts_with($k, ImageStore::CATEGORY.'/'));
     T::same(count($names), count($images), '분류 images 의 파일 수 = 계획한 벌 수(색인은 거기 없음)');
     T::same('bytes of '.$names[1], $disk->files[ImageStore::CATEGORY.'/'.$names[1]], '분류 images 아래에 내용 그대로');
@@ -735,7 +770,7 @@ T::case('이미지 저장소 — 내용 키는 비공개 색인에만 있고, �
     $store->put($base, array_combine($names, $names), $key);
 
     T::same(true, ImageStore::INDEX !== ImageStore::CATEGORY && ! str_starts_with(ImageStore::INDEX, ImageStore::CATEGORY.'/'), '색인은 이미지와 다른 분류');
-    T::same([ImageStore::INDEX.'/'.$key.'.'.$base], array_values(array_filter(array_keys($disk->files), static fn (string $k): bool => str_contains($k, $key))), '내용 키가 든 것은 색인 줄 하나뿐');
+    T::same([ImageStore::INDEX.'/'.$key.'.'.$base.'.ref'], array_values(array_filter(array_keys($disk->files), static fn (string $k): bool => str_contains($k, $key))), '내용 키가 든 것은 색인 줄 하나뿐');
     foreach (array_keys($disk->files) as $path) {
         if (str_starts_with($path, ImageStore::CATEGORY.'/')) {
             T::same(false, str_contains($path, substr($key, 0, 16)), '공개 분류의 파일 이름에는 내용 키가 없음');
@@ -752,7 +787,7 @@ T::case('이미지 저장소 — 내용 키는 비공개 색인에만 있고, �
 
     // 공개 응답: 색인 줄 이름·내용 키·키 앞부분으로 지은 이름 어느 것도 저장소에 묻지 않는다(있어도 없다고만 답한다)
     $disk->asked = null;
-    foreach ([$key, $key.'.'.$base, substr($key, 0, 32).'.webp', '../'.ImageStore::INDEX.'/'.$key.'.'.$base, ImageStore::INDEX.'/'.$key.'.'.$base] as $bad) {
+    foreach ([$key, $key.'.'.$base.'.ref', substr($key, 0, 32).'.webp', '../'.ImageStore::INDEX.'/'.$key.'.'.$base.'.ref', ImageStore::INDEX.'/'.$key.'.'.$base.'.ref'] as $bad) {
         T::same(null, $store->response($bad), '공개 이름이 아님');
     }
     T::same(null, $disk->asked, '색인 쪽 이름으로는 저장소에 묻지 않음');
@@ -774,16 +809,16 @@ T::case('이미지 저장소 — 내용 키는 비공개 색인에만 있고, �
     $otherKey = hash('sha256', 'another upload');
     $store->put($other, [$other => 'x'], $otherKey);
     T::same(true, $store->delete($base), '지움');
-    T::same([ImageStore::INDEX.'/'.$otherKey.'.'.$other], array_values(array_filter(array_keys($disk->files), static fn (string $k): bool => str_starts_with($k, ImageStore::INDEX.'/'))), '지운 이미지의 색인 줄만 사라짐');
+    T::same([ImageStore::INDEX.'/'.$otherKey.'.'.$other.'.ref'], array_values(array_filter(array_keys($disk->files), static fn (string $k): bool => str_starts_with($k, ImageStore::INDEX.'/'))), '지운 이미지의 색인 줄만 사라짐');
     T::same([null, $other], [$store->find($key), $store->find($otherKey)], '지운 것은 못 찾고 남은 것은 찾음');
 
     // 색인 줄을 못 써도 이미지는 저장된 것이다(다시 쓰기만 못 한다)
     $d = new G7bFakeStorage;
-    $d->refuse = $key.'.'.$base;
+    $d->refuse = $key.'.'.$base.'.ref';
     $r = (new ImageStore($d))->put($base, array_combine($names, $names), $key);
     T::same([$base, count($names), null], [$r['name'], count($d->files), (new ImageStore($d))->find($key)], '색인 쓰기 실패는 올리기 실패가 아님');
     $d = new G7bFakeStorage;
-    $d->throwOn = $key.'.'.$base;
+    $d->throwOn = $key.'.'.$base.'.ref';
     T::same($base, (new ImageStore($d))->put($base, array_combine($names, $names), $key)['name'], '색인 쓰기 오류도 마찬가지');
 });
 
@@ -838,7 +873,7 @@ T::case('이미지 저장소 — 지우기는 1280 벌부터, 목록은 1280 벌
     $disk->log = [];
     T::same(true, $store->delete($a), '지움');
     $deletes = array_values(array_filter($disk->log, static fn (string $l): bool => str_starts_with($l, 'delete:')));
-    T::same(['delete:'.hash('sha256', $a).'.'.$a, 'delete:'.$a], [$deletes[0], $deletes[1]], '색인 줄을 맨 먼저, 벌은 1280 벌부터 지움');
+    T::same(['delete:'.hash('sha256', $a).'.'.$a.'.ref', 'delete:'.$a], [$deletes[0], $deletes[1]], '색인 줄을 맨 먼저, 벌은 1280 벌부터 지움');
     T::same(12, count($deletes), '그 이미지의 색인 줄 하나와 벌 11개만 지움');
     T::same([true, true, true], [$store->exists($b), isset($disk->files[ImageStore::CATEGORY.'/'.$orphan]), isset($disk->files[ImageStore::CATEGORY.'/notes.txt'])], '다른 파일은 그대로');
     T::same([false, false], [$store->delete($a), $store->delete('../'.$b)], '없는 것·이름 꼴이 아닌 것');
@@ -860,6 +895,29 @@ T::case('이미지 저장소 — 지우다 실패해도 나머지 벌을 끝까�
         T::same(null, $store->find($key), $how.': 지우다 만 이미지는 다시 쓰기로 찾지 않음');
     }
 
+    // 남은 벌(1280 벌 없음)은 목록에 안 보여도 「있는 것」으로 치고, 다시 지우면 치운다
+    $disk = new G7bFakeStorage;
+    $store = new ImageStore($disk);
+    $store->put($base, array_combine($names, $names), $key);
+    $disk->throwOnDelete = $names[3];
+    $store->delete($base);
+    T::same([false, true, []], [$store->exists($base), $store->any($base), $store->items()], '1280 벌은 없고 남은 벌은 있음(목록에는 없음)');
+    $disk->throwOnDelete = '';
+    T::same([true, [], false], [$store->delete($base), $disk->files, $store->any($base)], '다시 지우면 남은 벌까지 치움');
+    T::same([false, false, false], [$store->delete($base), $store->any('../x.webp'), $store->any(ImageRef::baseName(str_repeat('f', 32), 800, 600, 'png'))], '아무것도 없으면 지울 것도 없음');
+
+    // 색인 줄 이름은 그림 확장자로 끝나지 않는다(저장소가 그림 원본으로 다루지 않게)
+    $disk = new G7bFakeStorage;
+    (new ImageStore($disk))->put($base, array_combine($names, $names), $key);
+    foreach (array_keys($disk->files) as $path) {
+        if (str_starts_with($path, ImageStore::INDEX.'/')) {
+            T::same([0, true], [preg_match('/\.(webp|jpe?g|png|gif|avif|bmp|svg)$/i', $path), str_ends_with($path, '.ref')], '색인 줄은 .ref 로 끝남');
+        }
+    }
+    // 옛 꼴(.ref 없는) 줄은 색인 줄로 치지 않는다
+    $disk->files[ImageStore::INDEX.'/'.hash('sha256', 'old').'.'.$base] = '';
+    T::same(null, (new ImageStore($disk))->find(hash('sha256', 'old')), '꼴이 다른 줄로는 찾지 않음');
+
     // 1280 벌을 못 지웠을 때: 이미지는 그대로 있는 것이고 지웠다고 하지 않는다
     $disk = new G7bFakeStorage;
     $store = new ImageStore($disk);
@@ -874,8 +932,8 @@ T::case('이미지 저장소 — 지우다 실패해도 나머지 벌을 끝까�
         $disk = new G7bFakeStorage;
         $store = new ImageStore($disk);
         $store->put($base, array_combine($names, $names), $key);
-        $disk->{$how} = $key.'.'.$base;
-        T::same([true, [ImageStore::INDEX.'/'.$key.'.'.$base]], [$store->delete($base), array_keys($disk->files)], $how.': 벌은 모두 지우고 색인 줄만 남음');
+        $disk->{$how} = $key.'.'.$base.'.ref';
+        T::same([true, [ImageStore::INDEX.'/'.$key.'.'.$base.'.ref']], [$store->delete($base), array_keys($disk->files)], $how.': 벌은 모두 지우고 색인 줄만 남음');
         T::same(null, $store->find($key), $how.': 남은 줄은 찾은 것이 아님');
         $disk->{$how} = '';
         T::same([null, []], [$store->find($key), $disk->files], $how.': 벌 없는 줄은 찾을 때 치움');
@@ -895,13 +953,13 @@ T::case('이미지 저장소 — 한 내용 키에 줄이 둘이어도(같은 �
     T::same(true, $store->delete($one), '하나를 지움');
     $left = array_keys($disk->files);
     sort($left);
-    T::same([$two, [ImageStore::INDEX.'/'.$key.'.'.$two, ImageStore::CATEGORY.'/'.$two]], [$store->find($key), $left], '남은 것을 찾고, 지운 것의 줄만 사라짐');
+    T::same([$two, [ImageStore::INDEX.'/'.$key.'.'.$two.'.ref', ImageStore::CATEGORY.'/'.$two]], [$store->find($key), $left], '남은 것을 찾고, 지운 것의 줄만 사라짐');
 
     // 앞 줄($two)의 벌만 사라진 때: 그 줄은 치우고 뒤 줄($one)의 이미지를 찾는다
     $store->put($one, [$one => 'x'], $key);
     unset($disk->files[ImageStore::CATEGORY.'/'.$two]);
     T::same($one, $store->find($key), '죽은 줄을 지나 산 줄을 찾음');
-    T::same(false, isset($disk->files[ImageStore::INDEX.'/'.$key.'.'.$two]), '죽은 줄은 치움');
+    T::same(false, isset($disk->files[ImageStore::INDEX.'/'.$key.'.'.$two.'.ref']), '죽은 줄은 치움');
 });
 
 T::case('이미지 저장소 — 응답: 확인한 이름만, 형식은 이름에서, 페이지로 열리지 않게', function (): void {

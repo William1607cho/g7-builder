@@ -35,6 +35,7 @@ return [
     'image_in_use' => '발행본·초안·프리셋 칸에서 쓰고 있어 지울 수 없습니다.',
     'image_history_confirm' => '이력에서만 쓰는 이미지입니다. 지우면 그 이력을 되돌릴 때 그 자리는 빈 이미지로 보입니다.',
     'image_deleted' => '이미지를 지웠습니다.',
+    'image_delete_failed' => '이미지를 다 지우지 못했습니다. 잠시 뒤 다시 지워 주세요.',
     'media_bad_input' => '읽을 수 없는 값입니다.',
     'media_youtube_video' => '읽은 결과: 영상',
     'media_youtube_vertical' => '읽은 결과: 세로 영상(쇼츠) — 늘 세로로, 폭 360px 까지 보입니다',

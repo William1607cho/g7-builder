@@ -207,7 +207,7 @@ g7-home-widgets 0.5.0 홈 섹션을 쓰던 사이트는 아래 순서로 옮깁�
 | POST | `preset` | 프리셋을 초안에 적용(본문 `{"preset": "<id>"}`). 적용 전 구성은 이력에 백업. 허용 목록 밖이면 422 |
 | GET | `/api/plugins/g7-builder/admin/boards` | 게시판 선택 칩 목록(활성 게시판 id·slug·이름) |
 | GET | `/api/plugins/g7-builder/admin/icons` | 올린 아이콘 목록(이름·주소·쓰임 `current`·`history`·`unused`). 올리기 `POST`(multipart `icon`, 분당 30) — 새 파일 201·같은 파일 200(`reused`)·거부 422(사유별 문구). 지우기 `DELETE …/icons/{이름}` — 쓰는 중 409, 이력에만 있으면 `?confirm=history` 없이는 409 |
-| GET | `/api/plugins/g7-builder/admin/images` | 올린 이미지 목록(이름·주소·가장 큰 벌의 크기·저장된 벌 수와 용량·쓰임). 올리기 `POST`(multipart `image`, 분당 30) — 새 파일 201·같은 그림 200(`reused`)·거부 422(사유별 문구). 지우기 `DELETE …/images/{이름}` — 쓰는 중 409, 이력에만 있으면 `?confirm=history` 없이는 409 |
+| GET | `/api/plugins/g7-builder/admin/images` | 올린 이미지 목록(이름·주소·가장 큰 벌의 크기·저장된 벌 수와 용량·쓰임). 올리기 `POST`(multipart `image`, 분당 30) — 새 파일 201·같은 파일 200(`reused`)·거부 422(사유별 문구). 지우기 `DELETE …/images/{이름}` — 쓰는 중 409, 이력에만 있으면 `?confirm=history` 없이는 409, 벌을 다 지우지 못하면 500(다시 지우면 남은 벌을 치움) |
 | POST | `/api/plugins/g7-builder/admin/media-check` | 유튜브 주소·지도 코드를 빌더가 어떻게 읽는지(글자만 읽고 다른 사이트에 접속하지 않음, 분당 120) |
 | GET | `/api/plugins/g7-builder/admin/bundles` | 빌더 템플릿 목록(홈 맨 앞 — 키·이름·표시 이름(홈은 언어 문구)·발행 여부·`draft_pending`(초안이 발행본과 다름)·코드). 만들기 `POST`, 표시 이름 `PATCH …/{키}`, 지우기 `DELETE …/{키}` |
 

@@ -25,6 +25,13 @@ interface ImageFileStore extends ImageFiles
      */
     public function put(string $base, array $files, string $key): array;
 
-    /** Deletes every copy of the image and what was remembered about it. */
+    /** Whether any copy of the image is stored, even without the copy a reference points at (left by a failed delete). */
+    public function any(string $base): bool;
+
+    /**
+     * Deletes every copy of the image and what was remembered about it.
+     *
+     * @return bool true only when there was something to delete and no copy is left
+     */
     public function delete(string $base): bool;
 }

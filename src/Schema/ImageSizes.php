@@ -41,8 +41,8 @@ final class ImageSizes
 
     /**
      * The plan the stored copies are made by: counted from the largest copy, not from the original, so every size
-     * follows from the size of that copy alone (a stored name carries that size and nothing of the original).
-     * The same as {@see plan()} for an original up to {@see LARGE} wide.
+     * follows from the size of that copy alone (the size a stored name carries).
+     * The same as {@see plan()} for an original up to {@see LARGE} wide — the largest copy then has the original's own size.
      *
      * @return array{l: array{0: int, 1: int}, x: array{0: int, 1: int}|null, square: bool, source: array{0: int, 1: int}}
      */
