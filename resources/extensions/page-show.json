@@ -661,7 +661,8 @@
                                                                     "name": "Li",
                                                                     "iteration": {
                                                                         "source": "{{blk.items ?? []}}",
-                                                                        "item_var": "item"
+                                                                        "item_var": "item",
+                                                                        "index_var": "gn"
                                                                     },
                                                                     "props": {
                                                                         "className": "gbuilder:min-w-0"
@@ -700,7 +701,8 @@
                                                                                                 "srcSet": "{{item.thumbnail_srcset}}",
                                                                                                 "sizes": "(min-width: 640px) 200px, 50vw",
                                                                                                 "alt": "",
-                                                                                                "loading": "lazy",
+                                                                                                "loading": "{{(blk.lead_items ?? 0) > gn ? 'eager' : 'lazy'}}",
+                                                                                                "fetchPriority": "{{(blk.lead_items ?? 0) > 0 && gn === 0 ? 'high' : 'auto'}}",
                                                                                                 "className": "gbuilder:block gbuilder:size-full gbuilder:object-cover gbuilder:transition-transform gbuilder:duration-200 gbuilder:group-hover:scale-[1.03]"
                                                                                             }
                                                                                         }
@@ -761,7 +763,8 @@
                                                                     "name": "Li",
                                                                     "iteration": {
                                                                         "source": "{{blk.items ?? []}}",
-                                                                        "item_var": "item"
+                                                                        "item_var": "item",
+                                                                        "index_var": "wn"
                                                                     },
                                                                     "props": {
                                                                         "className": "gbuilder:min-w-0"
@@ -807,7 +810,8 @@
                                                                                                 "srcSet": "{{item.thumbnail_srcset}}",
                                                                                                 "sizes": "(max-width: 639px) 64px, 80px",
                                                                                                 "alt": "",
-                                                                                                "loading": "lazy",
+                                                                                                "loading": "{{(blk.lead_items ?? 0) > wn ? 'eager' : 'lazy'}}",
+                                                                                                "fetchPriority": "{{(blk.lead_items ?? 0) > 0 && wn === 0 ? 'high' : 'auto'}}",
                                                                                                 "className": "gbuilder:block gbuilder:size-full gbuilder:object-cover gbuilder:transition-transform gbuilder:duration-200 gbuilder:group-hover:scale-[1.03]"
                                                                                             }
                                                                                         }
@@ -827,7 +831,8 @@
                                                                                             "props": {
                                                                                                 "src": "{{item.fallback_image}}",
                                                                                                 "alt": "",
-                                                                                                "loading": "lazy",
+                                                                                                "loading": "{{(blk.lead_items ?? 0) > wn ? 'eager' : 'lazy'}}",
+                                                                                                "fetchPriority": "{{(blk.lead_items ?? 0) > 0 && wn === 0 ? 'high' : 'auto'}}",
                                                                                                 "className": "gbuilder:block gbuilder:size-full gbuilder:object-cover"
                                                                                             }
                                                                                         }
@@ -1038,7 +1043,8 @@
                                                                             "props": {
                                                                                 "src": "{{blk.src}}",
                                                                                 "alt": "{{blk.alt}}",
-                                                                                "loading": "lazy",
+                                                                                "loading": "{{blk.img_loading ?? 'lazy'}}",
+                                                                                "fetchPriority": "{{blk.img_priority ?? 'auto'}}",
                                                                                 "decoding": "async",
                                                                                 "className": "{{blk.img_class}}"
                                                                             }
@@ -1082,7 +1088,8 @@
                                                                     "props": {
                                                                         "src": "{{blk.src}}",
                                                                         "alt": "{{blk.alt}}",
-                                                                        "loading": "lazy",
+                                                                        "loading": "{{blk.img_loading ?? 'lazy'}}",
+                                                                        "fetchPriority": "{{blk.img_priority ?? 'auto'}}",
                                                                         "decoding": "async",
                                                                         "className": "{{blk.img_class}}"
                                                                     }
@@ -1249,6 +1256,8 @@
                                                             "props": {
                                                                 "src": "{{blk.bg_src}}",
                                                                 "alt": "",
+                                                                "loading": "{{blk.img_loading ?? 'lazy'}}",
+                                                                "fetchPriority": "{{blk.img_priority ?? 'auto'}}",
                                                                 "decoding": "async",
                                                                 "className": "{{blk.bg_img_class}}",
                                                                 "data-testid": "gbuilder-hero-bg"
@@ -1275,7 +1284,7 @@
                                                                         "width": "{{blk.pic?.width ?? 0}}",
                                                                         "height": "{{blk.pic?.height ?? 0}}",
                                                                         "alt": "",
-                                                                        "loading": "{{blk.pic?.loading ?? 'eager'}}",
+                                                                        "loading": "{{blk.pic?.loading ?? 'lazy'}}",
                                                                         "fetchPriority": "{{blk.pic?.priority ?? 'auto'}}",
                                                                         "decoding": "async",
                                                                         "className": "{{blk.bg_img_class}}",
@@ -1522,8 +1531,8 @@
                                                                                                 "width": "{{sl.pic?.width ?? 0}}",
                                                                                                 "height": "{{sl.pic?.height ?? 0}}",
                                                                                                 "alt": "{{sl.alt}}",
-                                                                                                "loading": "{{sl.pic?.loading ?? 'lazy'}}",
-                                                                                                "fetchPriority": "{{sl.pic?.priority ?? 'auto'}}",
+                                                                                                "loading": "{{sl.loading ?? 'lazy'}}",
+                                                                                                "fetchPriority": "{{sl.priority ?? 'auto'}}",
                                                                                                 "decoding": "async",
                                                                                                 "className": "{{blk.img_class}}"
                                                                                             }
@@ -2021,6 +2030,8 @@
                                                                             "props": {
                                                                                 "src": "{{sc.image}}",
                                                                                 "alt": "{{sc.img_alt}}",
+                                                                                "width": "{{sc.img_w ?? 0}}",
+                                                                                "height": "{{sc.img_h ?? 0}}",
                                                                                 "loading": "lazy",
                                                                                 "decoding": "async",
                                                                                 "className": "{{sc.img_class}}"

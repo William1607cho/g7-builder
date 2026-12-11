@@ -6,8 +6,8 @@ use Modules\Sirsoft\Board\Models\Post;
 use Plugins\G7\Builder\Data\CoreScopeFacts;
 
 /*
- * 1e 명령서 4-7(1d-3 검토 낮음 #2) — 로그인 사용자 캐시를 건너뛰는 판정을 넓힘: 대상 훅 2개 + 게시글 모델 전역 쿼리 스코프.
- * ScopeCacheTest 의 도우미(g7b_scope_*)와 가짜 코어를 그대로 쓴다. 훅 목록은 시험 뒤 원래대로 돌린다.
+ * What makes the signed-in cache step aside: the two watched hooks plus global query scopes on the post model.
+ * Uses the helpers (g7b_scope_*) and fake core of ScopeCacheTest as they are; the hook list is restored after the test.
  */
 
 T::case('4-7 대상 훅 — list_query_extensions 와 filter_list_cache_variant 둘 다', function (): void {

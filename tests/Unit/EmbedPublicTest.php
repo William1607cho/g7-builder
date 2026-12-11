@@ -17,8 +17,9 @@ use Plugins\G7\Builder\View\PageViewBuilder;
 use Plugins\G7\Builder\View\PublishedPageService;
 
 /*
- * 2a 명령서 5-3(C3) — 공개 블록 데이터 API 일반화: 묶음은 게시본만, 없는 이름 = 게시본 없음 = 형식 틀림(같은 빈 응답),
- * 캐시 키 분리(홈과 섞이지 않음), 캐시 금지 머리글 경로, 봇 홈 캐시는 홈 게시 때만.
+ * The public block data API for any page key: templates get the published layout only; unknown name = nothing
+ * published = malformed key (the same empty answer); separate cache keys (never mixed with home); the no-cache header
+ * path; the bot home cache is cleared only when home is published.
  */
 
 require_once dirname(__DIR__).'/stubs/FrameworkStubs.php';
@@ -43,7 +44,7 @@ function g7b_embed_doc(string $t): array
     return ['_meta' => ['version' => 1], 'sections' => [['id' => 's', 'columns' => [['id' => 'c', 'blocks' => [['id' => 'b', 'type' => 'text', 'props' => ['title' => $t]]]]]]]];
 }
 
-/** 컨트롤러가 응답에 싣는 모양(채우기 뒤) — 빈 화면은 채우기가 `_data` 만 지운다 */
+/** The shape the controller puts in the answer (after filling) — for an empty screen filling only removes `_data` */
 function g7b_embed_body(array $view): string
 {
     return json_encode(BlockDataService::strip($view), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -90,13 +91,14 @@ T::case('2a 5-3 없는 이름은 캐시에 쓰지 않음, 있는 묶음은 키�
     T::same(['홈 글', '묶음 글'], [$home['sections'][0]['cols'][0]['blocks'][0]['title'], $x['sections'][0]['cols'][0]['blocks'][0]['title']], '같은 판 번호 1 이어도 섞이지 않음');
     $keys = array_keys(Cache::$store);
     sort($keys);
-    T::same(['gbuilder:page:embed-x:current', 'gbuilder:page:embed-x:w5:rev:1', 'gbuilder:page:home:current', 'gbuilder:page:home:w5:rev:1'], $keys, '화면 캐시 키가 페이지 키로 갈림');
+    // a publish forgets the pointer and moves that page's epoch on
+    T::same(['gbuilder:page:embed-x:current', 'gbuilder:page:embed-x:epoch', 'gbuilder:page:embed-x:w8:rev:1', 'gbuilder:page:home:current', 'gbuilder:page:home:epoch', 'gbuilder:page:home:w8:rev:1'], $keys, '화면 캐시 키가 페이지 키로 갈림');
     T::same('embed-x:1:-:p', BlockDataCache::scopeKey('embed-x', 1, false), '블록 데이터 캐시 범위 — 묶음');
     T::same('home:1:-:p', BlockDataCache::scopeKey('home', 1, false), '블록 데이터 캐시 범위 — 홈 그대로');
     T::same(false, str_contains('embed-x', ':'), '키에 구분자 없음(범위 문자열이 섞일 수 없음)');
 });
 
-/** 무효화 기록용 가짜 봇 캐시 관리자 */
+/** Fake bot cache manager that records clears */
 final class G7bSeoRecorder
 {
     public array $calls = [];
@@ -116,7 +118,7 @@ T::case('2a 5-3 봇 홈 캐시 무효화는 홈 게시 때만(묶음 게시는 �
     $bundles->create('embed-a', 'A', 1);
     $editor->saveDraft('embed-a', g7b_embed_doc('a'), 1);
     $editor->publish('embed-a', 1);
-    // 2b(5-4): 묶음 게시는 일반 페이지 봇 캐시(page/show)만 비운다 — 봇 홈 캐시는 그대로
+    // publishing a template clears only the ordinary page bot cache (page/show) — the bot home cache stays
     T::same(['page/show'], $rec->calls, '묶음 게시 — 봇 홈 캐시 그대로(일반 페이지만)');
     $rec->calls = [];
     $editor->saveDraft('home', g7b_embed_doc('h'), 1);

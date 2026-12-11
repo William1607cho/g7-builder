@@ -5,19 +5,19 @@ namespace Plugins\G7\Builder\Store;
 use Illuminate\Support\Facades\DB;
 
 /**
- * 페이지 이력 표(`builder_page_history`) — 목록·한 줄·최근 백업 id·건수·줄 넣기·종류별 상한 자르기(1e-2 4-5, {@see PageStore} 에서 나눔).
- *
- * 쿼리·칸·값은 나누기 전과 같다(날것 SQL·표 별칭 없음 — 정본 3장 U). 트랜잭션은 부르는 쪽({@see PageStore})이 연다.
- * 종류: 게시 이력 `publish`, 「프리셋 적용 전」 `preset_backup`, 「가져오기 전」 `import_backup`, 「바로 편집 저장 전」 `direct_backup`.
- * 상한은 종류와 관계없이 페이지마다 합 {@see PageStore::HISTORY_TOTAL}. 모르는 값·옛 줄은 게시 이력으로 본다.
+ * Page history table (`builder_page_history`) — list, one row, latest backup id, count, inserting a row and cutting
+ * to the limit. No raw SQL, no table alias; the caller ({@see PageStore}) opens the transaction.
+ * Kinds: publish history `publish`, "before a preset" `preset_backup`, "before an import" `import_backup`, "before a
+ * direct-edit save" `direct_backup`. The limit is a total per page whatever the kind, {@see PageStore::HISTORY_TOTAL}.
+ * Unknown values and old rows count as publish history.
  */
 final class PageHistory
 {
     public const TABLE = 'builder_page_history';
 
     /**
-     * 0.8.0: rows read for the list. New writes keep 5 per page ({@see PageStore::HISTORY_TOTAL}); a page not written
-     * since the upgrade may still hold the old maximum (10 + 5 + 5 + 1), so the list reads that many.
+     * Rows read for the list. Writes keep 5 per page ({@see PageStore::HISTORY_TOTAL}); a page not written since before
+     * 0.8.0 may still hold the old maximum (10 + 5 + 5 + 1), so the list reads that many.
      */
     public const LIST_LIMIT = 21;
 
@@ -91,11 +91,11 @@ final class PageHistory
     }
 
     /**
-     * 이력 한 줄을 넣는다 — 페이지 표에서 읽은 줄(`$from`)을 그대로 옮긴다.
+     * Inserts one history row — the page row read from the page table (`$from`) is copied as it is.
      *
-     * @param  object  $from  `revision`·`schema_version`·`config`·`updated_by`·`updated_at` 를 가진 페이지 줄
-     * @param  string|null  $marker  백업 표식(`preset` 칸) — 게시 이력이면 null(칸을 넣지 않는다)
-     * @return int 새 이력 id
+     * @param  object  $from  page row with `revision`, `schema_version`, `config`, `updated_by`, `updated_at`
+     * @param  string|null  $marker  backup marker (`preset` column) — null for publish history (the column is not set)
+     * @return int the new history id
      */
     public function insert(string $pageKey, object $from, int $revision, mixed $archivedAt, string $kind, ?string $marker): int
     {
@@ -117,9 +117,8 @@ final class PageHistory
     }
 
     /**
-     * 0.8.0: keeps the newest {@see PageStore::HISTORY_TOTAL} rows of this page, whatever the kind. Called only by writes
-     * that add a history row of this page (publish, direct save, preset, import) — never on read, never for another page,
-     * so rows beyond 5 from before the upgrade stay until the page's next such write.
+     * Keeps the newest {@see PageStore::HISTORY_TOTAL} rows of this page, whatever the kind. Called only by writes that add
+     * a history row of this page (publish, direct save, preset) — never on read, never for another page.
      */
     public function prune(string $pageKey): void
     {
@@ -137,7 +136,7 @@ final class PageHistory
         }
     }
 
-    /** 저장된 종류 값 → 아는 종류(모르는 값·옛 줄은 게시 이력) */
+    /** Stored kind value → a known kind (unknown values and old rows are publish history) */
     public static function kindOf(mixed $kind): string
     {
         return is_string($kind) && in_array($kind, self::BACKUP_KINDS, true) ? $kind : PageStore::KIND_PUBLISH;

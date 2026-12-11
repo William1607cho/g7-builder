@@ -21,10 +21,22 @@ final class ImageRef
 {
     public const PREFIX = '/api/plugins/g7-builder/images/';
 
-    /** Route constraint of a stored file name (the shape only — {@see parse()} also checks the copy can exist) */
-    public const ROUTE_PATTERN = '[a-f0-9]{32}-[1-9][0-9]{0,3}x[1-9][0-9]{0,4}(-x|-s[1-9])?\.(webp|jpg|png)';
+    /** Parts of a stored file name: random hex, width (up to 4 digits), height (up to 5 digits), extension */
+    private const HEX = '[a-f0-9]{32}';
 
-    public const BASE_ROUTE_PATTERN = '[a-f0-9]{32}-[1-9][0-9]{0,3}x[1-9][0-9]{0,4}\.(webp|jpg|png)';
+    private const WIDTH = '[1-9][0-9]{0,3}';
+
+    private const HEIGHT = '[1-9][0-9]{0,4}';
+
+    private const EXT = 'webp|jpg|png';
+
+    /** Route constraint of a stored file name (the shape only — {@see parse()} also checks the copy can exist) */
+    public const ROUTE_PATTERN = self::HEX.'-'.self::WIDTH.'x'.self::HEIGHT.'(-x|-s[1-9])?\.('.self::EXT.')';
+
+    public const BASE_ROUTE_PATTERN = self::HEX.'-'.self::WIDTH.'x'.self::HEIGHT.'\.('.self::EXT.')';
+
+    /** The same shape with capture groups (hex, width, height, copy, extension) for {@see parse()} */
+    private const NAME_RULE = '/^('.self::HEX.')-('.self::WIDTH.')x('.self::HEIGHT.')(?:-(x|s[1-9]))?\.('.self::EXT.')$/D';
 
     /** Tallest stored copy a name may claim (the upload check refuses a longer side) */
     public const MAX_HEIGHT = 16383;
@@ -40,7 +52,7 @@ final class ImageRef
      */
     public static function parse(mixed $name): ?array
     {
-        if (! is_string($name) || preg_match('/^([a-f0-9]{32})-([1-9][0-9]{0,3})x([1-9][0-9]{0,4})(?:-(x|s[1-9]))?\.(webp|jpg|png)$/D', $name, $m) !== 1) {
+        if (! is_string($name) || preg_match(self::NAME_RULE, $name, $m) !== 1) {
             return null;
         }
         $width = (int) $m[2];
@@ -139,22 +151,7 @@ final class ImageRef
      */
     public static function collect(mixed $config): array
     {
-        $out = [];
-        $walk = static function (mixed $v) use (&$walk, &$out): void {
-            if (is_string($v)) {
-                $name = self::nameOf($v);
-                if ($name !== '' && ! in_array($name, $out, true)) {
-                    $out[] = $name;
-                }
-            } elseif (is_array($v)) {
-                foreach ($v as $x) {
-                    $walk($x);
-                }
-            }
-        };
-        $walk($config);
-
-        return $out;
+        return RefWalk::collect($config, self::nameOf(...));
     }
 
     /**
@@ -164,17 +161,6 @@ final class ImageRef
      */
     public static function dropMissing(mixed $config, callable $exists): mixed
     {
-        if (is_string($config)) {
-            $name = self::nameOf($config);
-
-            return $name !== '' && ! $exists($name) ? '' : $config;
-        }
-        if (is_array($config)) {
-            foreach ($config as $k => $v) {
-                $config[$k] = self::dropMissing($v, $exists);
-            }
-        }
-
-        return $config;
+        return RefWalk::drop($config, self::nameOf(...), $exists);
     }
 }

@@ -39,7 +39,7 @@ final class PresetSlots
             return isset(self::DEFAULTS[$value]) ? $value : null;
         }
 
-        return is_string($value) && preg_match('/^[1234]$/', $value) === 1 ? (int) $value : null;
+        return is_string($value) && preg_match('/^[1234]$/D', $value) === 1 ? (int) $value : null;
     }
 
     public static function key(int $slot): string
@@ -107,7 +107,7 @@ final class PresetSlots
      * The four admin cards, slot order. An overwritten slot shows the template it came from (`name` = its label,
      * '' with `from: home` for home) and no description; a default slot shows the bundled file's name and description.
      *
-     * @return list<array{slot: int, id: string, name: string, description: string, thumbnail: string, modified: bool, from: string, default_name: string, updated_at: string|null}>
+     * @return list<array{slot: int, id: string, name: string, description: string, modified: bool, from: string, default_name: string, updated_at: string|null}>
      */
     public function cards(PresetRegistry $files): array
     {
@@ -121,12 +121,11 @@ final class PresetSlots
                 'id' => $id,
                 'name' => $row !== null ? $row['label'] : (string) ($doc['name'] ?? $id),
                 'description' => $row !== null ? '' : (string) ($doc['description'] ?? ''),
-                'thumbnail' => (string) ($doc['thumbnail'] ?? ''),
                 'modified' => $row !== null,
                 'from' => $row['from'] ?? '',
                 'default_name' => (string) ($doc['name'] ?? $id),
                 'updated_at' => $row['updated_at'] ?? null,
-                // structure sketch of the slot's current content (replaces the bundled picture files on the cards)
+                // structure sketch of the slot's current content
                 'sketch' => LayoutSketch::of($row !== null ? $row['page'] : ($doc['page'] ?? null)),
             ];
         }

@@ -108,7 +108,7 @@ trait AdminEditView
                 // 0.8.0: edit mode (AdminEditMode)
                 $this->modeSwitch(),
             ]),
-            $this->div(self::C_BAR.' gbuilder:ml-auto gbuilder:shrink-0', [
+            $this->div(self::C_INLINE.' gbuilder:ml-auto gbuilder:shrink-0', [
                 // 0.8.0: draft edit only — copy the published layout into the draft, publish the draft
                 ...$this->copyButtons(),
                 ['type' => 'basic', 'name' => 'Button', 'if' => '{{'.self::MODE." === 'draft' && pageDraft?.data?.has_draft === true}}"] + $this->button(self::C_BTN_PRIMARY.' gbuilder:whitespace-nowrap', self::LANG.'publish_template', [['type' => 'click', 'handler' => 'openModal', 'target' => 'gbuilder_publish_modal']], [
@@ -121,13 +121,6 @@ trait AdminEditView
         ], ['data-testid' => 'gbuilder-admin-edit-header'], '{{'.self::EDITING.'}}');
     }
 
-    /**
-     * Bottom bar: right-aligned "More" · "Preview" · "Save draft" (primary at the right end, like the core
-     * settings bar). "More" opens upward above its button, so the bar never grows or pushes buttons. Fixed padding:
-     * 16px left, 12px top/bottom, 80px right — room for the core layout editor button, which stays visible.
-     *
-     * @return array<string, mixed>
-     */
     /**
      * The "More" menu: opens upward above its button, right-aligned to it; on narrow screens (engine range 0–639)
      * left-aligned instead, so the longer slot items never run past the left edge.
@@ -143,6 +136,13 @@ trait AdminEditView
         return $menu;
     }
 
+    /**
+     * Bottom bar: right-aligned "More" · "Preview" · "Save draft" (primary at the right end, like the core
+     * settings bar). "More" opens upward above its button, so the bar never grows or pushes buttons. Fixed padding:
+     * 16px left, 12px top/bottom, 80px right — room for the core layout editor button, which stays visible.
+     *
+     * @return array<string, mixed>
+     */
     private function bottomBar(): array
     {
         return $this->div(self::C_BOTTOM_BAR, [

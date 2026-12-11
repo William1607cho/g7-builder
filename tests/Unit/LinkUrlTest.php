@@ -4,10 +4,10 @@ use Plugins\G7\Builder\Schema\FieldSanitizer;
 use Plugins\G7\Builder\Schema\LinkUrl;
 
 /*
- * 1d-1 명령서 4-4 — 링크 주소 검사기(서버 단일 구현). 거부 목록은 모두 빈 값, 허용 목록은 그대로.
+ * Link address checker (the single server implementation). Every refused value becomes empty; allowed values stay.
  */
 
-T::case('4-4 링크 검사기 — 거부 목록(명령서 최소 시험 문자열 + 변형)은 모두 빈 값', function (): void {
+T::case('4-4 링크 검사기 — 거부 목록(최소 시험 문자열 + 변형)은 모두 빈 값', function (): void {
     $reject = [
         'javascript:alert(1)',
         'JaVaScRiPt:alert(1)',
@@ -19,7 +19,7 @@ T::case('4-4 링크 검사기 — 거부 목록(명령서 최소 시험 문자�
         '//evil.example/',
         '\\\\evil.example',
         '/\\evil.example',
-        // 변형
+        // variants
         "java\nscript:alert(1)",
         "java\rscript:alert(1)",
         "\x01javascript:alert(1)",
@@ -65,8 +65,24 @@ T::case('4-4 링크 검사기 — 허용 목록은 그대로', function (): void
         T::same($url, LinkUrl::clean($url), '허용: '.$url);
     }
     T::same('/boards/free', LinkUrl::clean('  /boards/free  '), '앞뒤 공백만 정리');
+    // the bytes of U+00A0 (C2 A0) also end Korean letters: trimming is by letters, never by bytes
+    foreach (['/page/최신', 'https://example.com/지하철', '/노선', '#제목', '/page/요금', 'https://example.com/?q=부산'] as $url) {
+        T::same($url, LinkUrl::clean($url), 'a Korean address as it is: '.$url);
+        T::same($url, LinkUrl::clean(" \u{00A0}".$url."\u{00A0} "), 'blanks and U+00A0 around it are taken off: '.$url);
+    }
+    $broken = 0;
+    foreach (range(0xAC00, 0xD7A3) as $code) {
+        $url = '/'.mb_chr($code, 'UTF-8');
+        $broken += LinkUrl::clean($url) === $url ? 0 : 1;
+    }
+    T::same(0, $broken, 'every Korean syllable may end an address');
+    T::same(['', ''], [LinkUrl::clean("/a\xC2"), LinkUrl::clean("/a\n")], 'text that is not UTF-8, a line break at the end: refused');
     $ok2048 = '/'.str_repeat('a', 2047);
     T::same($ok2048, LinkUrl::clean($ok2048), '2048자 주소 허용');
+    T::same(['/a  b', ''], [LinkUrl::clean('  /a  b  '), LinkUrl::clean(" \u{00A0} ")], 'blanks inside stay, blanks alone are nothing');
+    $started = microtime(true);
+    T::same('', LinkUrl::clean('/'.str_repeat(' ', 900000).'a'), 'far too long: refused');
+    T::true(microtime(true) - $started < 1.0, 'and at once');
 });
 
 T::case('4-4 이미지 주소 — 사이트 경로와 https 만', function (): void {

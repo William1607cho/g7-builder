@@ -7,27 +7,32 @@ use Modules\Sirsoft\Board\Models\Post;
 use Modules\Sirsoft\Board\Services\BoardService;
 
 /**
- * 코어 게시판 서비스 어댑터 — 빌더 블록이 게시판 데이터를 얻는 통로(최근글·인기글·티커).
- * 원본: g7-home-widgets v0.5.0 src/Home/BoardPostsSource.php(복사·이름공간·캐시 클래스만 바꿈). 1d-1: 문맥({@see Audience}).
+ * Core board service adapter — the way builder blocks get board data (recent, popular, ticker).
+ * Taken from the g7-home-widgets v0.5.0 board posts source (copied; only the namespace and cache class changed), with
+ * the context value ({@see Audience}).
  *
- * 판정은 모두 코어가 한다(재구현하지 않는다).
- * - 열람 가능 게시판(호출자): `getReadableActiveBoards()` (활성 + `sirsoft-board.{slug}.posts.read`, 현재 인증 사용자)
- * - 열람 가능 게시판(비회원 기준, 1d-1): `getActiveBoards()` 를 같은 권한 이름으로 코어 비회원 판정
- *   `AuthServiceProvider::checkGuestPermission()` 에 건다. `PermissionHelper::check($ability, null)` 은 null 이면 현재 인증
- *   사용자로 되돌아가므로 쓰지 않는다. 요청의 인증 상태는 바꾸지 않는다.
- * - 게시판별 최근글: `getBoardRecentPostsById()` (삭제·답글·발행 상태 제외, `is_secret` 값 제공 — 사용자와 무관)
- * - 인기글: `getCachedPopularPosts()` (코어 캐시, 비밀글 제외·기간·정렬. 게시판 범위는 제공자가 문맥 기준 게시판으로 다시 좁힌다)
+ * Every decision is the core's (nothing is reimplemented).
+ * - Readable boards (caller): `getReadableActiveBoards()` (active + `sirsoft-board.{slug}.posts.read`, current user)
+ * - Readable boards (as a guest): `getActiveBoards()` checked with the same permission name by the core guest check
+ *   `AuthServiceProvider::checkGuestPermission()`. `PermissionHelper::check($ability, null)` is not used: with null it
+ *   falls back to the current signed-in user. The request's sign-in state is never changed.
+ * - Recent posts per board: `getBoardRecentPostsById()` (deleted, replies and unpublished left out; `is_secret` given —
+ *   the same for every user)
+ * - Popular posts: `getCachedPopularPosts()` (core cache; secret posts left out, period and order. The provider narrows
+ *   the boards again to those of the context)
  *
- * 1d-2(명령서 4-1): 게시판별 최근글(코어가 현재 인증 사용자의 읽기 범위·확장 조건을 건다)과 인기글(코어가 현재 인증 사용자
- * 기준으로 거른다)은 {@see BlockDataCache::userBound()} 로 부른다 — 로그인한 봇 요청은 비회원 요청이 만든 캐시만 쓰고,
- * 없으면 코어를 부르지 않고 빈 목록이다(쓰기 없음). 사람 화면은 그대로다(최근글은 로그인 요청끼리의 칸에 담고, 인기글은 매번 코어).
+ * Recent posts per board (the core applies the current user's read range and extension conditions) and popular posts
+ * (the core filters for the current user) go through {@see BlockDataCache::userBound()}: a signed-in bot request uses
+ * only what guest requests stored, and when nothing is there gets an empty list without calling the core (no write).
+ * The visitor screen is unchanged (recent posts in the signed-in requests' slot, popular posts from the core each time).
  *
- * 1d-3(명령서 4-2): 사람 화면 로그인 최근글 칸은 권한 범위가 같은 사용자끼리만(`s:<지문>`) 공유한다. 게시판 id 를 넘겨
- * 읽기 범위가 「본인」인 게시판은 캐시를 건너뛴다({@see BlockDataCache} 머리말).
+ * The visitor screen's signed-in recent posts slot is shared only between users with the same permission range
+ * (`s:<fingerprint>`). The board id is passed so a board whose read range is "own posts" skips the cache (see the
+ * {@see BlockDataCache} header).
  */
 final class BoardPostsSource implements BoardSource
 {
-    /** 게시판별 최근글 풀 크기 — 최근글(최대 20)·티커(최대 20)가 함께 쓴다 */
+    /** Recent posts pool per board — shared by recent posts (up to 20) and the ticker (up to 20) */
     public const RECENT_POOL = 20;
 
     public const POPULAR_MIN_POOL = 50;
@@ -52,10 +57,10 @@ final class BoardPostsSource implements BoardSource
     }
 
     /**
-     * 비회원 기준 열람 가능 게시판 — 순수 함수(시험용으로 따로 둔다). 순서는 받은 그대로.
+     * Boards a guest may read — pure (kept apart for tests). The order is kept as given.
      *
-     * @param  iterable<array{id: int, slug: string, name: string}>  $active  활성 게시판(코어 표시 순서)
-     * @param  callable(string): bool  $guestCan  slug → 비회원 열람 권한(코어 판정)
+     * @param  iterable<array{id: int, slug: string, name: string}>  $active  active boards (core display order)
+     * @param  callable(string): bool  $guestCan  slug → guest read permission (core check)
      * @return array<int, array{id: int, slug: string, name: string}>
      */
     public static function guestReadable(iterable $active, callable $guestCan): array
@@ -71,7 +76,7 @@ final class BoardPostsSource implements BoardSource
     }
 
     /**
-     * @param  iterable<object>  $boards  코어 게시판 모델 모음
+     * @param  iterable<object>  $boards  core board models
      * @return array<int, array{id: int, slug: string, name: string}>
      */
     private static function rows(iterable $boards): array
@@ -113,7 +118,8 @@ final class BoardPostsSource implements BoardSource
     }
 
     /**
-     * 게시글 id 묶음의 분류를 한 번에 읽는다 — 코어 인기글 결과에 분류가 없어서다(id 는 코어가 이미 걸러 준 목록).
+     * Reads the categories of a set of post ids at once — the core popular result has none (the ids come from a list the
+     * core has already filtered).
      */
     public function categoriesOf(array $ids): array
     {

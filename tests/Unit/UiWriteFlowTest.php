@@ -82,6 +82,16 @@ T::case('판 대조 — 초안 저장·발행이 화면이 받은 발행 판을 
     T::same('{{pageDraft?.data?.stale === true}}', $stale['if'] ?? null, '경고 줄은 다시 받은 값으로');
 });
 
+T::case('dialogs refetch what they changed: page writes the draft and history, file and preset slot dialogs their own list only', function (): void {
+    $want = array_fill_keys(['gbuilder_publish_modal', 'gbuilder_discard_modal', 'gbuilder_restore_modal', 'gbuilder_preset_modal', 'gbuilder_direct_modal', 'gbuilder_copy_modal'], ['pageDraft', 'pageHistory', 'bundles'])
+        + [AdminLayoutGenerator::ICON_DELETE_MODAL => ['gbuilderIcons'], AdminLayoutGenerator::IMAGE_DELETE_MODAL => ['gbuilderImages'], AdminLayoutGenerator::SLOT_MODAL => ['presetSlots'], AdminLayoutGenerator::SLOT_RESET_MODAL => ['presetSlots']];
+    foreach ($want as $id => $sources) {
+        $steps = g7b_wf_confirm($id)['onSuccess'][0]['actions'] ?? [];
+        $got = array_values(array_map(static fn (array $a): string => $a['params']['dataSourceId'], array_filter($steps, static fn (array $a): bool => $a['handler'] === 'refetchDataSource')));
+        T::same($sources, $got, $id);
+    }
+});
+
 T::case('바로 편집 「미리보기」 — 같은 자리 흐림 + 이유', function (): void {
     $off = g7b_ts_node(g7b_ts_layout(), 'gbuilder-admin-preview-direct-off')[0] ?? [];
     T::same('{{'.AdminLayoutGenerator::MODE." === 'direct'}}", $off['if'] ?? null, '바로 편집일 때');

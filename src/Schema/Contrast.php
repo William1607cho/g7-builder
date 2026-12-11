@@ -3,11 +3,11 @@
 namespace Plugins\G7\Builder\Schema;
 
 /**
- * 배경색에 맞는 글자 톤 고르기 — 순수 함수.
+ * Picks the letter tone for a background colour — pure functions.
  *
- * 섹션에 배경색이 있으면 그 위의 글자는 템플릿 색(강조색)이나 다크 모드 색을 쓰지 않고,
- * 흰 글자와 검은 글자 중 대비(WCAG 상대 휘도 기준)가 더 큰 쪽을 쓴다. 배경이 강조색과 같을 때
- * 제목이 배경에 묻히는 것을 막는다(1b-1 T2 스크린샷에서 발견).
+ * On a section with a background colour the letters use neither the template's accent colour nor its dark mode colours,
+ * but white or black, whichever contrasts more (WCAG relative luminance) — a title in the accent colour would vanish on
+ * a background of the same colour. One of the two always reaches 4.5:1.
  */
 final class Contrast
 {
@@ -16,12 +16,12 @@ final class Contrast
     public const ON_LIGHT = 'on-light';
 
     /**
-     * @param  string  $hex  `#rrggbb` 또는 빈 문자열
-     * @return string|null 배경이 없으면 null, 있으면 ON_DARK(흰 글자) 또는 ON_LIGHT(검은 글자)
+     * @param  string  $hex  `#rrggbb`, or an empty string
+     * @return string|null null without a background, else ON_DARK (white letters) or ON_LIGHT (black letters)
      */
     public static function toneFor(string $hex): ?string
     {
-        if (preg_match('/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i', $hex, $m) !== 1) {
+        if (preg_match('/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/iD', $hex, $m) !== 1) {
             return null;
         }
 
@@ -33,9 +33,9 @@ final class Contrast
     }
 
     /**
-     * 1d-1(히어로 이미지 배경): 가장 밝은 사진(흰색) 위에 검정 덮개(불투명도 `$alpha`, 0~1)를 깔았을 때
-     * 흰 글자의 대비비 — 덮개가 sRGB 에서 섞인다고 보고(브라우저 합성과 같다) 섞인 회색과 흰색의 WCAG 대비비.
-     * 사진이 흰색보다 어두우면 대비는 더 커지므로 이 값이 하한이다.
+     * Contrast ratio of white letters on a black layer (opacity `$alpha`, 0–1) over the brightest photo there is (white):
+     * the layer is blended in sRGB, as browsers do, and the gray that gives is compared with white (WCAG). Any darker
+     * photo gives more contrast, so this is the lowest it can be.
      */
     public static function whiteOnOverlay(float $alpha): float
     {

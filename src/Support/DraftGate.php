@@ -3,12 +3,13 @@
 namespace Plugins\G7\Builder\Support;
 
 /**
- * 초안 미리보기(`?draft=1`) 판정 — 순수 함수.
+ * Who gets the draft preview (`?draft=1`) — pure functions.
  *
- * - `draft` 값이 `1`(문자열·정수) 또는 true 일 때만 초안을 요청한 것으로 본다.
- * - 비회원(사용자 없음)은 권한 판정을 부르지 않고 늘 게시본이다. 봇도 비회원이라 늘 게시본이다.
- *   (권한 행이 아직 없을 때 비회원 판정이 「매핑 없음 = 허용」으로 떨어지는 길을 처음부터 막는다.)
- * - 로그인 사용자는 주어진 판정 함수(빌더 권한 보유 여부)가 참일 때만 초안이다. 아니면 게시본이다(403 을 주지 않는다).
+ * - The draft is asked for only when `draft` is `1` (text or number) or true.
+ * - A guest (no user) always gets the published layout, without asking about a permission; so does a bot, which is a
+ *   guest. (Asking would be wrong while the permission row does not exist yet: for a guest "no mapping" means allowed.)
+ * - A signed-in user gets the draft only when the given check (does this user hold the builder permission?) says true,
+ *   else the published layout (never a 403).
  */
 final class DraftGate
 {
@@ -18,10 +19,10 @@ final class DraftGate
     }
 
     /**
-     * @param  mixed  $flag  쿼리 `draft` 값
-     * @param  object|null  $user  로그인 사용자(없으면 null)
-     * @param  callable(object): bool  $can  사용자가 빌더 권한을 가졌는지
-     * @return bool 초안을 줄지
+     * @param  mixed  $flag  the `draft` query value
+     * @param  object|null  $user  the signed-in user (null: a guest)
+     * @param  callable(object): bool  $can  does the user hold the builder permission?
+     * @return bool give the draft?
      */
     public static function serveDraft(mixed $flag, ?object $user, callable $can): bool
     {

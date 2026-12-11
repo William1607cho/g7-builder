@@ -4,8 +4,8 @@ use Modules\Sirsoft\Board\Models\Post;
 use Plugins\G7\Builder\Data\CoreScopeFacts;
 
 /*
- * 1e-2 검토 F2 처리(1e-3) 시험.
- * 가짜 코어·도우미는 ScopeCacheTest·ScopeExemptTest 와 같다.
+ * Whether the core's post model carries a global query scope is decided once per web request, but on every call in the
+ * console (one long run can serve many sites). The core fakes and helpers are those of ScopeCacheTest and ScopeExemptTest.
  */
 
 function g7b_console_reset(): void
@@ -15,7 +15,7 @@ function g7b_console_reset(): void
     g7b_scope_reset();
 }
 
-T::case('F2 처리 — 사례 1', function (): void {
+T::case('글 모델 전역 스코프 — 콘솔에서는 부를 때마다 판정', function (): void {
     g7b_console_reset();
     G7bApp::$console = true;
     g7b_new_request();
@@ -29,7 +29,7 @@ T::case('F2 처리 — 사례 1', function (): void {
     g7b_console_reset();
 });
 
-T::case('F2 처리 — 사례 2', function (): void {
+T::case('글 모델 전역 스코프 — 콘솔인지 알 수 없으면 부를 때마다 판정', function (): void {
     foreach (['ㄱ' => static function (): void {
         G7bApp::$throw = true;
     }, 'ㄴ' => static function (): void {
@@ -49,7 +49,7 @@ T::case('F2 처리 — 사례 2', function (): void {
     g7b_console_reset();
 });
 
-T::case('F2 처리 — 사례 3', function (): void {
+T::case('글 모델 전역 스코프 — 웹 요청에서는 요청마다 한 번 판정', function (): void {
     g7b_console_reset();
     g7b_new_request();
     Post::$scopes = g7b_core_scopes();

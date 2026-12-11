@@ -18,11 +18,12 @@ use Plugins\G7\Builder\Support\PageKeys;
 use Plugins\G7\Builder\View\PageCache;
 
 /*
- * 2a 명령서 5-4(C4) — 관리자 묶음 관리: 목록(홈 맨 위)·지우기 범위(그 묶음만, 홈 거부)·코드·관리자 화면(편집 대상 키·코드 복사·
- * 지우기 모달·표시 이름 글자 바인딩)·권한(라우트가 관리자 권한 묶음 안).
+ * Admin template management: the list (home on top), delete scope (that template only, home refused), codes, the admin
+ * screen (key being edited, code copy, delete dialog, display name as text binding) and permissions (the routes sit in
+ * the admin permission group).
  */
 
-/** 홈·묶음 둘(a 는 초안·게시 2회·이력, b 는 게시 1회)을 만든 메모리 DB */
+/** In-memory DB with home and two templates (a: draft, published twice, history; b: published once) */
 function g7b_admin_env(): array
 {
     G7bDb::reset();
@@ -94,7 +95,7 @@ T::case('2a 5-4 라우트 — 묶음 API 가 관리자 권한 묶음 안, 바꾸
         T::true($at !== false && $at > $group, '권한 묶음 안: '.$r);
     }
     // + page linking (store) uses the same constraint — PageLinksTest
-    T::same(3, substr_count($routes, "->where('page', 'embed-[a-z0-9-]{1,32}')"), '바꾸기·지우기 2곳 + 페이지 연결 1곳 묶음 키만(홈 입구 없음)');
+    T::same(3, substr_count($routes, "->where('page', PageKeys::EMBED_ROUTE_PATTERN)"),'바꾸기·지우기 2곳 + 페이지 연결 1곳 묶음 키만(홈 입구 없음)');
     T::same(0, substr_count($routes, 'BundleAdminController::class, \'') - 4, '묶음 API 4개뿐(다른 입구 없음)');
 });
 

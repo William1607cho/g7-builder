@@ -5,7 +5,7 @@ use Plugins\G7\Builder\Schema\Blocks\HeroBlock;
 use Plugins\G7\Builder\Schema\Contrast;
 
 /*
- * 1d-1 명령서 4-5 — 히어로. 덮개 하한 55% 계산을 시험으로 남긴다.
+ * Hero block. The 55% layer minimum calculation is kept as a test.
  */
 
 T::case('4-5 히어로 — 덮개 대비: 흰 사진 위 검정 덮개 55~85% → 흰 글자 대비 4.5 이상, 55% 가 하한', function (): void {
@@ -15,7 +15,7 @@ T::case('4-5 히어로 — 덮개 대비: 흰 사진 위 검정 덮개 55~85% �
     }
     T::true(Contrast::whiteOnOverlay(0.50) < 4.5, '덮개 50%: 4.5 미만(그래서 하한이 55%)');
     T::true(abs(Contrast::whiteOnOverlay(0.55) - 4.76) < 0.02, '덮개 55%: 약 4.76');
-    // 60%: 섞인 회색 0.4×255 → 선형 0.1329 → (1.05)/(0.1329+0.05) ≈ 5.74
+    // 60%: mixed grey 0.4×255 → linear 0.1329 → (1.05)/(0.1329+0.05) ≈ 5.74
     T::true(abs(Contrast::whiteOnOverlay(0.60) - 5.74) < 0.03, '덮개 60%(기본): 약 5.74');
     T::true(abs(Contrast::whiteOnOverlay(0.0) - 1.0) < 0.001, '덮개 0%: 흰 위 흰 = 1');
     T::true(abs(Contrast::whiteOnOverlay(1.0) - 21.0) < 0.01, '덮개 100%: 검정 위 흰 = 21');
@@ -25,7 +25,7 @@ T::case('4-5 히어로 — 스키마(머리글 40·제목 80·부제 240, 버튼
     T::true(BlockRegistry::defaults()->has('hero'), '등록부에 hero');
     $b = g7b_one_block(['type' => 'hero', 'props' => []]);
     T::same([], $b['props']['buttons'], '버튼 기본 0개');
-    T::same(['h1', 'center', 'md', 'none', '60'], [$b['props']['heading'], $b['props']['align'], $b['props']['height'], $b['props']['background'], $b['props']['overlay']], '기본 h1(D-12)·가운데·중간·배경 없음·덮개 60');
+    T::same(['h1', 'center', 'md', 'none', '60'], [$b['props']['heading'], $b['props']['align'], $b['props']['height'], $b['props']['background'], $b['props']['overlay']], '기본 h1·가운데·중간·배경 없음·덮개 60');
     T::same(['auto', 'md', 'lg'], BlockRegistry::defaults()->get('hero')->fields()['height']['values'], '높이 3단계(화면 꽉 채움 없음)');
     $x = g7b_one_block(['type' => 'hero', 'props' => [
         'eyebrow' => str_repeat('a', 50), 'title' => '<h1>'.str_repeat('가', 90), 'subtitle' => str_repeat('나', 300),

@@ -23,11 +23,12 @@ use Plugins\G7\Builder\View\PageViewBuilder;
 use Plugins\G7\Builder\View\PublishedPageService;
 
 /*
- * 1d-1 명령서 4-1 — 봇 경로 비회원 기준 강제.
+ * The bot path is forced to the guest view.
  *
- * 가짜 원천은 "지금 로그인한 사람"(역할)을 흉내 낸다: 호출자 기준이면 역할에 따라 회원 전용 게시판(id 3 `members`)까지
- * 열리고, 인기글 풀도 코어처럼 현재 인증 사용자 기준으로 걸러져 온다. 비회원 기준이면 역할과 무관하게 비회원 게시판만이다.
- * 경로 하나라도 문맥을 넘기지 않으면 회원 전용 글(31·32·33)이 출력에 섞여 시험이 잡는다.
+ * The fake source imitates "whoever is signed in now" (a role): as the caller, the role may open the members-only
+ * board (id 3 `members`) and the popular pool comes filtered for the current user, as in the core. As a guest only
+ * guest boards are open, whatever the role. If any path fails to pass the context on, members-only posts (31, 32, 33)
+ * mix into the output and the test catches it.
  */
 
 require_once dirname(__DIR__).'/stubs/FrameworkStubs.php';
@@ -87,7 +88,7 @@ final class G7bFakePlugins implements PluginRepositoryInterface
     }
 }
 
-/** 시험 구성 — 게시판 블록 6종(1c)이 모두 「전체 게시판」 */
+/** Test layout — all six board block types on "all boards" */
 function g7b_bot_view(): array
 {
     $all = ['mode' => 'all', 'ids' => []];
@@ -124,7 +125,7 @@ function g7b_bot_service(): array
     return [$service, $boards];
 }
 
-/** 출력에 든 글 id 전부(목록·기간 탭) */
+/** Every post id in the output (lists and period tabs) */
 function g7b_post_ids(array $view): array
 {
     $ids = [];

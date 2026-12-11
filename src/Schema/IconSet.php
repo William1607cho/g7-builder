@@ -3,14 +3,14 @@
 namespace Plugins\G7\Builder\Schema;
 
 /**
- * 블록 제목 아이콘 허용 목록 — `resources/icons/icons.json`(단일 원본)의 이름.
+ * The icons a block title may have — the names in `resources/icons/icons.json` (the one source).
  *
- * 같은 파일로 생성기가 인라인 SVG 묶음(`dist/js/plugin.iife.js`)과 관리자 선택기 목록을 만든다.
- * 목록 밖 이름은 정제에서 칸 기본값으로 바꾼다(묶음에 없는 아이콘은 빈칸이 되므로). 순수 클래스(파일 읽기만).
+ * The generators make the inline SVG set (`dist/js/plugin.iife.js`) and the admin icon list from the same file. A name
+ * that is not in it becomes the field's default when saved (the set would draw nothing for it).
  */
 final class IconSet
 {
-    public const NAME_PATTERN = '/^[a-z0-9]+(?:-[a-z0-9]+){0,5}$/';
+    public const NAME_PATTERN = '/^[a-z0-9]+(?:-[a-z0-9]+){0,5}$/D';
 
     /** @var list<string>|null */
     private static ?array $cache = null;

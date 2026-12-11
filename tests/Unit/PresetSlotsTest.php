@@ -104,5 +104,5 @@ function g7b_slot_applier(): array
 {
     $store = new PageStore;
 
-    return [new PresetApplier($store, new PageSanitizer(BlockRegistry::defaults()), new G7bBackupInvalidator, new PresetRegistry(dirname(__DIR__, 2)), new G7bAdminBoards, new PresetSlots), $store];
+    return [new PresetApplier($store, new PageSanitizer(BlockRegistry::defaults()), new G7bBackupInvalidator, new \Plugins\G7\Builder\Presets\PresetSource(new PresetRegistry(dirname(__DIR__, 2)), new PresetSlots), new G7bAdminBoards), $store];
 }

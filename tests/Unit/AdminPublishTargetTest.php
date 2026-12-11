@@ -138,7 +138,7 @@ T::case('admin publish — mutation copies are caught', function (): void {
 
     // 2) unnamed confirm sentence
     $m2 = $base;
-    $m2['modals'][$idx] = json_decode(str_replace('modal.publish_named|', 'modal.publish_confirm|', (string) json_encode($m2['modals'][$idx], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)), true);
+    $m2['modals'][$idx] = json_decode(str_replace('modal.publish_named|', 'modal.unnamed_confirm|',(string) json_encode($m2['modals'][$idx], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)), true);
     T::true(in_array('publish target not shown', g7b_pub_problems($m2), true), 'missing target caught');
 
     // 3) publish always to home

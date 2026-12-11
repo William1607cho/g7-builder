@@ -29,7 +29,6 @@ function g7b_fe_read(array $settings, string $type = 'text', array $props = ['ti
 
 T::case('전체 폭 — 안쪽 내용 폭 칸 없음(칸 선언·선택 칸·관리자 칸·언어 키·프리셋)', function (): void {
     T::same(false, array_key_exists('inner_width', SectionSettings::fields()), '칸 선언에 없음');
-    T::same(false, in_array('inner_width', SectionSettings::OPTIONAL, true), '선택 칸 목록에 없음');
     T::same(false, defined(SectionSettings::class.'::INNER_CLASS') || defined(SectionSettings::class.'::INNER_WIDTHS'), '안쪽 폭 상수 없음');
     $root = dirname(__DIR__, 2);
     $admin = (string) file_get_contents($root.'/resources/layouts/admin/builder_page.json');

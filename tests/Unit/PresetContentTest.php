@@ -21,7 +21,8 @@ use Plugins\G7\Builder\View\PageViewBuilder;
 use Plugins\G7\Builder\View\PresetPageService;
 
 /*
- * 1d-2 명령서 4-4 — 프리셋 4종 내용: 게시판 글이 0 이어도 화면이 깨지지 않는다, 게시판은 slug·전체만, 한 프리셋 h1 하나.
+ * Contents of the four presets: the screen holds up with zero board posts, boards are slug or "all" only, and each
+ * preset has one h1.
  */
 
 require_once dirname(__DIR__).'/stubs/FrameworkStubs.php';

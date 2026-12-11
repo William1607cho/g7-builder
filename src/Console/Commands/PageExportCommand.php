@@ -7,14 +7,15 @@ use Plugins\G7\Builder\Store\PageStore;
 use Plugins\G7\Builder\Support\PageAccess;
 
 /**
- * 저장된 구성을 JSON 으로 표준출력에 낸다(개발·이전용).
+ * Writes a stored layout to the standard output as JSON.
  *
  *   php artisan g7-builder:page-export --page=home --status=published|draft
- *   php artisan g7-builder:page-export --page=home --history=list|last-backup|<이력 id>     (1d-2, 선택 인자)
+ *   php artisan g7-builder:page-export --page=home --history=list|last-backup|last-import-backup|<history id>
  *
- * 저장된 것은 넣을 때 정제한 결과다. 줄이 없으면 오류로 끝난다(표준출력에는 아무것도 내지 않는다).
- * `--history=list` 는 이력 목록(id·종류·판·프리셋·시각 — 구성 본문 없음), `last-backup` 은 가장 최근 「프리셋 적용 전 백업」의 구성,
- * `last-import-backup`(1e) 은 가장 최근 「가져오기 전 백업」의 구성.
+ * What is stored was cleaned when it was saved. Without such a row it ends with an error (and nothing on the standard
+ * output). `--history=list` gives the history entries (id, kind, revision, preset, times — no layouts), `last-backup` the
+ * layout of the latest "before preset" backup, `last-import-backup` that of the latest "before import" one (written by
+ * the home-widgets import of versions up to 0.11.0).
  */
 class PageExportCommand extends Command
 {
@@ -31,7 +32,7 @@ class PageExportCommand extends Command
         $status = (string) $this->option('status');
         $history = $this->option('history');
 
-        // 홈 또는 있는 묶음(embed-<이름>)
+        // home, or a template that exists (embed-<name>)
         if (! $access->known($page)) {
             $this->error('허용되지 않은 페이지 키이거나 없는 빌더 템플릿입니다: '.$page);
 

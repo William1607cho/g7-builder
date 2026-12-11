@@ -89,6 +89,6 @@ T::case('발행 — 초안이 지금 판에 기대면 화면 값과 관계없이
 T::case('발행 거부 응답 — 409(화면이 창을 닫지 않고 다시 받음), 저장 본문에 화면 판', function (): void {
     $src = (string) file_get_contents(dirname(__DIR__, 2).'/src/Http/Controllers/Admin/PageAdminController.php');
     T::true(str_contains($src, "'stale_changed' ? 409"), '거부는 409');
-    T::true(str_contains($src, "\$this->revisionInput(\$request, 'base_revision')"), '초안 저장이 화면 판을 읽음');
-    T::true(str_contains($src, "\$this->revisionInput(\$request, 'expected_revision')"), '발행이 화면 판을 읽음');
+    T::true(str_contains($src, "self::intInput(\$request->input('base_revision'), 0)"), '초안 저장이 화면 판을 읽음');
+    T::true(str_contains($src, "self::intInput(\$request->input('expected_revision'), 0)"), '발행이 화면 판을 읽음');
 });

@@ -61,6 +61,7 @@ T::case('편집 화면 「연결할 페이지」 — 고르기·자리·연결, 
     T::same(['', 'pageLinks'], [$err[0]['params']['gbLinkPage'] ?? null, $err[2]['params']['dataSourceId'] ?? null], '거부 → 고른 페이지 비움 + 연결 목록 다시');
     $reset = (string) json_encode(g7b_ts_node($l, 'gbuilder-admin-box-edit-{{b.key}}')[0]['actions'] ?? [], JSON_UNESCAPED_UNICODE);
     T::true(str_contains($reset, '"gbLinkPage":""') && str_contains($reset, '"gbLinkWhere":"end"'), '템플릿 바꾸면 고른 페이지·자리 비움');
+    T::true(str_contains($reset, '"renameKey":null,"renameLabel":""'), 'and the open "change display name" box closes (it would rename the template left behind)');
     T::true(str_contains(AdminLayoutGenerator::LINKS_BASE, '{{'.AdminLayoutGenerator::KEY.'}}'), '템플릿 키는 모양 확인한 주소 키');
 });
 

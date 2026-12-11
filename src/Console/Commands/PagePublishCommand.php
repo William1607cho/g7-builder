@@ -7,11 +7,12 @@ use Plugins\G7\Builder\Support\PageAccess;
 use Plugins\G7\Builder\Support\PageEditor;
 
 /**
- * 저장된 초안을 게시한다(1e 리허설 보조, 명령서 4-2). 관리자 「게시」와 같은 서비스({@see PageEditor::publish()})를 쓴다 —
- * 초안을 다시 정제하고(실패하면 게시하지 않음), 그 전 게시본은 이력으로, 캐시는 무효화한다. 웹 라우트 없음.
+ * Publishes the saved draft with the same service as the admin "publish" button ({@see PageEditor::publish()}): the
+ * draft is cleaned again (nothing is published if that fails), the previous published layout goes to history and the
+ * caches are cleared. No web route.
  *
  *   php artisan g7-builder:page-publish --page=home
- *   php artisan g7-builder:page-publish --page=embed-<이름>     (있는 묶음만)
+ *   php artisan g7-builder:page-publish --page=embed-<name>     (existing templates only)
  */
 class PagePublishCommand extends Command
 {

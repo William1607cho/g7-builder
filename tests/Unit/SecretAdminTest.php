@@ -4,12 +4,14 @@ use Illuminate\Support\Facades\Cache;
 use Plugins\G7\Builder\Data\Audience;
 
 /*
- * 1e 명령서 4-6 — 비밀글이 관리자 권한 범위로 그려질 때 글 목록 블록(최근 게시물·인기글·뉴스 티커·갤러리·웹진)에
- * 무엇이 나오는가. 가짜 코어(BoardCoreStubs)의 글 22 가 비밀글(썸네일 있음)이다. BotLoggedInTest 의 도우미를 쓴다.
- * 결론: 누구에게나(비회원·회원·operator·admin·봇) 제목만 — 요약·썸네일·발췌 없음. 동작은 바꾸지 않았다(확인 시험).
+ * What the post list blocks (recent, popular, news ticker, gallery, webzine) show of a secret post when drawn with
+ * admin permission ranges. Post 22 of the fake core (BoardCoreStubs) is a secret post with a thumbnail. Uses the
+ * BotLoggedInTest helpers.
+ * Result: for everyone (guest, member, operator, admin, bot) the title only — no summary, thumbnail or excerpt. A
+ * confirming test; no behaviour changed.
  */
 
-/** 블록 id => 글 22 항목(없으면 null) */
+/** block id => the post 22 item (null when absent) */
 function g7b_secret_rows(array $view): array
 {
     $out = [];
@@ -35,7 +37,7 @@ T::case('4-6 비밀글 — 관리자·회원·operator·비회원·봇 모두 �
         Cache::$store = [];
         G7bCore::reset();
         if ($aud->isGuest() && $role !== null) {
-            // 로그인 봇은 비회원이 채운 g 칸만 읽는다 — 먼저 비회원 봇으로 채운다
+            // a signed-in bot only reads the g slot that guests filled — fill it first as a guest bot
             g7b_login_fill(null, Audience::guest());
         }
         $rows = g7b_secret_rows(g7b_login_fill($role, $aud));

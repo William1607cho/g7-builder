@@ -39,7 +39,7 @@ T::case('0.8.0 용어 — 화면 문구(ko.json)에 묶음·게시(발행 뜻)·
     $ko = json_decode((string) file_get_contents($root.'/resources/lang/ko.json'), true);
     T::same([1, 1, 1], g7b_terms_count(['묶음 게시 '."\u{C2A4}\u{D14C}\u{C774}\u{C9D5}".' 게시판 게시글 게시물']), '셈 표본(게시판·게시글·게시물 제외)');
     T::same([0, 0, 0], g7b_terms_count(g7b_terms_values($ko)), 'ko.json 문자열 값');
-    T::same('발행', $ko['admin']['publish'], '단추 「발행」');
+    T::same('초안을 템플릿으로 발행', $ko['admin']['publish_template'], '단추 「초안을 템플릿으로 발행」');
     T::same('초안 저장', $ko['admin']['save'], '단추 「초안 저장」');
     T::same('발행됨', $ko['admin']['bundles']['published'], '상태 「발행됨」');
     T::same('발행본 없음', $ko['admin']['bundles']['unpublished'], '상태 「발행본 없음」');

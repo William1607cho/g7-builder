@@ -12,7 +12,10 @@ final class IconRef
 {
     public const PREFIX = '/api/plugins/g7-builder/icons/';
 
-    public const NAME_PATTERN = '/^[a-f0-9]{32}\.(png|webp|jpg)$/';
+    /** Route constraint of an icon file name (the public and the admin delete route) */
+    public const ROUTE_PATTERN = '[a-f0-9]{32}\.(png|webp|jpg)';
+
+    public const NAME_PATTERN = '/^'.self::ROUTE_PATTERN.'$/D';
 
     /**
      * @return string the address when it is an uploaded icon address, else ''
@@ -42,22 +45,7 @@ final class IconRef
      */
     public static function collect(mixed $config): array
     {
-        $out = [];
-        $walk = static function (mixed $v) use (&$walk, &$out): void {
-            if (is_string($v)) {
-                $name = self::nameOf($v);
-                if ($name !== '' && ! in_array($name, $out, true)) {
-                    $out[] = $name;
-                }
-            } elseif (is_array($v)) {
-                foreach ($v as $x) {
-                    $walk($x);
-                }
-            }
-        };
-        $walk($config);
-
-        return $out;
+        return RefWalk::collect($config, self::nameOf(...));
     }
 
     /**
@@ -67,17 +55,6 @@ final class IconRef
      */
     public static function dropMissing(mixed $config, callable $exists): mixed
     {
-        if (is_string($config)) {
-            $name = self::nameOf($config);
-
-            return $name !== '' && ! $exists($name) ? '' : $config;
-        }
-        if (is_array($config)) {
-            foreach ($config as $k => $v) {
-                $config[$k] = self::dropMissing($v, $exists);
-            }
-        }
-
-        return $config;
+        return RefWalk::drop($config, self::nameOf(...), $exists);
     }
 }

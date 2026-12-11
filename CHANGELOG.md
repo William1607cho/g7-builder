@@ -1,5 +1,57 @@
 # Changelog
 
+## [1.0.0] - 2026-12-11
+
+First stable release. It adds no block: it makes the pages faster and steadier, tidies the admin forms and fixes what a full review of the code found. No migration; published layouts are read as they are.
+
+Upgrade: requires core 7.2.0 or later. Back up the database and `storage/app/plugins/g7-builder/` first. Run `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` twice with the same zip (a changed listener and a new command are picked up on the second run). If a page looks wrong after the update, publish its template (or the home) again. If code of your own reads the public page data API, check "Removed" below and the README (「일반 페이지 본문에 넣기」), which describes its answers. Upgrading directly from 0.10.0 or older: the same two runs, and every upgrade note since your version applies too. A site that still has g7-home-widgets home sections to move installs 0.11.0 first (see "Removed"). Screen data cached by 0.11.0 is not used after the update.
+
+### Security
+- Security hardening for administrator features (affects 0.7.0 to 0.11.0).
+
+### Added
+- `php artisan g7-builder:upload-orphans` finds leftover uploaded files: copies of an image whose 1280 copy is gone, images named by an older rule, index entries of the older shape (counted only), and images and icons no layout names. It writes nothing by default; `--apply` takes away the first three kinds, one group at a time with its usage checked again right before (a group a layout names, one that changed since the scan, or a copy group changed in the last 10 minutes — an upload may still be writing it — is left alone) and never touches anything outside the plugin's own storage folders. Unused whole images and icons stay a report — delete them in the admin "Uploaded files" screen.
+
+### Removed
+- The one-off artisan command `g7-builder:import-home-widgets` (moving g7-home-widgets 0.5.0 home sections into the builder) and its classes. A site that has not moved yet installs 0.11.0 first, runs the command there (`php artisan g7-builder:import-home-widgets`, see the 0.11.0 README), then updates. Layouts and history rows it made (including "before import" backups) are read as before.
+- The preset field `thumbnail` and its four pictures: the cards draw a sketch of the layout instead. The admin API `GET …/admin/presets` no longer sends it.
+- `slides[].n`, `slides[].pic.loading` and `slides[].pic.priority` in the slider's screen data (the public page data API, and `data.gbuilder_embed` in the answer for an ordinary page that holds a template): nothing read the first, and the other two repeated `slides[].loading` and `slides[].priority`, which stay. Only code of your own that reads these three is affected.
+
+### Changed
+- Putting a new template code into an ordinary page's body needs the builder permission (`g7-builder.pages.manage`); the page editor tells so at the body field. Editing a page that already holds a code works as before.
+- Admin editor: every block with two or more dropdowns, switches or number fields of its own draws them as one settings table, like the social links block — field names on one line, the controls on the next, five a line on a wide form and three on a narrow one. A field of the table that is only used with another setting is dimmed instead of hidden, and its value is kept. The fields typed in as words come first, then the table, with the notes under it; while more than one note shows, each starts with its field's name. Field hints reach screen readers. The borders of the table's dropdowns and number fields have more contrast in dark mode. Stored layouts are unchanged.
+- Admin editor: the spacer's old height steps are no longer put into a new block (its height is the one pixel number, 0–240), and stored blocks that have them are drawn as before. The note about the YouTube title stands under the title.
+- Admin editor: the same thing has the same name everywhere (overlay strength, preset slots, uploaded files), and the messages while a file uploads say "file" for images too.
+- Captions of a map and a video on a section with a background colour are white or black like the other blocks' letters (they were a gray that could be hard to read).
+- An uploaded banner (hero) background no longer always loads at once: like every other uploaded picture it loads at once with high priority only when it is the page's first picture, and lazily otherwise (0.11.0: "a banner background always loads at once").
+- The preset slot API answers (`slot_saved`, `slot_reset`, `slot_empty`) have server messages in Korean and English instead of the bare key.
+- `composer.json` no longer carries its own `version` (it had fallen behind; the core reads the version from `plugin.json` only).
+
+### Fixed
+- Link and image addresses ending in certain Korean letters (for example `/page/최신`) were refused. Addresses are now trimmed by whole letters.
+- New, changed and deleted posts reach the builder's post lists and the search-bot pages in the same request. On a site whose queue worker was off or slow they could keep showing the old list.
+- Admin editor: loading another layout while an image uploads no longer puts that image into the new layout, and an upload that ends does not break off the next one. The "Change display name" box closes when another template is opened (it could rename the one before).
+- A save that fails is logged and answered with a message instead of a bare error, and a save that worked is no longer reported as failed when only a cache could not be cleared.
+- `g7-builder:page-import` empties references to uploaded icons this site does not have, as it does for images, and tells how many.
+- A reinstall within the cache lifetime (24 hours) never shows a template or home layout the previous install had published: the screen data cache keys carry an install generation.
+- A visit at the very moment of a publish no longer keeps the old layout in the cache for a day.
+- Saving a draft no longer clears the cache of the published layout.
+- The visitor script checks a YouTube start time against the same limit as the server (43,200 seconds).
+
+### Performance
+- Home no longer jumps when the builder sections arrive: until the home data answers, an empty box (`gbuilder-wait`, one screen high) holds the first screen, and the page footer is hidden while the box is there (at most 3 seconds). The footer used to be drawn under the empty main area first and then pushed down by the sections (layout shift 0.25 on a 1440 px screen). A home without published sections, or a failed request, keeps its footer in place too. Other home content placed after the builder (by the theme or another extension) is hidden the same way while the box is there, so it does not jump up when the box goes away either.
+- Image slider: a slide's picture box is not drawn while the slide is off screen (CSS `content-visibility: auto`; the box keeps its size), so the pictures of slides out of view are not asked for until a move brings them into view. On the test page this cut the builder pictures loaded with the first screen from 431 KB to 118 KB (1440 px) and from 126 KB to 74 KB (390 px); right after each move the picture of the slide in view had loaded.
+- The public stylesheet and script are smaller: comments (a short notice is kept), indentation and needless whitespace are taken out at build time, with the build tools the plugin already uses (no new package). The script keeps its line breaks. The same sources still give the same bytes.
+- An ordinary page with several templates has at most one first picture: it stands in the first template that shows a picture to every visitor, and the pictures of the templates after it load lazily (each template had its own first picture).
+- A first section hidden on phones no longer holds the page's first picture: its picture (or first slide) loads lazily like the others, so phones do not ask at once for a picture they never show. A later section still does not take that place.
+- Board picture blocks take part in the first picture rule: when a gallery or a webzine is the first picture block of the first section, its first row (gallery 4 thumbnails, webzine 1) loads at once, the first one with high priority; no picture after it is taken as the first one.
+- Pictures given by address follow the same rule: an image or a banner background by address loads at once with high priority only as the page's first picture, and lazily otherwise (the banner background had no `loading` attribute, so it always loaded at once; the image was always lazy). An image by address with "fit: original ratio" keeps a 16:9 box until it has loaded (CSS `aspect-ratio: auto 16/9`), then takes its own shape.
+- An uploaded social icon has `width` and `height` matching its size (icon box 32, 40 or 48 px; icon next to a name 20, 24 or 32 px), so the row does not move while the icons load.
+- `sizes` of an uploaded picture follows the section width tier more closely: in a body or wide section the page side gutters and the gaps between columns are taken off below the section's maximum width (for example `(min-width: 1280px) 596px, calc((100vw - 88px) / 2)` for two wide columns). A full-width picture stays `100vw` — it really is as wide as the window, so on a 1440 px screen the 2560 copy is still the one that is not stretched.
+- A page with several templates looks up which of them exist in one query, and works out the boards the visitor may read once for the whole page instead of once per template.
+- The public preset preview (`?preset=<id>`, and a slot number answered with its bundled default) keeps its screen data for 5 minutes under the preset file's content hash instead of reading, cleaning and drawing the file on every request. An overwritten slot (builder permission) is still drawn every time.
+- Changing a general page clears the search-bot cache of general pages (`page/show`) only when the page body held a template code before the change or holds one after it (a version restore still always clears it). Sites that do not put templates into pages no longer lose that cache on every page edit.
+
 ## [0.11.0] - 2026-12-09
 
 Image uploads for the image, banner and slider blocks, and three new blocks — YouTube, Google map and image slider. No migration; published layouts and visitor pages are unchanged (an image given by address is drawn as before).

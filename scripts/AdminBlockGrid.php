@@ -48,8 +48,6 @@ trait AdminBlockGrid
 
     private const C_TILE_GROUPS = 'gbuilder:flex gbuilder:flex-col gbuilder:gap-3';
 
-    private const C_TILE_GROUP = 'gbuilder:flex gbuilder:flex-col gbuilder:gap-1';
-
     private const C_TILES = 'gbuilder:grid gbuilder:grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gbuilder:gap-2';
 
     /** Tile: icon above, name below; same background as the card, visible keyboard focus */
@@ -134,7 +132,7 @@ trait AdminBlockGrid
                 $tiles[] = $this->blockTile($type);
             }
 
-            $groups[] = $this->div(self::C_TILE_GROUP, [
+            $groups[] = $this->div(self::C_FIELD, [
                 $this->text('Span', self::C_LABEL, self::LANG.'block_group.'.$group),
                 // narrow screens: three columns (engine `responsive`, like the icon dialog)
                 $this->div(self::C_TILES, $tiles) + ['responsive' => ['0-639' => ['props' => ['className' => self::C_TILES_M]]]],

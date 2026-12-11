@@ -24,7 +24,7 @@ T::case('4-3 뉴스 티커 기본값 — 게시판 1개(slug notice), 원본 hom
     $kept = g7b_one_block(['type' => 'ticker', 'props' => ['boards' => ['mode' => 'only', 'ids' => [], 'slug' => 'notice']]]);
     T::same('notice', $kept['props']['boards']['slug'] ?? null, '같은 slug 표식은 남김');
     $other = g7b_one_block(['type' => 'ticker', 'props' => ['boards' => ['mode' => 'only', 'ids' => [], 'slug' => 'free']]]);
-    // 1d-2(4-3): slug 표식은 형식만 맞으면 어느 게시판 칸에서나 남긴다(프리셋의 숫자 id 없는 참조 — DECISIONS). 옛 데이터 결과는 같다.
+    // a well-formed slug marker stays in any board field (presets refer to boards without numeric ids); old data unchanged
     T::same(['mode' => 'only', 'ids' => [], 'slug' => 'free'], $other['props']['boards'], '다른 slug 표식도 남김(1d-2 하위 호환 확장)');
     $picked = g7b_one_block(['type' => 'ticker', 'props' => ['boards' => ['mode' => 'only', 'ids' => [9], 'slug' => 'notice']]]);
     T::same(['mode' => 'only', 'ids' => [9]], $picked['props']['boards'], '고른 게시판이 있으면 표식 버림(저장된 선택 그대로)');

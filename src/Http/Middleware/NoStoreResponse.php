@@ -3,25 +3,25 @@
 namespace Plugins\G7\Builder\Http\Middleware;
 
 /**
- * 빌더 API 응답 캐시 금지 헤더(1d-1, 명령서 4-2) — `Cache-Control: private, no-store` + `Vary: Authorization`.
+ * No-cache headers for builder API answers — `Cache-Control: private, no-store` + `Vary: Authorization`.
  *
- * 공개 데이터 API 응답에는 호출자 기준 글 목록이 들어가고(1c), `?draft=1` 은 권한자에게 초안을 준다. 앞단(프록시·CDN)이
- * `/api` JSON 을 캐시하도록 설정되면 그 응답이 다른 사람에게 나갈 수 있다 → 저장 자체를 막는다.
+ * Public data API answers carry post lists as seen by the caller, and `?draft=1` gives the draft to those allowed. If a
+ * front layer (proxy, CDN) were set to cache `/api` JSON, such an answer could reach someone else, so storing is refused.
  *
- * 붙이는 자리: 요청 처리 끝 이벤트 `RequestHandled`({@see \Plugins\G7\Builder\Providers\BuilderServiceProvider::boot()}).
- * 1차 구현(라우트 묶음 맨 앞 미들웨어)은 스테이징 실측(단계 D5)에서 인증 실패 401 에 헤더가 붙지 않았다 — 프레임워크가 라우트
- * 미들웨어를 우선순위 목록으로 정렬해 `auth:sanctum`·`throttle` 이 이 미들웨어보다 앞(api 그룹의 상태 관문 자리)으로 옮겨진다.
- * 이벤트는 미들웨어·예외 렌더링·라우트 불일치(404)까지 모두 끝난 응답에 대해 발행되므로 빠짐없이 붙인다.
+ * Where: the end-of-request event `RequestHandled` ({@see \Plugins\G7\Builder\Providers\BuilderServiceProvider::boot()}).
+ * A middleware at the head of the route group missed the 401 of a failed login: the framework sorts route middleware by
+ * its priority list, which moves `auth:sanctum` and `throttle` ahead of it. The event fires for every finished answer —
+ * after middleware, exception rendering and route misses (404) — so none is left out.
  *
- * 1d-2(명령서 4-2) — 판정: **디코딩된 경로**(`Request::decodedPath()`, 라우터가 맞추는 것과 같은 값) 또는 **매칭된 라우트**
- * (이름 접두 `api.plugins.g7-builder.` 또는 URI 접두 `api/plugins/g7-builder`) 중 하나라도 맞으면 붙인다(OR).
- * 경로는 판정 전에 연속 슬래시를 하나로, 앞뒤 슬래시를 지운다. `api/plugins/g7-builder` 와 같거나 그 아래(`…/`)면 해당.
- * 1d-1 은 디코딩 전 경로(`path()`)라 `g7%2Dbuilder` 같은 인코딩 변형 주소의 응답에 헤더가 빠졌다(1d-1 검토 #2).
+ * Match: the **decoded path** (`Request::decodedPath()`, the value the router matches) or the **matched route** (name
+ * prefix `api.plugins.g7-builder.` or URI prefix `api/plugins/g7-builder`) — either one is enough (OR). Before the check
+ * repeated slashes become one and leading/trailing slashes are removed; `api/plugins/g7-builder` itself or anything below
+ * it (`…/`) matches. The undecoded path (`path()`) would miss encoded variants such as `g7%2Dbuilder`.
  *
- * 봇 HTML 응답(코어 SEO 렌더)은 이 경로가 아니므로 건드리지 않는다.
+ * Bot HTML answers (core SEO render) are not on this path and are left alone.
  *
- * Exception: a found uploaded icon file ({@see isIconFile()}) gets {@see ICON_CACHE} instead; every other answer of the
- * icon route keeps the no-store headers.
+ * Exception: a found uploaded icon or image file ({@see isPublicFile()}) gets {@see PUBLIC_FILE_CACHE} instead; every
+ * other answer of those routes keeps the no-store headers.
  */
 final class NoStoreResponse
 {
@@ -29,24 +29,25 @@ final class NoStoreResponse
 
     public const VARY = 'Authorization';
 
-    /** 빌더 API 경로 접두(정규화한 디코딩 경로 모양 — 앞뒤 슬래시 없음) */
+    /** Builder API path prefix (in normalised decoded-path form — no leading or trailing slash) */
     public const PATH_PREFIX = 'api/plugins/g7-builder';
 
-    /** 플러그인 라우트 이름 접두(코어 PluginRouteServiceProvider: `api.plugins.<id>.`) */
+    /** Plugin route name prefix (core PluginRouteServiceProvider: `api.plugins.<id>.`) */
     public const ROUTE_NAME_PREFIX = 'api.plugins.g7-builder.';
 
-    /** public uploaded icon route — its found files may be cached ({@see isIconFile()}) */
+    /** public uploaded icon route — its found files may be cached ({@see isPublicFile()}) */
     public const ICON_ROUTE = self::ROUTE_NAME_PREFIX.'icons.show';
 
     /** public uploaded image route — the same: a stored copy has a random name that is never given to other bytes */
     public const IMAGE_ROUTE = self::ROUTE_NAME_PREFIX.'images.show';
 
-    public const ICON_CACHE = 'public, max-age=31536000, immutable';
+    /** Cache header of a found uploaded icon or image file */
+    public const PUBLIC_FILE_CACHE = 'public, max-age=31536000, immutable';
 
     /**
-     * 이 요청의 응답에 헤더를 붙일까 — 디코딩된 경로 OR 매칭된 라우트.
+     * Whether this request's answer gets the headers — decoded path OR matched route.
      *
-     * @param  object  $request  Laravel 요청(`decodedPath()`·`route()`)
+     * @param  object  $request  Laravel request (`decodedPath()`, `route()`)
      */
     public static function forRequest(object $request): bool
     {
@@ -59,7 +60,8 @@ final class NoStoreResponse
     }
 
     /**
-     * 디코딩된 경로 판정 — 순수 함수. 정규화(연속 슬래시 → 하나, 앞뒤 슬래시 제거) 뒤 접두와 같거나 그 아래.
+     * Decoded path check — pure. After normalising (repeated slashes → one, leading/trailing slashes removed) the path
+     * equals the prefix or lies below it.
      */
     public static function forPath(string $decodedPath): bool
     {
@@ -69,7 +71,7 @@ final class NoStoreResponse
     }
 
     /**
-     * 매칭된 라우트 판정 — 순수 함수(이름 접두 또는 URI 접두).
+     * Matched route check — pure (name prefix or URI prefix).
      */
     public static function forRoute(?string $name, ?string $uri): bool
     {
@@ -87,7 +89,7 @@ final class NoStoreResponse
      *
      * @param  object  $request  Laravel request (`route()`)
      */
-    public static function isIconFile(object $request, mixed $response): bool
+    public static function isPublicFile(object $request, mixed $response): bool
     {
         $route = method_exists($request, 'route') ? $request->route() : null;
         $name = is_object($route) && method_exists($route, 'getName') ? $route->getName() : null;
@@ -96,10 +98,10 @@ final class NoStoreResponse
         return ($name === self::ICON_ROUTE || $name === self::IMAGE_ROUTE) && $status === 200;
     }
 
-    public static function applyIcon(mixed $response): void
+    public static function applyPublicFile(mixed $response): void
     {
         if (is_object($response) && isset($response->headers) && is_object($response->headers)) {
-            $response->headers->set('Cache-Control', self::ICON_CACHE);
+            $response->headers->set('Cache-Control', self::PUBLIC_FILE_CACHE);
         }
     }
 
@@ -109,7 +111,7 @@ final class NoStoreResponse
     }
 
     /**
-     * 응답 헤더를 고친다(헤더 묶음이 있는 응답만 — Symfony Response).
+     * Sets the answer headers (only answers with a header bag — Symfony Response).
      */
     public static function apply(mixed $response): void
     {
@@ -120,7 +122,7 @@ final class NoStoreResponse
     }
 
     /**
-     * 기존 `Vary` 값에 `Authorization` 을 더한다(이미 있으면 그대로, 대소문자 무시) — 순수 함수.
+     * Adds `Authorization` to the current `Vary` value (kept as is when already there, case-insensitive) — pure.
      */
     public static function varyWith(?string $current): string
     {

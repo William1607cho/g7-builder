@@ -22,10 +22,11 @@ use Modules\Sirsoft\Board\Services\BoardService;
 use Modules\Sirsoft\Board\Services\PostService;
 
 /*
- * 1d-2 명령서 4-1 — 봇 경로 + 로그인 + 빌더 캐시 없음 → 사용자 기준 목록은 빈 값(코어 호출 0·캐시 쓰기 0).
+ * Bot path + signed in + no builder cache → per-user lists are empty (no core call, no cache write).
  *
- * 실제 빌더 원천(BoardPostsSource·BoardGallerySource)·블록 데이터 캐시·제공자를 가짜 코어(tests/stubs/BoardCoreStubs.php)
- * 위에서 돌린다. 가짜 확장 훅(G7bCore::$expand)은 로그인 사용자에게만 글(id 9xx)을 늘린다 — 공용 SEO 캐시에 섞이면 안 되는 값.
+ * The real builder sources (BoardPostsSource, BoardGallerySource), block data cache and providers run on a fake core
+ * (tests/stubs/BoardCoreStubs.php). The fake extension hook (G7bCore::$expand) adds posts (id 9xx) for signed-in users
+ * only — values that must never reach the shared SEO cache.
  */
 
 require_once dirname(__DIR__).'/stubs/FrameworkStubs.php';
@@ -40,7 +41,7 @@ final class G7bLoginPlugins implements PluginRepositoryInterface
     }
 }
 
-/** 블록 12종이 모두 든 구성 */
+/** A layout holding all 12 block types */
 function g7b_login_view(): array
 {
     $all = ['mode' => 'all', 'ids' => []];
@@ -64,9 +65,10 @@ function g7b_login_view(): array
     return (new PageViewBuilder(BlockRegistry::defaults()))->build($r->config, 3);
 }
 
-function g7b_login_service(): BlockDataService
+/** The block data service over the fake core board services (ScopeCacheTest builds on it) */
+function g7b_login_service(?BlockDataCache $cache = null): BlockDataService
 {
-    $cache = new BlockDataCache;
+    $cache ??= new BlockDataCache;
     $boards = new BoardPostsSource(new BoardService, $cache);
     $gallery = new BoardGallerySource(new BoardService, new PostService, $cache);
     $contracts = new ExtensionContract(new G7bLoginPlugins);
@@ -82,7 +84,7 @@ function g7b_login_service(): BlockDataService
     return new BlockDataService(BlockRegistry::defaults(), $boards, $contracts, $cache, static fn (string $class) => $providers[$class]);
 }
 
-/** @param ?string $role null 이면 비회원 요청 */
+/** @param ?string $role null for a guest request */
 function g7b_login_fill(?string $role, Audience $audience): array
 {
     Auth::$user = $role === null ? null : (object) ['id' => ['member' => 5, 'operator' => 6, 'admin' => 1][$role], 'role' => $role];
@@ -92,7 +94,7 @@ function g7b_login_fill(?string $role, Audience $audience): array
     return $out;
 }
 
-/** 블록 id => 데이터 목록 요약(글 id) */
+/** block id => data list summary (post ids) */
 function g7b_login_ids(array $view): array
 {
     $out = [];

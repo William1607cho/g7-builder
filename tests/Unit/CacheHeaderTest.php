@@ -3,9 +3,9 @@
 use Plugins\G7\Builder\Http\Middleware\NoStoreResponse;
 
 /*
- * 1d-1 명령서 4-2 — 빌더 API 응답 캐시 금지 헤더.
- * 헤더 묶음 가짜(set/get)로 헤더 붙이기를 돌린다(Symfony 없이). 실제 응답은 단계 D·E 스테이징 실측으로 본다
- * (1차 구현 — 라우트 미들웨어 — 은 D5 실측에서 인증 실패 401 에 헤더가 빠져 요청 처리 끝 이벤트로 바꿨다).
+ * No-cache headers on builder API answers.
+ * Header setting runs on a fake header bag (set/get), without Symfony. Real answers are checked on a running site (a
+ * route middleware missed the header on a failed-login 401, so it moved to the end-of-request event).
  */
 
 final class G7bFakeHeaders
@@ -60,7 +60,7 @@ T::case('4-2 붙이는 경로 — 빌더 API 경로 전부, 다른 경로는 아
     }
 });
 
-/** 가짜 요청 — 원래 주소(디코딩 전)를 받아 라라벨처럼 decodedPath()(rawurldecode)·route() 를 준다 */
+/** Fake request — takes the raw (undecoded) address and gives decodedPath() (rawurldecode) and route() like Laravel */
 function g7b_req(string $raw, ?string $routeName = null, ?string $routeUri = null): object
 {
     return new class($raw, $routeName, $routeUri) {

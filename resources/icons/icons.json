@@ -1,5 +1,5 @@
 {
-    "_comment": "빌더 아이콘 목록 단일 원본(1c). Font Awesome Free 6.4.0 Solid(svgs/solid) 이름. 생성기 scripts/build-icons.php 가 이 목록으로 resources/icons/fa-solid/*.svg 원본 사본과 dist/js/plugin.iife.js(인라인 SVG 묶음)를 만들고 --check 로 대조한다. 관리자 선택기 목록은 scripts/build-admin.php 가 이 파일에서 만든다. 앞 9개는 home-widgets 0.5.0 위젯 기본·내부 아이콘(clock·fire·bullhorn·code·images·newspaper·lock·eye·image).",
+    "_comment": "The single source of the builder icon list: Font Awesome Free 6.4.0 Solid (svgs/solid) names. The generator scripts/build-icons.php uses this list to make the source copies in resources/icons/fa-solid/*.svg and the inline SVG set in dist/js/plugin.iife.js, and compares them with --check. scripts/build-admin.php builds the admin picker list from this file. The first nine are the default and internal icons of the home-widgets 0.5.0 widgets (clock, fire, bullhorn, code, images, newspaper, lock, eye, image).",
     "source": {
         "package": "@fortawesome/fontawesome-free",
         "version": "6.4.0",

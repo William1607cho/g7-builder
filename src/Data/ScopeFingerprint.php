@@ -3,29 +3,32 @@
 namespace Plugins\G7\Builder\Data;
 
 /**
- * 권한 범위 지문 — 순수 함수(1d-3, 명령서 4-2).
+ * Permission range fingerprint — pure functions.
  *
- * 로그인 사용자의 블록 데이터 캐시를 「권한 범위가 같은 사용자끼리만」 나누려고 쓴다. 입력은 코어에서 값으로 얻은
- * 사용자별 요인({@see CoreScopeFacts::collect()})이고, 사용자 id·이메일·토큰 같은 개인 식별값은 받지 않는다.
+ * Lets signed-in users share block data cache only with users of the same permission range. The input is the per-user
+ * factors the core gives as values ({@see CoreScopeFacts::collect()}); no personal identifier (user id, email,
+ * token) is taken.
  *
- * 입력 칸(모두 게시판 id 또는 역할 id 의 정수 목록):
- * - `list`·`read`: 목록·읽기 권한이 있는 게시판(코어 7.2.0 사용자 화면은 둘 다 `posts.read` — 같은 값이 온다)
- * - `read_role`·`read_self`: 읽기 범위가 「소유역할」·「본인」인 게시판(나머지는 전체)
- * - `roles`: 소유역할 범위가 하나라도 있을 때만 내 역할 id(없으면 빈 목록)
- * - `secret_all`·`secret_role`·`secret_self`: 비밀글 열람 권한이 있는 게시판을 유효 범위별로
- * - `manager`: 게시판 관리자 권한이 있는 게시판
+ * Input fields (all integer lists of board ids or role ids):
+ * - `list`, `read`: boards with list or read permission (the core 7.2.0 user screens use `posts.read` for both — the
+ *   same values come)
+ * - `read_role`, `read_self`: boards whose read range is "owner role" or "own posts" (the rest are "all")
+ * - `roles`: my role ids, only when there is at least one owner-role range (else an empty list)
+ * - `secret_all`, `secret_role`, `secret_self`: boards with secret post read permission, by effective range
+ * - `manager`: boards with board manager permission
  *
- * 지문 = 정해진 칸 순서·정렬한 목록의 JSON 에 sha256, 16진 앞 32자. 칸이 빠지거나 정수 목록이 아니면 null(지문 없음 → 캐시를 건너뛴다).
- * 지문 원문(JSON)은 어디에도 남기지 않는다.
+ * Fingerprint = sha256 of the JSON of the fixed field order and sorted lists, the first 32 hex characters. A missing
+ * field or a value that is not an integer list gives null (no fingerprint → the cache is skipped). The fingerprint
+ * source (JSON) is never kept anywhere.
  */
 final class ScopeFingerprint
 {
-    /** 칸 구성이 바뀌면 올린다(옛 지문과 섞이지 않게) */
+    /** Raised when the fields change (so old fingerprints never mix in) */
     public const VERSION = 1;
 
     public const LENGTH = 32;
 
-    /** 정해진 칸 순서 */
+    /** Fixed field order */
     public const FIELDS = ['list', 'read', 'read_role', 'read_self', 'roles', 'secret_all', 'secret_role', 'secret_self', 'manager'];
 
     /**
@@ -39,7 +42,7 @@ final class ScopeFingerprint
     }
 
     /**
-     * 정해진 순서의 JSON(시험용으로 공개 — 로그·보고서에 남기지 않는다).
+     * The JSON in the fixed order (public for tests — never written to logs).
      *
      * @param  array<string, mixed>  $facts
      */
@@ -59,7 +62,7 @@ final class ScopeFingerprint
     }
 
     /**
-     * 읽기 범위가 「본인」인 게시판 — 결과가 사용자 id 로 갈리므로 그 게시판 최근글은 캐시를 건너뛴다.
+     * Boards whose read range is "own posts" — their result splits by user id, so their recent posts skip the cache.
      *
      * @param  array<string, mixed>|null  $facts
      * @return array<int, true>
@@ -72,7 +75,7 @@ final class ScopeFingerprint
     }
 
     /**
-     * 양의 정수 목록 → 정렬·중복 제거. 목록이 아니거나 정수가 아닌 값이 있으면 null.
+     * Positive integer list → sorted, duplicates removed. null when it is not a list or holds a non-integer.
      *
      * @return list<int>|null
      */

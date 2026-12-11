@@ -3,34 +3,35 @@
 namespace Plugins\G7\Builder\Schema\Blocks;
 
 /**
- * 요청마다 데이터를 채우는 블록(1c — 게시판 목록 5종·HTML).
+ * A block whose data is filled per request (the five board lists and HTML).
  *
- * 공통 칸: 제목(일반 텍스트 60자, 비우면 종류 기본 제목), 아이콘(목록 안), 그 밖은 종류마다.
- * `view()` 는 표시용 값(제목·아이콘·감싸개 클래스)과 데이터 입력 `_data`(정제된 칸 값)만 돌려준다.
- * 글 목록·HTML 은 {@see \Plugins\G7\Builder\View\BlockDataService} 가 요청마다 채우고 `_data` 를 지운다
- * (뼈대 캐시는 사용자와 무관해야 하므로 글 목록을 넣지 않는다).
+ * Shared fields: a title (plain text, 60 characters; empty: the type's own title) and an icon (from the list); the rest
+ * per type. `view()` gives only what is drawn (title, icon, box class) and the data input `_data` (sanitized field
+ * values). The posts or the HTML are filled in per request by {@see \Plugins\G7\Builder\View\BlockDataService}, which
+ * then removes `_data` (the cached skeleton does not depend on the reader, so it holds no posts).
  *
- * 블록 노드의 정적 클래스는 overlay(`resources/extensions/home.json`)에 있다 — 종류마다 모양이 고정이라 서버가 보낼 것이 없다.
+ * The fixed classes of the block nodes are in the overlay (`resources/extensions/home.json`): each type has one look, so
+ * the server has nothing to send for them.
  */
 abstract class DataBlock implements BlockType
 {
-    /** 공통 카드 감싸개(home-widgets `.g7hw-w-*` 카드와 같은 모양) */
-    public const CARD = 'gbuilder:min-w-0 gbuilder:rounded-xl gbuilder:border gbuilder:border-gray-100 gbuilder:bg-white gbuilder:p-5 gbuilder:shadow-sm gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800';
+    /** The shared card box — the grid blocks' card, allowed to shrink inside its column */
+    public const CARD = 'gbuilder:min-w-0 '.ColumnGrid::CARD;
 
     public const TITLE_MAX = 60;
 
-    /** 기본 아이콘(아이콘 목록 안) */
+    /** Default icon (one of the icon list) */
     abstract protected function defaultIcon(): string;
 
     /**
-     * 요청별 데이터 제공자 클래스({@see \Plugins\G7\Builder\Data\Blocks\BlockData} 구현) — 블록 파일과 짝(한 블록 = 선언 + 제공자).
+     * The class that gets the data per request (a {@see \Plugins\G7\Builder\Data\Blocks\BlockData}) — one per block type.
      *
      * @return class-string
      */
     abstract public function dataClass(): string;
 
     /**
-     * 종류 전용 칸(공통 칸 뒤에 붙는다).
+     * The type's own fields (placed after the shared ones).
      *
      * @return array<string, array<string, mixed>>
      */
@@ -56,7 +57,7 @@ abstract class DataBlock implements BlockType
             'title' => (string) ($props['title'] ?? ''),
             'icon' => is_string($props['icon'] ?? null) && $props['icon'] !== '' ? $props['icon'] : $this->defaultIcon(),
             'wrap_class' => $this->wrapClass(),
-            // 카드 머리(제목·아이콘)를 그릴지, 공통 빈 목록 문구(`items` 가 비면)를 쓸지 — overlay 노드 조건
+            // overlay conditions: draw the card head (title, icon); use the shared "nothing yet" line when `items` is empty
             'card' => $this->card(),
             'list' => $this->sharedEmpty(),
             '_data' => $data,
@@ -68,13 +69,13 @@ abstract class DataBlock implements BlockType
         return self::CARD;
     }
 
-    /** 카드 머리(제목 줄)를 그리는 블록인가 — 티커는 띠 안에 제목을 둔다 */
+    /** Does the block draw the card head (title line)? The ticker has its title inside its band */
     protected function card(): bool
     {
         return true;
     }
 
-    /** `items` 목록 하나에 공통 빈 문구를 쓰는 블록인가 — 인기글(기간별)·HTML 은 아니다 */
+    /** Does the block use the shared empty line for its one `items` list? Not popular posts (one per period) nor HTML */
     protected function sharedEmpty(): bool
     {
         return false;

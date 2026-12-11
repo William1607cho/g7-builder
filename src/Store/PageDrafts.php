@@ -5,10 +5,10 @@ namespace Plugins\G7\Builder\Store;
 use Illuminate\Support\Facades\DB;
 
 /**
- * 0.8.0: draft rows of `builder_pages` and the published revision they are based on (split from {@see PageStore}).
+ * Draft rows of `builder_pages` and the published revision they are based on (split from {@see PageStore}).
  *
- * The draft row's `revision` column (always 0 before) now records the published revision the draft was based on —
- * no migration. Old draft rows keep 0 ("unknown"). Values per path:
+ * The draft row's `revision` column records the published revision the draft was based on (0 in rows saved before
+ * 0.8.0: unknown). Values per path:
  *   edit save, no draft yet      → the published revision the editor showed (sent by the editor, capped at the current
  *                                  one); without that value the current published revision, 0 when none
  *   edit save, draft exists      → kept, or lowered to the base the editor sent (never raised)
@@ -32,7 +32,6 @@ final class PageDrafts
      */
     public function write(string $pageKey, string $config, int $schemaVersion, ?int $userId, bool $rebase, ?int $shown = null): void
     {
-        $now = now();
         $draft = $this->row($pageKey, PageStore::STATUS_DRAFT, ['revision']);
 
         if ($draft !== null && ! $rebase) {
@@ -42,11 +41,20 @@ final class PageDrafts
             $base = ($rebase || $shown === null) ? $published : max(0, min($shown, $published));
         }
 
+        $this->put($pageKey, $base, $config, $schemaVersion, $userId);
+    }
+
+    /**
+     * The draft row itself: base revision, stored (encoded) layout and its schema version, editor, times.
+     */
+    private function put(string $pageKey, int $revision, string $config, int $schemaVersion, ?int $userId): void
+    {
+        $now = now();
         DB::table(self::PAGES)->updateOrInsert(
             ['page_key' => $pageKey, 'status' => PageStore::STATUS_DRAFT],
             [
                 'schema_version' => $schemaVersion,
-                'revision' => $base,
+                'revision' => $revision,
                 'config' => $config,
                 'updated_by' => $userId,
                 'updated_at' => $now,
@@ -56,15 +64,15 @@ final class PageDrafts
     }
 
     /**
-     * Preset apply · import (one transaction, moved from {@see PageStore} — same queries): back up the current layout
-     * (draft, else published, else nothing; a draft backup keeps revision 0 in the history) → replace the draft → prune.
-     * `$unchanged` (import): asked with the locked draft's decoded config; true → nothing is written, false returned.
+     * Preset apply (one transaction): back up the current layout (draft, else published, else nothing; a draft backup
+     * keeps revision 0 in the history) → replace the draft → prune.
      *
      * @param  string  $config  encoded, sanitized layout
+     * @return int|null the backup's history id (null when there was nothing to back up)
      */
-    public function backupThenReplace(PageHistory $history, string $pageKey, string $config, int $schemaVersion, ?int $userId, string $kind, string $marker, ?callable $unchanged): int|false|null
+    public function backupThenReplace(PageHistory $history, string $pageKey, string $config, int $schemaVersion, ?int $userId, string $kind, string $marker): ?int
     {
-        return DB::transaction(function () use ($history, $pageKey, $config, $schemaVersion, $userId, $kind, $marker, $unchanged): int|false|null {
+        return DB::transaction(function () use ($history, $pageKey, $config, $schemaVersion, $userId, $kind, $marker): ?int {
             $source = null;
 
             foreach ([PageStore::STATUS_DRAFT, PageStore::STATUS_PUBLISHED] as $status) {
@@ -76,14 +84,6 @@ final class PageDrafts
 
                 if ($source !== null) {
                     break;
-                }
-            }
-
-            if ($unchanged !== null && $source !== null && $source->status === PageStore::STATUS_DRAFT) {
-                $decoded = json_decode((string) $source->config, true);
-
-                if ($unchanged(is_array($decoded) ? $decoded : [], $source->schema_version ?? null)) {
-                    return false;
                 }
             }
 
@@ -117,18 +117,7 @@ final class PageDrafts
                 return null;
             }
 
-            $now = now();
-            DB::table(self::PAGES)->updateOrInsert(
-                ['page_key' => $pageKey, 'status' => PageStore::STATUS_DRAFT],
-                [
-                    'schema_version' => (int) $published->schema_version,
-                    'revision' => (int) $published->revision,
-                    'config' => (string) $published->config,
-                    'updated_by' => $userId,
-                    'updated_at' => $now,
-                    'created_at' => $now,
-                ],
-            );
+            $this->put($pageKey, (int) $published->revision, (string) $published->config, (int) $published->schema_version, $userId);
 
             return (int) $published->revision;
         });

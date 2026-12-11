@@ -26,7 +26,7 @@ use Plugins\G7\Builder\Support\SafeLog;
  */
 class IconAdminController extends AdminBaseController
 {
-    private const DOMAIN = 'g7-builder';
+    use AdminAnswers;
 
     public function __construct(private readonly IconStore $icons)
     {
@@ -71,17 +71,5 @@ class IconAdminController extends AdminBaseController
         $where = $this->icons->exists($name) ? ($usage->of([$name])[$name] ?? IconUsage::UNUSED) : IconUsage::UNUSED;
 
         return $this->answer((new IconUploadFlow($this->icons))->delete($name, $where, $request->query('confirm') === 'history'));
-    }
-
-    /**
-     * @param  array{status: int, message: string, data: array<string, mixed>}  $result
-     */
-    private function answer(array $result): JsonResponse
-    {
-        $key = 'messages.'.$result['message'];
-
-        return $result['status'] < 300
-            ? ResponseHelper::success($key, $result['data'], $result['status'], domain: self::DOMAIN)
-            : ResponseHelper::error($key, $result['status'], domain: self::DOMAIN);
     }
 }

@@ -10,17 +10,19 @@ use Plugins\G7\Builder\Store\PageRepository;
 use Plugins\G7\Builder\Store\PageStore;
 
 /**
- * 관리자 편집 서비스 — 초안 조회·저장, 게시, 초안 버리기, 이력 목록·되돌리기.
+ * The admin editing service — reading and saving the draft, direct saves, publishing, discarding the draft, the history
+ * and its restore.
  *
- * - 모든 쓰기는 정제기({@see PageSanitizer})를 지난 값만 저장한다. 정제에 실패하면 아무것도 쓰지 않는다.
- * - 정제는 늘 그 페이지 키를 맥락으로 한다(옛 판 구성은 읽을 때 새 판으로 — 0.9.0 폭). 다시 저장하면 새 판으로 기록된다.
- * - 되돌리기는 이력을 **초안**으로만 가져온다(게시하지 않는다).
- * - 권한 판정은 라우트 미들웨어(`permission:admin,g7-builder.pages.manage`)가 하고, 여기서는 다시 판정하지 않는다.
- * - HTTP·프레임워크에 기대지 않는다(저장소·무효화는 계약으로 받는다) — 단위 테스트에서 가짜로 바꾼다.
+ * - Every write stores only what the sanitizer ({@see PageSanitizer}) let through; when it refuses, nothing is written.
+ * - The sanitizer always gets the page key (an older layout is converted for that page when read, and is stored in the
+ *   new form when saved again).
+ * - A restore goes into the **draft** only (nothing is published).
+ * - The permission is decided by the route middleware (`permission:admin,g7-builder.pages.manage`), not again here.
+ * - No HTTP or framework (the store and the invalidation are interfaces), so unit tests can put fakes in.
  */
 final class PageEditor
 {
-    /** 저장 요청 본문 상한(바이트) — artisan 넣기와 같다 */
+    /** Most bytes of a layout: the body of a save request, and a file for `page-import` */
     public const MAX_BYTES = 1048576;
 
     /**
@@ -36,92 +38,28 @@ final class PageEditor
     ) {}
 
     /**
-     * 편집할 초안. 초안이 없으면 게시본 사본을 초안 모양으로 준다(저장하지 않는다). 둘 다 없으면 빈 구성.
-     *
-     * `same_as_published`(1c): 저장된 초안이 지금 게시본과 같은 구성이면 참 — 게시 직후 상태 문구 「게시본과 같습니다」.
-     * 두 쪽 모두 정제한 구성을 같은 방식으로 직렬화해 비교한다.
+     * The draft to edit, else the published layout, else an empty one ({@see EditView::draft()}).
      *
      * @return array{source: string, config: array<string, mixed>, revision: int, updated_at: string|null, same_as_published: bool}
      */
     public function draft(string $pageKey): array
     {
-        foreach ([PageStore::STATUS_DRAFT, PageStore::STATUS_PUBLISHED] as $status) {
-            $row = $this->store->find($pageKey, $status);
-
-            if ($row === null) {
-                continue;
-            }
-
-            $result = $this->sanitizer->sanitize($row['config'], $pageKey);
-
-            if ($result->ok && $result->config !== null) {
-                return [
-                    'source' => $status,
-                    'config' => $result->config,
-                    'revision' => $status === PageStore::STATUS_PUBLISHED ? $row['revision'] : 0,
-                    'updated_at' => $row['updated_at'] ?? null,
-                    // 0.8.0: base revision first, old drafts the old way ({@see DraftStatus})
-                    'same_as_published' => $status === PageStore::STATUS_PUBLISHED
-                        || $this->status()->same($pageKey, $this->store->pair($pageKey)),
-                ];
-            }
-        }
-
-        return ['source' => 'empty', 'config' => self::emptyConfig(), 'revision' => 0, 'updated_at' => null, 'same_as_published' => false];
+        return (new EditView($this->store, $this->sanitizer))->draft($pageKey);
     }
 
     /**
-     * 0.8.0 편집 화면 데이터 — 방식({@see EditMode})에 따라 바로 편집은 게시본(없으면 빈 구성), 초안 편집은 {@see draft()}.
-     * 덧붙임: 초안·게시본 유무, 초안이 기댄 판(`base_revision`), 게시 판, `stale`(초안이 기댄 판 ≠ 지금 게시 판 —
-     * 초안을 발행하면 그 사이 바로 고친 내용이 사라진다). 판 번호가 없는 옛 초안(0)은 내용이 발행본과 다를 때만 참.
+     * The edit screen's data for an edit mode ({@see EditView::editing()}).
      *
      * @return array<string, mixed>
      */
     public function editing(string $pageKey, mixed $mode): array
     {
-        $pair = $this->store->pair($pageKey);
-        $hasDraft = $pair['draft'] !== null;
-        $hasPublished = $pair['published'] !== null;
-        $mode = EditMode::resolve($mode, $hasDraft);
-        $view = $mode === EditMode::DIRECT ? $this->publishedView($pageKey) : $this->draft($pageKey);
-        $stale = $hasDraft && $hasPublished && $pair['draft']['revision'] !== $pair['published']['revision'];
-
-        if ($stale && $pair['draft']['revision'] === 0) {
-            // old draft rows: no base recorded — warn only when the content differs from the published layout
-            $stale = ! $this->status()->same($pageKey, $pair);
-        }
-
-        return $view + [
-            'mode' => $mode,
-            'has_draft' => $hasDraft,
-            'has_published' => $hasPublished,
-            'base_revision' => $pair['draft']['revision'] ?? 0,
-            'published_revision' => $pair['published']['revision'] ?? 0,
-            'stale' => $stale,
-            // whatever the mode: a saved draft that differs from the published layout (edit header pill fallback)
-            'draft_pending' => $hasDraft && ! $this->status()->same($pageKey, $pair),
-        ];
+        return (new EditView($this->store, $this->sanitizer))->editing($pageKey, $mode);
     }
 
     /**
-     * @return array{source: string, config: array<string, mixed>, revision: int, updated_at: string|null, same_as_published: bool}
-     */
-    private function publishedView(string $pageKey): array
-    {
-        $row = $this->store->find($pageKey, PageStore::STATUS_PUBLISHED);
-        $config = $row === null ? null : $this->sanitizer->sanitize($row['config'], $pageKey)->config;
-
-        if ($row === null || $config === null) {
-            // a published row that cannot be sanitized: `invalid` (the editor blocks direct save instead of overwriting
-            // it with the empty layout shown here)
-            return ['source' => $row === null ? 'empty' : 'invalid', 'config' => self::emptyConfig(), 'revision' => 0, 'updated_at' => null, 'same_as_published' => false];
-        }
-
-        return ['source' => PageStore::STATUS_PUBLISHED, 'config' => $config, 'revision' => $row['revision'], 'updated_at' => $row['updated_at'] ?? null, 'same_as_published' => true];
-    }
-
-    /**
-     * 0.8.0 바로 편집 저장 — 초안 저장과 같은 정제 뒤 게시본에 바로 쓴다(저장 직전 게시본은 이력).
+     * Direct edit: the same check as saving a draft, then straight into the published layout (the one before goes to the
+     * history).
      *
      * @return array{ok: bool, errors: list<string>, notes: list<string>, config: array<string, mixed>|null, revision: int}
      */
@@ -140,7 +78,7 @@ final class PageEditor
     }
 
     /**
-     * 0.8.0 「템플릿 구성을 초안으로 복사」 — 게시본이 없으면 쓰지 않는다.
+     * "Copy the template layout to the draft" — writes nothing when no layout is published.
      *
      * @return array{ok: bool, error: string|null, revision: int}
      */
@@ -152,14 +90,14 @@ final class PageEditor
             return ['ok' => false, 'error' => 'no_published', 'revision' => 0];
         }
 
-        // 0.9.0: the copy is the stored text as it is (an old schema is converted when read, like the published layout)
+        // the copy is the stored text as it is (an old schema is converted when read, like the published layout)
         $this->invalidator->draftChanged($pageKey);
 
         return ['ok' => true, 'error' => null, 'revision' => $revision];
     }
 
     /**
-     * 정제한 두 구성이 같은가(직렬화 비교 — 키 순서는 정제기가 늘 같게 만든다).
+     * Are two sanitized layouts the same? (compared as JSON — the sanitizer always writes the keys in one order)
      *
      * @param  array<string, mixed>  $a
      * @param  array<string, mixed>  $b
@@ -172,22 +110,19 @@ final class PageEditor
     }
 
     /**
-     * 0.8.0: template list status — no full edit data per template ({@see DraftStatus::forList()}).
+     * Template list status of a page ({@see DraftStatus::forList()}) — from its stored pair of rows when the caller has
+     * read it already.
      *
+     * @param  array{draft: array{revision: int, config: string}|null, published: array{revision: int, config: string}|null}|null  $pair
      * @return array{source: string, same_as_published: bool}
      */
-    public function listStatus(string $pageKey): array
+    public function listStatus(string $pageKey, ?array $pair = null): array
     {
-        return $this->status()->forList($pageKey);
-    }
-
-    private function status(): DraftStatus
-    {
-        return new DraftStatus($this->store, $this->sanitizer);
+        return (new DraftStatus($this->store, $this->sanitizer))->forList($pageKey, $pair ?? $this->store->pair($pageKey));
     }
 
     /**
-     * 초안 저장. `$shownRevision`: the published revision the editor showed — recorded as the base of a first draft.
+     * Saves the draft. `$shownRevision`: the published revision the editor showed — recorded as the base of a first draft.
      *
      * @return array{ok: bool, errors: list<string>, notes: list<string>, config: array<string, mixed>|null}
      */
@@ -206,7 +141,7 @@ final class PageEditor
     }
 
     /**
-     * 저장된 초안을 게시한다. 이전 게시본은 저장소가 이력으로 옮긴다(최근 5개, 종류 합).
+     * Publishes the saved draft; the store moves the layout before into the history (the latest 5, of every kind).
      * `$shownRevision` (editor): the published revision the dialog was shown with. When the draft is based on another
      * revision than the current published one (direct edits in between would be lost) and the editor had not seen the
      * current one, nothing is written (`stale_changed`) — the editor reloads and shows the warning. null (artisan): as before.
@@ -243,9 +178,9 @@ final class PageEditor
     }
 
     /**
-     * 초안 행만 지운다(게시본·이력은 그대로).
+     * Deletes the draft only (the published layout and the history stay).
      *
-     * @return int 지운 줄 수(0 또는 1)
+     * @return int rows deleted (0 or 1)
      */
     public function discardDraft(string $pageKey): int
     {
@@ -264,7 +199,7 @@ final class PageEditor
     }
 
     /**
-     * 이력 한 줄을 초안으로 가져온다. 게시하지 않는다.
+     * Brings one history entry back into the draft (nothing is published).
      *
      * @return array{ok: bool, error: string|null, revision: int}
      */
@@ -289,7 +224,7 @@ final class PageEditor
             $config = ImageRef::dropMissing($config, $this->images->exists(...));
         }
 
-        // 0.8.0: the restored draft replaces the draft — based on the published revision now
+        // the restored draft replaces the draft — based on the published revision now
         $this->store->replaceDraft($pageKey, $config, SchemaMigrator::CURRENT, $userId);
         $this->invalidator->draftChanged($pageKey);
 

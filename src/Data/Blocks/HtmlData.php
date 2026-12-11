@@ -6,16 +6,11 @@ use Plugins\G7\Builder\Data\Audience;
 use Plugins\G7\Builder\Schema\HtmlCleaner;
 
 /**
- * HTML 블록 데이터 — 출력 때 정제 한 번 더(명령서 1c 4-2 「저장 때 1회 + 출력 때 1회」의 출력 쪽).
- * 원본: g7-home-widgets v0.5.0 src/Home/Widgets/HtmlWidget.php `data()`(같은 정제기 `HomeHtml::sanitize`).
+ * HTML block data — cleaned once more on output (the output side of "once on save, once on output").
+ * Taken from `data()` of the g7-home-widgets v0.5.0 HTML widget (the same cleaner, `HomeHtml::sanitize` there).
  */
 final class HtmlData implements BlockData
 {
-    public function type(): string
-    {
-        return 'html';
-    }
-
     public function usesBoards(): bool
     {
         return false;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace G7BuilderDev;
 
 /**
- * 0.8.0: template list view and address-driven selection.
+ * Template list view and address-driven selection.
  *
  * The address is the state: `?template=<key>` selects a box, `&view=edit` opens the edit view. The address value is
  * user input, so it is read only through {@see KEY} (shape check by string methods — the 7.2.0 expression evaluator
@@ -66,9 +66,6 @@ trait AdminTemplateList
     /** Box buttons: always the same three places at the box bottom */
     private const C_BOX_ACTIONS = 'gbuilder:mt-auto gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2';
 
-    /** ⑤ thumbnail slot — 16:10, full box width (min 14rem); same background as the box, dashed border */
-    private const C_THUMB_SLOT = 'gbuilder:block gbuilder:aspect-[16/10] gbuilder:w-full gbuilder:rounded-md gbuilder:border gbuilder:border-dashed gbuilder:border-gray-300 gbuilder:bg-white gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800';
-
     /** A button that cannot be used here: dimmed, reason on hover (`title`), no action */
     private const C_BTN_OFF = 'gbuilder:inline-flex gbuilder:items-center gbuilder:rounded gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:text-gray-700 gbuilder:opacity-40 gbuilder:cursor-not-allowed gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200';
 
@@ -86,7 +83,7 @@ trait AdminTemplateList
 
     private const C_PILL_GRAY = self::C_PILL.' gbuilder:bg-gray-100 gbuilder:text-gray-700 gbuilder:ring-gray-200 gbuilder:dark:text-gray-300 gbuilder:dark:ring-gray-600';
 
-    /** ④ linked pages slot — one text line */
+    /** linked pages slot — one text line */
     private const C_LINKS_SLOT = 'gbuilder:block gbuilder:h-5 gbuilder:w-full';
 
     private const C_BOX_ADD = 'gbuilder:flex gbuilder:min-h-40 gbuilder:flex-col gbuilder:items-center gbuilder:justify-center gbuilder:gap-1 gbuilder:rounded-lg gbuilder:border gbuilder:border-dashed gbuilder:border-gray-300 gbuilder:bg-white gbuilder:p-3 gbuilder:text-gray-600 gbuilder:hover:bg-gray-50 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-300 gbuilder:dark:hover:bg-gray-700';
@@ -108,13 +105,17 @@ trait AdminTemplateList
     }
 
     /**
-     * Local edit state reset when the selected template changes.
+     * Local edit state reset when the selected template changes — everything that belongs to the template left behind,
+     * its open "change display name" box too (it would write the new name to that template).
      *
      * @return array<string, mixed>
      */
     private function resetLocal(): array
     {
-        return ['handler' => 'setState', 'params' => ['target' => 'local', 'sections' => null, 'dirty' => false, 'saveErrors' => null, 'saveNotes' => [], 'gbTabSec' => '', 'gbMissing' => false, 'showMore' => false, 'showHistory' => false, 'gbLinkPage' => '', 'gbLinkWhere' => 'end']];
+        return ['handler' => 'setState', 'params' => [
+            'target' => 'local', 'sections' => null, 'dirty' => false, 'saveErrors' => null, 'saveNotes' => [], 'gbTabSec' => '', 'gbMissing' => false, 'showMore' => false, 'showHistory' => false,
+            'gbLinkPage' => '', 'gbLinkWhere' => 'end', 'renameKey' => null, 'renameLabel' => '', 'gbMedia' => null,
+        ]];
     }
 
     /**
@@ -171,7 +172,7 @@ trait AdminTemplateList
     /**
      * Short text guide under the boxes (always open, words only): home, other templates, the two edit modes and the
      * history, presets, preview, and why "Builder home" is dimmed. Line 6 uses the same words as the dimmed-state line
-     * next to the mode buttons ("unsaved changes" — `mode_locked`). Line 7 (0.9.0): the three section widths.
+     * next to the mode buttons ("unsaved changes" — `mode_locked`). Line 7: the three section widths.
      *
      * @return array<string, mixed>
      */
@@ -190,76 +191,93 @@ trait AdminTemplateList
 
     /**
      * One template box (repeated over {@see BOXES}). Clicking the body selects it (address); selection changes only the
-     * border. Every box shows "preview · edit · delete" at the bottom in the same places; a button that cannot
-     * be used there is dimmed with the reason on hover (home: no delete; other templates: no preview until ④).
+     * border.
      *
      * @return array<string, mixed>
      */
     private function templateBox(): array
     {
         $selected = self::KEY.' === b.key';
-        $box = $this->div(self::C_BOX, [
-            [
-                'type' => 'basic',
-                'name' => 'Button',
-                'props' => ['type' => 'button', 'className' => self::C_BOX_BODY, 'aria-pressed' => "{{{$selected}}}", 'data-testid' => 'gbuilder-admin-box-select-{{b.key}}'],
-                'actions' => [[
-                    'type' => 'click',
-                    'handler' => 'sequence',
-                    'actions' => [$this->resetLocal(), $this->go(['template' => '{{b.key}}'], 'pageDraft,pageHistory')],
-                ]],
-                'children' => [
-                    $this->text('Span', self::C_H3, '{{b.label}}', "{{(b.label ?? '') !== ''}}"),
-                    // home row drawn when the list failed has no server label
-                    [
-                        'type' => 'basic',
-                        'name' => 'Span',
-                        'if' => "{{(b.label ?? '') === '' && b.home === true}}",
-                        'props' => ['className' => self::C_H3, 'data-testid' => 'gbuilder-admin-box-home-label-{{b.key}}'],
-                        'text' => self::LANG.'bundles.home_label',
-                    ],
-                    $this->statusPills('b', ['data-testid' => 'gbuilder-admin-box-status-{{b.key}}']),
-                    // layout sketch (structure only); an empty template keeps the dashed empty frame
-                    $this->sketchNode('b.sketch', 'gbuilder-admin-box-thumb-{{b.key}}'),
-                    $this->boxLinks(),
-                ],
-            ],
-            $this->div(self::C_BOX_ACTIONS, [
-                [
-                    'type' => 'basic',
-                    'name' => 'A',
-                    'if' => '{{b.home === true}}',
-                    'props' => ['className' => self::C_BTN_SMALL, 'href' => '/?draft=1', 'target' => '_blank', 'rel' => 'noopener noreferrer', 'data-testid' => 'gbuilder-admin-box-preview-{{b.key}}'],
-                    'text' => self::LANG.'bundles.preview',
-                ],
-                $this->offButton(self::C_BTN_OFF, 'bundles.preview', 'bundles.preview_later', 'gbuilder-admin-box-preview-off-{{b.key}}', '{{b.home !== true}}'),
-                $this->button(self::C_BTN_SMALL, self::LANG.'bundles.edit', [[
-                    'type' => 'click',
-                    'handler' => 'sequence',
-                    'actions' => [$this->resetLocal(), $this->go(['template' => '{{b.key}}', 'view' => 'edit'], 'pageDraft,pageHistory')],
-                ]], ['data-testid' => 'gbuilder-admin-box-edit-{{b.key}}']),
-                [
-                    'type' => 'basic',
-                    'name' => 'Button',
-                    'if' => '{{b.home !== true}}',
-                    'props' => ['type' => 'button', 'className' => self::C_BTN_SMALL, 'data-testid' => 'gbuilder-admin-box-delete-{{b.key}}'],
-                    'actions' => [[
-                        'type' => 'click',
-                        'handler' => 'sequence',
-                        'actions' => [
-                            ['handler' => 'setState', 'params' => ['target' => 'global', 'gbuilderDelete' => null]],
-                            ['handler' => 'setState', 'params' => ['target' => 'global', 'gbuilderDelete' => ['key' => '{{b.key}}', 'label' => '{{b.label}}']]],
-                            ['handler' => 'openModal', 'target' => self::BUNDLE_DELETE_MODAL],
-                        ],
-                    ]],
-                    'text' => self::LANG.'bundles.delete',
-                ],
-                $this->offButton(self::C_BTN_OFF, 'bundles.delete', 'bundles.home_no_delete', 'gbuilder-admin-box-delete-off-{{b.key}}', '{{b.home === true}}'),
-            ], ['data-testid' => 'gbuilder-admin-box-actions-{{b.key}}']),
-        ], ['data-selected' => "{{{$selected}}}", 'data-testid' => 'gbuilder-admin-box-{{b.key}}']);
+        $box = $this->div(self::C_BOX, [$this->boxBody($selected), $this->boxActions()], ['data-selected' => "{{{$selected}}}", 'data-testid' => 'gbuilder-admin-box-{{b.key}}']);
         $box['iteration'] = ['source' => '{{'.self::BOXES.'}}', 'item_var' => 'b'];
 
         return $box;
+    }
+
+    /**
+     * The body of a template box: name, status, sketch, linked pages — one button that selects the template.
+     *
+     * @return array<string, mixed>
+     */
+    private function boxBody(string $selected): array
+    {
+        return [
+            'type' => 'basic',
+            'name' => 'Button',
+            'props' => ['type' => 'button', 'className' => self::C_BOX_BODY, 'aria-pressed' => "{{{$selected}}}", 'data-testid' => 'gbuilder-admin-box-select-{{b.key}}'],
+            'actions' => [[
+                'type' => 'click',
+                'handler' => 'sequence',
+                'actions' => [$this->resetLocal(), $this->go(['template' => '{{b.key}}'], 'pageDraft,pageHistory')],
+            ]],
+            'children' => [
+                $this->text('Span', self::C_H3, '{{b.label}}', "{{(b.label ?? '') !== ''}}"),
+                // home row drawn when the list failed has no server label
+                [
+                    'type' => 'basic',
+                    'name' => 'Span',
+                    'if' => "{{(b.label ?? '') === '' && b.home === true}}",
+                    'props' => ['className' => self::C_H3, 'data-testid' => 'gbuilder-admin-box-home-label-{{b.key}}'],
+                    'text' => self::LANG.'bundles.home_label',
+                ],
+                $this->statusPills('b', ['data-testid' => 'gbuilder-admin-box-status-{{b.key}}']),
+                // layout sketch (structure only); an empty template keeps the dashed empty frame
+                $this->sketchNode('b.sketch', 'gbuilder-admin-box-thumb-{{b.key}}'),
+                $this->boxLinks(),
+            ],
+        ];
+    }
+
+    /**
+     * The buttons of a template box: "preview · edit · delete" in the same places on every box; a button that cannot be
+     * used there is dimmed with the reason on hover (home: no delete; other templates: no preview).
+     *
+     * @return array<string, mixed>
+     */
+    private function boxActions(): array
+    {
+        return $this->div(self::C_BOX_ACTIONS, [
+            [
+                'type' => 'basic',
+                'name' => 'A',
+                'if' => '{{b.home === true}}',
+                'props' => ['className' => self::C_BTN_SMALL, 'href' => '/?draft=1', 'target' => '_blank', 'rel' => 'noopener noreferrer', 'data-testid' => 'gbuilder-admin-box-preview-{{b.key}}'],
+                'text' => self::LANG.'bundles.preview',
+            ],
+            $this->offButton(self::C_BTN_OFF, 'bundles.preview', 'bundles.preview_later', 'gbuilder-admin-box-preview-off-{{b.key}}', '{{b.home !== true}}'),
+            $this->button(self::C_BTN_SMALL, self::LANG.'bundles.edit', [[
+                'type' => 'click',
+                'handler' => 'sequence',
+                'actions' => [$this->resetLocal(), $this->go(['template' => '{{b.key}}', 'view' => 'edit'], 'pageDraft,pageHistory')],
+            ]], ['data-testid' => 'gbuilder-admin-box-edit-{{b.key}}']),
+            [
+                'type' => 'basic',
+                'name' => 'Button',
+                'if' => '{{b.home !== true}}',
+                'props' => ['type' => 'button', 'className' => self::C_BTN_SMALL, 'data-testid' => 'gbuilder-admin-box-delete-{{b.key}}'],
+                'actions' => [[
+                    'type' => 'click',
+                    'handler' => 'sequence',
+                    'actions' => [
+                        ['handler' => 'setState', 'params' => ['target' => 'global', 'gbuilderDelete' => null]],
+                        ['handler' => 'setState', 'params' => ['target' => 'global', 'gbuilderDelete' => ['key' => '{{b.key}}', 'label' => '{{b.label}}']]],
+                        ['handler' => 'openModal', 'target' => self::BUNDLE_DELETE_MODAL],
+                    ],
+                ]],
+                'text' => self::LANG.'bundles.delete',
+            ],
+            $this->offButton(self::C_BTN_OFF, 'bundles.delete', 'bundles.home_no_delete', 'gbuilder-admin-box-delete-off-{{b.key}}', '{{b.home === true}}'),
+        ], ['data-testid' => 'gbuilder-admin-box-actions-{{b.key}}']);
     }
 
     /**

@@ -4,7 +4,7 @@ use Plugins\G7\Builder\Schema\BlockRegistry;
 use Plugins\G7\Builder\Schema\Contrast;
 
 /*
- * 1d-1 명령서 4-5 — 기능 소개 격자.
+ * Feature grid block.
  */
 
 T::case('4-5 격자 — 스키마(항목 1~12, 제목 40자·설명 200자, 링크 검사기, 열 수 2~4 / 1~2, 카드·평면)', function (): void {

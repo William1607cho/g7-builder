@@ -26,22 +26,6 @@ final class FaqState
     }
 
     /**
-     * {@see prefix()} over a whole screen data value. The page piece path uses prefix() on sections; this one is for
-     * callers that hold a whole view (tests and read-only checks). Home screen data never gets a prefix.
-     *
-     * @param  array<string, mixed>  $view
-     * @return array<string, mixed>
-     */
-    public static function prefixView(array $view, string $prefix): array
-    {
-        if (is_array($view['sections'] ?? null)) {
-            $view['sections'] = self::prefix($view['sections'], $prefix);
-        }
-
-        return $view;
-    }
-
-    /**
      * @param  array<string, mixed>  $view
      * @return array<string, mixed>
      */

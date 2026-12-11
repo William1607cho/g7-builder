@@ -7,27 +7,32 @@ use App\Extension\AbstractPlugin;
 use App\Extension\Helpers\ExtensionMenuSyncHelper;
 
 /**
- * 윌리엄 페이지 빌더 (g7-builder).
+ * William Page Builder (g7-builder).
  *
- * 홈 화면 본문을 섹션·열·블록 구성(JSON)으로 그린다. 구성은 자체 테이블 `builder_pages`
- * (페이지 키 + 상태 초안·게시 한 줄씩)에 두고, 게시할 때 이전 게시본을 `builder_page_history`
- * 에 남긴다(페이지마다 종류 합 최근 5개).
+ * Draws the home page body and reusable templates from a layout of sections, columns and blocks (JSON). Layouts live in
+ * the plugin's own table `builder_pages` (one row per page key and state: draft, published); publishing keeps the
+ * layout before in `builder_page_history` (the latest 5 per page across kinds).
  *
- * - 사람 화면: overlay(`resources/extensions/home.json`)가 `main_content` 앞쪽에 주입하고,
- *   데이터 소스가 공개 GET API(`/api/plugins/g7-builder/pages/home`)를 한 번 부른다.
- *   빌더 권한이 있는 로그인 사용자는 `/?draft=1` 로 초안을 미리 본다.
- * - 봇 화면: `core.seo.filter_context` 필터가 같은 게시본 서비스 결과를 같은 키에 넣는다.
- *   `draft` 쿼리가 있는 봇 요청은 `core.seo.filter_view_data` 로 noindex 를 붙인다.
- * - 관리자 화면(1b-2): 메뉴 「페이지 빌더」 → `/admin/plugins/g7-builder/pages`. 권한 `g7-builder.pages.manage`(admin 역할만).
+ * - Home, visitor screen: an overlay (`resources/extensions/home.json`) is put at the top of `main_content`, and its
+ *   data source calls the public GET API (`/api/plugins/g7-builder/pages/home`) once. A signed-in user with the builder
+ *   permission previews the draft at `/?draft=1`.
+ * - Templates in a general page: a page body may hold template codes. The route middleware
+ *   `Http\Middleware\PageEmbedExtension` adds the published template sections to the page module's public page response,
+ *   and the page-show overlay (`resources/extensions/page-show.json`) draws them in place.
+ * - Bot screen: the `core.seo.filter_context` filter puts the same published screen data under the same key. A bot
+ *   request with a `draft` query gets noindex through `core.seo.filter_view_data`.
+ * - Admin screen: the menu "Page Builder" → `/admin/plugins/g7-builder/pages`. Permission `g7-builder.pages.manage`
+ *   (admin role only).
+ * - Uploaded icons and images are kept in the plugin's own storage area (`storage/app/plugins/g7-builder/`).
  *
- * 주의(11/10 교훈): 업데이트 1회차에는 이 파일이 옛 클래스로 실행될 수 있다. 그래서 이 파일은
- * 이번 판에 새로 만든 클래스의 상수·메서드를 부르지 않고, 리스너는 클래스 이름 문자열로만 적는다.
- * 권한 식별자도 문자열로 적는다(`Support\BuilderPermission::MANAGE` 와 같아야 한다).
+ * Note: on the first run of an update this file may run with the classes of the version before. So this file calls no
+ * constant or method of a class new in this version, and names listeners and middleware by class name strings only. The
+ * permission identifier is written as a string too (it must equal `Support\BuilderPermission::MANAGE`).
  */
 class Plugin extends AbstractPlugin
 {
     /**
-     * 플러그인 메타데이터.
+     * Plugin metadata.
      *
      * @return array<string, mixed>
      */
@@ -41,14 +46,14 @@ class Plugin extends AbstractPlugin
     }
 
     /**
-     * 플러그인 권한 — 편집·게시·초안 미리보기 공통 1개, 기본 부여 역할은 admin 하나.
+     * Plugin permission — one for editing, publishing and draft preview; granted to the admin role by default.
      *
      * @return array<string, mixed>
      */
     public function getPermissions(): array
     {
         return [
-            // 0.9.0: the permission tree shows the same name as the menu and the screen title
+            // the permission tree shows the same name as the menu and the screen title
             'name' => ['ko' => '페이지 빌더', 'en' => 'Page Builder'],
             'description' => [
                 'ko' => '빌더 플러그인이 제공하는 권한',
@@ -80,7 +85,7 @@ class Plugin extends AbstractPlugin
     }
 
     /**
-     * 관리자 사이드바 메뉴 — 「페이지 빌더」 1개(0.8.0: 표시 이름만 바꿈, 슬러그·주소 그대로).
+     * Admin sidebar menu — one entry "Page Builder".
      *
      * @return array<int, array<string, mixed>>
      */
@@ -98,9 +103,10 @@ class Plugin extends AbstractPlugin
     }
 
     /**
-     * 훅 리스너 — 봇 홈 컨텍스트 주입, 초안 쿼리 봇 요청 noindex, 블록 데이터 캐시 세대 올리기(1c).
+     * Hook listeners — bot home context, noindex for bot requests with a draft query, block data cache generation,
+     * general page bot cache clearing, and the page save filters for template codes.
      *
-     * 클래스 이름은 문자열로 적는다(위 주의).
+     * Class names are written as strings (see the note above).
      *
      * @return array<int, class-string>
      */
@@ -110,16 +116,19 @@ class Plugin extends AbstractPlugin
             'Plugins\\G7\\Builder\\Listeners\\SeoHomeContextListener',
             'Plugins\\G7\\Builder\\Listeners\\SeoDraftNoindexListener',
             'Plugins\\G7\\Builder\\Listeners\\BlockDataGenerationListener',
-            // 일반 페이지 변경(복원 포함) → 일반 페이지 봇 캐시 비우기
+            // a general page changed (restores too) → clear the general page bot cache
             'Plugins\\G7\\Builder\\Listeners\\PageShowCacheListener',
+            // a page body saved with a new template code → only for the builder permission
+            'Plugins\\G7\\Builder\\Listeners\\TemplateCodeGuardListener',
         ];
     }
 
     /**
-     * 플러그인 라우트 미들웨어 — 일반 페이지 공개 조회 응답에 빌더 묶음 조각을 덧붙인다.
+     * Plugin route middleware — adds the builder template pieces to the page module's public page response.
      *
-     * 코어 게이트가 라우트 이름을 `targets` 와 대조하므로 다른 응답에는 실행되지 않는다. 클래스 이름은 문자열로 적는다(위 주의).
-     * 본문에 코드가 없는 페이지의 응답은 건드리지 않는다(`Http\Middleware\PageEmbedExtension` 머리말).
+     * The core gate compares the route name with `targets`, so it runs for no other response. The class name is written
+     * as a string (see the note above). The response of a page without codes in its body is left as it is (header of
+     * `Http\Middleware\PageEmbedExtension`).
      *
      * @return array<int, array<string, mixed>>
      */
@@ -138,12 +147,12 @@ class Plugin extends AbstractPlugin
     }
 
     /**
-     * 활성화 — 관리자 메뉴 등록(easy-topmenu·home-widgets 와 같은 방식).
+     * Activate — register the admin menu (the same way as easy-topmenu and home-widgets).
      *
-     * 설치·업데이트 때는 PluginManager 가 선언형 동기화로 등록하지만, 비활성화 후 재활성화할
-     * 때는 그 경로를 타지 않으므로 여기서도 동기화한다(멱등).
+     * Install and update register it through the PluginManager's declarative sync, but activating again after a
+     * deactivation does not go that way, so it is synced here too (idempotent).
      *
-     * @return bool 활성화 성공 여부
+     * @return bool whether activation succeeded
      */
     public function activate(): bool
     {
@@ -163,14 +172,17 @@ class Plugin extends AbstractPlugin
     }
 
     /**
-     * 켜기·끄기 때 일반 페이지 봇 캐시를 비운다 — 묶음 조각이 생기거나 사라진다.
+     * Turning the plugin on or off clears the general page bot cache — template pieces appear or go away.
      *
-     * 코어는 이 플러그인의 activate()/deactivate() 를 먼저 부르고, 그 뒤에 상태 기록·레이아웃 확장 등록/해제·미들웨어 색인 비우기·
-     * 훅 캐시 굽기를 한다. 그 사이의 봇 렌더가 옛 상태를 캐시에 남길 수 있으므로 두 번 비운다:
-     *  1. 지금(커밋 뒤 — 트랜잭션 밖이면 바로)
-     *  2. 요청(명령) 끝 — 앱의 terminating 콜백: 웹은 응답을 보낸 뒤, artisan 은 명령이 끝난 뒤. 코어 처리가 모두 끝난 다음이다.
-     * 실패는 켜기·끄기를 막지 않고 경고 로그(사유 키·예외 클래스·코드)만 남긴다.
-     * 코어 클래스만 부른다 — 끈 뒤에 도는 콜백이고, 업데이트 1회차에는 이 파일이 옛 클래스로 돌 수 있다(위 주의).
+     * The core calls this plugin's activate()/deactivate() first, then records the state, registers or removes layout
+     * extensions, clears the middleware index and bakes the hook cache. A bot render in between may leave the old state
+     * in the cache, so it is cleared twice:
+     *  1. now (after commit — at once outside a transaction)
+     *  2. at the end of the request (command) — the app's terminating callback: after the response is sent on the web,
+     *     after the command finishes in artisan. That is after all the core's work.
+     * A failure does not stop turning on or off; only a warning log (reason key, exception class, code) is kept.
+     * Only core classes are called — the callback runs after the plugin is off, and on the first run of an update this
+     * file may run with the classes of the version before (see the note above).
      * Note: the core also clears the whole SEO cache in its plugin `after_*` hooks; this is an extra, narrower clear.
      */
     private static function forgetPageShowCache(): void
@@ -192,7 +204,7 @@ class Plugin extends AbstractPlugin
         }
     }
 
-    /** 일반 페이지 봇 캐시를 레이아웃 단위로 비운다(코어 공개 수단). 실패는 경고 로그만. */
+    /** Clears the general page bot cache by layout (the core's public means). A failure only logs a warning. */
     private static function invalidatePageShow(string $reason): void
     {
         try {
@@ -202,7 +214,11 @@ class Plugin extends AbstractPlugin
         }
     }
 
-    /** 경고 로그 — 사유 키·예외 클래스 이름·코드만(메시지·추적은 남기지 않는다. 빌더 로그 한 곳과 같은 모양). */
+    /**
+     * Warning log — reason key, exception class name and code only (no message or trace). The same shape as the
+     * builder's own warning log (an integer code, or a short letters-and-digits code such as a SQLSTATE, else 0),
+     * written out here because this file may run with the classes of the version before (see the note above).
+     */
     private static function warnPageShow(string $reason, \Throwable $e): void
     {
         try {
@@ -212,17 +228,17 @@ class Plugin extends AbstractPlugin
             \Illuminate\Support\Facades\Log::warning('[g7-builder] '.$reason, [
                 'reason' => $reason,
                 'exception' => $at === false ? $class : substr($class, 0, $at + strlen('@anonymous')),
-                'code' => is_int($code) ? $code : 0,
+                'code' => is_int($code) ? $code : (is_string($code) && preg_match('/^[A-Za-z0-9]{1,10}$/', $code) === 1 ? $code : 0),
             ]);
         } catch (\Throwable) {
-            // 로그를 못 남겨도 켜기·끄기를 막지 않는다(봇 캐시는 수명이 지나면 사라진다)
+            // a log that cannot be written does not stop turning on or off (the bot cache expires anyway)
         }
     }
 
     /**
-     * 비활성화 — 관리자 메뉴 제거.
+     * Deactivate — remove the admin menu.
      *
-     * @return bool 비활성화 성공 여부
+     * @return bool whether deactivation succeeded
      */
     public function deactivate(): bool
     {
@@ -238,12 +254,25 @@ class Plugin extends AbstractPlugin
     }
 
     /**
-     * 제거 — 데이터를 지우지 않는다(7.2.0 방식).
+     * Install — moves the cache generations on, so a reinstall never reads screen data or block data an earlier install
+     * left in the cache. A failure there does not stop the install.
      *
-     * 표 삭제는 「데이터도 함께 삭제」를 고른 제거에서 코어가 마이그레이션을 되돌릴 때만 일어난다
-     * (`PluginManager::uninstall` → `rollbackMigrations`, 각 마이그레이션의 `down()`).
+     * @return bool success
+     */
+    public function install(): bool
+    {
+        self::nextCacheGenerations();
+
+        return parent::install();
+    }
+
+    /**
+     * Uninstall — keeps the data (the 7.2.0 way).
      *
-     * @return bool 성공 여부
+     * Tables are dropped only when an uninstall chose "delete data too" and the core rolls the migrations back
+     * (`PluginManager::uninstall` → `rollbackMigrations`, each migration's `down()`).
+     *
+     * @return bool success
      */
     public function uninstall(): bool
     {
@@ -251,22 +280,38 @@ class Plugin extends AbstractPlugin
     }
 
     /**
-     * 「데이터도 함께 삭제」를 고른 제거에서만 불린다(7.2.0+).
+     * Called only by an uninstall that chose "delete data too" (7.2.0+).
      *
-     * 표는 이 메서드보다 먼저 코어가 마이그레이션 `down()` 으로 지운다. 이 메서드는 코어 트랜잭션 안에서
-     * 불리므로 DDL(표 삭제)을 하지 않고, 남은 데이터 캐시 포인터만 지운다.
+     * The core drops the tables with the migrations' `down()` before this method. This method runs inside the core's
+     * transaction, so it runs no DDL (no table drop). It moves the cache generations on: every screen data
+     * pointer and data key and every block data key the deleted data left behind is no longer read (they expire with
+     * their TTL).
      *
-     * @param  mixed  ...$rest  상위 서명이 바뀌어도 받아 넘긴다
-     * @return void 반환값 없음
+     * @param  mixed  ...$rest  passed on even if the parent signature changes
+     * @return void nothing
      */
     public function uninstallData(mixed ...$rest): void
     {
-        try {
-            \Illuminate\Support\Facades\Cache::forget('gbuilder:page:home:current');
-        } catch (\Throwable) {
-            // 캐시 정리 실패는 제거를 막지 않는다(포인터는 TTL 로 사라진다).
-        }
+        self::nextCacheGenerations();
 
         parent::uninstallData(...$rest);
+    }
+
+    /**
+     * Moves the screen data cache's install generation (`View\PageCache::GENERATION_KEY`) and the block data cache's
+     * generation (`Data\BlockDataCache::GENERATION_KEY`) one on. The keys are written as strings (see the note above).
+     * A cache that cannot be written does not stop the install or uninstall.
+     */
+    private static function nextCacheGenerations(): void
+    {
+        foreach (['gbuilder:page:gen', 'gbuilder:data:gen'] as $key) {
+            try {
+                $value = \Illuminate\Support\Facades\Cache::get($key, 0);
+                $now = is_int($value) || (is_string($value) && ctype_digit($value)) ? (int) $value : 0;
+                \Illuminate\Support\Facades\Cache::forever($key, $now + 1);
+            } catch (\Throwable) {
+                // the old keys then expire with their TTL
+            }
+        }
     }
 }

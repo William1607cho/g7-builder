@@ -88,7 +88,7 @@ return [
     'link_code_changed' => '코드 모양이 바뀌어 자동으로 지우지 못했습니다 — 페이지 편집에서 지워 주세요.',
     'link_save_failed' => '페이지를 저장하지 못했습니다.',
     'invalid_history' => '이력 구성이 올바르지 않아 가져오지 않았습니다.',
-    // 1d-2 프리셋
+    // presets
     'preset_applied' => '프리셋을 초안에 적용했습니다. 적용 전 구성은 이력에 백업했습니다.',
     'invalid_preset' => '알 수 없는 프리셋입니다.',
     'bundle_not_found' => '템플릿을 찾을 수 없습니다.',
@@ -101,11 +101,17 @@ return [
     'bundle_created' => '템플릿을 만들었습니다.',
     'bundle_deleted' => '템플릿을 지웠습니다.',
     'bundle_write_failed' => '저장하지 못했습니다. 잠시 뒤 다시 시도하세요.',
-    // 0.8.0 관리자 템플릿 목록의 홈 표시 이름
+    // home's display name in the admin template list
     'home_label' => '홈',
-    // 일반 페이지 본문 자리 안내(빌더 권한자·그 페이지 수정 권한자에게만)
+    // note in a general page body (only for the builder permission and those who may edit that page)
     'embed_missing' => '빌더 템플릿 「:name」이 없거나 발행되지 않았습니다.',
-    // 1c 블록 — 제목을 비웠을 때의 기본 제목, 목록이 비었을 때 문구(home-widgets 0.5.0 문구와 같다)
+    // Preset slot API answers (the same wording as the admin screen's own admin.messages.slot_*)
+    'slot_saved' => '프리셋을 덮어썼습니다.',
+    'slot_reset' => '프리셋을 기본값으로 되돌렸습니다.',
+    'slot_empty' => '저장된 구성이 없거나 섹션이 없어 프리셋에 쓸 수 없습니다.',
+    // A page body saved with a new template code by someone without the builder permission
+    'embed_code_needs_builder' => '템플릿 코드는 페이지 빌더 권한이 있어야 본문에 새로 넣을 수 있습니다(:name). 빌더 관리자에게 연결을 부탁하세요.',
+    // blocks — default titles when the title is empty, empty-list text (the same wording as home-widgets 0.5.0)
     'blocks' => [
         'titles' => [
             'recent' => '최근 게시글',

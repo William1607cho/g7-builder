@@ -5,13 +5,15 @@ namespace Plugins\G7\Builder\Listeners;
 use App\Contracts\Extension\HookListenerInterface;
 
 /**
- * 봇 홈 요청에 `draft` 쿼리가 있으면 noindex 를 붙인다 — `core.seo.filter_view_data` 필터.
+ * Adds noindex to a bot home request with a `draft` query — the `core.seo.filter_view_data` filter.
  *
- * 봇은 비회원이라 늘 게시본을 받는다. 그래도 `/?draft=…` 주소가 색인되면 같은 내용의 중복 주소가 생기므로
- * 그 주소만 `robots: noindex, nofollow` 로 표시한다(1125 조사 B3). 봇 캐시 키는 쿼리를 포함하므로 `/` 의 캐시에는 섞이지 않는다.
+ * Bots are guests and always get the published layout. Still, an indexed `/?draft=…` address would be a duplicate of
+ * the same content, so only that address is marked `robots: noindex, nofollow`. The bot cache key includes the query,
+ * so nothing mixes into the cache of `/`.
  *
- * 1d-2(명령서 4-5): `preset` 쿼리가 있어도 같은 방식으로 붙인다(값이 허용 목록 밖이어도 — 게시본과 같은 내용의 중복 주소다).
- * 사람 화면(SPA 셸)에는 붙이지 못한다 — 이 필터는 코어 봇 렌더(`SeoRenderer`)에서만 발행된다(REPORT 6절).
+ * A `preset` query gets the same mark (even with a value outside the allow list — again a duplicate of the published
+ * content). The visitor screen (SPA shell) cannot get it: this filter fires only in the core bot render
+ * (`SeoRenderer`).
  */
 class SeoDraftNoindexListener implements HookListenerInterface
 {
@@ -31,8 +33,8 @@ class SeoDraftNoindexListener implements HookListenerInterface
     public function handle(...$args): void {}
 
     /**
-     * @param  array<string, mixed>  $viewData  봇 HTML 블레이드 변수
-     * @param  array<string, mixed>  $meta  layoutName 등
+     * @param  array<string, mixed>  $viewData  bot HTML blade variables
+     * @param  array<string, mixed>  $meta  layoutName and others
      * @return array<string, mixed>
      */
     public function noindex(array $viewData, array $meta = []): array
@@ -41,7 +43,7 @@ class SeoDraftNoindexListener implements HookListenerInterface
     }
 
     /**
-     * 순수 판정(단위 테스트용).
+     * Pure decision (for unit tests).
      *
      * @param  array<string, mixed>  $viewData
      * @param  array<string, mixed>  $meta

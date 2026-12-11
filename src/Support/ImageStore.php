@@ -15,8 +15,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * Every name is checked against the shape the server itself gives ({@see ImageRef::parse()}) before it reaches the storage.
  *
  * Which upload an image was made from is remembered apart from the files, in the category {@see INDEX}: one empty
- * entry `<content hash of the upload>.<base name>.ref` per image (the ending keeps an entry from being taken for a picture). Visitors are only ever answered from {@see CATEGORY}
- * and only for a checked image name ({@see response()}), so no public address tells whether a given file was uploaded.
+ * entry `<content hash of the upload>.<base name>.ref` per image (the ending keeps an entry from being taken for a
+ * picture). Visitors are only ever answered from {@see CATEGORY} and only for a checked image name
+ * ({@see response()}), so no public address tells whether a given file was uploaded.
  */
 final class ImageStore implements ImageFileStore
 {
@@ -31,8 +32,6 @@ final class ImageStore implements ImageFileStore
     private const ENTRY_PATTERN = '/^([a-f0-9]{64})\.(.+)\.ref$/D';
 
     private const ENTRY_END = '.ref';
-
-    private const TYPES = ['png' => 'image/png', 'jpg' => 'image/jpeg', 'webp' => 'image/webp'];
 
     public function __construct(private readonly StorageInterface $storage) {}
 
@@ -223,18 +222,12 @@ final class ImageStore implements ImageFileStore
     }
 
     /**
-     * Response headers of an image file: the type from the checked name, never sniffed, and no script or page context
-     * even when opened on its own. (The cache header is set where every builder response gets its headers.)
+     * Response headers of an image file ({@see StoredFile} — the same policy as icons).
      *
      * @return array<string, string>
      */
     public static function headers(string $name): array
     {
-        return [
-            'Content-Type' => self::TYPES[pathinfo($name, PATHINFO_EXTENSION)] ?? 'application/octet-stream',
-            'Content-Disposition' => 'inline; filename="'.$name.'"',
-            'X-Content-Type-Options' => 'nosniff',
-            'Content-Security-Policy' => "default-src 'none'; sandbox",
-        ];
+        return StoredFile::headers($name);
     }
 }

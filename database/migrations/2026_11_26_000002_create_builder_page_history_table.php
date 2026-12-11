@@ -6,7 +6,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * 빌더 게시 이력 — 새로 게시할 때 그 전 게시본을 한 줄 남긴다. 페이지마다 최근 10개만 둔다.
+ * Builder publish history — publishing leaves the published layout before it as one row. Only the latest rows of a page
+ * are kept (5 since 0.8.0, see {@see \Plugins\G7\Builder\Store\PageStore::HISTORY_TOTAL}).
  */
 return new class extends Migration
 {

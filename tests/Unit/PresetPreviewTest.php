@@ -13,7 +13,7 @@ use Plugins\G7\Builder\View\PresetPageService;
 use Plugins\G7\Builder\View\PublishedPageService;
 
 /*
- * 1d-2 명령서 4-5 — 공개 미리보기 `?preset=<id>`: 허용 목록·draft 조합·봇 컨텍스트·noindex·DB 쓰기 없음.
+ * Public preview `?preset=<id>`: allow list, combinations with draft, bot context, noindex and no DB write.
  */
 
 require_once dirname(__DIR__).'/stubs/FrameworkStubs.php';
@@ -58,7 +58,7 @@ function g7b_preview_ctx(array $query, ?string $raw = null): array
             return BlockDataService::strip($view);
         }
 
-        /** 1e-2(4-4 #5): 실제 서비스와 같은 표시 메서드 */
+        /** the same flag method as the real service */
         public function blocksFailed(): bool
         {
             return false;
@@ -72,7 +72,7 @@ function g7b_preview_ctx(array $query, ?string $raw = null): array
     return $ctx;
 }
 
-T::case('4-5(보정) 원래 쿼리 문자열로 판정 — 프레임워크가 앞뒤 공백을 지우기 전 값(단계 E 실측 E8)', function (): void {
+T::case('4-5(보정) 원래 쿼리 문자열로 판정 — 프레임워크가 앞뒤 공백을 지우기 전 값', function (): void {
     T::same('landing ', PreviewGate::rawQuery('preset=landing%20', 'preset'), '끝 공백 그대로');
     T::same(' landing', PreviewGate::rawQuery('preset=%20landing', 'preset'), '앞 공백 그대로');
     T::same('landing ', PreviewGate::rawQuery('preset=landing+', 'preset'), '+ 는 공백');
@@ -128,7 +128,9 @@ T::case('4-5 noindex — preset·draft 쿼리가 있는 봇 홈', function (): v
 T::case('4-5 미리보기는 DB 에 쓰지 않는다 · overlay 데이터 소스가 preset 을 넘긴다', function (): void {
     $root = dirname(__DIR__, 2);
     $svc = (string) file_get_contents($root.'/src/View/PresetPageService.php');
-    T::same(0, substr_count($svc, 'DB::') + substr_count($svc, 'PageStore') + substr_count($svc, 'Cache::'), '프리셋 화면 서비스: DB·저장소·캐시 쓰기 없음');
+    T::same(0, substr_count($svc, 'DB::') + substr_count($svc, 'PageStore') + substr_count($svc, 'Cache::'), '프리셋 화면 서비스: DB·저장소 쓰기 없음, 캐시 파사드 직접 쓰기 없음');
+    // the only cache write is the short preset key through PageCache
+    T::same(1, substr_count($svc, '$this->cache->putPreset('), '프리셋 캐시 쓰기는 PageCache 프리셋 키 한 곳');
     $overlay = json_decode((string) file_get_contents($root.'/resources/extensions/home.json'), true);
     T::same("{{query.preset ?? ''}}", $overlay['data_sources'][0]['params']['preset'] ?? null, 'overlay params.preset');
     T::same("{{query.draft ?? ''}}", $overlay['data_sources'][0]['params']['draft'] ?? null, 'overlay params.draft 그대로');

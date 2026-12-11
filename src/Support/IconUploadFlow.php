@@ -66,6 +66,6 @@ final class IconUploadFlow
      */
     private static function result(int $status, string $message, array $data = [], ?Throwable $error = null): array
     {
-        return ['status' => $status, 'message' => $message, 'data' => $data, 'error' => $error];
+        return FlowResult::make($status, $message, $data, $error);
     }
 }

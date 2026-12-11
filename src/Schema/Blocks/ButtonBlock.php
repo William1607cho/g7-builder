@@ -3,10 +3,10 @@
 namespace Plugins\G7\Builder\Schema\Blocks;
 
 /**
- * `button` — 버튼 1~3개 묶음(1d-1). 항목 칸·화면 데이터는 {@see ButtonItems}(히어로와 같다).
+ * `button` — a group of 1–3 buttons. Item fields and screen data: {@see ButtonItems} (the same as the hero's).
  *
- * 묶음 칸: 정렬(왼쪽·가운데·오른쪽), 모바일에서 세로로 쌓기. 모바일 구간은 엔진 `responsive` 로 묶음 클래스를 통째로 바꾼다.
- * 그릴 버튼이 없으면(링크·글자가 모두 비면) 블록이 아무것도 그리지 않는다.
+ * Group fields: alignment (left · centre · right) and stacking on phones. On phones the engine `responsive` swaps the
+ * group class as a whole. With no button to draw (link and words all empty) the block draws nothing.
  */
 final class ButtonBlock implements BlockType
 {
@@ -33,8 +33,10 @@ final class ButtonBlock implements BlockType
     {
         return [
             'buttons' => ButtonItems::listField(self::MIN, self::MAX),
-            'align' => ['kind' => 'enum', 'values' => array_keys(self::ALIGN), 'default' => 'left'],
-            'stack_mobile' => ['kind' => 'bool', 'default' => true],
+            // `row: settings` (admin form only): the dropdown and the switch are drawn as one table under the buttons —
+            // names on one line, controls on the next (stored data unchanged)
+            'align' => ['kind' => 'enum', 'values' => array_keys(self::ALIGN), 'default' => 'left', 'row' => 'settings'],
+            'stack_mobile' => ['kind' => 'bool', 'default' => true, 'row' => 'settings'],
         ];
     }
 
@@ -51,7 +53,7 @@ final class ButtonBlock implements BlockType
     }
 
     /**
-     * 묶음 클래스(데스크톱·모바일) — 히어로도 쓴다.
+     * Group classes (desktop and phone) — the hero uses them too.
      *
      * @return array{group_class: string, group_mobile_class: string}
      */

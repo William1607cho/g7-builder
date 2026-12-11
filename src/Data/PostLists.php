@@ -3,20 +3,20 @@
 namespace Plugins\G7\Builder\Data;
 
 /**
- * 게시글 목록 합치기·자르기 — 순수 함수 모음.
- * 원본: g7-home-widgets v0.5.0 src/Home/PostLists.php(복사·이름공간만 바꿈).
+ * Merging and cutting post lists — pure functions.
+ * Taken from the g7-home-widgets v0.5.0 post list helpers (copied; only the namespace changed).
  */
 final class PostLists
 {
     /**
-     * 게시판별 목록을 하나로 합쳐 최신순 상위 n건을 만든다.
+     * Merges the per-board lists into the newest n posts.
      *
-     * 각 항목에 게시판 slug·이름을 붙인다(코어 게시판별 조회 결과에는 없다). 정렬은 작성
-     * 시각 문자열(같은 요청 안에서 같은 형식) 내림차순, 같으면 id 내림차순.
+     * Each item gets its board slug and name (the core per-board result has neither). Sorted by the written-at string
+     * (one format within a request) descending, then by id descending.
      *
      * @param  array<int, array{board: array{id: int, slug: string, name: string}, items: array<int, array<string, mixed>>}>  $perBoard
-     * @param  int  $limit  상위 개수
-     * @param  bool  $dropSecret  비밀글(`is_secret`)을 뺄지
+     * @param  int  $limit  how many to keep
+     * @param  bool  $dropSecret  whether secret posts (`is_secret`) are left out
      * @return array<int, array<string, mixed>>
      */
     public static function mergeRecent(array $perBoard, int $limit, bool $dropSecret): array
@@ -43,7 +43,7 @@ final class PostLists
     }
 
     /**
-     * 게시판 slug 집합에 든 항목만 남기고 상위 n건(원래 순서 유지).
+     * Keeps only items of the given board slugs, the first n (original order kept).
      *
      * @param  array<int, array<string, mixed>>  $items
      * @param  array<int, string>  $slugs
@@ -66,7 +66,7 @@ final class PostLists
     }
 
     /**
-     * 게시판 이름이 비어 있는 항목을 이미 가진 열람 가능 게시판 목록(slug → 이름)으로 채운다.
+     * Fills empty board names from the readable board list already at hand (slug → name).
      *
      * @param  array<int, array<string, mixed>>  $items
      * @param  array<string, string>  $namesBySlug
@@ -84,11 +84,12 @@ final class PostLists
     }
 
     /**
-     * 분류를 붙이고(있으면) 위키 게시판 글은 분류를 뺀다 — 화면은 "게시판 이름 · 분류", 위키는 이름만.
+     * Sets the category (when there is one) and drops it for wiki board posts — the screen shows "board name ·
+     * category", a wiki only the name.
      *
      * @param  array<int, array<string, mixed>>  $items
-     * @param  array<int, string|null>|null  $categories  id => 분류 (null 이면 항목의 category 를 그대로 쓴다)
-     * @param  array<int, string>  $wikiSlugs  위키 게시판 slug
+     * @param  array<int, string|null>|null  $categories  id => category (null: keep the item's own category)
+     * @param  array<int, string>  $wikiSlugs  wiki board slugs
      * @return array<int, array<string, mixed>>
      */
     public static function withCategory(array $items, ?array $categories, array $wikiSlugs): array
@@ -104,7 +105,7 @@ final class PostLists
     }
 
     /**
-     * 항목에서 지정한 키만 남긴다(응답 크기·노출 칸 고정).
+     * Keeps only the given keys of each item (fixed answer size and exposed fields).
      *
      * @param  array<int, array<string, mixed>>  $items
      * @param  array<int, string>  $keys

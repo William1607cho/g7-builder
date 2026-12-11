@@ -25,7 +25,8 @@ function g7b_cc_vars(): array
 
     if ($vars === null) {
         $vars = [];
-        preg_match_all('/--gbuilder-color-([a-z]+(?:-\d+)?):\s*([^;]+);/', g7b_cc_css(), $m, PREG_SET_ORDER);
+        // in the build a declaration may end with `}` (the last `;` of a block is taken out)
+        preg_match_all('/--gbuilder-color-([a-z]+(?:-\d+)?):\s*([^;}]+)[;}]/', g7b_cc_css(), $m, PREG_SET_ORDER);
         foreach ($m as $x) {
             $vars[$x[1]] ??= trim($x[2]);
         }
@@ -115,15 +116,25 @@ function g7b_cc_pick(string $classes, string $prop, bool $dark, bool $pressed): 
             continue;
         }
 
-        $selector = "\n  .gbuilder\\:".implode('', array_map(static fn (string $v): string => $v.'\\:', $parts)).$utility.' {';
-        $pos = strpos($css, $selector);
-
-        if ($pos === false) {
+        // the build has no whitespace — a rule of its own starts right after `{` or `}` (not inside a selector
+        // list), and its block (nested variant blocks included) ends at the matching `}`
+        $selector = '.gbuilder\\:'.implode('', array_map(static fn (string $v): string => $v.'\\:', $parts)).$utility.'{';
+        if (preg_match('/(?<=[{}])'.preg_quote($selector, '/').'/', $css, $sm, PREG_OFFSET_CAPTURE) !== 1) {
             continue;
         }
+        $pos = (int) $sm[0][1];
+        $open = $pos + strlen($selector) - 1;
+        $level = 0;
+        $end = strlen($css);
+        for ($k = $open; $k < strlen($css); $k++) {
+            $level += $css[$k] === '{' ? 1 : ($css[$k] === '}' ? -1 : 0);
+            if ($level === 0) {
+                $end = $k;
 
-        $end = strpos($css, "\n  }", $pos);
-        $block = substr($css, $pos, ($end === false ? strlen($css) : $end) - $pos);
+                break;
+            }
+        }
+        $block = substr($css, $pos, $end - $pos);
         $re = $prop === 'color' ? '/(?<![-a-z])color:\s*var\(--gbuilder-color-([a-z0-9-]+)\)/' : '/background-color:\s*var\(--gbuilder-color-([a-z0-9-]+)\)/';
 
         if (! preg_match($re, $block, $m)) {

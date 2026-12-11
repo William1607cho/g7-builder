@@ -7,31 +7,35 @@ use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 /**
- * 로그인 사용자 칸(`s:<지문>`) — 권한 범위 지문·건너뜀 판정·읽기·쓰기(1e-2 4-5, {@see BlockDataCache} 에서 나눔. 동작·키 같음).
+ * The signed-in part of the block data cache (`s:<fingerprint>`): the fingerprint of what a reader may read, when to
+ * leave the cache out, reading and writing ({@see BlockDataCache}).
  *
- * 지문은 {@see ScopeFingerprint}(코어에서 값으로 얻은 사용자별 요인 — {@see CoreScopeFacts}). 사용자 id 는 넣지 않는다.
- * 건너뛰는 경우(캐시 없이 매번 코어 값): 대상 훅 리스너·전역 스코프 있음(또는 판정 예외), 지문을 못 만듦,
- * 읽기 범위가 「본인」인 게시판, 캐시 읽기·쓰기 예외. 열람 게시판·지문은 {@see readable()} 때마다 다시 센다.
+ * The fingerprint ({@see ScopeFingerprint}) is made of facts the core gives about the reader ({@see CoreScopeFacts}), not
+ * of the user id. The cache is left out, and the core asked every time, when something listens on the hooks or adds a
+ * global scope to the queries in question (or that cannot be told), when no fingerprint can be made, for a board whose
+ * read scope is "own posts", and when the cache throws. The readable boards and the fingerprint are worked out again at
+ * every {@see readable()}.
  */
 final class MemberScopeCache
 {
-    /** @var array<int, array{id: int, slug: string}>|null 지금 요청의 열람 가능 게시판(지문 입력) */
+    /** @var array<int, array{id: int, slug: string}>|null the boards readable in this request (what the fingerprint is made from) */
     private ?array $readable = null;
 
-    /** 지문 메모 — null 아직 안 셈, false 못 만듦 */
+    /** The fingerprint — null: not worked out yet, false: could not be made */
     private string|false|null $fingerprint = null;
 
-    /** @var array<int, true> 읽기 범위가 「본인」인 게시판 */
+    /** @var array<int, true> boards whose read scope is "own posts" */
     private array $selfBoards = [];
 
     /**
-     * @param  Closure(array<int, array{id: int, slug: string}>): (array<string, mixed>|null)  $facts  지문 입력
-     * @param  Closure(): bool  $listened  대상 훅 리스너(또는 전역 스코프) 있음
+     * @param  Closure(array<int, array{id: int, slug: string}>): (array<string, mixed>|null)  $facts  what the fingerprint is made of
+     * @param  Closure(): bool  $listened  does anything listen on the hooks in question (or add a global scope)?
      */
     public function __construct(private readonly Closure $facts, private readonly Closure $listened) {}
 
     /**
-     * 열람 가능 게시판을 정한다(모르면 null — 로그인 칸을 건너뛴다). 지문·「본인」 게시판은 다시 센다.
+     * Sets the readable boards (null: not known — the signed-in part is then left out); the fingerprint and the "own
+     * posts" boards are worked out again.
      *
      * @param  iterable<array{id: int, slug: string}>|null  $boards
      */
@@ -49,7 +53,8 @@ final class MemberScopeCache
     }
 
     /**
-     * 로그인 칸 키에 넣을 지문, 또는 null(건너뜀). 훅 판정을 먼저 한다(리스너가 있으면 지문을 세지 않는다).
+     * The fingerprint for a cache key, or null (leave the cache out). The hooks are looked at first: with a listener there
+     * no fingerprint is made.
      */
     public function part(?int $boardId): ?string
     {
@@ -66,9 +71,10 @@ final class MemberScopeCache
     }
 
     /**
-     * 로그인 칸 — 키가 없거나(건너뜀) 캐시에서 예외가 나면 캐시 없이 코어 값을 쓴다. 코어 호출은 한 번뿐이다.
+     * The cached value, else the core's. Without a key, or when the cache throws, the core is asked without the cache —
+     * once at most either way.
      *
-     * @param  Closure(): (string|null)  $key  키 만들기({@see BlockDataCache::memberKey()})
+     * @param  Closure(): (string|null)  $key  makes the key ({@see BlockDataCache::memberKey()})
      * @param  Closure(): mixed  $load
      */
     public function remember(Closure $key, Closure $load): mixed
@@ -91,7 +97,7 @@ final class MemberScopeCache
         try {
             Cache::put($k, $value, BlockDataCache::TTL_SECONDS);
         } catch (Throwable) {
-            // 캐시에 못 담아도 값은 그대로 쓴다
+            // not kept in the cache: the value is used all the same
         }
 
         return $value;

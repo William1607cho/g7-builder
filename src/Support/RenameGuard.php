@@ -3,22 +3,22 @@
 namespace Plugins\G7\Builder\Support;
 
 /**
- * 묶음 이름(키) 변경 시도 판정 — 순수 함수.
+ * Does a request try to change a template's name (its key)? — a pure function.
  *
- * 이름은 만든 뒤 바꿀 수 없다(페이지 버전 이력의 옛 본문 속 코드 `[빌더페이지내용:<이름>]` 를 지키려고). 관리자 API 에는 이름을 바꾸는 입구가
- * 없고, 저장·표시 이름 요청 본문에 주소와 **다른** 키·이름(`page`·`page_key`·`key`·`name`)이 들어 있으면 거부한다.
- * 같은 값이 들어 있는 것은 거부하지 않는다(바꾸려는 것이 아니다). 판정할 수 없는 값(문자열이 아님)은 거부 쪽.
+ * A name cannot be changed once the template is made: older versions of a page body hold its code. The admin API has no
+ * way in for it, and a save or display name request whose body holds **another** key or name than the address (`page`,
+ * `page_key`, `key`, `name`) is refused. The same value there is fine; one that is not text is refused.
  */
 final class RenameGuard
 {
-    /** @var list<string> 키를 담는 칸 */
+    /** @var list<string> fields that hold a key */
     public const KEY_FIELDS = ['page', 'page_key', 'key'];
 
-    /** 이름을 담는 칸 */
+    /** The field that holds a name */
     public const NAME_FIELD = 'name';
 
     /**
-     * @param  array<mixed>  $body  요청 입력
+     * @param  array<mixed>  $body  the request's input
      */
     public static function attempted(array $body, string $pageKey): bool
     {

@@ -37,6 +37,11 @@ final class SocialBlock implements BlockType
     /** the icon next to a name */
     private const PAIR_IMG = ['sm' => 'gbuilder:size-5', 'md' => 'gbuilder:size-6', 'lg' => 'gbuilder:size-8'];
 
+    /** Pixel sizes of the classes above — the icon's width/height attributes (the row does not move while it loads) */
+    private const BOX_PX = ['sm' => 32, 'md' => 40, 'lg' => 48];
+
+    private const PAIR_PX = ['sm' => 20, 'md' => 24, 'lg' => 32];
+
     private const SHAPE = [
         'circle' => 'gbuilder:rounded-full',
         'square' => 'gbuilder:rounded-md',
@@ -120,6 +125,7 @@ final class SocialBlock implements BlockType
             $showLabel = ! $hasImage || $withName;
             // a mail link opens the mail program, never an empty window
             $newTab = $openNew && ! str_starts_with(strtolower($href), 'mailto:');
+            $px = $withName ? self::PAIR_PX[$size] : self::BOX_PX[$size];
             $items[] = [
                 'label' => $label, 'aria' => $label, 'title' => $showLabel ? '' : $label, 'href' => $href,
                 'target' => $newTab ? '_blank' : '_self',
@@ -128,7 +134,7 @@ final class SocialBlock implements BlockType
                 'class' => ! $hasImage ? $textClass : ($withName ? $pairClass : $boxClass),
                 'img_class' => $withName ? $pairImg : 'gbuilder:size-full gbuilder:object-cover',
                 'img_alt' => $showLabel ? '' : $label,
-            ];
+            ] + ($hasImage ? ['img_w' => $px, 'img_h' => $px] : []);
         }
 
         return [

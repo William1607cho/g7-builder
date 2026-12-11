@@ -2,12 +2,21 @@
 
 namespace Plugins\G7\Builder\Support;
 
+use App\Enums\PermissionType;
+
 /**
- * 빌더 권한 식별자 — `plugin.php` 의 `getPermissions()` 선언(카테고리 `pages` · 동작 `manage`)과 같아야 한다.
- *
- * 편집·게시·초안 미리보기에 함께 쓴다. 기본 부여 역할은 admin 하나다(코어 플러그인 권한 선언 방식).
+ * The builder permission — the identifier must match the declaration in `plugin.php` `getPermissions()` (category
+ * `pages`, action `manage`). One permission for editing, publishing and the draft preview; by default only the admin role
+ * has it (the core's way of declaring plugin permissions).
  */
 final class BuilderPermission
 {
     public const MANAGE = 'g7-builder.pages.manage';
+
+    /** Does this user hold it, as an administrator permission? Nobody signed in (null) does not. */
+    public static function heldBy(mixed $user): bool
+    {
+        return is_object($user) && method_exists($user, 'hasPermission')
+            && $user->hasPermission(self::MANAGE, PermissionType::Admin) === true;
+    }
 }

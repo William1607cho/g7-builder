@@ -94,7 +94,9 @@ function g7b_ht_rules(string $file): array
     preg_match_all('/([^{}]+)\{([^{}]*)\}/', $flat, $m, PREG_SET_ORDER);
     $out = [];
     foreach ($m as $r) {
-        $out[trim($r[1])] = trim($r[2]);
+        // declarations in one form whatever the spacing (the build has `prop:value`, no last `;`)
+        $decls = array_filter(array_map('trim', explode(';', $r[2])), static fn (string $d): bool => $d !== '');
+        $out[trim($r[1])] = implode(' ', array_map(static fn (string $d): string => preg_replace('/^([-a-z]+)\s*:\s*/', '$1: ', $d).';', $decls));
     }
 
     return $out;
@@ -126,7 +128,7 @@ T::case('CSS — 표식 섹션이 든 글 카드: 제목 줄은 화면에서만 
     }
 });
 
-T::case('캐시 — 같은 판의 화면 데이터가 바뀌므로 데이터 키 표식 w5', function (): void {
-    T::same('w5', PageCache::VIEW_SCHEME, '표식');
-    T::same('gbuilder:page:embed-a:w5:rev:3', (new PageCache)->dataKey('embed-a', 3), '데이터 키');
+T::case('캐시 — 같은 판의 화면 데이터가 바뀌므로 데이터 키 표식이 옮겨 감', function (): void {
+    T::same('w8', PageCache::VIEW_SCHEME, '표식');
+    T::same('gbuilder:page:embed-a:w8:rev:3', (new PageCache)->dataKey('embed-a', 3), '데이터 키');
 });

@@ -6,12 +6,13 @@ use Plugins\G7\Builder\Data\BlockDataCache;
 use Plugins\G7\Builder\Support\SafeLog;
 
 /*
- * 1e-3 명령서 4-4(1e-2 검토 F10) — 로그에는 예외 클래스 이름·코드·빌더가 정한 짧은 사유 키만. 예외 메시지·SQL·바인딩 값·요청 값 없음.
- * SQL 예외를 흉내 낸 가짜 예외(메시지에 SQL 과 바인딩 값)를 던져, 로그 가짜(Log::$records)에 그 글자가 없는지 본다.
- * 봇 경로 도우미는 SeoDegradedTest 와 같다. 시험 자료는 가짜 값뿐이다.
+ * Logs hold only the exception class name, code and a short reason key set by the builder — no exception message,
+ * SQL, bound values or request values. A fake exception imitating an SQL one (SQL and bound values in the message) is
+ * thrown and the fake log (Log::$records) must not contain that text. The bot path helpers are those of
+ * SeoDegradedTest; the test data are fake values only.
  */
 
-/** SQL 예외 흉내 — 코어 QueryException 처럼 메시지에 SQL 과 바인딩 값, 코드는 SQLSTATE 문자열 */
+/** Imitates an SQL exception — like the core QueryException: SQL and bound values in the message, an SQLSTATE string as code */
 final class G7bFakeQueryException extends RuntimeException
 {
     public function __construct()
@@ -21,13 +22,13 @@ final class G7bFakeQueryException extends RuntimeException
     }
 }
 
-/** 로그 기록 전체를 한 글자열로(찾기용) */
+/** All log records as one string (for searching) */
 function g7b_log_text(): string
 {
     return json_encode(Log::$records, JSON_UNESCAPED_UNICODE) ?: '';
 }
 
-/** 로그에 남으면 안 되는 글자 */
+/** Text that must never reach the log */
 function g7b_log_forbidden(): array
 {
     return ['SQLSTATE', 'insert into', 'g7_builder_pages', '가짜비밀제목', 'Connection', 'values'];

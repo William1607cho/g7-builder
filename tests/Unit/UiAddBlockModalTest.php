@@ -68,7 +68,7 @@ T::case('박스 누름 — 고른 섹션·열·새 블록 번호를 전역에, �
     T::same(G7B_AM_MODAL, $a[2]['target'] ?? null, '모달 id');
 });
 
-T::case('블록 추가 모달 — 제목 「섹션 N · 열 M」, 격자 4묶음·12타일, 닫기 단추, Esc·바깥 누르기 기본값', function (): void {
+T::case('블록 추가 모달 — 제목 「섹션 N · 열 M」, 격자 4묶음, 닫기 단추, Esc·바깥 누르기 기본값', function (): void {
     $m = g7b_am_modal();
     T::same('Modal', $m['name'] ?? null, '엔진 모달(레이아웃 안)');
     T::same('$t:g7-builder.admin.modal.add_block_title|section={{(_global.gbAddCol?.s ?? 0) + 1}}|column={{(_global.gbAddCol?.c ?? 0) + 1}}', $m['props']['title'] ?? null, '제목에 섹션·열');

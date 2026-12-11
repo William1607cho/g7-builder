@@ -6,11 +6,11 @@ use Plugins\G7\Builder\Schema\PageSanitizer;
 use Plugins\G7\Builder\Store\PageStore;
 
 /**
- * 초안 미리보기 화면 데이터 — 권한 판정을 통과한 요청에만 쓴다({@see \Plugins\G7\Builder\Support\DraftGate}).
+ * Screen data of the draft preview — only for a request that passed the check ({@see \Plugins\G7\Builder\Support\DraftGate}).
  *
- * - 초안 한 줄을 다시 정제(방어)해 게시본과 같은 모양으로 만든다. `is_draft: true` 를 덧붙인다.
- * - **데이터 캐시에 넣지 않는다**(공용 캐시는 사용자와 무관한 게시본만 담는다).
- * - 초안이 없으면 게시본 화면 데이터를 준다.
+ * - The draft is sanitized once more and built like the published layout, with `is_draft: true` added.
+ * - It is **never put into the data cache** (the shared cache holds the published layout only).
+ * - Without a draft: the published layout's screen data.
  */
 final class DraftPageService
 {

@@ -77,7 +77,8 @@ T::case('FAQ — 상태 키 접두(같은 페이지에 템플릿이 여럿이어
     T::same(true, $open['sections'][0]['cols'][0]['blocks'][0]['open_all'], '봇 경로 → 모두 펼침 표식');
     T::same(false, $view['sections'][0]['cols'][0]['blocks'][0]['open_all'] ?? false, '원본 화면 데이터는 그대로(값 복사)');
     $mixed = ['sections' => [['cols' => [['blocks' => [['id' => 'x', 'type' => 'text', 'title' => 't'], ['type' => 'faq', 'state_key' => 'f-y']]]]]]];
-    $m = FaqState::openAll(FaqState::prefixView($mixed, 'e2'));
+    $mixed['sections'] = FaqState::prefix($mixed['sections'], 'e2');
+    $m = FaqState::openAll($mixed);
     T::same([false, true, 'e2-f-y'], [isset($m['sections'][0]['cols'][0]['blocks'][0]['open_all']), $m['sections'][0]['cols'][0]['blocks'][1]['open_all'], $m['sections'][0]['cols'][0]['blocks'][1]['state_key']], 'FAQ 블록만 바꿈');
     T::same(['x' => 1], FaqState::openAll(['x' => 1]), '모양이 다른 값은 그대로');
 });
@@ -124,14 +125,14 @@ T::case('FAQ — 방문자 레이아웃 노드(질문 단추·aria-expanded·ari
     T::true(str_contains((string) ($btn['actions'][0]['params']['gbFaq'] ?? ''), '...(_local.gbFaq ?? {})'), '다른 블록 상태 유지(합치기)');
     T::same(false, isset($btn['actions'][0]['params']['merge']), '코어 기본 병합(깊은 병합) — 상태 값은 문자열이라 통째로 바뀐다');
 
-    // 봇 화면 식 평가기(코어 PHP) — 마운트됐을 때만
+    // the bot page expression evaluator (core PHP) — only when mounted
     if (! class_exists(\App\Seo\ExpressionEvaluator::class)) {
         fwrite(STDOUT, "건너뜀 [FAQ 봇 식] 코어 평가기 없음\n");
 
         return;
     }
     $ev = new \App\Seo\ExpressionEvaluator;
-    // evaluate() 는 {{…}} 템플릿 문자열을 받는다(레이아웃 값 그대로)
+    // evaluate() takes the {{…}} template string (the layout value as it is)
     $ctx = static fn (bool $all, string $init = '|'): array => ['blk' => ['open_all' => $all, 'state_key' => 'e1-f-b1', 'open_init' => $init, 'a_class' => 'OPEN', 'a_closed_class' => 'SHUT'], 'fi' => 0, '_local' => []];
     T::same('OPEN', $ev->evaluate((string) $answer['props']['className'], $ctx(true)), '봇(모두 펼침) → 열린 클래스');
     T::same('true', $ev->evaluate((string) $btn['props']['aria-expanded'], $ctx(true)), '봇 aria-expanded true');

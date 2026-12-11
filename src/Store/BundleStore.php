@@ -6,20 +6,21 @@ use Illuminate\Support\Facades\DB;
 use Plugins\G7\Builder\Support\PageKeys;
 
 /**
- * 블록 묶음(`embed-<이름>`) 기록 — 새 표 없이 `builder_pages` 에 `status = meta` 한 줄로 둔다.
+ * The templates (`embed-<name>`) — one row each in `builder_pages` with `status = meta`.
  *
- * - 묶음이 「있다」 = 그 키의 `meta` 줄이 있다. 초안·게시본·이력은 지금까지처럼 같은 키의 `draft`·`published` 줄과 이력 표.
- * - `meta` 줄의 `config` 는 `{"label": 표시 이름}` 뿐이다. 판 번호는 0, 스키마 판은 1.
- * - 홈에는 `meta` 줄이 없다(홈은 늘 있다 — 표시 이름은 관리자 언어 파일).
- * - 다른 조회({@see PageStore})는 늘 `draft`·`published` 조건을 걸어 이 줄을 읽지 않는다.
- * - 묶음 이름(키)은 바꾸지 않는다 — 바꾸는 메서드를 두지 않는다(페이지 버전 이력 속 옛 본문의 코드를 지키려고).
- * - 날것 SQL·표 별칭 없음.
+ * - A template exists when its key has a `meta` row. Its draft, published layout and history are the `draft` and
+ *   `published` rows of the same key and the history table, as for home.
+ * - The `config` of a `meta` row is `{"label": <display name>}` and nothing else; revision 0, schema version 1.
+ * - Home has no `meta` row (it always exists; its display name is a text of the admin language file).
+ * - Every other query ({@see PageStore}) filters by `draft` or `published`, so it never reads these rows.
+ * - The name (the key) never changes: there is no method for it, because older versions of a page body hold its code.
+ * - Query builder only (no raw SQL, no table aliases).
  */
 final class BundleStore
 {
     public const STATUS_META = 'meta';
 
-    /** 묶음 수 상한(서버 검사) */
+    /** Most templates there may be (checked on the server) */
     public const MAX_BUNDLES = 50;
 
     public const META_SCHEMA = 1;
@@ -38,15 +39,37 @@ final class BundleStore
             ->first(['id']) !== null;
     }
 
+    /**
+     * Which of these keys are templates — one query for all of them (a page body may hold several codes).
+     *
+     * @param  list<string>  $pageKeys
+     * @return list<string>  the keys that have a template row
+     */
+    public function existingAmong(array $pageKeys): array
+    {
+        $keys = array_values(array_unique(array_filter($pageKeys, static fn (mixed $k): bool => PageKeys::isEmbed($k))));
+        if ($keys === []) {
+            return [];
+        }
+
+        $found = DB::table(self::PAGES)
+            ->whereIn('page_key', $keys)
+            ->where('status', self::STATUS_META)
+            ->pluck('page_key')
+            ->all();
+
+        return array_values(array_intersect($keys, array_map('strval', $found)));
+    }
+
     public function count(): int
     {
         return DB::table(self::PAGES)->where('status', self::STATUS_META)->count();
     }
 
     /**
-     * 묶음을 만든다(한 트랜잭션: 상한 확인 → 넣기).
+     * Makes a template (one transaction: the limit is looked at, then the row is put in).
      *
-     * @return string `created` / `exists`(같은 이름이 있음) / `limit`(상한) / `invalid`(형식이 틀린 키)
+     * @return string `created` / `exists` (the name is taken) / `limit` / `invalid` (a malformed key)
      */
     public function create(string $pageKey, string $label, ?int $userId): string
     {
@@ -73,8 +96,8 @@ final class BundleStore
                 return 'limit';
             }
 
-            // 같은 키로 남은 줄(지우기와 겹친 쓰기가 남긴 초안·게시본·이력)은 새 묶음에 이어지지 않게 먼저 지운다 —
-            // 새 묶음은 늘 빈 상태에서 시작한다(옛 게시본이 다시 나오지 않게).
+            // a new template always starts empty: rows left under its key (by a write that overlapped the delete of an
+            // earlier one) go first, so an old published layout never shows again
             DB::table(PageHistory::TABLE)->where('page_key', $pageKey)->delete();
             DB::table(self::PAGES)->where('page_key', $pageKey)->delete();
 
@@ -94,7 +117,7 @@ final class BundleStore
         });
     }
 
-    /** 표시 이름(묶음이 없으면 null) */
+    /** The display name (null: no such template) */
     public function label(string $pageKey): ?string
     {
         $row = DB::table(self::PAGES)
@@ -106,9 +129,9 @@ final class BundleStore
     }
 
     /**
-     * 표시 이름만 바꾼다(키는 그대로).
+     * Changes the display name (the key stays).
      *
-     * @return bool 묶음이 있어 바꿨는가
+     * @return bool was there such a template?
      */
     public function setLabel(string $pageKey, string $label, ?int $userId): bool
     {
@@ -123,7 +146,7 @@ final class BundleStore
     }
 
     /**
-     * 목록 — 홈(맨 위) + 묶음(키 순). 게시 여부·마지막 게시 시각·판 번호는 `published` 줄에서.
+     * Home first, then the templates by key — with what their `published` row says: published or not, when, revision.
      *
      * @return list<array{key: string, name: string|null, label: string|null, home: bool, published: bool, published_at: string|null, revision: int}>
      */
@@ -156,9 +179,9 @@ final class BundleStore
     }
 
     /**
-     * 묶음을 지운다 — 그 키의 기록·초안·게시본과 이력을 한 트랜잭션으로. 홈과 형식이 틀린 키는 지우지 않는다.
+     * Deletes a template: its record, draft, published layout and history in one transaction. Not home, nor a malformed key.
      *
-     * @return array{pages: int, history: int}|null 지운 줄 수(묶음이 없거나 지울 수 없는 키면 null)
+     * @return array{pages: int, history: int}|null rows deleted (null: no such template, or a key that cannot be deleted)
      */
     public function delete(string $pageKey): ?array
     {

@@ -7,10 +7,10 @@ use Plugins\G7\Builder\Store\PageStore;
 use Plugins\G7\Builder\Support\PageKeys;
 
 /**
- * 공개 경로의 화면 데이터 — 게시본만 돌려준다.
+ * Screen data of the public path — published layouts only.
  *
- * 공개 API 와 봇 컨텍스트 필터가 함께 쓴다. 캐시가 있으면 DB 를 읽지 않는다. 캐시가 없을 때만
- * 게시본 한 줄(`status = published`)을 읽어 다시 정제(방어)하고 화면 데이터를 만든다.
+ * Shared by the public API and the bot context filter. With a cached value the DB is not read. Only without one is the
+ * published row (`status = published`) read, sanitized again (defensive) and drawn into screen data.
  */
 final class PublishedPageService
 {
@@ -40,10 +40,12 @@ final class PublishedPageService
             }
         }
 
+        // read before the database: a publish in between keeps its pointer
+        $epoch = $this->cache->epoch($pageKey);
         $row = $this->store->find($pageKey, PageStore::STATUS_PUBLISHED);
 
         if ($row === null) {
-            $this->cache->put($pageKey, 0, PageViewBuilder::empty());
+            $this->cache->putIfCurrent($pageKey, $epoch, 0, PageViewBuilder::empty());
 
             return PageViewBuilder::empty();
         }
@@ -53,7 +55,7 @@ final class PublishedPageService
             ? $this->builder->build($result->config, $row['revision'], PageKeys::isEmbed($pageKey))
             : PageViewBuilder::empty();
 
-        $this->cache->put($pageKey, $result->ok ? $row['revision'] : 0, $view);
+        $this->cache->putIfCurrent($pageKey, $epoch, $result->ok ? $row['revision'] : 0, $view);
 
         return $view;
     }

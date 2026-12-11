@@ -1,23 +1,28 @@
 <?php
 
 /**
- * 프리셋 검사기(1d-2, 명령서 4-3) — 읽기만 한다. 단계 C 규약 검사에 들어간다.
+ * Preset checker — read only. Part of the convention checks.
  *
- *   php scripts/check-presets.php <저장소 루트> --check
+ *   php scripts/check-presets.php <repo root> --check
  *
- * 검사(하나라도 어기면 PRESETS_FAIL):
- *   1. 등록부(PresetRegistry::IDS) 4개 = resources/presets/*.json 4개(개발 도구라 여기서만 폴더를 센다 — 실행 코드는 열거하지 않는다)
- *   2. 각 파일: 필드(id·name·description·thumbnail·page), id = 파일 이름, page 가 정제기를 통과하고 통과 전후가 같다(멱등, 메모 0)
- *   3. 블록 종류가 등록부 안, 섹션·블록 상한 안(정제기 규칙)
- *   4. 모든 링크 칸이 링크 검사기(Schema/LinkUrl)를 통과하고, 빈 값·`#` 앵커·허용 사이트 경로만.
- *      SNS 링크는 예시 도메인(example.com)의 https·mailto 만, 올린 아이콘 주소는 어디에도 없음, 숫자 강조 설명에 「예시」
- *   5. 이미지 칸·썸네일이 빈 값이거나 프리셋 SVG 경로(파일 있음)뿐
- *   6. 배경 있는 섹션·히어로·행동 유도 띠의 글자 대비 4.5 이상(밝게·다크 — 톤은 서버 Contrast::toneFor, 이미지 배경은 덮개 하한)
- *   7. h1 은 프리셋마다 정확히 하나(히어로 h1 + 제목 있음)
- *   8. 게시판은 숫자 id 를 쓰지 않는다(ids 빈 목록, 포함이면 slug 표식)
- *   9. SVG: 금지 요소 0(script·foreignObject·on* 속성·외부/javascript:/data: 주소·use 외부 참조·style 안 @import·url(·ENTITY·DOCTYPE),
- *      viewBox 있음, 파일 30KB 이하·전체 300KB 이하
- * 끝 줄: PRESETS_OK / PRESETS_FAIL
+ * Checks (any failure gives PRESETS_FAIL):
+ *   1. the 4 registered ids (PresetRegistry::IDS) = the 4 files resources/presets/<id>.json (a development tool, so only
+ *      here is the folder listed — run-time code never lists it)
+ *   2. each file: fields (id, name, description, page), id = file name, page passes the sanitizer and is the
+ *      same before and after (idempotent, no notes)
+ *   3. block types inside the registry, sections and blocks within the limits (sanitizer rules)
+ *   4. every link field passes the link checker (Schema/LinkUrl) and is empty, a `#` anchor or an allowed site path.
+ *      Social links only https or mailto on the example domain (example.com), no uploaded icon address anywhere, and
+ *      number highlight labels marked as examples
+ *   5. image fields are empty or a preset SVG path (file present)
+ *   6. text contrast 4.5:1 or more on sections, heroes and call-to-action bands with a background (light and dark — tone
+ *      from the server Contrast::toneFor, the layer minimum for image backgrounds)
+ *   7. exactly one h1 per preset (a hero h1 with a title)
+ *   8. boards are never numeric ids (empty ids; "only" uses the slug marker)
+ *   9. SVG: no forbidden element (script, foreignObject, on* attributes, external/javascript:/data: addresses, external
+ *      use references, @import or url( in style, ENTITY, DOCTYPE), viewBox present, each file 30KB or less and all files
+ *      300KB or less
+ * Last line: PRESETS_OK / PRESETS_FAIL
  */
 
 declare(strict_types=1);
@@ -39,10 +44,10 @@ use Plugins\G7\Builder\Schema\IconRef;
 use Plugins\G7\Builder\Schema\LinkUrl;
 use Plugins\G7\Builder\Schema\PageSanitizer;
 
-/** 프리셋 링크가 가리켜도 되는 사이트 경로(스테이징에 실제로 있는 것만) */
+/** Site paths a preset link may point to (only paths a stock site has) */
 const G7B_SITE_PATHS = ['/', '/boards/notice', '/boards/free'];
 
-/** 프리셋 SNS 링크는 예시 도메인만(실제 계정·사이트를 가리키지 않게) */
+/** Preset social links use the example domain only (never a real account or site) */
 const G7B_SOCIAL_EXAMPLE = '~^(mailto:[a-z0-9._-]+@example\.com|https://example\.com(/[a-z0-9/_-]*)?)$~';
 
 $problems = [];
@@ -52,7 +57,7 @@ $blocks = BlockRegistry::defaults();
 $sanitizer = new PageSanitizer($blocks);
 $imgDir = $root.'/resources/presets/img';
 
-/** 링크·이미지 칸을 (칸 이름, 값, 종류) 로 모은다(반복 항목 안 포함) */
+/** Collects link and image fields as (field name, value, kind), repeated items included */
 function g7b_urls(array $fields, array $props, string $at): array
 {
     $out = [];
@@ -80,7 +85,7 @@ function g7b_asset_ok(string $url, string $imgDir): bool
     return preg_match('/^[a-z0-9-]+\.svg$/', $name) === 1 && is_file($imgDir.'/'.$name);
 }
 
-// 1. 등록부 = 파일
+// 1. registry = files
 $files = array_map(static fn (string $p): string => basename($p, '.json'), glob($root.'/resources/presets/*.json') ?: []);
 sort($files);
 $ids = PresetRegistry::IDS;
@@ -99,19 +104,15 @@ foreach (PresetRegistry::IDS as $id) {
     }
     $keys = array_keys($doc);
     sort($keys);
-    if ($keys !== ['description', 'id', 'name', 'page', 'thumbnail']) {
+    if ($keys !== ['description', 'id', 'name', 'page']) {
         $problems[] = "{$id}: 필드가 다르다(".implode(',', $keys).')';
     }
     if (($doc['id'] ?? null) !== $id || ! is_string($doc['name'] ?? null) || $doc['name'] === '' || mb_strlen($doc['name']) > 40
         || ! is_string($doc['description'] ?? null) || mb_strlen($doc['description']) > 120 || str_contains((string) $doc['description'], "\n")) {
         $problems[] = "{$id}: id·name·description 형식";
     }
-    $thumb = $doc['thumbnail'] ?? null;
-    if (! is_string($thumb) || ($thumb !== '' && ! g7b_asset_ok($thumb, $imgDir))) {
-        $problems[] = "{$id}: 썸네일은 빈 값이거나 프리셋 SVG 경로";
-    }
 
-    // 2. 정제기 통과·멱등
+    // 2. passes the sanitizer, idempotent
     $r = $sanitizer->sanitize($doc['page'] ?? null);
     if (! $r->ok || $r->config === null) {
         $problems[] = "{$id}: 정제 실패 ".implode(' / ', $r->errors);
@@ -139,12 +140,12 @@ foreach (PresetRegistry::IDS as $id) {
             foreach ($column['blocks'] as $bi => $block) {
                 $blockCount++;
                 $at = "{$id} s{$si}c{$ci}b{$bi}({$block['type']})";
-                // 3. 종류
+                // 3. types
                 if (! in_array($block['type'], $blocks->names(), true)) {
                     $problems[] = "{$at}: 등록부 밖 종류";
                 }
                 $props = $block['props'];
-                // 4·5. 링크·이미지
+                // 4, 5. links and images
                 foreach (g7b_urls($blocks->get($block['type'])->fields(), $props, $at) as [$where, $url, $kind]) {
                     if ($url === '') {
                         continue;
@@ -171,7 +172,7 @@ foreach (PresetRegistry::IDS as $id) {
                         $problems[] = "{$where}: 링크는 빈 값·#앵커·허용 사이트 경로만";
                     }
                 }
-                // 6. 대비
+                // 6. contrast
                 if ($bg !== '') {
                     $minContrast = min($minContrast, PresetChecks::toneMin($bg));
                 }
@@ -198,7 +199,7 @@ foreach (PresetRegistry::IDS as $id) {
                         $h1++;
                     }
                 }
-                // 8. 게시판 참조
+                // 8. board references
                 if (is_array($props['boards'] ?? null)) {
                     $b = $props['boards'];
                     if (($b['ids'] ?? []) !== [] || (($b['mode'] ?? '') === 'only' && ! is_string($b['slug'] ?? null)) || ($b['mode'] ?? '') === 'exclude') {

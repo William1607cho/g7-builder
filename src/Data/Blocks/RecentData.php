@@ -8,10 +8,11 @@ use Plugins\G7\Builder\Data\PostLists;
 use Plugins\G7\Builder\Data\WikiBoards;
 
 /**
- * 최근 게시물 데이터. 원본: g7-home-widgets v0.5.0 src/Home/Widgets/RecentWidget.php `data()`(복사).
+ * Recent posts data. Taken from `data()` of the g7-home-widgets v0.5.0 recent posts widget (copied).
  *
- * 게시판별 최근글은 코어 `getBoardRecentPostsById()` 결과(안전집합). 비밀글은 코어 최근글과 같은 "제목 공개"
- * 정책이라 빼지 않고 `is_secret` 을 싣는다(화면은 자물쇠 + 제목). 위키 게시판 글은 분류를 뺀다.
+ * Recent posts per board are the core `getBoardRecentPostsById()` result (a safe set). Secret posts follow the core
+ * recent list's "title is public" rule: they are kept with `is_secret` (a lock and the title on screen). Wiki board
+ * posts drop their category.
  */
 final class RecentData implements BlockData
 {
@@ -19,11 +20,6 @@ final class RecentData implements BlockData
         'created_at_formatted', 'view_count', 'comment_count', 'is_new', 'is_secret'];
 
     public function __construct(private readonly BoardSource $source) {}
-
-    public function type(): string
-    {
-        return 'recent';
-    }
 
     public function usesBoards(): bool
     {
@@ -41,7 +37,7 @@ final class RecentData implements BlockData
     }
 
     /**
-     * 순수 조립(시험용으로 따로 둔다).
+     * Plain assembly (kept apart for tests).
      *
      * @param  array<int, array{board: array{id: int, slug: string, name: string}, items: array<int, array<string, mixed>>}>  $perBoard
      * @param  array<int, string>  $wikiSlugs

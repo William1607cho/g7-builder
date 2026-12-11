@@ -44,7 +44,7 @@ final class PageLinks
      * (edit right and an HTML page), so titles and addresses of other pages are not handed out.
      * `first`: the templates this page was the first to be linked to ({@see markFirst}).
      *
-     * @return array{available: bool, truncated: bool, pages: list<array{id: int, slug: string, title: string, linkable: bool, reason: string|null, can_update: bool, codes: list<string>, first: list<string>}>}
+     * @return array{available: bool, truncated: bool, pages: list<array{id: int, slug: string, title: string, linkable: bool, can_update: bool, codes: list<string>, first: list<string>}>}
      */
     public function overview(): array
     {
@@ -69,7 +69,6 @@ final class PageLinks
                 'slug' => $p['slug'],
                 'title' => $p['title'],
                 'linkable' => true,
-                'reason' => null,
                 'can_update' => true,
                 'codes' => array_map('strval', array_keys($codes)),
                 'first' => [],
@@ -226,12 +225,8 @@ final class PageLinks
     public function link(string $templateKey, int $pageId, string $where): array
     {
         $name = PageKeys::name($templateKey);
-        [$page, $error] = $this->target($name, $pageId);
+        [$page, $error] = $this->editable($name, $pageId);
         if ($page === null) {
-            return self::fail($error);
-        }
-        $error = self::refusal($page);
-        if ($error !== null) {
             return self::fail($error);
         }
 
@@ -270,13 +265,9 @@ final class PageLinks
     public function unlink(string $templateKey, int $pageId): array
     {
         $name = PageKeys::name($templateKey);
-        [$page, $error] = $this->target($name, $pageId);
-        if ($page === null) {
-            return self::fail($error);
-        }
         // the same rule as linking: edit right, HTML page
-        $error = self::refusal($page);
-        if ($error !== null) {
+        [$page, $error] = $this->editable($name, $pageId);
+        if ($page === null) {
             return self::fail($error);
         }
 
@@ -304,7 +295,8 @@ final class PageLinks
     /**
      * Template delete with "remove the codes too": unlink every page whose body has this template's code
      * (recognised or not). Pages that could not be unlinked are returned by title; the caller deletes the template
-     * first, and leftover code shows nothing on the visitor page. Every page is read (in batches) up to MAX_PAGES.
+     * first, and leftover code shows nothing on the visitor page. Every page is read (in batches) up to MAX_PAGES; when
+     * reading them fails on the way, the rest counts as not done (`truncated`) — the template is deleted already.
      *
      * @return array{removed: int, failed: list<array{id: int, title: string, error: string}>, module_missing: bool, truncated: bool}
      */
@@ -321,20 +313,25 @@ final class PageLinks
         $removed = 0;
         $failed = [];
         $truncated = false;
-        foreach ($this->walk($truncated) as $p) {
-            $has = false;
-            foreach (self::bodies($p['content']) as $html) {
-                $has = $has || PageLinker::hasRawCode($html, $name);
+        try {
+            foreach ($this->walk($truncated) as $p) {
+                $has = false;
+                foreach (self::bodies($p['content']) as $html) {
+                    $has = $has || PageLinker::hasRawCode($html, $name);
+                }
+                if (! $has) {
+                    continue;
+                }
+                $r = $this->unlink($templateKey, $p['id']);
+                if ($r['ok']) {
+                    $removed++;
+                } else {
+                    $failed[] = ['id' => $p['id'], 'title' => $p['title'], 'error' => (string) $r['error']];
+                }
             }
-            if (! $has) {
-                continue;
-            }
-            $r = $this->unlink($templateKey, $p['id']);
-            if ($r['ok']) {
-                $removed++;
-            } else {
-                $failed[] = ['id' => $p['id'], 'title' => $p['title'], 'error' => (string) $r['error']];
-            }
+        } catch (Throwable $e) {
+            SafeLog::error('page unlink failed', $e);
+            $truncated = true;
         }
 
         return ['removed' => $removed, 'failed' => $failed, 'module_missing' => false, 'truncated' => $truncated];
@@ -368,6 +365,22 @@ final class PageLinks
                 return;
             }
         }
+    }
+
+    /**
+     * The page to link or unlink when it exists and may be changed here ({@see target()}, then {@see refusal()}).
+     *
+     * @return array{0: array<string, mixed>|null, 1: string|null}
+     */
+    private function editable(?string $name, int $pageId): array
+    {
+        [$page, $error] = $this->target($name, $pageId);
+        if ($page === null) {
+            return [null, $error];
+        }
+        $error = self::refusal($page);
+
+        return $error === null ? [$page, null] : [null, $error];
     }
 
     /**

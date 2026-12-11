@@ -105,7 +105,7 @@ T::case('머리 정보 — 줄여 읽을 수 없는 JPEG(순차식이 아닌 것
     T::same([true, null], array_slice(array_values(ImageUpload::inspect(g7b_png_bytes(1000, 16383), 'png')), 0, 2), '꼭 16383 인 변은 받음');
     T::same('too_long', ImageUpload::inspect(g7b_jpg_sized(16384, 100, 0xC0), 'jpg')['reason'], '한 변 16384 JPG');
 
-    // 프레임이 둘(계층식), 성분을 나눠 담은 스캔, 스캔이 둘: 표식이 순차식이어도 통째로 읽힌다
+    // two frames (hierarchical), a scan of some components only, two scans: read whole even when marked sequential
     $jpg = g7b_jpg_sized(4, 3, 0xC0);
     $sof = strpos($jpg, "\xFF\xC0\x00");
     $sofLen = 2 + ((ord($jpg[$sof + 2]) << 8) | ord($jpg[$sof + 3]));
@@ -157,11 +157,11 @@ T::case('벌 만들기 — GD 는 메모리 한도 안에서 될 때만, 한도 
     T::same([true, false], [ImageEncoder::gdRoom(6000000, 6, 0, 0), ImageEncoder::gdRoom(6000001, 6, 0, 0)], '돌려야 하는 사진은 절반까지');
     T::same(false, ImageEncoder::gdRoom(6000001, 2, 0, 0), '뒤집는 사진도');
     T::same(false, ImageEncoder::gdRoom(0, 1, 0, 0), '화소 0');
-    // 1,000만 화소 × 2벌 × 5바이트 + 여유 32MiB
+    // 10 million pixels × 2 copies × 5 bytes + 32 MiB to spare
     $need = 100000000 + 32 * $m;
     T::same([true, false], [ImageEncoder::gdRoom(10000000, 1, $need, 0), ImageEncoder::gdRoom(10000000, 1, $need - 1, 0)], '한도에 꼭 맞음·1바이트 모자람');
     T::same([true, false], [ImageEncoder::gdRoom(10000000, 1, $need + 5 * $m, 5 * $m), ImageEncoder::gdRoom(10000000, 1, $need + 5 * $m, 5 * $m + 1)], '이미 쓴 메모리를 뺌');
-    // 돌릴 때는 한 벌 더: 500만 화소 × 3벌 × 5바이트
+    // one more copy when it is turned: 5 million pixels × 3 copies × 5 bytes
     $turn = 75000000 + 32 * $m;
     T::same([true, false, true], [ImageEncoder::gdRoom(5000000, 8, $turn, 0), ImageEncoder::gdRoom(5000000, 8, $turn - 1, 0), ImageEncoder::gdRoom(5000000, 1, $turn - 1, 0)], '돌릴 때는 한 벌 더');
 });
@@ -267,7 +267,6 @@ T::case('정방형 자르기 — 3×3 아홉 곳, 기본은 가운데', function
     T::same([[0, 0, 1000], [0, 0, 1000], [0, 0, 1000], [0, 500, 1000], [0, 500, 1000], [0, 500, 1000], [0, 1000, 1000], [0, 1000, 1000], [0, 1000, 1000]], $tall, '세로 사진: 위·가운데·아래');
     T::same([0, 0, 800], ImageSizes::cropBox(800, 800, 9), '정방형은 그대로');
     T::same(ImageSizes::cropBox(2000, 1000, 5), ImageSizes::cropBox(2000, 1000, 0), '밖 값 → 가운데');
-    T::same([['left', 'top'], ['center', 'center'], ['right', 'bottom']], [ImageSizes::position(1), ImageSizes::position(5), ImageSizes::position(9)], '자리 이름');
 });
 
 T::case('참조 — 이름의 크기는 저장된 가장 큰 벌의 크기다(그런 벌이 있을 수 없는 크기는 이름이 아니다)', function (): void {
@@ -462,7 +461,7 @@ T::case('올리기 흐름 — 공개 이름은 무작위 값 + 저장된 가장 
     $src = g7b_png_bytes(5200, 3000);
     $names = [];
     foreach ([1, 2, 3] as $n) {
-        // 저장소마다 처음 올리는 같은 파일: 이름이 내용에서 나온다면 셋이 같아진다
+        // the same file, uploaded first to each store: names made from the content would come out the same
         $r = (new ImageUploadFlow(new G7bFakeImageFiles))->upload($src, 'png', g7b_fake_make());
         $names[] = (string) $r['data']['name'];
     }
@@ -474,13 +473,13 @@ T::case('올리기 흐름 — 공개 이름은 무작위 값 + 저장된 가장 
         foreach ($sums as $sum) {
             T::same(false, str_contains($sum, $hex) || str_contains($name, substr($sum, 0, 16)), '이름에 내용 해시가 없음');
         }
-        // 무작위 16진 글자에는 숫자가 우연히 섞일 수 있어, 크기는 이름의 크기 칸(-<가로>x<세로>.)에서만 본다
+        // random hex letters may hold any digits by chance: the size is looked for in its own place (-<width>x<height>.)
         $size = substr($name, 32);
         T::same([false, false], [str_contains($size, '5200'), str_contains($size, '3000')], '2560 폭을 넘는 원본: 이름의 크기 칸은 원본이 아니라 가장 큰 벌의 크기');
         T::same(true, str_contains($name, '-2560x1477.'), '이름의 크기는 가장 큰 벌(2560×1477)');
     }
 
-    // 이름은 주어진 무작위 값 그대로 — 내용은 이름 짓기에 들어가지 않는다
+    // the name is the random value given — the content has no part in it
     $store = new G7bFakeImageFiles;
     $flow = new ImageUploadFlow($store, g7b_fake_tokens(str_repeat('1', 32), str_repeat('2', 32)));
     $a = $flow->upload($src, 'png', g7b_fake_make());
@@ -490,18 +489,19 @@ T::case('올리기 흐름 — 공개 이름은 무작위 값 + 저장된 가장 
     T::same(false, isset($store->sets[hash('sha256', $src)]) || $store->exists(substr(hash('sha256', $src), 0, 32).'-2560x1477.png'), '내용 키는 파일 이름이 아님');
     T::same([200, $a['data']['name']], [$flow->upload($src, 'png', g7b_fake_make())['status'], $flow->upload($src, 'png', g7b_fake_make())['data']['name']], '같은 내용 → 색인이 가리키는 그 이름');
 
-    // 저장된 벌의 실제 크기 = 이름만으로 센 크기(원본 5200×3000 에서 따로 세면 1280 벌 높이가 738 로 1 어긋난다)
+    // the stored copies have the sizes the name alone gives (counted from the 5200 × 3000 original the 1280 copy would be
+    // 738 high, one off)
     $pic = ImageRef::picture(ImageRef::PREFIX.$a['data']['name'], 5);
     $files = $store->sets[$a['data']['name']];
     $stored = static fn (string $name): array => [ImageHeader::read($files[$name])['width'], ImageHeader::read($files[$name])['height']];
     T::same([[1280, 739], [$pic['width'], $pic['height']]], [$stored((string) $a['data']['name']), $stored((string) $a['data']['name'])], '1280 벌: 파일 크기 = 이름에서 센 크기');
     T::same([2560, 1477], $stored(ImageRef::fileNames((string) $a['data']['name'])[1]), '큰 벌: 파일 크기 = 이름의 크기');
 
-    // 2560 폭 이하 원본은 가장 큰 벌이 원본 크기 그대로라, 이름의 크기 칸도 그 크기다(그 벌이 그 크기로 공개된다)
+    // an original up to 2560 wide: the largest copy has its size, and so has the name (that copy is public at that size)
     $small = (new ImageUploadFlow(new G7bFakeImageFiles, g7b_fake_tokens(str_repeat('4', 32))))->upload(g7b_png_bytes(800, 600), 'png', g7b_fake_make());
     T::same(str_repeat('4', 32).'-800x600.png', $small['data']['name'], '작은 원본: 이름의 크기 = 가장 큰 벌 = 원본 크기');
 
-    // 지운 뒤 다시 올리면 새 이름(옛 이름으로 돌아오지 않는다)
+    // uploaded again after a delete: a new name (the old one does not come back)
     $flow2 = new ImageUploadFlow($store, g7b_fake_tokens(str_repeat('3', 32)));
     $flow2->delete((string) $a['data']['name'], RefUsage::UNUSED, false);
     $c = $flow2->upload($src, 'png', g7b_fake_make());
@@ -509,7 +509,7 @@ T::case('올리기 흐름 — 공개 이름은 무작위 값 + 저장된 가장 
 });
 
 T::case('올리기 흐름 — 이름이 겹치면 다른 무작위 값을 쓰고, 값 꼴이 아니면 저장하지 않는다', function (): void {
-    // 크기는 같고 내용만 다른 두 파일(빈 글 조각 하나 차이)
+    // two files of the same size with other contents (one empty text chunk apart)
     $src = g7b_png_bytes(800, 600);
     $twin = g7b_png_bytes(800, 600, pack('N', 0).'tEXt'.pack('N', crc32('tEXt')));
     $store = new G7bFakeImageFiles;
@@ -779,13 +779,14 @@ T::case('이미지 저장소 — 내용 키는 비공개 색인에만 있고, �
     T::same($base, $store->find($key), '내용 키로 찾음');
     T::same([null, null, null, null], [$store->find(hash('sha256', 'other')), $store->find(''), $store->find(strtoupper($key)), $store->find('../'.$key)], '모르는 키·키 꼴이 아닌 것');
 
-    // 색인 자리에 키 꼴이 아닌 줄이 끼어 있어도 키 꼴이 아닌 물음에는 답하지 않는다
+    // an entry that is not shaped like a key sits in the index: a question not shaped like a key still gets no answer
     $disk->files[ImageStore::INDEX.'/.'.$base] = '';
     $disk->files[ImageStore::INDEX.'/ZZ.'.$base] = '';
     T::same([null, null], [$store->find(''), $store->find('ZZ')], '키 꼴이 아니면 찾지 않음');
     unset($disk->files[ImageStore::INDEX.'/.'.$base], $disk->files[ImageStore::INDEX.'/ZZ.'.$base]);
 
-    // 공개 응답: 색인 줄 이름·내용 키·키 앞부분으로 지은 이름 어느 것도 저장소에 묻지 않는다(있어도 없다고만 답한다)
+    // the public answer: an entry's name, a content key or a name made from the front of one never reaches the storage
+    // (the answer is "not there", whether it is or not)
     $disk->asked = null;
     foreach ([$key, $key.'.'.$base.'.ref', substr($key, 0, 32).'.webp', '../'.ImageStore::INDEX.'/'.$key.'.'.$base.'.ref', ImageStore::INDEX.'/'.$key.'.'.$base.'.ref'] as $bad) {
         T::same(null, $store->response($bad), '공개 이름이 아님');
@@ -796,15 +797,15 @@ T::case('이미지 저장소 — 내용 키는 비공개 색인에만 있고, �
     T::same([ImageStore::CATEGORY, $guess], array_slice((array) $disk->asked, 0, 2), '이름 꼴이면 images 분류에서만 찾는다');
     T::same(false, $store->exists($guess), '내용 키 앞부분으로 지은 이름의 파일은 없다');
 
-    // 목록에는 색인이 섞이지 않는다
+    // the list holds no index entries
     T::same([[$base, count($names)]], array_map(static fn (array $i): array => [$i['name'], $i['files']], $store->items()), '목록은 이미지뿐');
 
-    // 벌이 사라진 색인 줄은 찾은 것으로 치지 않는다
+    // an entry whose copies are gone does not count as found
     unset($disk->files[ImageStore::CATEGORY.'/'.$base]);
     T::same(null, $store->find($key), '1280 벌이 없으면 없는 것');
     $disk->files[ImageStore::CATEGORY.'/'.$base] = 'x';
 
-    // 지우면 색인 줄도 함께 지운다(같은 이미지의 줄만)
+    // a delete takes the image's own index entry along
     $other = ImageRef::baseName(str_repeat('b', 32), 600, 400, 'png');
     $otherKey = hash('sha256', 'another upload');
     $store->put($other, [$other => 'x'], $otherKey);
@@ -812,7 +813,7 @@ T::case('이미지 저장소 — 내용 키는 비공개 색인에만 있고, �
     T::same([ImageStore::INDEX.'/'.$otherKey.'.'.$other.'.ref'], array_values(array_filter(array_keys($disk->files), static fn (string $k): bool => str_starts_with($k, ImageStore::INDEX.'/'))), '지운 이미지의 색인 줄만 사라짐');
     T::same([null, $other], [$store->find($key), $store->find($otherKey)], '지운 것은 못 찾고 남은 것은 찾음');
 
-    // 색인 줄을 못 써도 이미지는 저장된 것이다(다시 쓰기만 못 한다)
+    // the entry cannot be written: the image is stored all the same (only it is not found again by its content)
     $d = new G7bFakeStorage;
     $d->refuse = $key.'.'.$base.'.ref';
     $r = (new ImageStore($d))->put($base, array_combine($names, $names), $key);
@@ -840,7 +841,7 @@ T::case('이미지 저장소 — 쓰다가 실패하면 쓴 것을 모두 거둔
         T::same(false, in_array('put:'.$base, $disk->log, true), $how.': 1280 벌은 쓰지 않았음');
     }
 
-    // 거두는 중에 지우기 하나가 실패해도 나머지를 계속 거두고, 알리는 것은 처음 실패다
+    // one delete fails while a half-written set is taken away: the rest still goes, and the first failure is the one told
     $disk = new G7bFakeStorage;
     $disk->throwOn = $names[2];
     $disk->throwOnDelete = $names[5];
@@ -864,7 +865,7 @@ T::case('이미지 저장소 — 지우기는 1280 벌부터, 목록은 1280 벌
         $names = ImageRef::fileNames($base);
         $store->put($base, array_combine($names, $names), hash('sha256', $base));
     }
-    // 1280 벌 없이 남은 조각과 이름 꼴이 아닌 파일
+    // copies left without their 1280 copy, and a file not named like one
     $orphan = ImageRef::fileNames(ImageRef::baseName(str_repeat('c', 32), 2560, 1920, 'webp'))[1];
     $disk->files[ImageStore::CATEGORY.'/'.$orphan] = 'x';
     $disk->files[ImageStore::CATEGORY.'/notes.txt'] = 'x';
@@ -895,7 +896,7 @@ T::case('이미지 저장소 — 지우다 실패해도 나머지 벌을 끝까�
         T::same(null, $store->find($key), $how.': 지우다 만 이미지는 다시 쓰기로 찾지 않음');
     }
 
-    // 남은 벌(1280 벌 없음)은 목록에 안 보여도 「있는 것」으로 치고, 다시 지우면 치운다
+    // copies left without the 1280 one are not listed but count as there: another delete takes them away
     $disk = new G7bFakeStorage;
     $store = new ImageStore($disk);
     $store->put($base, array_combine($names, $names), $key);
@@ -906,7 +907,7 @@ T::case('이미지 저장소 — 지우다 실패해도 나머지 벌을 끝까�
     T::same([true, [], false], [$store->delete($base), $disk->files, $store->any($base)], '다시 지우면 남은 벌까지 치움');
     T::same([false, false, false], [$store->delete($base), $store->any('../x.webp'), $store->any(ImageRef::baseName(str_repeat('f', 32), 800, 600, 'png'))], '아무것도 없으면 지울 것도 없음');
 
-    // 색인 줄 이름은 그림 확장자로 끝나지 않는다(저장소가 그림 원본으로 다루지 않게)
+    // an entry's name does not end like a picture's (the storage would treat it as an original)
     $disk = new G7bFakeStorage;
     (new ImageStore($disk))->put($base, array_combine($names, $names), $key);
     foreach (array_keys($disk->files) as $path) {
@@ -914,11 +915,11 @@ T::case('이미지 저장소 — 지우다 실패해도 나머지 벌을 끝까�
             T::same([0, true], [preg_match('/\.(webp|jpe?g|png|gif|avif|bmp|svg)$/i', $path), str_ends_with($path, '.ref')], '색인 줄은 .ref 로 끝남');
         }
     }
-    // 옛 꼴(.ref 없는) 줄은 색인 줄로 치지 않는다
+    // an entry of the older shape (without .ref) does not count as one
     $disk->files[ImageStore::INDEX.'/'.hash('sha256', 'old').'.'.$base] = '';
     T::same(null, (new ImageStore($disk))->find(hash('sha256', 'old')), '꼴이 다른 줄로는 찾지 않음');
 
-    // 1280 벌을 못 지웠을 때: 이미지는 그대로 있는 것이고 지웠다고 하지 않는다
+    // the 1280 copy could not be deleted: the image is still there and is not said to be deleted
     $disk = new G7bFakeStorage;
     $store = new ImageStore($disk);
     $store->put($base, array_combine($names, $names), $key);
@@ -927,7 +928,7 @@ T::case('이미지 저장소 — 지우다 실패해도 나머지 벌을 끝까�
     $disk->throwOnDelete = '';
     T::same([true, []], [$store->delete($base), $disk->files], '다시 지우면 남김없이 지움');
 
-    // 색인 줄 지우기가 실패해도 벌은 지운다. 남은 줄은 아무것도 찾지 못하고, 찾을 때 치운다
+    // the entry cannot be deleted: the copies go all the same; the entry left finds nothing and is cleared when looked up
     foreach (['throwOnDelete', 'keepOnDelete'] as $how) {
         $disk = new G7bFakeStorage;
         $store = new ImageStore($disk);
@@ -955,7 +956,7 @@ T::case('이미지 저장소 — 한 내용 키에 줄이 둘이어도(같은 �
     sort($left);
     T::same([$two, [ImageStore::INDEX.'/'.$key.'.'.$two.'.ref', ImageStore::CATEGORY.'/'.$two]], [$store->find($key), $left], '남은 것을 찾고, 지운 것의 줄만 사라짐');
 
-    // 앞 줄($two)의 벌만 사라진 때: 그 줄은 치우고 뒤 줄($one)의 이미지를 찾는다
+    // only the copies of the first entry ($two) are gone: that entry is cleared and the image of the next ($one) is found
     $store->put($one, [$one => 'x'], $key);
     unset($disk->files[ImageStore::CATEGORY.'/'.$two]);
     T::same($one, $store->find($key), '죽은 줄을 지나 산 줄을 찾음');

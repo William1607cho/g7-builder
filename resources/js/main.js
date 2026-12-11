@@ -1,16 +1,23 @@
 /*
- * g7-builder 화면 스크립트 — 확장 컴포넌트 `g7-builder.Icon`(아이콘)·`g7-builder.Picture`(올린 이미지의 picture 요소)와 관리자 핸들러 `g7-builder.copyCode`(코드 복사)·
- * `g7-builder.reveal`(새 블록·새 탭으로 초점·스크롤)·`g7-builder.setIcon`(올린 아이콘 주소를 항목에 넣기)을 등록하고, 섹션 폭 계산용 스크롤바 폭 변수(0.9.0)를 둔다.
+ * g7-builder screen script. Registers the extension components `g7-builder.Icon` (icon), `g7-builder.Picture` (the
+ * picture element of an uploaded image), `g7-builder.Embed` (YouTube and map frames) and `g7-builder.Slider` (image
+ * slider), and the admin handlers `g7-builder.copyCode` (copy a code), `g7-builder.reveal` (focus and scroll to a new
+ * block or tab), `g7-builder.setIcon` and `g7-builder.setImage` (put an uploaded icon or image into the item). It also
+ * keeps the scrollbar width variable used by the section widths.
  *
- * - 엔진 7.2.0 확장 컴포넌트 자가 등록(`G7Core.getComponentRegistry().registerExtensionComponent`, 코어 번들 hello_module 선례).
- *   등록은 첫 렌더보다 먼저 끝난다(코어가 확장 번들 로드를 초기 라우트 처리 전에 기다린다).
- * - 출력: 인라인 SVG 노드 하나(`<svg viewBox …><path d …/></svg>`, fill=currentColor, aria-hidden). 인라인 style 없음.
- * - 아이콘 모양은 아래 묶음(ICONS)에만 있다 — 실행 중 네트워크 요청 0. 묶음 밖 이름이면 아무것도 그리지 않는다.
- * - 봇 화면(PHP 렌더러)은 이 컴포넌트를 모르므로 빈 div 로 떨어진다(장식 아이콘이라 내용 손실 없음).
+ * - The components register themselves with the 7.2.0 engine
+ *   (`G7Core.getComponentRegistry().registerExtensionComponent`, as the core bundled hello_module does). Registration
+ *   finishes before the first render (the core waits for extension bundles before handling the first route).
+ * - Each component's output is described above its function. The Icon draws one inline SVG node
+ *   (`<svg viewBox …><path d …/></svg>`, fill=currentColor, aria-hidden) with no inline style.
+ * - Icon shapes live only in the set below (ICONS) — no network request at run time. A name outside the set draws
+ *   nothing.
+ * - Bot pages (the PHP renderer) do not know these components and fall back to the layout's child nodes or an empty
+ *   div (the icons are decorative, so nothing is lost).
  *
- * 묶음은 scripts/build-icons.php 가 resources/icons/icons.json(단일 원본)과 resources/icons/fa-solid/*.svg
- * (Font Awesome Free 6.4.0 Solid 원본 사본, CC BY 4.0 — resources/icons/NOTICE.md)에서 채워
- * dist/js/plugin.iife.js 로 쓴다. 이 파일(원본)의 묶음 자리는 비어 있다. 생성물을 직접 고치지 않는다.
+ * scripts/build-icons.php fills the set from resources/icons/icons.json (the single source) and
+ * resources/icons/fa-solid/*.svg (Font Awesome Free 6.4.0 Solid source copies, CC BY 4.0 — resources/icons/NOTICE.md)
+ * and writes dist/js/plugin.iife.js. The set is empty in this source file. Never edit the generated file by hand.
  */
 (function () {
     'use strict';
@@ -22,7 +29,7 @@
 
     var ID = 'g7-builder';
     var NAME = ID + '.Icon';
-    /* 이름 → [가로, 세로, path d] */
+    /* name → [width, height, path d] */
     var ICONS = {/*__G7BUILDER_ICONS__*/};
 
     function Icon(props) {
@@ -106,7 +113,8 @@
      * - The layout's child nodes (a plain link, for bots that do not know this component) are not drawn here.
      */
     var EMBED = ID + '.Embed';
-    var YT_SRC = /^https:\/\/www\.youtube-nocookie\.com\/embed\/(?:[A-Za-z0-9_-]{11}(?:\?start=[1-9][0-9]{0,4})?|videoseries\?list=[A-Za-z0-9_-]{2,64})$/;
+    // start: 1–43200 seconds, the server's YoutubeUrl::START_MAX (the server filters first; the same bound here)
+    var YT_SRC = /^https:\/\/www\.youtube-nocookie\.com\/embed\/(?:[A-Za-z0-9_-]{11}(?:\?start=(?:[1-9][0-9]{0,3}|[1-3][0-9]{4}|4[0-2][0-9]{3}|43[01][0-9]{2}|43200))?|videoseries\?list=[A-Za-z0-9_-]{2,64})$/;
     var YT_THUMB = /^https:\/\/i\.ytimg\.com\/vi\/[A-Za-z0-9_-]{11}\/hqdefault\.jpg$/;
     var MAP_SRC = /^https:\/\/www\.google\.com\/maps\/embed\?pb=(?:[A-Za-z0-9!._~:+-]|%[0-9A-Fa-f]{2})+$/;
     var MAP_SRC_MAX = 1837;
@@ -1027,8 +1035,9 @@
     }
 
     /*
-     * 관리자 묶음 목록의 「코드 복사」 핸들러 `g7-builder.copyCode` — `params.text` 가 묶음 코드 꼴일 때만 클립보드에 넣는다.
-     * 보안 컨텍스트(HTTPS)의 클립보드 API 만 쓴다. 못 쓰거나 실패하면 거부해 화면이 오류 안내(onError)를 띄운다 — 조용히 성공한 척하지 않는다.
+     * "Copy code" handler `g7-builder.copyCode` of the admin template list — puts `params.text` on the clipboard only
+     * when it has the shape of a template code. Only the clipboard API of a secure context (HTTPS) is used; when it is
+     * missing or fails the promise is rejected so the screen shows its error notice (onError) — never a silent success.
      */
     var CODE_RULE = /^\[빌더페이지내용:[a-z0-9]+(?:-[a-z0-9]+)*\]$/;
 
@@ -1049,7 +1058,7 @@
     }
 
     /*
-     * 0.8.0: admin "show this" handler `g7-builder.reveal` — scrolls the element with `params.testid` into view
+     * Admin "show this" handler `g7-builder.reveal` — scrolls the element with `params.testid` into view
      * and, when `params.focus` is true, moves keyboard focus to it (a non-focusable card gets tabindex -1 first).
      * Only builder admin test ids are accepted. The element may appear a few frames later (state → render), so it waits
      * up to MAX_FRAMES frames; not found resolves false (nothing else happens). No network, no state writes.
@@ -1121,7 +1130,7 @@
     }
 
     /*
-     * 0.10.0: admin handler `g7-builder.setIcon` — after an icon upload, puts the returned address on one social link
+     * Admin handler `g7-builder.setIcon` — after an icon upload, puts the returned address on one social link
      * item of the layout **as it is being edited now**. The upload takes a moment and the page state an action sees is
      * the one from when the file was picked, so writing the whole layout back from there would undo what was typed
      * meanwhile. Params: `block` (block id), `at` (item place), `url` (uploaded icon address — that shape only),
@@ -1150,12 +1159,38 @@
         }
 
         var sections = Array.isArray(local.sections) ? local.sections : (Array.isArray(p.sections) ? p.sections : null);
-        var done = false;
 
         if (!sections) {
             return false;
         }
 
+        var next = mapBlock(sections, function (b) {
+            var items = b.props ? b.props.items : null;
+
+            if (b.id !== p.block || b.type !== 'social' || !Array.isArray(items) || !items[at]) {
+                return null;
+            }
+
+            return Object.assign({}, b, { props: Object.assign({}, b.props, { items: items.map(function (x, k) {
+                return k === at ? Object.assign({}, x, { image: p.url }) : x;
+            }) }) });
+        });
+
+        if (!next) {
+            return false;
+        }
+        state.setLocal({ sections: next, dirty: true });
+
+        return true;
+    }
+
+    /*
+     * Walks sections → columns → blocks of a layout being edited and replaces the first block for which `change` gives a
+     * new block (`null`: not this one). Returns the new sections (copied along the way to that block), or null when no
+     * block changed. Shared by setIcon and setImage.
+     */
+    function mapBlock(sections, change) {
+        var done = false;
         var next = sections.map(function (s) {
             if (done || !s || !Array.isArray(s.columns)) {
                 return s;
@@ -1167,30 +1202,26 @@
                 }
 
                 return Object.assign({}, c, { blocks: c.blocks.map(function (b) {
-                    var items = b && b.props ? b.props.items : null;
+                    if (done || !b) {
+                        return b;
+                    }
+                    var out = change(b);
 
-                    if (done || !b || b.id !== p.block || b.type !== 'social' || !Array.isArray(items) || !items[at]) {
+                    if (out === null) {
                         return b;
                     }
                     done = true;
 
-                    return Object.assign({}, b, { props: Object.assign({}, b.props, { items: items.map(function (x, k) {
-                        return k === at ? Object.assign({}, x, { image: p.url }) : x;
-                    }) }) });
+                    return out;
                 }) });
             }) });
         });
 
-        if (!done) {
-            return false;
-        }
-        state.setLocal({ sections: next, dirty: true });
-
-        return true;
+        return done ? next : null;
     }
 
     /*
-     * 0.11.0: admin handler `g7-builder.setImage` — after an image upload, puts the returned reference on one block of
+     * Admin handler `g7-builder.setImage` — after an image upload, puts the returned reference on one block of
      * the layout **as it is being edited now** (the same reason as `setIcon`: the upload takes a moment). Params: `block`
      * (block id), `field` (the block's image reference field — a plain field name), `url` (reference to an uploaded
      * image — that shape only), `sections` (the layout as loaded, used only while nothing has been edited yet). Acts only
@@ -1224,56 +1255,71 @@
         }
 
         var sections = Array.isArray(local.sections) ? local.sections : (Array.isArray(p.sections) ? p.sections : null);
-        var done = false;
 
         if (!sections) {
             return false;
         }
 
-        var next = sections.map(function (s) {
-            if (done || !s || !Array.isArray(s.columns)) {
-                return s;
+        var next = mapBlock(sections, function (b) {
+            if (b.id !== p.block) {
+                return null;
             }
 
-            return Object.assign({}, s, { columns: s.columns.map(function (c) {
-                if (done || !c || !Array.isArray(c.blocks)) {
-                    return c;
+            var props = Object.assign({}, b.props || {});
+
+            if (inItem) {
+                if (!Array.isArray(props.items) || !props.items[at]) {
+                    return null;
                 }
+                props.items = props.items.map(function (x, k) {
+                    var item = Object.assign({}, x);
 
-                return Object.assign({}, c, { blocks: c.blocks.map(function (b) {
-                    if (done || !b || b.id !== p.block) {
-                        return b;
+                    if (k === at) {
+                        item[p.field] = p.url;
                     }
 
-                    var props = Object.assign({}, b.props || {});
+                    return item;
+                });
+            } else {
+                props[p.field] = p.url;
+            }
 
-                    if (inItem) {
-                        if (!Array.isArray(props.items) || !props.items[at]) {
-                            return b;
-                        }
-                        props.items = props.items.map(function (x, k) {
-                            var item = Object.assign({}, x);
-
-                            if (k === at) {
-                                item[p.field] = p.url;
-                            }
-
-                            return item;
-                        });
-                    } else {
-                        props[p.field] = p.url;
-                    }
-                    done = true;
-
-                    return Object.assign({}, b, { props: props });
-                }) });
-            }) });
+            return Object.assign({}, b, { props: props });
         });
 
-        if (!done) {
+        if (!next) {
             return false;
         }
         state.setLocal({ sections: next, dirty: true });
+
+        return true;
+    }
+
+    /*
+     * Admin handler `g7-builder.uploadDone` — the end of an icon or image upload: takes the upload mark off, and after a
+     * refused file sets the error line. Params: `kind` (`Icon`, `Img`), `key` (the mark this upload set), `msg` (the
+     * server's reason, refused files only). Acts only while the mark is still this upload's: loading another layout
+     * clears the mark, and a second upload started there has set its own, which must stay until that one ends.
+     */
+    function uploadDone(action) {
+        var p = action && action.params ? action.params : {};
+        var state = window.G7Core && window.G7Core.state ? window.G7Core.state : null;
+
+        if (!state || !state.getLocal || !state.setLocal || (p.kind !== 'Icon' && p.kind !== 'Img') || typeof p.key !== 'string') {
+            return false;
+        }
+
+        if ((state.getLocal() || {})['gb' + p.kind + 'Busy'] !== p.key) {
+            return false;
+        }
+
+        var next = {};
+
+        next['gb' + p.kind + 'Busy'] = null;
+        if (typeof p.msg === 'string') {
+            next['gb' + p.kind + 'Err'] = { at: p.key, msg: p.msg };
+        }
+        state.setLocal(next);
 
         return true;
     }
@@ -1290,12 +1336,13 @@
         dispatcher.registerHandler(ID + '.reveal', reveal, { category: 'plugin', source: ID });
         dispatcher.registerHandler(ID + '.setIcon', setIcon, { category: 'plugin', source: ID });
         dispatcher.registerHandler(ID + '.setImage', setImage, { category: 'plugin', source: ID });
+        dispatcher.registerHandler(ID + '.uploadDone', uploadDone, { category: 'plugin', source: ID });
 
         return true;
     }
 
     /*
-     * 0.9.0: scrollbar width for the section widths — `--gbuilder-sbw` on the document root (the CSS takes it off
+     * Scrollbar width for the section widths — `--gbuilder-sbw` on the document root (the CSS takes it off
      * 100vw, which includes a classic scrollbar). Measured as window width minus the root's client width; recalculated
      * when the window is resized and when the root box changes size (a scrollbar appears or goes as the page grows).
      * One custom property, written only when the value changes. No network, no other state.

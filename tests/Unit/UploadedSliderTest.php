@@ -62,7 +62,7 @@ T::case('슬라이더 — 화면 데이터: 그림이 있는 항목만, 차례 �
     ]]);
     T::same([true, 2], [$v['has_slides'], $v['count']], '그림이 있는 항목 둘만');
     [$a, $b] = $v['slides'];
-    T::same(['1 / 2', '2 / 2', 1, 2], [$a['label'], $b['label'], $a['n'], $b['n']], '차례 번호');
+    T::same(['1 / 2', '2 / 2', false], [$a['label'], $b['label'], array_key_exists('n', $a)], '차례 번호');
     T::same([true, g7b_sl_ref('a'), '첫 장', true, '/boards/free'], [$a['has_picture'], $a['pic']['src'], $a['alt'], $a['has_link'], $a['href']], '올린 이미지가 주소보다 먼저');
     T::true(str_ends_with($a['pic']['square'], '-s3.webp') && $a['pic']['media'] === '(max-width: 767px)', '휴대폰은 자르기 기준 3의 정방형');
     T::same([false, '/b.png', '둘째 장', false, ''], [$b['has_picture'], $b['src'], $b['alt'], $b['has_link'], $b['href']], '주소 이미지');
@@ -78,7 +78,7 @@ T::case('슬라이더 — 화면 데이터: 그림이 있는 항목만, 차례 �
     foreach ([[], ['items' => []], ['items' => [g7b_sl_item(), g7b_sl_item(['src' => 'ftp://x/y.png'])]]] as $i => $props) {
         T::same(['wrap_class' => 'gbuilder:w-full', 'has_slides' => false], g7b_sl_view($props), '그림이 하나도 없으면 그리지 않음 #'.$i);
     }
-    // 정제를 거치지 않은 값: 출력 때 다시 검사
+    // values that did not go through the sanitizer: checked again when drawn
     $raw = (new SliderBlock)->view(['items' => [['src' => 'javascript:alert(1)', 'href' => 'javascript:x'], 'x', ['src' => '/ok.png', 'href' => 'javascript:x', 'alt' => ['a']]], 'ratio' => 5, 'interval' => 'x', 'autoplay' => 'yes']);
     T::same([1, '/ok.png', false, '', '', 6, false], [$raw['count'], $raw['slides'][0]['src'], $raw['slides'][0]['has_link'], $raw['slides'][0]['href'], $raw['slides'][0]['alt'], $raw['interval'], $raw['autoplay']], '출력 때 다시 검사');
     T::same(12, (new SliderBlock)->view(['items' => array_fill(0, 20, ['src' => '/a.png'])])['count'], '정제를 거치지 않아도 12장까지만');
@@ -191,8 +191,9 @@ T::case('슬라이더 — 섹션 안: 첫 섹션 첫 장만 곧바로, sizes 는
     };
     $full = $build([$section('s1', 'full', [$slider])])[0]['cols'][0]['blocks'][0];
     [$a, $b, $c] = $full['slides'];
-    T::same(['eager', 'high', '100vw'], [$a['pic']['loading'], $a['pic']['priority'], $a['pic']['sizes']], '첫 장: 곧바로·높은 우선순위');
-    T::same(['lazy', 'auto'], [$c['pic']['loading'], $c['pic']['priority']], '나머지 올린 장은 늦게');
+    T::same(['eager', 'high', '100vw'], [$a['loading'], $a['priority'], $a['pic']['sizes']], '첫 장: 곧바로·높은 우선순위');
+    T::same(['lazy', 'auto'], [$c['loading'], $c['priority']], '나머지 올린 장은 늦게');
+    T::same([false, false], [array_key_exists('loading', $a['pic']), array_key_exists('priority', $a['pic'])], 'how a slide is asked for stands in one place, on the slide');
     T::same(['eager', 'lazy', 'lazy'], [$a['loading'], $b['loading'], $c['loading']], '장마다 불러오기 방식(주소 이미지 포함)');
     T::true(str_contains($full['card_class'], PageViewBuilder::SQUARE), '전체 폭: 틀 바깥 모서리 사각');
     T::same(false, str_contains($full['wrap_class'], 'gbuilder-fb'), '전체 폭: 틀은 창 끝까지(감싸개 여백 없음)');
@@ -201,28 +202,29 @@ T::case('슬라이더 — 섹션 안: 첫 섹션 첫 장만 곧바로, sizes 는
 
     $outer = $build([$section('s1', 'outer', [['id' => 't', 'type' => 'image', 'props' => ['src' => '/first.png']], $slider]), $section('s2', 'outer', [$slider])]);
     $after = $outer[0]['cols'][0]['blocks'][1];
-    T::same(['lazy', 'lazy', '(min-width: 1216px) 1216px, 100vw'], [$after['slides'][0]['pic']['loading'], $after['slides'][0]['loading'], $after['slides'][0]['pic']['sizes']], '앞에 그림이 있으면 첫 장도 늦게, 와이드 폭');
+    // sizes: page side gutters (and column gaps) taken off below the maximum width
+    T::same(['lazy', '(min-width: 1280px) 1216px, calc(100vw - 64px)'], [$after['slides'][0]['loading'], $after['slides'][0]['pic']['sizes']], '앞에 그림이 있으면 첫 장도 늦게, 와이드 폭');
     T::same('lazy', $outer[1]['cols'][0]['blocks'][0]['slides'][0]['loading'], '둘째 섹션의 슬라이더는 늦게');
     T::same([false, false], [str_contains($after['card_class'], PageViewBuilder::SQUARE), str_contains(json_encode($after), 'gbuilder-fb')], '와이드 섹션은 그대로');
 
-    // 슬라이더가 첫 그림이면 그 뒤의 올린 그림은 첫 그림이 아니다
+    // a slider that holds the first picture: an uploaded picture after it is not the first one
     $then = $build([$section('s1', 'full', [$slider, ['id' => 'i', 'type' => 'image', 'props' => ['upload' => g7b_sl_ref('c')]]])])[0]['cols'][0]['blocks'][1];
     T::same('lazy', $then['pic']['loading'], '슬라이더 뒤의 올린 그림');
     T::same(['high', 'auto', 'auto'], [$a['priority'], $b['priority'], $c['priority']], '장마다 우선순위(첫 장만 높음)');
 
-    // 첫 장이 주소 이미지인 슬라이더: 그 장이 곧바로·높은 우선순위, 뒤의 올린 그림은 첫 그림이 아님
+    // the first slide is a picture by address: that one at once with high priority, no uploaded picture after it
     $byAddress = ['id' => 'b2', 'type' => 'slider', 'props' => ['items' => [g7b_sl_item(['src' => '/first.png']), g7b_sl_item(['upload' => g7b_sl_ref('a')])]]];
     $blocks = $build([$section('s1', 'outer', [$byAddress, ['id' => 'i', 'type' => 'image', 'props' => ['upload' => g7b_sl_ref('c')]]])])[0]['cols'][0]['blocks'];
-    T::same(['eager', 'high', 'lazy', 'lazy'], [$blocks[0]['slides'][0]['loading'], $blocks[0]['slides'][0]['priority'], $blocks[0]['slides'][1]['pic']['loading'], $blocks[1]['pic']['loading']], '주소 이미지가 첫 장인 슬라이더');
+    T::same(['eager', 'high', 'lazy', 'lazy'], [$blocks[0]['slides'][0]['loading'], $blocks[0]['slides'][0]['priority'], $blocks[0]['slides'][1]['loading'], $blocks[1]['pic']['loading']], '주소 이미지가 첫 장인 슬라이더');
 
-    // 그림이 하나도 없는 슬라이더는 첫 그림 자리를 쓰지 않는다
+    // a slider without any picture does not take the place of the first one
     $none = ['id' => 'b3', 'type' => 'slider', 'props' => ['items' => [g7b_sl_item(['alt' => '그림 없음'])]]];
     $blocks = $build([$section('s1', 'outer', [$none, ['id' => 'i', 'type' => 'image', 'props' => ['upload' => g7b_sl_ref('c')]]])])[0]['cols'][0]['blocks'];
     T::same([false, 'eager'], [$blocks[0]['has_slides'], $blocks[1]['pic']['loading']], '그림 없는 슬라이더 뒤의 올린 그림은 첫 그림');
 
-    // 2열 섹션: sizes 는 열 폭
+    // a section of two columns: sizes by the column
     $two = ['id' => 's1', 'settings' => ['width' => 'outer', 'padding' => 'md', 'background' => ''], 'columns' => [['id' => 'c1', 'blocks' => [$slider]], ['id' => 'c2', 'blocks' => []]]];
-    T::same('(min-width: 1216px) 608px, 50vw', $build([$two])[0]['cols'][0]['blocks'][0]['slides'][0]['pic']['sizes'], '2열: 열 폭');
+    T::same('(min-width: 1280px) 596px, calc((100vw - 88px) / 2)', $build([$two])[0]['cols'][0]['blocks'][0]['slides'][0]['pic']['sizes'], '2열: 열 폭');
 });
 
 T::case('슬라이더 — 정제를 거치지 않은 값의 끝: 숫자 간격, 빈 항목이 섞인 13개 이상', function (): void {
@@ -267,7 +269,7 @@ T::case('레이아웃 — 슬라이드는 g7-builder.Slider 의 자식 목록(�
         [$img, $pic, $over, $link] = $frame['children'];
         T::same(['Img', '{{sl.has_picture !== true}}', '{{sl.src}}', '{{sl.alt}}', "{{sl.loading ?? 'lazy'}}", "{{sl.priority ?? 'auto'}}"], [$img['name'], $img['if'], $img['props']['src'], $img['props']['alt'], $img['props']['loading'], $img['props']['fetchPriority']], $file.': 주소 이미지');
         T::same(['$t:g7-builder.page.slides', '{{blk.live_class}}'], [$s['props']['trackLabel'], $s['props']['liveClass']], $file.': 틀 이름·알림 자리 클래스');
-        T::same(['g7-builder.Picture', '{{sl.has_picture === true}}', "{{sl.pic?.square ?? ''}}", "{{sl.pic?.src ?? ''}}", '{{sl.alt}}', "{{sl.pic?.loading ?? 'lazy'}}", "{{sl.pic?.priority ?? 'auto'}}"], [
+        T::same(['g7-builder.Picture', '{{sl.has_picture === true}}', "{{sl.pic?.square ?? ''}}", "{{sl.pic?.src ?? ''}}", '{{sl.alt}}', "{{sl.loading ?? 'lazy'}}", "{{sl.priority ?? 'auto'}}"], [
             $pic['name'], $pic['if'], $pic['props']['square'], $pic['children'][0]['props']['src'], $pic['children'][0]['props']['alt'], $pic['children'][0]['props']['loading'], $pic['children'][0]['props']['fetchPriority'],
         ], $file.': 올린 이미지');
         T::same(['{{sl.overlay === true}}', '{{sl.overlay_box_class}}', '{{sl.ov_title}}', '{{sl.ov_body}}'], [$over['if'], $over['props']['className'], $over['children'][0]['text'], $over['children'][1]['text']], $file.': 겹침 캡션');
@@ -295,14 +297,15 @@ T::case('화면 스크립트 — Slider: 단추·점·키보드, 끝에서 이�
         T::same([false, false], [str_contains($src, "pause: 'M6 5h4v14H6zm8 0h4v14h-4z'"), str_contains($src, 'gbuilder-slider-pause')], $file.': 멈춤 단추의 그림·표식도 없음');
         T::true(str_contains($slider, "window.matchMedia('(prefers-reduced-motion: reduce)')") && str_contains($slider, "behavior: animated && !reduced[0] ? 'smooth' : 'auto'"), $file.': 움직임 줄이기: 넘김 움직임 없음');
         T::true(str_contains($slider, "if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {"), $file.': 키보드 좌우');
-        $mods = strpos($slider, "if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {\n                        return;");
+        // multi-line pieces are looked for as they are or as the build leaves them (g7b_js_has / g7b_js_pos)
+        $mods = g7b_js_pos($slider, "if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {\n                        return;");
         T::true($mods !== false && $mods < strpos($slider, "if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {"), $file.': 수정 키와 함께 누른 화살표는 브라우저에 맡김');
-        T::true(str_contains($slider, 'if (auto && !stopped[0]) {'."\n".'                stopped[1](true);'), $file.': 방문자가 넘기면 자동 넘김이 끝남');
+        T::true(g7b_js_has($slider, 'if (auto && !stopped[0]) {'."\n".'                stopped[1](true);'), $file.': 방문자가 넘기면 자동 넘김이 끝남');
         T::same([1, 1, 1], [substr_count($slider, 'byReader(step(delta));'), substr_count($slider, 'byReader(goTo(n));'), substr_count($slider, "byReader(step(event.key === 'ArrowLeft' ? -1 : 1));")], $file.': 방문자의 넘김 = 화살표 단추·점·화살표 키');
         T::true(str_contains($slider, "if (event.pointerType === 'mouse') {") && str_contains($slider, 'onTouchStart: function (event) {') && str_contains($slider, 'track.current.contains(event.target)'), $file.': 마우스만 「올린 동안 대기」, 슬라이드를 손가락으로 건드리면 멈춤');
         T::true(str_contains($slider, "'aria-live': 'polite', 'aria-atomic': 'true', 'data-testid': 'gbuilder-slider-said' }, said[0])") && str_contains($slider, "said[1]((n + 1) + ' / ' + count);"), $file.': 방문자가 넘긴 자리를 따로 알림');
         T::same(1, substr_count($slider, "'aria-live':"), $file.': 알림 자리는 하나(트랙은 알림 영역이 아님)');
-        T::true(str_contains($slider, "role: 'group',\n                'aria-label': sliderText(props.trackLabel, 'Slides'),"), $file.': 초점을 받는 틀에 역할·이름');
+        T::true(g7b_js_has($slider, "role: 'group',\n                'aria-label': sliderText(props.trackLabel, 'Slides'),"), $file.': 초점을 받는 틀에 역할·이름');
         T::true(str_contains($slider, "return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);"), $file.': 움직임 줄이기를 첫 그림부터 읽음');
         T::true(str_contains($slider, 'tabIndex: 0,') && str_contains($slider, 'props.children'), $file.': 틀은 키보드로 닿고, 슬라이드는 레이아웃이 준 자식 그대로');
         T::same(1, substr_count($slider, '}, seconds * 1000);'), $file.': 자동 넘김 타이머는 한 곳(고른 간격)');
@@ -322,14 +325,14 @@ T::case('화면 스크립트 — Slider: 단추·점·키보드, 끝에서 이�
         T::true(strpos($slider, 'empty(boxes[0]);') < strpos($slider, 'fill(boxes[0], slides[count - 1]);'), $file.': 다시 만들 때 먼저 비움(겹쳐 쌓이지 않음)');
         // a press right after the reader swiped onto a copy: off the copy first, then one slide on — never back across the whole track
         T::same(3, substr_count($slider, "relocate();"), $file.': 자리 바꿈은 세 곳에서(멎었을 때·화살표·점)');
-        T::true(str_contains($slider, "if (copies.current) {\n                    return -1;\n                }\n                // no copies"), $file.': 반대쪽 끝으로 곧장 가는 것은 복제 장이 없을 때만');
+        T::true(g7b_js_has($slider, "if (copies.current) {\n                    return -1;\n                }\n                // no copies"), $file.': 반대쪽 끝으로 곧장 가는 것은 복제 장이 없을 때만');
         T::true(str_contains($slider, 'var to = (m.aim >= 0 ? m.aim : placeNow()) + delta;'), $file.': 넘어가는 중에 누르면 가던 자리에서 셈');
         T::true(str_contains($slider, 'if (touching.current) {') && str_contains($slider, 'm.tries < 3'), $file.': 손가락이 닿아 있거나 넘김이 덜 끝났으면 자리 바꿈을 미룸');
         T::true(str_contains($slider, 'el.clientWidth === width.current') && str_contains($slider, 'watch.observe(el);'), $file.': 폭이 바뀌면(숨겨졌다 보일 때 포함) 보던 장으로 되돌림');
         T::true(str_contains($slider, "stops[i].setAttribute('tabindex', '-1');"), $file.': 복제 장 안의 링크는 탭 순서에서 뺌(inert 를 모르는 브라우저)');
         T::true(str_contains($slider, "if (event.key === 'Escape') {") && str_contains($slider, 'track.current.focus({ preventScroll: true });'), $file.': Esc 로 자동 넘김 끝냄, 화살표 키 때 장 안의 초점은 틀로');
         T::true(str_contains($slider, 'if (m.aim < 0 && !ours && Date.now() - m.own > SLIDER_OWN_MS) {') && str_contains($slider, "if (event.pointerType === 'pen' &&"), $file.': 방문자가 굴린 스크롤(휠·트랙패드)과 펜도 자동 넘김을 끝냄');
-        T::true(str_contains($slider, 'var ours = m.put >= 0 && Math.abs(el.scrollLeft - m.put) < 2;') && str_contains($slider, "if (Math.abs(el.scrollLeft - left) >= 1) {\n                // (already there: no scroll event will follow, and one still on its way keeps its mark)\n                m.put = left;") && str_contains($slider, "m.put = -1;\n                if (ours) {"), $file.': 스스로 한 자리 바꿈은 늦게 와도 간 자리로 알아봄(방문자의 스크롤로 보지 않음)');
+        T::true(str_contains($slider, 'var ours = m.put >= 0 && Math.abs(el.scrollLeft - m.put) < 2;') && g7b_js_has($slider, "if (Math.abs(el.scrollLeft - left) >= 1) {\n                // (already there: no scroll event will follow, and one still on its way keeps its mark)\n                m.put = left;") && g7b_js_has($slider, "m.put = -1;\n                if (ours) {"), $file.': 스스로 한 자리 바꿈은 늦게 와도 간 자리로 알아봄(방문자의 스크롤로 보지 않음)');
         T::same(4, substr_count($slider, 'jump(') - 1, $file.': 한 번에 가는 자리 바꿈 네 곳(복제 장에서 나옴 2 + 보던 장으로 + 첫 배치) 모두 같은 길');
         T::true(str_contains($slider, 'scrollToPlace(to, !wrapped);'), $file.': 복제 장이 없을 때 끝에서 반대쪽으로는 한 번에(거슬러 달리지 않음)');
         T::same(0, substr_count($slider, 'innerHTML') + substr_count($slider, '.style'), $file.': HTML 글자·인라인 style 없음');
@@ -361,6 +364,8 @@ T::case('관리자 칸 — 슬라이드 줄: 그림 칸(누르면 올림)·주�
     T::same(["{{(blk.id + ':upload:' + ii)}}", '/api/plugins/g7-builder/admin/images', 'POST'], [$seq[0]['params']['gbImgBusy'], $seq[1]['target'], $seq[1]['params']['method']], '올리기: 그 항목의 표식 → 이미지 올리기 API');
     $set = $seq[1]['onSuccess'][0];
     T::same(['g7-builder.setImage', '{{blk.id}}', 'upload', '{{ii}}', '{{response.data.url}}'], [$set['handler'], $set['params']['block'], $set['params']['field'], $set['params']['at'], $set['params']['url']], '받은 참조를 그 항목에');
+    $done = ['kind' => 'Img', 'key' => "{{(blk.id + ':upload:' + ii)}}"];
+    T::same([$done, $done + ['msg' => '{{error.message}}']], [$seq[1]['onSuccess'][1]['params'] ?? null, $seq[1]['onError'][0]['params'] ?? null], 'the end of this upload: its own mark only, with the reason after a refused file');
     foreach (['src' => 2048, 'alt' => 120, 'caption_title' => 60, 'caption' => 120, 'href' => 2048] as $sub => $max) {
         $input = g7b_one_node($tree, $t.'-'.$sub.'-{{ii + 1}}');
         T::same(['Input', $max, "{{it.{$sub} ?? ''}}"], [$input['name'], $input['props']['maxLength'], $input['props']['value']], $sub.' 입력');
@@ -386,12 +391,12 @@ T::case('관리자 칸 — 슬라이드 줄: 그림 칸(누르면 올림)·주�
     $missing = g7b_one_node($tree, $t.'-alt-{{ii + 1}}-missing');
     T::true(str_contains($missing['if'], "String(it.alt ?? '').trim() === ''") && $missing['text'] === '$t:g7-builder.admin.slider_alt_missing', '그림이 있는데 대체 글이 비면 경고');
     T::same(['alert', '{{_local.gbImgErr?.msg}}'], [g7b_one_node($tree, $t.'-upload-{{ii + 1}}-error')['props']['role'], g7b_one_node($tree, $t.'-upload-{{ii + 1}}-error')['text']], '올리기 거부는 그 줄 아래 한 줄');
-    // 블록 이미지 칸의 고르기는 항목 자리를 늘 -1 로 보낸다(앞서 슬라이드에서 고른 자리가 남지 않게)
+    // "pick" of a block's own picture always sends item place -1 (so the place of a slide picked before does not stay)
     foreach (['image-upload', 'hero-bg_upload'] as $cell) {
         $blockPick = g7b_one_node($tree, 'gbuilder-admin-f-'.$cell.'-pick-{{ci + 1}}-{{bi + 1}}');
         T::same(-1, $blockPick['actions'][0]['actions'][0]['params']['gbImg']['i'] ?? null, $cell.': 블록 칸의 고르기는 항목 자리 -1');
     }
-    // 고르기 창은 항목 자리가 있으면 그 항목의 참조를, 없으면 블록의 칸을 바꾼다
+    // the picking dialog changes the item at that place, or the block's own field without one
     $json = (string) json_encode($tree, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     T::true(str_contains($json, 'Number(_global.gbImg?.i ?? -1) >= 0 ? {...b.props, items: (b.props?.items ?? []).map((x, n) => n === Number(_global.gbImg?.i) ? {...x, upload: im.url} : x)}'), '고르기 창: 항목 자리');
 });
@@ -433,7 +438,7 @@ T::case('page-import — 이 사이트에 없는 올린 이미지 참조는 비�
     T::true(in_array('line: 경고: 이 사이트에 없는 올린 이미지 1장의 참조를 비웠습니다.', $cmd->g7bMessages, true), '없는 이미지 수를 알림(같은 이미지를 두 곳에서 써도 1장)');
     T::same(0, count(array_filter($cmd->g7bMessages, static fn (string $m): bool => str_contains($m, str_repeat('b', 32)))), '참조 값은 출력하지 않음');
 
-    // 다 있는 참조면 알림 없이 그대로
+    // every reference is there: nothing is told, nothing changes
     $e = g7b_c5();
     $doc['sections'][0]['columns'][0]['blocks'][0]['props']['upload'] = $here;
     $doc['sections'][0]['columns'][0]['blocks'][2]['props']['items'][1]['upload'] = $here;
@@ -442,7 +447,7 @@ T::case('page-import — 이 사이트에 없는 올린 이미지 참조는 비�
     T::same([0, [$here, 'https://example.com/a.png', $here, $here, $here]], [$rc, $read($e)], '있는 참조는 그대로');
     T::same(0, count(array_filter($cmd->g7bMessages, static fn (string $m): bool => str_contains($m, '참조를 비웠습니다'))), '알림 없음');
 
-    // 올린 이미지를 확인하다 예외가 나면 아무것도 쓰지 않고, 예외 글은 내지 않는다(종류 이름만)
+    // looking for the files throws: nothing is written, and only the exception's class name is told
     $e = g7b_c5();
     $broken = new class implements Plugins\G7\Builder\Support\ImageFiles
     {
@@ -453,8 +458,30 @@ T::case('page-import — 이 사이트에 없는 올린 이미지 참조는 비�
     };
     [$rc, $cmd] = $run($e, $f2, $broken);
     T::same([Plugins\G7\Builder\Console\Commands\PageImportCommand::FAILURE, null], [$rc, $e['store']->find('embed-pics', Plugins\G7\Builder\Store\PageStore::STATUS_DRAFT)], '확인 실패 → 쓰지 않음');
-    T::true(in_array('error: 올린 이미지를 확인하지 못했습니다(예외 RuntimeException).', $cmd->g7bMessages, true) && in_array('line: 결과: 쓰지 않음', $cmd->g7bMessages, true), '종류 이름만 안내');
+    T::true(in_array('error: 올린 이미지·아이콘을 확인하지 못했습니다(예외 RuntimeException).', $cmd->g7bMessages, true) && in_array('line: 결과: 쓰지 않음', $cmd->g7bMessages, true), '종류 이름만 안내');
     T::same(0, count(array_filter($cmd->g7bMessages, static fn (string $m): bool => str_contains($m, 'somewhere'))), '예외 글은 출력하지 않음');
+
+    // uploaded icons of another site: the same rule (as when a history entry is restored)
+    $icon = static fn (string $c): string => '/api/plugins/g7-builder/icons/'.str_repeat($c, 32).'.png';
+    $icons = new class implements Plugins\G7\Builder\Support\IconFiles
+    {
+        public function exists(string $name): bool
+        {
+            return str_starts_with($name, 'a');
+        }
+    };
+    $e = g7b_c5();
+    $f3 = g7b_c5_file(['_meta' => ['version' => 2], 'sections' => [['id' => 's1', 'columns' => [['id' => 'c1', 'blocks' => [
+        ['id' => 'b1', 'type' => 'social', 'props' => ['items' => [['label' => 'here', 'href' => 'https://example.com/', 'image' => $icon('a')], ['label' => 'gone', 'href' => 'https://example.com/', 'image' => $icon('b')]]]],
+    ]]]]]]);
+    $cmd = new Plugins\G7\Builder\Console\Commands\PageImportCommand;
+    $cmd->g7bOptions = ['page' => 'embed-pics'];
+    $cmd->g7bArguments = ['file' => $f3];
+    T::same(0, $cmd->handle($e['sanitizer'], $e['writer'], $e['bundles'], $images, $icons), 'imported');
+    $items = $e['store']->find('embed-pics', Plugins\G7\Builder\Store\PageStore::STATUS_DRAFT)['config']['sections'][0]['columns'][0]['blocks'][0]['props']['items'];
+    T::same([[$icon('a'), 'here'], ['', 'gone']], array_map(static fn (array $i): array => [$i['image'], $i['label']], $items), 'the icon this site has stays, the other is emptied (its name is shown)');
+    T::true(in_array('line: 경고: 이 사이트에 없는 올린 아이콘 1개의 참조를 비웠습니다.', $cmd->g7bMessages, true), 'their number is told');
+    unlink($f3);
     unlink($f);
     unlink($f2);
 });

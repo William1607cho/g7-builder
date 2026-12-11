@@ -2,7 +2,6 @@
 
 namespace Plugins\G7\Builder\Schema\Blocks;
 
-use Plugins\G7\Builder\Schema\Contrast;
 use Plugins\G7\Builder\Schema\YoutubeUrl;
 
 /**
@@ -39,7 +38,7 @@ final class YoutubeBlock implements BlockType
     public const HEIGHT_DEFAULT = 400;
 
     /**
-     * Shown in the admin form only while the video is not upright (the shape field, or a shorts address — looked for
+     * In use in the admin form only while the video is not upright (the shape field, or a shorts address — looked for
      * in the path only, before any `?` or `#`).
      */
     private const UPRIGHT = "(blk.props?.aspect ?? 'wide') === 'tall' || String(blk.props?.url ?? '').split('?')[0].split('#')[0].includes('/shorts/')";
@@ -59,12 +58,6 @@ final class YoutubeBlock implements BlockType
     /** The player or the thumbnail in a box of a set height: as wide as the box, its own ratio, centred up and down */
     private const CENTRED = 'gbuilder:absolute gbuilder:left-0 gbuilder:top-1/2 gbuilder:h-auto gbuilder:w-full gbuilder:-translate-y-1/2';
 
-    private const CAPTION = [
-        Contrast::ON_DARK => 'gbuilder:text-gray-200',
-        Contrast::ON_LIGHT => 'gbuilder:text-gray-700',
-        '' => 'gbuilder:text-gray-600 gbuilder:dark:text-gray-300',
-    ];
-
     public function type(): string
     {
         return 'youtube';
@@ -74,12 +67,16 @@ final class YoutubeBlock implements BlockType
     {
         return [
             'url' => ['kind' => 'youtube', 'default' => ''],
-            'aspect' => ['kind' => 'enum', 'values' => array_keys(self::RATIO), 'default' => 'wide'],
+            // `row: settings` (admin form only): the shape, the height pair and the start time are drawn as one table
+            // after the address, title and caption (stored data unchanged). In the table the height pair is dimmed for an
+            // upright video instead of hidden; the height note keeps its old condition (not shown for an upright video)
+            'aspect' => ['kind' => 'enum', 'values' => array_keys(self::RATIO), 'default' => 'wide', 'row' => 'settings'],
             // a block saved without these reads as "fit the video"
-            'height_mode' => ['kind' => 'enum', 'values' => ['auto', 'fixed'], 'default' => 'auto', 'hide_when' => self::UPRIGHT],
-            'height' => ['kind' => 'int', 'min' => self::HEIGHT_MIN, 'max' => self::HEIGHT_MAX, 'default' => self::HEIGHT_DEFAULT, 'show_when' => ['height_mode', 'fixed'], 'hide_when' => self::UPRIGHT, 'note' => 'youtube_height_note', 'note_always' => true],
-            'start' => ['kind' => 'int', 'min' => 0, 'max' => YoutubeUrl::START_MAX, 'default' => 0, 'note' => 'youtube_start_note'],
-            'title' => ['kind' => 'text', 'max' => self::TITLE_MAX, 'default' => ''],
+            'height_mode' => ['kind' => 'enum', 'values' => ['auto', 'fixed'], 'default' => 'auto', 'hide_when' => self::UPRIGHT, 'row' => 'settings'],
+            'height' => ['kind' => 'int', 'min' => self::HEIGHT_MIN, 'max' => self::HEIGHT_MAX, 'default' => self::HEIGHT_DEFAULT, 'show_when' => ['height_mode', 'fixed'], 'hide_when' => self::UPRIGHT, 'note' => 'youtube_height_note', 'note_always' => true, 'row' => 'settings'],
+            'start' => ['kind' => 'int', 'min' => 0, 'max' => YoutubeUrl::START_MAX, 'default' => 0, 'note' => 'youtube_start_note', 'row' => 'settings'],
+            // the note under it says what the title names (admin form only)
+            'title' => ['kind' => 'text', 'max' => self::TITLE_MAX, 'default' => '', 'note' => 'youtube_title_note'],
             'caption' => ['kind' => 'text', 'max' => self::TEXT_MAX, 'default' => ''],
         ];
     }
@@ -122,7 +119,7 @@ final class YoutubeBlock implements BlockType
             // what a bot gets instead of the player: the thumbnail inside a link to the video
             'link_class' => 'gbuilder:flex gbuilder:size-full gbuilder:items-end gbuilder:justify-center gbuilder:p-3 gbuilder:text-sm gbuilder:text-white gbuilder:underline',
             'caption' => $str('caption'), 'has_caption' => $str('caption') !== '',
-            'caption_class' => 'gbuilder:m-0 gbuilder:mx-auto gbuilder:mt-2 gbuilder:text-center gbuilder:text-sm '.($tall ? 'gbuilder:max-w-[360px] ' : '').(self::CAPTION[$tone ?? ''] ?? self::CAPTION['']),
+            'caption_class' => 'gbuilder:m-0 gbuilder:mx-auto gbuilder:mt-2 gbuilder:text-center gbuilder:text-sm '.($tall ? 'gbuilder:max-w-[360px] ' : '').(ImageBlock::CAPTION_COLOR[$tone ?? ''] ?? ImageBlock::CAPTION_COLOR['']),
         ];
     }
 }

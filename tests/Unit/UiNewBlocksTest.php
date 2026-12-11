@@ -63,7 +63,7 @@ T::case('새 블록 — SNS 세부 설정 5개: 보이지 않는 표 두 줄(윗
     T::true(str_contains((string) ($wrap[0]['props']['className'] ?? ''), 'gbuilder:@container'), '폭 기준은 묶음 자체(화면 폭이 아님 — 옆 메뉴에 따라 칸 폭이 달라진다)');
     $grid = $wrap[0]['children'][0] ?? [];
     $gc = (string) ($grid['props']['className'] ?? '');
-    T::true(str_contains($gc, 'gbuilder:grid ') && str_contains($gc, 'gbuilder:grid-cols-[repeat(3,auto)]') && str_contains($gc, 'gbuilder:@[800px]:grid-cols-[repeat(5,auto)] '), '좁으면 3열, 묶음 폭 800px 부터 5열(열 폭은 내용에 맞춤 — 긴 값 하나 때문에 줄이 바뀌지 않게)');
+    T::true(str_contains($gc, 'gbuilder:grid ') && str_contains($gc, 'gbuilder:grid-cols-[repeat(3,minmax(auto,16rem))]') && str_contains($gc, 'gbuilder:@[800px]:grid-cols-[repeat(5,minmax(auto,16rem))] '), '좁으면 3열, 묶음 폭 800px 부터 5열(열 폭은 내용에 맞춤 — 긴 값 하나 때문에 줄이 바뀌지 않게, 16rem 까지)');
     T::same(1, count($wrap[0]['children']), '묶음 안은 격자 하나');
     $kids = $grid['children'] ?? [];
     foreach ($kids as $k) {
@@ -82,11 +82,12 @@ T::case('새 블록 — SNS 세부 설정 5개: 보이지 않는 표 두 줄(윗
     ] as $rule) {
         T::true(isset($gt[$rule]), '줄 자리 규칙 '.$rule);
     }
-    $css = (string) file_get_contents(dirname(__DIR__, 2).'/dist/css/plugin.css');
-    T::same([1, 1, 1], [substr_count($css, '> :nth-child(n+7):nth-child(odd) {') + substr_count($css, '>:nth-child(n+7):nth-child(odd) {'), substr_count($css, ':nth-child(n+7):nth-child(even):nth-child(n) {'), substr_count($css, 'grid-template-columns: repeat(3,auto);')], '줄 자리 규칙이 빌드된 CSS 에 있음');
-    T::true(str_contains($css, '>:nth-child(8) {') && str_contains($css, '>:nth-child(8):nth-child(n) {') && str_contains($css, 'grid-column-start: auto;'), '둘째 묶음 줄 시작 규칙(좁음 고정·넓음 풀림)이 CSS 에 있음');
-    T::true(preg_match('/@container \(width >= 800px\) \{\s*grid-template-columns: repeat\(5,auto\);/', $css) === 1, '묶음 폭 800px 부터 5열 규칙이 CSS 에 있음');
-    T::true(str_contains($css, '.gbuilder\\:sr-only {') && str_contains($css, '.gbuilder\\:h-11 {') && str_contains($css, '.gbuilder\\:\\@container {'), '숨은 설명·단추 높이·컨테이너 클래스가 CSS 에 있음');
+    // the build has its whitespace taken out — compared without whitespace
+    $css = (string) preg_replace('/\s+/', '', (string) file_get_contents(dirname(__DIR__, 2).'/dist/css/plugin.css'));
+    T::same([1, 1, 1], [substr_count($css, '>:nth-child(n+7):nth-child(odd){'), substr_count($css, ':nth-child(n+7):nth-child(even):nth-child(n){'), min(1, substr_count($css, 'grid-template-columns:repeat(3,minmax(auto,16rem))'))], '줄 자리 규칙이 빌드된 CSS 에 있음(3열 규칙은 3칸 표의 넓은 폭에도 있어 한 번 이상)');
+    T::true(str_contains($css, '>:nth-child(8){') && str_contains($css, '>:nth-child(8):nth-child(n){') && str_contains($css, 'grid-column-start:auto'), '둘째 묶음 줄 시작 규칙(좁음 고정·넓음 풀림)이 CSS 에 있음');
+    T::true(str_contains($css, '@container(width>=800px){grid-template-columns:repeat(5,minmax(auto,16rem))'), '묶음 폭 800px 부터 5열 규칙이 CSS 에 있음');
+    T::true(str_contains($css, '.gbuilder\\:sr-only{') && str_contains($css, '.gbuilder\\:h-11{') && str_contains($css, '.gbuilder\\:\\@container{'), '숨은 설명·단추 높이·컨테이너 클래스가 CSS 에 있음');
     foreach ($names as $i => $n) {
         $label = $pairs[2 * $i];
         $select = $pairs[2 * $i + 1];
@@ -110,8 +111,9 @@ T::case('새 블록 — SNS 세부 설정 5개: 보이지 않는 표 두 줄(윗
             T::true(str_contains($c, ' gbuilder:[&>span]:whitespace-normal ') && str_contains($c, ' gbuilder:[&>span]:text-clip '), ($node['props']['data-testid'] ?? '').' 값이 길면 줄을 바꿈(말줄임 없음)');
         }
     }
-    T::true(preg_match('/\.gbuilder\\\\:\\\\\[\\\\&\\\\>span\\\\\]\\\\:whitespace-normal \{\s*&>span \{\s*white-space: normal;/', $css) === 1
-        && preg_match('/\.gbuilder\\\\:\\\\\[\\\\&\\\\>span\\\\\]\\\\:text-clip \{\s*&>span \{\s*text-overflow: clip;/', $css) === 1, '줄 바꿈 규칙이 빌드된 CSS 에 있음(값 span 선택자까지)');
+    // ($css has no whitespace)
+    T::true(preg_match('/\.gbuilder\\\\:\\\\\[\\\\&\\\\>span\\\\\]\\\\:whitespace-normal\{&>span\{white-space:normal/', $css) === 1
+        && preg_match('/\.gbuilder\\\\:\\\\\[\\\\&\\\\>span\\\\\]\\\\:text-clip\{&>span\{text-overflow:clip/', $css) === 1, '줄 바꿈 규칙이 빌드된 CSS 에 있음(값 span 선택자까지)');
     T::same('bool', BlockRegistry::defaults()->get('social')->fields()['new_tab']['kind'], '저장 형식 그대로');
     // the mail note moved from a line of its own to the name's hover text and the dropdown's description
     T::same(0, count(g7b_ts_node($layout, 'gbuilder-admin-note-social-new_tab')), '메일 링크 안내 줄 없음');
@@ -128,7 +130,8 @@ T::case('새 블록 — SNS 세부 설정 5개: 보이지 않는 표 두 줄(윗
     // other blocks keep their one-field-per-line form
     $faq = g7b_ts_node($layout, 'gbuilder-admin-f-faq-mode');
     T::same(1, count($faq), '다른 블록의 칸은 그대로');
-    T::same(0, count(g7b_ts_node($layout, 'gbuilder-admin-set-faq')) + count(g7b_ts_node($layout, 'gbuilder-admin-set-stats')), '다른 블록에는 설정 묶음 없음');
+    // a block with only one such field keeps it on a line of its own
+    T::same(0, count(g7b_ts_node($layout, 'gbuilder-admin-set-recent')) + count(g7b_ts_node($layout, 'gbuilder-admin-set-ticker')) + count(g7b_ts_node($layout, 'gbuilder-admin-set-gallery')) + count(g7b_ts_node($layout, 'gbuilder-admin-set-webzine')), '칸이 개수 하나뿐인 게시판 블록에는 설정 묶음 없음');
 });
 
 T::case('새 블록 — SNS 「항목 추가」 단추: 두 줄 높이(44px)·글자 18px, 다른 목록의 단추는 그대로', function (): void {
@@ -182,7 +185,7 @@ T::case('새 블록 — SNS 아이콘 칸: 누르면 파일 고르기(PNG·WebP�
     [$busy, $call] = $seq['actions'] ?? [[], []];
     T::same(['setState', "{{{$key}}}", true], [$busy['handler'] ?? null, $busy['params']['gbIconBusy'] ?? null, array_key_exists('gbIconErr', $busy['params'] ?? []) && $busy['params']['gbIconErr'] === null], '먼저 진행 표시를 켜고 앞 오류를 지움');
     T::same(['apiCall', '/api/plugins/g7-builder/admin/icons', 'multipart/form-data', 'POST', '{{$event.target.files[0]}}'], [$call['handler'] ?? null, $call['target'] ?? null, $call['params']['contentType'] ?? null, $call['params']['method'] ?? null, $call['params']['body']['icon'] ?? null], '고른 파일을 바로 올림(파일을 지역 상태에 두지 않음, 올리는 길은 그대로)');
-    T::same(['g7-builder.setIcon', 'setState', 'refetchDataSource', 'g7-builder.reveal'], array_column($call['onSuccess'] ?? [], 'handler'), '성공: 그 항목에 주소 넣기 → 진행 표시 끔 → 목록 다시 읽기 → 칸으로 초점');
+    T::same(['g7-builder.setIcon', 'g7-builder.uploadDone', 'refetchDataSource', 'g7-builder.reveal'], array_column($call['onSuccess'] ?? [], 'handler'), '성공: 그 항목에 주소 넣기 → 진행 표시 끔 → 목록 다시 읽기 → 칸으로 초점');
     $focus = ['testid' => "{{'gbuilder-admin-f-social-items-image-' + (ii + 1) + '-upload-' + (ci + 1) + '-' + (bi + 1)}}", 'focus' => true, 'idle' => true];
     T::same([$focus, $focus], [$call['onSuccess'][3]['params'] ?? null, $call['onError'][1]['params'] ?? null], '다시 그려진 칸으로 초점(다른 곳에 초점이 있으면 건드리지 않음)');
     $js = (string) file_get_contents(dirname(__DIR__, 2).'/resources/js/main.js');
@@ -191,11 +194,11 @@ T::case('새 블록 — SNS 아이콘 칸: 누르면 파일 고르기(PNG·WebP�
     $ok = $call['onSuccess'][0]['params'] ?? [];
     T::same(['{{blk.id}}', '{{ii}}', '{{response.data.url}}'], [$ok['block'] ?? null, $ok['at'] ?? null, $ok['url'] ?? null], '주소는 블록 id·항목 자리로 지금 편집 중인 값에 넣음');
     T::same(false, str_contains(json_encode($call['onSuccess'] ?? []), 'image: response.data.url'), '올리기 전 화면 상태로 구성 전체를 덮어쓰지 않음(올리는 사이의 편집을 되돌리지 않게)');
-    T::same([['target' => 'local', 'gbIconBusy' => null]], [$call['onSuccess'][1]['params'] ?? null], '진행 표시만 끔(다른 값은 건드리지 않음)');
+    T::same(['kind' => 'Icon', 'key' => "{{{$key}}}"], $call['onSuccess'][1]['params'] ?? null, 'the end of this upload: its own mark only');
     foreach ([$js, $dist] as $src) {
         T::true(str_contains($src, "registerHandler(ID + '.setIcon', setIcon") && str_contains($src, 'state.getLocal()') && str_contains($src, "b.id !== p.block || b.type !== 'social'") && str_contains($src, '!ICON_URL.test(p.url)'), '핸들러: 지금 상태에서 그 SNS 블록의 그 항목만, 올린 아이콘 주소 꼴만');
-        T::same(2, substr_count($src, 'state.setLocal('), '핸들러가 쓰는 곳은 두 군데(아이콘 넣기·이미지 넣기) — 둘 다 구성과 편집 표시뿐');
-        T::true(str_contains($src, 'state.setLocal({ sections: next, dirty: true })'), '쓰는 값은 구성과 편집 표시뿐');
+        T::same([3, 2, 1], [substr_count($src, 'state.setLocal('), substr_count($src, 'state.setLocal({ sections: next, dirty: true })'), substr_count($src, 'state.setLocal(next)')], 'handlers write in three places: icon and image (the layout and the unsaved mark), the end of an upload');
+        T::true(str_contains($src, "if ((state.getLocal() || {})['gb' + p.kind + 'Busy'] !== p.key) {") && str_contains($src, "registerHandler(ID + '.uploadDone', uploadDone"), 'the end of an upload acts only while the mark is its own');
     }
     T::true(in_array('g7-builder.setIcon', AdminLayoutGenerator::ALLOWED_HANDLERS, true), '허용 핸들러 목록');
     // another layout loaded while a file is on its way (mode, template, discard, restore, preset, publish): the upload mark
@@ -207,11 +210,11 @@ T::case('새 블록 — SNS 아이콘 칸: 누르면 파일 고르기(PNG·WebP�
     T::true(count($resets) >= 6, '구성을 다시 읽는 곳(모드·템플릿·버리기·되돌리기·프리셋·발행 등) '.count($resets).'곳');
     foreach ($resets as $r) {
         $prm = $r['params'];
-        T::true(array_key_exists('gbIconBusy', $prm) && $prm['gbIconBusy'] === null && array_key_exists('gbIconErr', $prm) && $prm['gbIconErr'] === null, '구성을 다시 읽을 때 올리기 표식·오류 줄도 치움');
+        $marks = ['gbIconBusy' => null, 'gbIconErr' => null, 'gbImgBusy' => null, 'gbImgErr' => null];
+        T::same($marks, array_intersect_key($prm, $marks), '구성을 다시 읽을 때 올리기 표식·오류 줄도 치움(아이콘·이미지)');
     }
-    T::same(['setState', 'g7-builder.reveal'], array_column($call['onError'] ?? [], 'handler'), '실패: 알림창이 아니라 줄 아래 오류');
-    $bad = $call['onError'][0]['params'] ?? [];
-    T::same([true, "{{{$key}}}", '{{error.message}}'], [array_key_exists('gbIconBusy', $bad) && $bad['gbIconBusy'] === null, $bad['gbIconErr']['at'] ?? null, $bad['gbIconErr']['msg'] ?? null], '오류 = 서버가 준 사유(형식·크기·픽셀 상한)');
+    T::same(['g7-builder.uploadDone', 'g7-builder.reveal'], array_column($call['onError'] ?? [], 'handler'), '실패: 알림창이 아니라 줄 아래 오류');
+    T::same(['kind' => 'Icon', 'key' => "{{{$key}}}", 'msg' => '{{error.message}}'], $call['onError'][0]['params'] ?? null, '오류 = 서버가 준 사유(형식·크기·픽셀 상한)');
     $err = g7b_ts_node($layout, $id.'-error');
     T::same(['P', "{{_local.gbIconErr?.at === {$key}}}", 'alert', '{{_local.gbIconErr?.msg}}'], [$err[0]['name'] ?? null, $err[0]['if'] ?? null, $err[0]['props']['role'] ?? null, $err[0]['text'] ?? null], '오류 한 줄(그 항목에만)');
     T::true(str_contains((string) ($err[0]['props']['className'] ?? ''), 'gbuilder:col-span-full'), '오류는 줄 아래 전체 폭');

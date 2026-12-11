@@ -9,15 +9,15 @@ use Plugins\G7\Builder\Http\Middleware\PageEmbedExtension;
 use Plugins\G7\Builder\View\BlockDataService;
 
 /*
- * 2b 5-2(C2) — 페이지 공개 응답 덧붙이기(미들웨어 + 채우기 본체). 가짜 본문·가짜 구성만 쓴다.
- * 묶음 환경은 EmbedPublicTest 의 g7b_embed_env()·g7b_embed_doc() 를 쓴다(파일 이름 순서상 먼저 읽힌다).
+ * Adding the template pieces to a general page's public answer (the middleware and the embedder) — made-up bodies and
+ * layouts only. Templates come from g7b_embed_env() and g7b_embed_doc() of EmbedPublicTest (read before this file).
  */
 
 require_once dirname(__DIR__).'/stubs/HttpStubs.php';
 
 const G7B_EMBED_BODY = '<p>앞 문단</p><p>[빌더페이지내용:probe]</p><p>[g7-builder:probe]</p><p>뒤 문단</p><p>&nbsp;</p>';
 
-/** 페이지 모듈 공개 응답 흉내 */
+/** An answer like the page module's public one */
 function g7b_page_response(string $content, string $mode = 'html', int $status = 200): JsonResponse
 {
     $data = ['id' => 7, 'slug' => 'pagetest', 'title' => '시험', 'content' => $content, 'content_mode' => $mode, 'abilities' => ['can_update' => false]];
@@ -27,9 +27,10 @@ function g7b_page_response(string $content, string $mode = 'html', int $status =
 }
 
 /**
- * 채우기 본체 — 묶음 probe 게시(판 1), drafty 는 초안만. 채우기는 기록만 하는 가짜(블록 데이터 없음).
+ * The embedder — template probe is published (revision 1), drafty has a draft only. Filling only records its calls (no
+ * block data).
  *
- * @param  list<array{0: string, 1: string}>  $calls  (키, 기준) 기록
+ * @param  list<array{0: string, 1: string}>  $calls  recorded (key, audience)
  * @return PageEmbedder
  */
 function g7b_embedder(array &$calls, ?Closure $clock = null, ?Closure $fill = null): PageEmbedder
@@ -165,8 +166,8 @@ T::case('2b 5-2 블록 일부 실패 — 그 묶음은 그리고 실패만 표�
 });
 
 /**
- * 본문을 바꾸는 순간의 Cache-Control 을 남기는 응답(머리글 순서 시험). `$throw` 면 Laravel 의 인코딩 실패처럼
- * 원래 값·자료 칸을 이미 바꾼 뒤(본문은 그대로) 예외를 낸다.
+ * An answer that keeps the Cache-Control it had when its body was changed (order of the headers). With `$throw` it throws
+ * as Laravel does on an encoding failure: the original value and the data are changed already, the body is not.
  */
 class G7bOrderResponse extends JsonResponse
 {
@@ -198,7 +199,8 @@ function g7b_order_response(string $content, bool $throw = false): G7bOrderRespo
 }
 
 /**
- * 미들웨어 전체 경로(handle)의 머리글 순서·실패 경로 판정 — 어긋난 곳 목록(변이 시험도 같은 판정을 쓴다).
+ * The whole way through the middleware (handle): header order and failures — a list of what is wrong (the mutation tests
+ * use the same judgement).
  *
  * @return list<string>
  */
@@ -209,7 +211,7 @@ function g7b_header_mismatches(string $class): array
     $GLOBALS['g7b_app'][PageEmbedder::class] = g7b_embedder($calls);
     $run = static fn (mixed $res): mixed => (new $class)->handle(new Request, static fn () => $res);
 
-    // 1) 덧붙이는 응답 — 본문을 바꾸는 순간 이미 캐시 금지 머리글
+    // 1) an answer that is added to: the no-store headers are there when the body changes
     $ok = g7b_order_response(G7B_EMBED_BODY);
     $out = $run($ok);
     if ($ok->cacheControlAtSet !== 'private, no-store') {
@@ -219,7 +221,8 @@ function g7b_header_mismatches(string $class): array
         $bad[] = '성공 — 덧붙임 또는 머리글 없음';
     }
 
-    // 2) 본문 바꾸기 실패 — 같은 객체, 원래 본문 바이트, 캐시 금지 머리글은 남김(안전 쪽), 경고 로그(메시지 없음)
+    // 2) changing the body fails: the same object, the original bytes, the no-store headers stay (the safe side), a
+    //    warning in the log (without the exception's text)
     $broken = g7b_order_response(G7B_EMBED_BODY, true);
     $orig = $broken->getContent();
     $origData = $broken->getData(true);
@@ -230,7 +233,7 @@ function g7b_header_mismatches(string $class): array
     if ($out2 !== $broken || $out2->getContent() !== $orig || $out2->getStatusCode() !== 200) {
         $bad[] = '실패 — 원래 본문 그대로가 아님';
     }
-    // 응답 객체 안의 자료·원래 값도 원래대로(바깥 미들웨어가 getData()·getOriginalContent() 로 다시 써도 원래 본문)
+    // the data and the original value inside the object are back too (an outer middleware may write the body from them)
     if ($out2->getData(true) !== $origData) {
         $bad[] = '실패 — getData() 가 원래 배열과 다름';
     }
@@ -244,7 +247,7 @@ function g7b_header_mismatches(string $class): array
         $bad[] = '실패 — 경고 로그 없음 또는 메시지 노출';
     }
 
-    // 3) 손대지 않는 응답(코드 없음·비 200) — 머리글·본문 그대로
+    // 3) answers left alone (no code, not a 200): headers and body as they were
     foreach ([g7b_page_response('<p>그냥 글</p>'), g7b_page_response(G7B_EMBED_BODY, 'html', 404)] as $res) {
         $snap = [$res->getContent(), $res->headers->all()];
         $o = $run($res);
@@ -262,7 +265,8 @@ T::case('페이지 API 덧붙이기 — 캐시 금지 머리글을 본문보다 
 });
 
 /**
- * 봇 렌더 자기 호출에서 본문 바꾸기가 실패할 때 — 어긋난 곳 목록(변이 시험도 같은 판정을 쓴다).
+ * Changing the body fails in the bot renderer's call to itself — a list of what is wrong (the mutation tests use the same
+ * judgement).
  *
  * @return list<string>
  */
@@ -287,7 +291,7 @@ function g7b_loopback_update_mismatches(string $class): array
         $bad[] = '루프백 실패 — 예외 메시지 노출';
     }
 
-    // 서명이 틀린 요청(사람 요청과 같음)은 원래 본문 200 그대로
+    // a request with a wrong signature (the same as a visitor's) keeps the original body, 200
     $forged = new Request([SeoRenderRequest::HEADER => 'forged']);
     $human = g7b_order_response(G7B_EMBED_BODY, true);
     $horig = $human->getContent();
@@ -296,7 +300,7 @@ function g7b_loopback_update_mismatches(string $class): array
         $bad[] = '사람 요청 실패 — 원래 본문 200 이 아님';
     }
 
-    // 루프백이라도 코드 없는 페이지는 손대지 않음(원래 경로 그대로)
+    // a page without a code is left alone in the bot's own call too
     $plain = g7b_order_response('<p>그냥 글</p>', true);
     $psnap = [$plain->getContent(), $plain->headers->all(), $plain->getStatusCode()];
     $pout = $class::apply($loop, $plain, g7b_embedder($calls));
@@ -304,7 +308,7 @@ function g7b_loopback_update_mismatches(string $class): array
         $bad[] = '코드 없는 페이지가 바뀜';
     }
 
-    // 로그 기록까지 실패해도 결과는 같음(미들웨어 전체 경로)
+    // the log fails too: the same result (the whole way through the middleware)
     $GLOBALS['g7b_app'][PageEmbedder::class] = g7b_embedder($calls);
     $hb = g7b_order_response(G7B_EMBED_BODY, true);
     $hData = $hb->getData(true);
@@ -335,13 +339,13 @@ T::case('봇 렌더 자기 호출 — 본문 바꾸기가 실패해도 503(채�
 
 T::case('봇 렌더 자기 호출 본문 바꾸기 실패 — 변이 시험: 503 분기 빠짐·늘 503·조건 뒤집힘·로그 먼저·로그 감싸기 빠짐이면 잡힌다', function (): void {
     $src = (string) file_get_contents(dirname(__DIR__, 2).'/src/Http/Middleware/PageEmbedExtension.php');
-    $branch = "            if (\$loopback) {\n                // 봇";
-    $first = '            // 결과를 먼저 정하고';
+    $branch = "            if (\$loopback) {\n                // the bot";
+    $first = '            // settle the answer first';
     $warn = "self::warn('page embed response update failed', \$e);";
     $mutants = [
-        'G7bLbMutNone' => [$branch, "            if (false) {\n                // 봇"],
-        'G7bLbMutAlways' => [$branch, "            if (true) {\n                // 봇"],
-        'G7bLbMutInverted' => [$branch, "            if (! \$loopback) {\n                // 봇"],
+        'G7bLbMutNone' => [$branch, "            if (false) {\n                // the bot"],
+        'G7bLbMutAlways' => [$branch, "            if (true) {\n                // the bot"],
+        'G7bLbMutInverted' => [$branch, "            if (! \$loopback) {\n                // the bot"],
         'G7bLbMutLogFirst' => [$first, "            SafeLog::warning('page embed response update failed', \$e);\n".$first],
         'G7bLbMutBareLog' => [$warn, "SafeLog::warning('page embed response update failed', \$e);"],
     ];

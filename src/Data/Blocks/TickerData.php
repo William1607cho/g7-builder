@@ -7,19 +7,15 @@ use Plugins\G7\Builder\Data\BoardSource;
 use Plugins\G7\Builder\Data\PostLists;
 
 /**
- * 뉴스 티커 데이터. 원본: g7-home-widgets v0.5.0 src/Home/Widgets/TickerWidget.php `data()`(복사).
- * 비밀글은 뺀다(0.3.0 공지 티커 정책). 움직임은 화면 CSS 가 맡고 봇 화면에는 같은 목록이 정적 링크로 나간다.
+ * News ticker data. Taken from `data()` of the g7-home-widgets v0.5.0 ticker widget (copied).
+ * Secret posts are left out (the notice ticker rule since home-widgets 0.3.0). The screen CSS does the motion; bot pages
+ * get the same list as plain links.
  */
 final class TickerData implements BlockData
 {
     public const ITEM_KEYS = ['id', 'board_slug', 'title', 'created_at', 'created_at_formatted'];
 
     public function __construct(private readonly BoardSource $source) {}
-
-    public function type(): string
-    {
-        return 'ticker';
-    }
 
     public function usesBoards(): bool
     {
@@ -37,7 +33,7 @@ final class TickerData implements BlockData
     }
 
     /**
-     * 순수 조립. `rows` 는 화면 CSS 움직임(줄 수)에 쓴다.
+     * Plain assembly. `rows` drives the screen CSS motion (the row count).
      *
      * @param  array<int, array{board: array{id: int, slug: string, name: string}, items: array<int, array<string, mixed>>}>  $perBoard
      * @return array{items: array<int, array<string, mixed>>, rows: string}

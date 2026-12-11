@@ -1,9 +1,10 @@
 <?php
 
 /*
- * 1e-3(명령서 4-3·4-6) 시험용 — artisan 명령의 `handle()` 을 프레임워크 없이 돌린다.
- * 코어·Laravel 이 없을 때만 선언한다. 흉내 내는 것: Illuminate\Console\Command 의 option()·error()·line()·output(표준출력·표준오류),
- * 종료 코드 상수, Symfony OutputInterface::OUTPUT_RAW, 코어 헬퍼 plugin_settings()(시험이 값·예외를 둔다).
+ * For tests — runs artisan commands' `handle()` without the framework. Declared only when the core and Laravel are
+ * absent. Imitates option(), error(), line() and output (stdout, stderr) of Illuminate\Console\Command, the exit code
+ * constants, Symfony OutputInterface::OUTPUT_RAW and the core helper plugin_settings() (tests set values or
+ * exceptions).
  */
 
 namespace Symfony\Component\Console\Output {
@@ -16,7 +17,7 @@ namespace Symfony\Component\Console\Output {
 }
 
 namespace {
-    /** 출력 한 갈래(표준출력 또는 표준오류)의 기록 */
+    /** Record of one output stream (stdout or stderr) */
     final class G7bConsoleStream
     {
         /** @var list<string> */
@@ -51,7 +52,7 @@ namespace {
         }
     }
 
-    /** @var mixed plugin_settings() 가 돌려줄 값(Closure 면 불러서 그 값 — 예외를 던지게 할 수 있다) */
+    /** @var mixed what plugin_settings() returns (a Closure is called for its value — it may throw) */
     $GLOBALS['g7b_plugin_settings'] = $GLOBALS['g7b_plugin_settings'] ?? [];
 
     if (! function_exists('plugin_settings')) {
@@ -74,10 +75,10 @@ namespace Illuminate\Console {
 
             public const INVALID = 2;
 
-            /** @var array<string, mixed> 시험이 두는 선택 칸 */
+            /** @var array<string, mixed> options set by the test */
             public array $g7bOptions = [];
 
-            /** @var list<string> error()·line() 기록(종류: 문구) */
+            /** @var list<string> error() and line() record (kind: text) */
             public array $g7bMessages = [];
 
             public \G7bConsoleOutput $output;
@@ -92,7 +93,7 @@ namespace Illuminate\Console {
                 return $this->g7bOptions[$key] ?? null;
             }
 
-            /** @var array<string, mixed> 2a: 시험이 두는 인자 */
+            /** @var array<string, mixed> arguments set by the test */
             public array $g7bArguments = [];
 
             public function argument(string $key): mixed

@@ -60,6 +60,6 @@ T::case('이력 상한은 종류 합 하나 — 옛 종류별 상수 없음', fu
         T::same(false, defined(PageStore::class.'::'.$name), '옛 상수 없음: '.$name);
     }
     T::same(false, method_exists(HistoryPolicy::class, 'staleByKind'), '종류별 자르기 함수 없음');
-    T::same('preset_backup', PageStore::kindOf('preset_backup'), '종류 판정 그대로');
-    T::same(PageStore::KIND_PUBLISH, PageStore::kindOf('preset_backupx'), '모르는 값은 게시 이력');
+    T::same('preset_backup', PageHistory::kindOf('preset_backup'), '종류 판정 그대로');
+    T::same(PageStore::KIND_PUBLISH, PageHistory::kindOf('preset_backupx'), '모르는 값은 게시 이력');
 });

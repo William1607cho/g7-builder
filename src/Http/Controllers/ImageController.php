@@ -2,7 +2,6 @@
 
 namespace Plugins\G7\Builder\Http\Controllers;
 
-use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Api\Base\PublicBaseController;
 use Plugins\G7\Builder\Support\ImageStore;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,8 +14,10 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class ImageController extends PublicBaseController
 {
+    use StoredFileAnswer;
+
     public function show(string $name, ImageStore $images): Response
     {
-        return $images->response($name) ?? ResponseHelper::error('messages.image_not_found', 404, domain: 'g7-builder');
+        return $this->fileOr404($images->response($name), 'messages.image_not_found');
     }
 }

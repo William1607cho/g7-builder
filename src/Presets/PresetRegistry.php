@@ -3,20 +3,21 @@
 namespace Plugins\G7\Builder\Presets;
 
 /**
- * 프리셋 등록부(1d-2, 명령서 4-3) — 허용 목록은 이 상수 하나다.
+ * Preset registry — this class's constants are the only allow list.
  *
- * - 프리셋 하나 = 파일 하나(`resources/presets/<id>.json`). 파일 이름은 등록부 상수의 고정 경로로만 정한다 —
- *   디렉터리를 열거하지 않고, 요청값으로 경로를 만들지 않는다(검증을 통과한 id 를 상수 표에서 찾는다).
- * - 파일 필드: `id`·`name`(표시 이름)·`description`(한 줄)·`thumbnail`(SVG 사이트 경로 또는 빈 값)·`page`(스키마 판 1 구성).
- * - 요청값 검증({@see validId()}): 문자열이고, 32자 이하이고, 등록부 값과 **정확히** 같아야 한다(대소문자 구분, 앞뒤 공백 거부,
- *   배열 거부). 맞지 않으면 null — 호출처는 `?preset` 이 없는 것과 똑같이 처리한다.
+ * - One preset = one file (`resources/presets/<id>.json`). File names come only from the fixed paths in the constant
+ *   table: the folder is never listed and no path is built from a request value (a checked id is looked up).
+ * - File fields: `id`, `name` (display name), `description` (one line) and `page` (a schema version 2 layout). The admin
+ *   cards draw a sketch of the page itself ({@see \Plugins\G7\Builder\Support\LayoutSketch}).
+ * - Request check ({@see validId()}): a string of at most 32 characters equal **exactly** to a registered id (case
+ *   sensitive; surrounding spaces and arrays refused). Anything else is null — callers treat it as no `?preset`.
  */
 final class PresetRegistry
 {
-    /** 허용 목록(표시 순서) */
+    /** Allow list (display order) */
     public const IDS = ['community', 'magazine', 'landing', 'portfolio'];
 
-    /** 고정 경로(플러그인 루트 기준) — id => 파일 */
+    /** Fixed paths (from the plugin root) — id => file */
     private const FILES = [
         'community' => 'resources/presets/community.json',
         'magazine' => 'resources/presets/magazine.json',
@@ -26,22 +27,22 @@ final class PresetRegistry
 
     public const MAX_ID_LENGTH = 32;
 
-    /** 프리셋 SVG 의 사이트 경로 접두(코어 플러그인 자산 경로 — 새 라우트 없음, DECISIONS) */
+    /** Site path prefix of the preset SVGs (the core plugin asset route — no new route of our own) */
     public const ASSET_PREFIX = '/api/plugins/assets/g7-builder/resources/presets/img/';
 
-    /** 프리셋 파일 크기 상한(바이트) */
+    /** Preset file size limit (bytes) */
     public const MAX_FILE_BYTES = 262144;
 
-    /** @var array<string, array<string, mixed>|null> 요청 안 기억 */
+    /** @var array<string, array<string, mixed>|null> kept for the request */
     private array $loaded = [];
 
     /**
-     * @param  string|null  $root  플러그인 루트(기본: 이 파일 기준 — 시험에서 바꾼다)
+     * @param  string|null  $root  plugin root (default: from this file — tests pass their own)
      */
     public function __construct(private readonly ?string $root = null) {}
 
     /**
-     * 요청값 → 허용된 id 또는 null. 입력값을 되돌려 쓰지 않는다.
+     * Request value → an allowed id or null. The input value itself is never handed back.
      */
     public static function validId(mixed $value): ?string
     {
@@ -53,9 +54,9 @@ final class PresetRegistry
     }
 
     /**
-     * 프리셋 파일(디코드). 없거나 형식이 틀리면 null.
+     * The decoded preset file; null when missing or malformed.
      *
-     * @return array{id: string, name: string, description: string, thumbnail: string, page: mixed}|null
+     * @return array{id: string, name: string, description: string, page: mixed}|null
      */
     public function get(string $id): ?array
     {
@@ -75,13 +76,12 @@ final class PresetRegistry
             'id' => $id,
             'name' => is_string($doc['name'] ?? null) ? $doc['name'] : $id,
             'description' => is_string($doc['description'] ?? null) ? $doc['description'] : '',
-            'thumbnail' => is_string($doc['thumbnail'] ?? null) ? $doc['thumbnail'] : '',
             'page' => $doc['page'],
         ] : null;
     }
 
     /**
-     * 내용 해시(캐시 키 칸 — 갱신 뒤 옛 캐시가 쓰이지 않게). 파일이 없으면 빈 문자열.
+     * Content hash (a cache key part, so an updated file never meets an old cache entry); empty when the file is missing.
      */
     public function hash(string $id): string
     {
@@ -91,7 +91,7 @@ final class PresetRegistry
     }
 
     /**
-     * 블록 데이터 캐시의 preset 칸 값 — `<id>@<내용 해시>`(허용 목록 밖은 null).
+     * The preset part of the block data cache key — `<id>@<content hash>` (null outside the allow list).
      */
     public function cacheTag(string $id): ?string
     {
@@ -101,9 +101,9 @@ final class PresetRegistry
     }
 
     /**
-     * 관리자 카드용 목록(이름·설명·썸네일만, 표시 순서).
+     * List for the admin cards (name and description only, display order).
      *
-     * @return list<array{id: string, name: string, description: string, thumbnail: string}>
+     * @return list<array{id: string, name: string, description: string}>
      */
     public function cards(): array
     {
@@ -113,7 +113,7 @@ final class PresetRegistry
             $doc = $this->get($id);
 
             if ($doc !== null) {
-                $out[] = ['id' => $id, 'name' => $doc['name'], 'description' => $doc['description'], 'thumbnail' => $doc['thumbnail']];
+                $out[] = ['id' => $id, 'name' => $doc['name'], 'description' => $doc['description']];
             }
         }
 
@@ -121,7 +121,7 @@ final class PresetRegistry
     }
 
     /**
-     * 고정 경로(등록부 상수에서만) — 검사 스크립트도 쓴다.
+     * Fixed path (from the constant table only) — the check script uses it too.
      */
     public function path(string $id): ?string
     {

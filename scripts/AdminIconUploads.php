@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace G7BuilderDev;
 
 /**
- * Admin generator — uploaded icons (social links): the item row, the "Uploaded icons" list and its delete dialog.
+ * Admin generator — uploaded icons (social links): the item row, the icons tab of "Uploaded files" and its delete dialog.
  *
  * - Item row (list field with `row: icon_tile`): one grid row per item — a 56px icon box, the name over the link, and
  *   up / down / remove at the end. The row sits at the depth limit, so every part is a leaf and the icon box is several
@@ -13,7 +13,7 @@ namespace G7BuilderDev;
  *   file goes to the server as soon as it is picked — not through page state — and the item gets the returned address),
  *   the dashed frame with "＋", the picture once there is one, "Replace" and "Clear" shown on hover or keyboard focus,
  *   and the progress mark. A refused file shows the server's reason on one line under the row.
- * - List card (header button "Uploaded icons"): every icon with its use — published, draft or preset slot / history
+ * - List card (header button "Uploaded files", the icons tab): every icon with its use — published, draft or preset slot / history
  *   only / not used. Delete is by hand only: dimmed with the reason while in use (the reason line keeps its place, so
  *   pressing buttons never moves anything); history-only asks again with a warning.
  */
@@ -61,6 +61,17 @@ trait AdminIconUploads
 
     /** "Clear" is always there where a finger may be used (no hover to bring it up); the "Replace" cover is not — it would hide the icon */
     private const C_TILE_TOUCH = 'gbuilder:any-pointer-coarse:opacity-100';
+
+    /**
+     * The end of an upload (icons and images alike): the mark goes, and a refused file's reason shows — only while the
+     * mark is still this upload's (see `g7-builder.uploadDone`).
+     *
+     * @return array<string, mixed>
+     */
+    private static function uploadDone(string $kind, string $key, ?string $msg = null): array
+    {
+        return ['handler' => 'g7-builder.uploadDone', 'params' => ['kind' => $kind, 'key' => "{{{$key}}}"] + ($msg === null ? [] : ['msg' => $msg])];
+    }
 
     /**
      * Item rows of a list drawn as "icon box · name over link · up, down, remove" (`row: icon_tile` — social links).
@@ -118,12 +129,12 @@ trait AdminIconUploads
                             // the address goes onto the item of the layout as it is now — the page state seen here is the one
                             // from when the file was picked, and writing the layout back from it would undo later typing
                             ['handler' => 'g7-builder.setIcon', 'params' => ['block' => '{{blk.id}}', 'at' => '{{ii}}', 'url' => '{{response.data.url}}', 'sections' => '{{'.self::S.'}}']],
-                            ['handler' => 'setState', 'params' => ['target' => 'local', 'gbIconBusy' => null]],
+                            self::uploadDone('Icon', $key),
                             ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'gbuilderIcons']],
                             $refocus,
                         ],
                         'onError' => [
-                            ['handler' => 'setState', 'params' => ['target' => 'local', 'gbIconBusy' => null, 'gbIconErr' => ['at' => "{{{$key}}}", 'msg' => '{{error.message}}']]],
+                            self::uploadDone('Icon', $key, '{{error.message}}'),
                             $refocus,
                         ],
                     ],
@@ -248,7 +259,7 @@ trait AdminIconUploads
     }
 
     /**
-     * Header button that opens the "Uploaded icons" card (next to "Presets").
+     * Header button that opens the "Uploaded files" card (next to "Presets").
      *
      * @return array<string, mixed>
      */
@@ -322,6 +333,6 @@ trait AdminIconUploads
             self::ICONS_API."/{{{$who}?.name}}{{{$who}?.usage === 'history' ? '?confirm=history' : ''}}",
             'icon_deleted', self::C_BTN_DANGER, ['showIcons' => true],
             null, $this->text('P', self::C_WARN, self::LANG.'icon_delete_history_warn', "{{{$who}?.usage === 'history'}}"),
-            ['gbuilderIcons']);
+            ['gbuilderIcons'], page: false);
     }
 }

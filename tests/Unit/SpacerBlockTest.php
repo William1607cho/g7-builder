@@ -4,15 +4,41 @@ use Plugins\G7\Builder\Schema\BlockRegistry;
 use Plugins\G7\Builder\Schema\Contrast;
 
 /*
- * 1d-1 명령서 4-5 — 간격·구분선 블록.
+ * Spacer and divider block.
  */
 
-T::case('4-5 간격·구분선 — 스키마(높이 5단계 데스크톱·모바일, 선 없음·실선·점선, 굵기 1~2, 톤, 폭)', function (): void {
+T::case('spacer: the fields a new block gets (no height step), and values off the lists read as the defaults', function (): void {
     T::true(BlockRegistry::defaults()->has('spacer'), '등록부에 spacer');
     $b = g7b_one_block(['type' => 'spacer', 'props' => []]);
-    T::same(['height' => 'md', 'height_mobile' => 'sm', 'line' => 'none', 'thickness' => '1', 'tone' => 'gray', 'line_width' => 'full'], $b['props'], '기본값');
+    // the height steps are optional now — a block without them does not get them (view() reads md / sm)
+    T::same(['line' => 'none', 'thickness' => '1', 'tone' => 'gray', 'line_width' => 'full'], $b['props'], '기본값(높이 단계 칸은 선택 — 없으면 더하지 않음)');
     $bad = g7b_one_block(['type' => 'spacer', 'props' => ['height' => 'xxl', 'line' => 'double', 'thickness' => 3, 'tone' => 'red', 'line_width' => '75%']]);
     T::same(['md', 'none', '1', 'gray', 'full'], [$bad['props']['height'], $bad['props']['line'], $bad['props']['thickness'], $bad['props']['tone'], $bad['props']['line_width']], '목록 밖 값 → 기본값');
+});
+
+T::case('old spacer data: stored height steps are kept and drawn as before, a new block has none', function (): void {
+    $blk = BlockRegistry::defaults()->get('spacer');
+    // 0.7.x–0.9.x shape: steps only
+    $old = ['height' => 'lg', 'height_mobile' => 'xs', 'line' => 'solid', 'thickness' => '1', 'tone' => 'gray', 'line_width' => 'full'];
+    $kept = g7b_one_block(['type' => 'spacer', 'props' => $old]);
+    T::same($old, $kept['props'], 'steps-only block: stored form kept');
+    T::same($blk->view($old), $blk->view($kept['props']), 'steps-only block: same screen data');
+    T::true(str_contains($blk->view($kept['props'])['space_class'], 'gbuilder:h-20'), 'desktop lg step class');
+    // 0.10.x–0.11.0 shape: pixel height with the steps the admin form used to add
+    $mixed = ['height_px' => 32, 'height' => 'md', 'height_mobile' => 'sm', 'line' => 'none', 'thickness' => '1', 'tone' => 'gray', 'line_width' => 'full'];
+    $kept2 = g7b_one_block(['type' => 'spacer', 'props' => $mixed]);
+    T::same($mixed, $kept2['props'], 'pixel + steps block: stored form kept');
+    T::same('32px', $blk->view($kept2['props'])['sp'] ?? null, 'pixel height drawn');
+    // a block made by the admin form from now on: pixels only
+    $new = ['height_px' => 48, 'line' => 'none', 'thickness' => '1', 'tone' => 'gray', 'line_width' => 'full'];
+    $saved = g7b_one_block(['type' => 'spacer', 'props' => $new]);
+    T::same($new, $saved['props'], 'new block: no step fields added');
+    $was = $blk->view($new + ['height' => 'md', 'height_mobile' => 'sm']);
+    T::same($was, $blk->view($saved['props']), 'new block: the same screen data as a 0.11.0 new block (which also carried md / sm)');
+    // the admin form's new spacer literal
+    $layout = (string) file_get_contents(dirname(__DIR__, 2).'/resources/layouts/admin/builder_page.json');
+    T::true(str_contains($layout, "type: 'spacer', props: {height_px: 48, line: \\\"none\\\""), 'admin new spacer: pixel height first, no step fields');
+    T::same(0, substr_count($layout, 'height_mobile: \"sm\"'), 'admin new spacer: no height_mobile step');
 });
 
 T::case('4-5 간격·구분선 — 화면 데이터(높이 클래스·모바일·선 클래스)', function (): void {

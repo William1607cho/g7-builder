@@ -2,7 +2,6 @@
     "id": "landing",
     "name": "상업 랜딩형",
     "description": "이미지 히어로·기능 소개 격자·숫자 강조·자주 묻는 질문·행동 유도 띠로 서비스를 소개하는 구성",
-    "thumbnail": "/api/plugins/assets/g7-builder/resources/presets/img/thumb-landing.svg",
     "page": {
         "_meta": {
             "version": 2

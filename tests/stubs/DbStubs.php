@@ -1,9 +1,10 @@
 <?php
 
 /*
- * 1d-2(명령서 4-6) 시험용 — 메모리 DB·스키마 가짜. PageStore(쿼리 빌더만 씀)와 마이그레이션 up/down 을 프레임워크 없이 돌린다.
- * 코어·Laravel 이 없을 때만 선언한다. 흉내 내는 것: DB::table() 의 PageStore 가 쓰는 메서드, DB::transaction()(예외면 전부 되돌림),
- * 이력 표 칸 기본값(kind = publish, preset = null — 추가형 마이그레이션의 기본값), 쓰기 실패 주입(G7bDb::$failInsert).
+ * For tests — in-memory DB and schema fakes, so PageStore (query builder only) and migration up/down run without the
+ * framework. Declared only when the core and Laravel are absent. Imitates the DB::table() methods PageStore uses,
+ * DB::transaction() (everything rolls back on an exception), the history column defaults (kind = publish, preset =
+ * null — the additive migration's defaults) and injected write failures (G7bDb::$failInsert).
  */
 
 namespace {
@@ -15,22 +16,18 @@ namespace {
         /** @var array<string, int> */
         public static array $autoId = [];
 
-        /** 이 표에 넣으려 하면 예외(트랜잭션 되돌림 시험) */
+        /** Inserting into this table throws (rollback tests) */
         public static ?string $failInsert = null;
 
-        /** 1e-3(4-2): 잠금(lockForUpdate) 순간에 한 번 부른다 — 잠그기 직전에 다른 쓰기가 끝난 상황을 만든다 */
-        public static ?\Closure $onLock = null;
-
-        /** 1e-3(4-2): 잠금을 건 표 이름 기록 */
-        public static array $locks = [];
+        /** Number of queries that looked for template rows (`where('status', 'meta')`) — query count tests */
+        public static int $metaLookups = 0;
 
         public static function reset(): void
         {
             self::$tables = ['builder_pages' => [], 'builder_page_history' => []];
             self::$autoId = [];
             self::$failInsert = null;
-            self::$onLock = null;
-            self::$locks = [];
+            self::$metaLookups = 0;
         }
 
         /** @param array<string, mixed> $row */
@@ -72,6 +69,9 @@ namespace {
 
         public function where(string $col, mixed $value): self
         {
+            if ($col === 'status' && $value === 'meta') {
+                G7bDb::$metaLookups++;
+            }
             $this->filters[] = static fn (array $r): bool => ($r[$col] ?? null) == $value;
 
             return $this;
@@ -100,13 +100,6 @@ namespace {
 
         public function lockForUpdate(): self
         {
-            G7bDb::$locks[] = $this->table;
-            if (G7bDb::$onLock !== null) {
-                $hook = G7bDb::$onLock;
-                G7bDb::$onLock = null;
-                $hook($this->table);
-            }
-
             return $this;
         }
 
@@ -221,10 +214,10 @@ namespace Illuminate\Support\Facades {
                 return new \G7bDbQuery($name);
             }
 
-            /** 2a: 지금 열린 트랜잭션 깊이(커밋 전에 캐시를 비우는지 보는 시험용) */
+            /** depth of the open transactions (for tests that check caches are not cleared before the commit) */
             public static int $depth = 0;
 
-            /** 2b: 커밋 뒤에 부를 것(바깥 트랜잭션이 커밋되면 차례로 부르고, 되돌리면 버린다) */
+            /** callbacks for after the commit (called in order when the outer transaction commits, dropped on rollback) */
             public static array $afterCommit = [];
 
             public static function transaction(\Closure $fn): mixed
@@ -256,7 +249,7 @@ namespace Illuminate\Support\Facades {
                 return $result;
             }
 
-            /** 2b: Laravel 과 같이 — 트랜잭션 밖이면 바로, 안이면 바깥 커밋 뒤 */
+            /** as in Laravel — at once outside a transaction, after the outer commit inside one */
             public static function afterCommit(\Closure $fn): void
             {
                 if (self::$depth === 0) {
@@ -275,7 +268,7 @@ namespace Illuminate\Support\Facades {
     }
 
     if (! class_exists(Schema::class, false)) {
-        /** 스키마 가짜 — 표 이름 => 칸 이름 목록 */
+        /** Schema fake — table name => column names */
         final class Schema
         {
             /** @var array<string, list<string>> */

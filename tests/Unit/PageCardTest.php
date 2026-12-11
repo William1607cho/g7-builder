@@ -16,11 +16,13 @@ function g7b_pc_rule(string $file): string
     $flat = preg_replace('/\s+/', ' ', (string) file_get_contents(dirname(__DIR__, 2).'/'.$file));
     // a section node inside a template segment — an empty segment (unknown name, nothing published) keeps the card
     $sel = '[class~="rounded-lg"][class~="shadow"]:has([data-testid="gbuilder-embed-bundle"] [data-testid^="gbuilder-sec-"])';
+    // the build has no space before `{`
     $at = strpos($flat, $sel.' {');
+    $at = $at === false ? strpos($flat, $sel.'{') : $at;
     if ($at === false) {
         return '';
     }
-    $open = $at + strlen($sel) + 2;
+    $open = strpos($flat, '{', $at + strlen($sel)) + 1;
 
     return trim(substr($flat, $open, strpos($flat, '}', $open) - $open));
 }
@@ -29,8 +31,8 @@ T::case('글 카드 — 빌더 코드가 든 페이지만: 배경·테두리·�
     foreach (['resources/css/main.css', 'dist/css/plugin.css'] as $file) {
         $rule = g7b_pc_rule($file);
         T::true($rule !== '', $file.' — 카드 규칙 있음');
-        foreach (['background: transparent !important;', 'box-shadow: none !important;', 'border-color: transparent !important;', 'border-radius: 0 !important;'] as $decl) {
-            T::true(str_contains($rule, $decl), $file.' — '.$decl);
+        foreach (['background: transparent !important', 'box-shadow: none !important', 'border-color: transparent !important', 'border-radius: 0 !important'] as $decl) {
+            T::true(g7b_css_has($rule, $decl), $file.' — '.$decl);
         }
         T::same(false, str_contains($rule, 'padding'), $file.' — 안쪽 여백은 그대로(제목·문단 옆 여백 유지)');
         T::same(false, str_contains($rule, 'width') && ! str_contains($rule, 'border-width'), $file.' — 폭은 바꾸지 않음');

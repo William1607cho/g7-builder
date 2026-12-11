@@ -25,9 +25,10 @@ use Plugins\G7\Builder\Support\SafeLog;
 use Plugins\G7\Builder\View\PageCache;
 
 /*
- * 2a 명령서 5-5(C5) — artisan `--page=<페이지 키>`: page-export·page-import·page-publish·page-clear 가 묶음 키를 받고,
- * page-delete 는 묶음만(기본 보고만, --apply 일 때 지움). 가져오기는 관리자 저장과 같은 정제·상한 검사, 키는 --page 에서만.
- * 가짜 구성 파일만 쓴다(시험 컨테이너 /tmp).
+ * artisan `--page=<page key>`: page-export, page-import, page-publish and page-clear take template keys; page-delete
+ * takes templates only (report only by default, deletes with --apply). An import gets the same cleaning and limit
+ * checks as an admin save, and its key comes only from --page. Only fake layout files are used (the test container
+ * /tmp).
  */
 
 /** @return array{sanitizer: PageSanitizer, store: PageStore, writer: PageWriter, bundles: BundleStore, access: PageAccess, editor: PageEditor, deleter: BundleDeleter} */
@@ -48,7 +49,7 @@ function g7b_c5(): array
     ];
 }
 
-/** 가짜 구성 파일(시험 컨테이너 /tmp) */
+/** Fake layout file (test container /tmp) */
 function g7b_c5_file(array $doc): string
 {
     $path = (string) tempnam(sys_get_temp_dir(), 'g7b');
@@ -200,14 +201,15 @@ T::case('2a 5-5 page-delete — 묶음만, 기본은 보고만(쓰기 0), --appl
     unlink($f);
 });
 
-T::case('2a 5-5 등록·서명 — page-delete 등록, --page 기본은 home(0.6.x 그대로), import-home-widgets 는 홈만', function (): void {
+T::case('2a 5-5 등록·서명 — page-delete 등록, --page 기본은 home(0.6.x 그대로), import-home-widgets 는 1.0 에서 뺌', function (): void {
     $root = dirname(__DIR__, 2);
     $prov = (string) file_get_contents($root.'/src/Providers/BuilderServiceProvider.php');
     T::true(str_contains($prov, 'PageDeleteCommand::class'), 'page-delete 등록');
     foreach (['PageExportCommand', 'PageImportCommand', 'PagePublishCommand', 'PageClearCommand'] as $c) {
         T::true(str_contains((string) file_get_contents($root.'/src/Console/Commands/'.$c.'.php'), '{--page=home : 페이지 키(home 또는 embed-<이름>)}'), $c.': --page 기본 home');
     }
-    $hw = (string) file_get_contents($root.'/src/Import/HomeWidgetsImporter.php');
-    T::same(2, substr_count($hw, 'PageKeys::HOME'), 'import-home-widgets 는 홈만');
+    // the one-off home-widgets import is gone (command, its classes and their registration)
+    T::same(false, str_contains($prov, 'ImportHomeWidgetsCommand'), 'import-home-widgets not registered');
+    T::same(false, is_dir($root.'/src/Import'), 'no import classes');
     T::same('RuntimeException', SafeLog::shortName(new RuntimeException('비밀 같은 메시지')), '짧은 예외 이름 — 메시지 없음');
 });

@@ -7,12 +7,13 @@ use Plugins\G7\Builder\Support\SafeLog;
 use Throwable;
 
 /**
- * 다른 확장의 공개 계약 연결부 — 활성 판정과 정적 계약 메서드 호출만 한다.
- * 원본: g7-home-widgets v0.5.0 src/Home/ImageDelivery.php · WebzineAddon.php(두 파일의 같은 판정·호출 방식을 한 클래스로 복사).
+ * Link to other extensions' public contracts — only an active check and static contract method calls.
+ * Taken from the g7-home-widgets v0.5.0 image-delivery and webzine-addon links (the same check and call style of those
+ * two classes, copied into one).
  *
- * 유무 판정 = 코어 플러그인 활성 여부(`findActiveByIdentifier`) **그리고** 계약 클래스 존재·판본(`VERSION >= 1`).
- * 비활성 확장도 오토로드가 남아 클래스가 보일 수 있어 둘 다 본다. 판정은 이 객체 안에만 기억한다(요청 단위).
- * 다른 확장의 내부 클래스·표는 읽지 않는다.
+ * Available = the core says the plugin is active (`findActiveByIdentifier`) **and** the contract class exists with
+ * `VERSION >= 1`. Both are checked because an inactive extension's autoload may still show its classes. The result is
+ * kept in this object only (per request). No internal class or table of another extension is read.
  *
  * - image-delivery: `Plugins\G7\Image\Delivery\PublicApi\ThumbnailVariants::lookup(urls)`
  * - webzine-addon: `Plugins\G7\Webzine\Addon\PublicApi\WebzineCards::cards(items)`
@@ -38,7 +39,7 @@ final class ExtensionContract
     }
 
     /**
-     * 주소 => 변환본 조회 결과(계약 출력 그대로). 없거나 실패하면 빈 배열.
+     * Address => variant lookup result (the contract output as it is). Empty when unavailable or on failure.
      *
      * @param  array<int, string>  $urls
      * @return array<string, mixed>
@@ -53,7 +54,7 @@ final class ExtensionContract
     }
 
     /**
-     * 웹진 카드 값(id => summary·thumbnail·fallback_image). 없거나 실패하면 빈 배열.
+     * Webzine card values (id => summary, thumbnail, fallback_image). Empty when unavailable or on failure.
      *
      * @param  array<int, array<string, mixed>>  $items
      * @return array<int, array<string, mixed>>

@@ -1,18 +1,21 @@
-/* g7-builder CSS — 접두 gbuilder(namespace gbuilder). 번들 확장(sirsoft-daum_postcode)과 같은 진입 형태다.
-   다크는 중립 표식 data-g7-color-scheme 만 본다(.dark 선택자를 쓰지 않는다). 폭 분기는 엔진 responsive 가 맡는다
-   (격자 블록의 열 수만 블록 너비 기준 컨테이너 질의).
-   빌드: scripts/build-css.mjs(tailwindcss 4.1.18, 후보 클래스는 src·resources/extensions·resources/layouts 에서 모은다). */
+/* g7-builder CSS — prefix gbuilder (namespace gbuilder), the same entry shape as the bundled extension
+   sirsoft-daum_postcode. Dark mode looks only at the neutral marker data-g7-color-scheme (no .dark selector). Width
+   branches belong to the engine's responsive setting (only the grid block's column count uses a container query on the
+   block width).
+   Build: scripts/build-css.mjs (tailwindcss 4.1.18; candidate classes come from src, resources/extensions and
+   resources/layouts). */
 @import "tailwindcss/theme.css" layer(theme) prefix(gbuilder);
 @import "tailwindcss/utilities.css" layer(utilities) prefix(gbuilder) source(none);
 @custom-variant dark (&:is([data-g7-color-scheme="dark"] *, [data-g7-color-scheme="dark"]):not(:where([data-g7-color-scheme="dark"] [data-g7-color-scheme="light"] *, [data-g7-color-scheme="dark"] [data-g7-color-scheme="light"])));
 
-/* 섹션 폭(0.9.0) — 본문 폭(최대 896px)·와이드(최대 1216px)·전체 폭(창 너비).
-   실제 폭 = min(최대 너비, 창 너비 − 스크롤바 − 양옆 여백). 양옆 여백은 템플릿 바깥 틀과 같게 기본 1rem·데스크톱 2rem 씩
-   (데스크톱은 섹션 줄의 데스크톱 클래스가 gbuilder-w-desk 를 단다). 섹션은 부모의 가운데에 놓는다 — 부모가 화면 가운데
-   정렬이면(홈 바깥 틀, 일반 페이지 본문 칸) 섹션도 화면 가운데에 오고, 일반 페이지에서는 본문 칸 밖으로 나온다.
-   --gbuilder-sbw 는 스크롤바 폭(빌더 스크립트가 문서 루트에 둔다). 스크립트가 없거나 봇 화면이면 0 —
-   그때 전체 폭은 100vw 라 스크롤바가 보이는 데스크톱에서 그 폭만큼 넘칠 수 있다.
-   층(layer) 밖 규칙이라 같은 칸의 빌더 유틸리티보다 앞선다. */
+/* Section widths — body (at most 896px), wide (at most 1216px) and full (the window width).
+   Width = min(maximum, window − scrollbar − side gutters). The side gutters match the template's outer frame: 1rem
+   each by default, 2rem on desktop (the section row's desktop class adds gbuilder-w-desk). A section sits in the middle
+   of its parent — when the parent is centred on the screen (the home outer frame, an ordinary page's body column) the
+   section is centred too, and on an ordinary page it reaches out of the body column.
+   --gbuilder-sbw is the scrollbar width (the builder script sets it on the document root). Without the script, or on a
+   bot page, it is 0 — a full-width section is then 100vw and may overflow by the scrollbar on a desktop that shows one.
+   These rules are outside the layers, so they win over builder utilities on the same element. */
 .gbuilder-w {
   --gbuilder-vw: calc(100vw - var(--gbuilder-sbw, 0px));
   --gbuilder-gut: 2rem;
@@ -38,29 +41,32 @@
   --gbuilder-w: var(--gbuilder-vw);
 }
 
-/* 전체 폭 섹션 안에서 글자가 창 가장자리에 붙는 블록(글·버튼·배경 없는 히어로·평면 격자): 블록 상자는 창 끝까지 두고
-   상자 안쪽에 바깥 틀과 같은 옆 여백(섹션 여백 변수의 절반 — 기본 1rem·데스크톱 2rem)을 둔다. */
+/* Blocks whose text would touch the window edge in a full-width section (text, buttons, a hero with no background, a
+   flat grid): the block box reaches the window edge and gets the outer frame's side padding inside (half the section
+   gutter variable — 1rem by default, 2rem on desktop). */
 .gbuilder-fb {
   padding-inline: calc(var(--gbuilder-gut, 2rem) / 2);
 }
 
-/* 전체 폭 섹션의 블록 바깥 상자(0.9.0): 블록 감싸개·이미지 그림·카드 격자 카드·가로 유튜브 상자의 모서리를 사각형으로(gbuilder-sq —
-   화면 데이터가 전체 폭 섹션의 블록에만 단다). 블록 안의 단추·썸네일 같은 작은 요소는 그대로. 층 밖 !important 라
-   블록의 둥근 모서리 유틸리티(층 안)보다 앞선다. 섹션 「모서리 둥글기」 클래스는 전체 폭에서 아예 나가지 않는다. */
+/* Outer boxes of blocks in a full-width section: square corners for the block wrapper, image figure, card grid card and
+   wide YouTube box (gbuilder-sq — the screen data adds it only to blocks of full-width sections). Small parts inside a
+   block (buttons, thumbnails) keep theirs. Outside the layers and !important, so it wins over the block's rounded
+   utilities (inside a layer). The section "corner radius" class is never sent for a full-width section. */
 .gbuilder-sq {
   border-radius: 0 !important;
 }
 
-/* 뉴스 티커는 감싸개가 아니라 그 안의 띠(gbuilder-ticker)가 바깥 상자다 — 띠도 사각형으로 */
+/* The news ticker's outer box is its band (gbuilder-ticker), not the wrapper — square the band too */
 .gbuilder-sq .gbuilder-ticker {
   border-radius: 0 !important;
 }
 
-/* 일반 페이지 글 카드(0.9.0): 본문에 빌더 템플릿 코드가 든 페이지에서만 템플릿의 흰 카드(클래스 rounded-lg·shadow,
-   그 안에 섹션이 그려진 빌더 템플릿 조각 gbuilder-embed-bundle 이 있는 요소)의 배경·테두리·그림자·둥근 모서리를 없앤다 —
-   섹션이 본문 칸 밖으로 나오므로 좁은 흰 띠가 섹션 뒤에 남지 않게. 안쪽 여백은 그대로라 제목·문단의 옆 여백은 유지된다.
-   빌더 코드가 없는 페이지와, 섹션이 없는 빈 조각(이름 오타·게시본 없음)만 있는 페이지는 카드가 그대로다.
-   템플릿 유틸리티가 층 밖·다크 변형이어도 이기도록 !important. */
+/* Ordinary page card: only on pages whose body holds a builder template code, the site template's white card (classes
+   rounded-lg and shadow, holding a builder template piece gbuilder-embed-bundle with drawn sections) loses its
+   background, border, shadow and rounded corners — the sections reach out of the body column, so no narrow white strip
+   is left behind them. The inner padding stays, so headings and paragraphs keep their side space.
+   Pages without a builder code, and pages with only an empty piece (a misspelt name, nothing published), keep the card.
+   !important so it wins even over template utilities outside layers or in dark variants. */
 [class~="rounded-lg"][class~="shadow"]:has([data-testid="gbuilder-embed-bundle"] [data-testid^="gbuilder-sec-"]) {
   background: transparent !important;
   box-shadow: none !important;
@@ -68,19 +74,22 @@
   border-radius: 0 !important;
 }
 
-/* 연결된 페이지의 제목 숨기기(0.9.0 템플릿 설정, 기본 켬): 그 설정이 켜진 템플릿의 섹션(표식 gbuilder-ht — 일반 페이지
-   안에 그린 템플릿만 받는다)이 든 글 카드에서
-   - 제목 줄(카드 바로 아래 div 중 「div > h1」을 품은 것 — 빌더 조각 노드는 data-testid 가 있어 빠진다)은 흐름에서 빼
-     카드 오른쪽 위에 둔다. 그 안에 남는 것은 관리자용 편집 단추뿐이다.
-   - 제목 묶음(h1·판 번호)은 화면에서만 숨긴다 — h1 은 문서 구조에 남아 화면 낭독기·검색엔진이 읽는다(display 를 쓰지 않음).
-   - 판 번호(h1 뒤 형제)와 제목 줄 바로 뒤 발행일 줄은 숨긴다.
-   설정을 끈 템플릿만 있는 페이지와 빌더 코드가 없는 페이지에는 표식이 없어 그대로다. */
+/* Hide the linked page's title (a template setting, on by default): in a page card holding a section of a template with
+   that setting on (marker gbuilder-ht — only templates drawn inside an ordinary page get it)
+   - the title row (the card's child div that holds "div > h1"; builder piece nodes carry data-testid and are skipped)
+     leaves the flow and sits at the card's top right. All that is left in it is the admin edit button.
+   - the title group (h1 and version number) is hidden on screen only — the h1 stays in the document for screen readers
+     and search engines (no display rule).
+   - the version number (the h1's next sibling) and the date row right after the title row are hidden.
+   Pages with only templates that have the setting off, and pages without a builder code, have no marker and stay
+   as they are. */
 [class~="rounded-lg"][class~="shadow"]:has([data-testid="gbuilder-embed-bundle"] .gbuilder-ht) {
   position: relative;
 }
 
-/* 편집 단추(관리자에게만 보임)가 있으면 카드 위 여백을 단추 자리(0.5rem + 2rem)보다 넓게 — 휴대폰(카드 여백 1.25rem)에서
-   본문 첫 줄·미리보기 띠와 겹치지 않게. 방문자 화면(단추 없음)은 그대로 */
+/* With the edit button (shown to admins only) the card's top padding is wider than the button's place (0.5rem + 2rem),
+   so on a phone (card padding 1.25rem) it does not cover the first body line or the preview band. Visitor pages (no
+   button) stay as they are */
 [class~="rounded-lg"][class~="shadow"]:has([data-testid="gbuilder-embed-bundle"] .gbuilder-ht):has(> div:not([data-testid]) a[href*="/admin/pages/"]) {
   padding-top: 3rem !important;
 }
@@ -113,17 +122,46 @@
   display: none !important;
 }
 
-/* 인쇄: 화면에서 잰 스크롤바 폭(문서 루트 변수)을 용지 폭에서 빼지 않는다 */
+/* Home wait box: while the builder data source has not answered (the box is drawn only then), the box holds the
+   first screen so the footer starts below it instead of being pushed down when the sections arrive. While the box is
+   there the footer and any other home content after the builder (later siblings of the box) are hidden — at most 3 s
+   (the keyframes hide them for the length of the animation; when the box goes away the rules no longer match) — so a
+   home without sections, or a failed request, does not move them either. Only the page's own footer: one inside an
+   article, section, aside or nav belongs to that piece. (An animation such an element has of its own waits until the
+   box is gone.) */
+.gbuilder-wait {
+  min-height: 100vh;
+}
+
+@keyframes gbuilder-wait-footer {
+  from, to {
+    visibility: hidden;
+  }
+}
+
+body:has(.gbuilder-wait) footer:not(:is(article, section, aside, nav) footer),
+.gbuilder-wait ~ * {
+  animation: gbuilder-wait-footer 3s;
+}
+
+/* Slider: a slide's picture box (its size comes from the ratio class) is not drawn while it is off screen, so the
+   pictures of slides out of the track's view are not asked for until a move brings them into view. */
+.gbuilder-sf {
+  content-visibility: auto;
+}
+
+/* Print: the scrollbar width measured on screen (the document root variable) is not taken off the paper width */
 @media print {
   :root {
     --gbuilder-sbw: 0px !important;
   }
 }
 
-/* 뉴스 티커(1c) — home-widgets 티커와 같은 주기(한 줄 4초, 줄 높이 1.5rem)로 한 줄씩 넘긴다. JS 핸들러 없이 CSS 만 쓴다.
-   줄 수는 track 노드의 CSS 변수 --gbuilder-rows(서버가 정한 값, 객체 style)로 받는다. steps(줄 수)라 줄마다 멈춰 있다가
-   다음 줄로 바뀌고, 마지막 줄 다음에는 첫 줄로 돌아간다. 마우스를 올리거나 포커스가 들어오면 멈춘다.
-   움직임 줄이기 설정(prefers-reduced-motion: reduce)이거나 1줄이면 움직이지 않는다(1줄은 steps(1) 로 제자리). */
+/* News ticker — one row at a time at the home-widgets ticker's pace (4s a row, row height 1.5rem), CSS only, no JS
+   handler. The row count comes from the track node's CSS variable --gbuilder-rows (set by the server, object style).
+   steps(rows) holds each row, then moves to the next; after the last row it returns to the first. It pauses on hover
+   and while focus is inside. With reduced motion (prefers-reduced-motion: reduce) or a single row it does not move
+   (one row stays put under steps(1)). */
 @keyframes gbuilder-ticker-roll {
   to {
     transform: translateY(calc(var(--gbuilder-rows, 1) * -1.5rem));
@@ -145,13 +183,14 @@
   }
 }
 
-/* 숫자 강조 — 실제 숫자 글자(gbuilder-stat-real, 천 단위 구분)는 늘 문서에 있다. 움직임을 켠 블록은 그 위에 장식 층
-   (gbuilder-stat-deco, aria-hidden)을 겹쳐, 불러오면 한 번 0 에서 목표값까지 CSS 카운터로 센다. 목표값(--gbuilder-to, 서버가
-   정한 정수)과 켬 표식(--gbuilder-on)은 숫자 감싸개의 style 에만 있다. 움직임 길이는 켬 표식 × 1.6초라, style 이 빠진 화면
-   (봇 화면)에서는 길이 0 으로 곧바로 끝 상태 — 실제 글자 보임·장식 층 투명 — 가 된다. 세는 동안 실제 글자는 투명하다.
-   JS 는 쓰지 않는다. 정수 속성(@property)을 모르는 브라우저는 중간 값 없이 끝값으로 바뀐다(안전한 실패). 장식 숫자에는
-   천 단위 구분이 없어 끝나는 순간 구분 있는 실제 글자로 바뀐다. 움직임 줄이기 설정이면 장식 층을 그리지 않고 실제 글자를
-   바로 보인다. */
+/* Number highlights — the real number text (gbuilder-stat-real, with thousands separators) is always in the document.
+   A block with motion on lays a decorative layer over it (gbuilder-stat-deco, aria-hidden) that counts once from 0 to
+   the target with a CSS counter after loading. The target (--gbuilder-to, an integer set by the server) and the on
+   marker (--gbuilder-on) live only in the number wrapper's style. The run time is on marker × 1.6s, so a page without
+   that style (a bot page) has run time 0 and shows the end state at once — real text visible, decorative layer clear.
+   While counting, the real text is transparent. No JS. A browser that does not know integer properties (@property)
+   jumps to the end value (a safe failure). The decorative number has no separators and gives way to the real text at
+   the end. With reduced motion the decorative layer is not drawn and the real text shows at once. */
 @property --gbuilder-cur {
   syntax: '<integer>';
   initial-value: 0;

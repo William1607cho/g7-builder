@@ -7,9 +7,10 @@ use Plugins\G7\Builder\Data\GallerySource;
 use Plugins\G7\Builder\Data\PostLists;
 
 /**
- * 갤러리 최근글 데이터. 원본: g7-home-widgets v0.5.0 src/Home/Widgets/GalleryWidget.php `data()`(복사).
- * 썸네일은 코어 `PostResource` 규칙(비밀글은 null → 화면 자물쇠). 썸네일이 없는 글은 빼지 않고 대체 틀로 그린다.
- * image-delivery 변환본은 {@see \Plugins\G7\Builder\View\BlockDataService} 가 모든 블록을 모아 한 번에 입힌다.
+ * Gallery recent posts data. Taken from `data()` of the g7-home-widgets v0.5.0 gallery widget (copied).
+ * Thumbnails follow the core `PostResource` rule (null for a secret post → a lock on screen). A post without a
+ * thumbnail is kept and drawn with a stand-in frame. Image-delivery copies are applied to all blocks at once by
+ * {@see \Plugins\G7\Builder\View\BlockDataService}.
  */
 final class GalleryData implements BlockData
 {
@@ -17,11 +18,6 @@ final class GalleryData implements BlockData
         'created_at', 'created_at_formatted'];
 
     public function __construct(private readonly GallerySource $source) {}
-
-    public function type(): string
-    {
-        return 'gallery';
-    }
 
     public function usesBoards(): bool
     {
@@ -47,7 +43,7 @@ final class GalleryData implements BlockData
         $items = PostLists::pick(PostLists::mergeRecent($perBoard, $limit, false), self::ITEM_KEYS);
 
         foreach ($items as $i => $item) {
-            // 비밀글은 호출자와 무관하게 썸네일을 비운다(목록 원천에서도 비우지만 여기서 한 번 더 막는다).
+            // a secret post's thumbnail is emptied whoever asks (the list source empties it too; this is a second guard)
             if (! empty($item['is_secret'])) {
                 $items[$i]['thumbnail'] = null;
             }

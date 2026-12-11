@@ -22,10 +22,11 @@ final class IconUsage
 
     /**
      * @param  list<string>  $names
+     * @param  array{current: list<mixed>, history: list<mixed>}|null  $layouts  {@see RefUsage::layouts()} read before (default: read now)
      * @return array<string, string> name => current · history · unused
      */
-    public function of(array $names): array
+    public function of(array $names, ?array $layouts = null): array
     {
-        return (new RefUsage)->of($names, IconRef::collect(...));
+        return (new RefUsage)->of($names, IconRef::collect(...), $layouts);
     }
 }

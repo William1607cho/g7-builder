@@ -47,8 +47,11 @@ T::case('칸 선언 — 세로 위치·진하기 두 칸(선택 표식·보임 �
     T::same(['caption_v', 'overlay'], array_keys($f), '두 칸');
     T::same(['kind' => 'enum', 'values' => ['top', 'middle', 'bottom'], 'default' => 'bottom', 'optional' => true, 'show_when' => ['caption_pos', 'overlay']], $f['caption_v'], '세로 위치 칸');
     T::same(['kind' => 'enum', 'values' => OverlayCaption::LAYERS, 'default' => '60', 'optional' => true, 'show_when' => ['caption_pos', 'overlay']], $f['overlay'], '진하기 칸');
+    T::same(false, array_key_exists('row', $f['caption_v']) || array_key_exists('row', $f['overlay']), '그리는 자리 표식도 달라고 할 때만');
+    $t = OverlayCaption::fields(['caption_pos', 'overlay'], true, 'settings');
+    T::same([$f['caption_v'] + ['row' => 'settings'], $f['overlay'] + ['row' => 'settings']], [$t['caption_v'], $t['overlay']], '설정 표 표식만 더해짐(저장 형식 그대로)');
     $img = (new ImageBlock)->fields();
-    T::same([$f['caption_v'], $f['overlay']], [$img['caption_v'], $img['overlay']], '이미지 블록 칸 = 공용 칸');
+    T::same([$t['caption_v'], $t['overlay']], [$img['caption_v'], $img['overlay']], '이미지 블록 칸 = 공용 칸(설정 표)');
 });
 
 T::case('화면 데이터 — 상자·제목·본문 여덟 키, 이미지 블록이 그대로 쓴다', function (): void {

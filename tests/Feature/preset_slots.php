@@ -27,36 +27,13 @@ if (! is_file($appRoot.'/vendor/autoload.php') || ! is_dir($srcRoot.'/src')) {
     exit(2);
 }
 
-require $appRoot.'/vendor/autoload.php';
-
-spl_autoload_register(static function (string $class) use ($srcRoot): void {
-    $prefix = 'Plugins\\G7\\Builder\\';
-    if (str_starts_with($class, $prefix)) {
-        $file = $srcRoot.'/src/'.str_replace('\\', '/', substr($class, strlen($prefix))).'.php';
-        if (is_file($file)) {
-            require $file;
-        }
-    }
-}, true, true);
-
-$app = require $appRoot.'/bootstrap/app.php';
-$kernel = $app->make(HttpKernel::class);
-$app->instance('request', Request::create('/api/g7bft/', 'GET'));
-$kernel->bootstrap();
+// classes from the source tree under test, app booted, logs nowhere, cache in memory (shared with link_permission.php)
+require __DIR__.'/bootstrap.php';
+[$app, $kernel] = g7bft_boot($appRoot, $srcRoot);
 
 $pass = 0;
 $fail = [];
-$check = static function (bool $ok, string $name) use (&$pass, &$fail): void {
-    if ($ok) {
-        $pass++;
-    } else {
-        $fail[] = $name.' [last status '.($GLOBALS['g7bft_status'] ?? '-').']';
-    }
-};
-
-config(['logging.channels.g7bft' => ['driver' => 'monolog', 'handler' => Monolog\Handler\NullHandler::class]]);
-app('log')->setDefaultDriver('g7bft');
-app('cache')->setDefaultDriver('array');
+$check = g7bft_checker($pass, $fail);
 
 final class G7bFtSlotUser extends User
 {

@@ -51,7 +51,7 @@ T::case('유튜브 블록 — 화면 데이터: 재생 주소·보러 가는 주
     T::same(['소개', '설명', true, '소개'], [$v['frame_title'], $v['caption'], $v['has_caption'], $v['link_text']], '제목·캡션·봇 링크 글자');
     T::same(['YouTube', 'Google Maps', '오시는 길'], [g7b_mb_view('youtube', ['url' => 'https://youtu.be/dQw4w9WgXcQ'])['link_text'], g7b_mb_view('map', ['code' => G7B_MB_MAP])['link_text'], g7b_mb_view('map', ['code' => G7B_MB_MAP, 'title' => '오시는 길'])['link_text']], '제목이 없으면 봇 링크 글자는 서비스 이름');
     T::same(false, str_contains(json_encode($v), 'autoplay'), '입력의 다른 매개변수는 어디에도 없음');
-    // 받는 주소의 질의·조각에 든 글자는 저장 값에는 남지만 화면 데이터에는 한 글자도 가지 않는다
+    // text in the query or fragment of an accepted address stays in the stored value but never reaches screen data
     $odd = 'https://youtu.be/dQw4w9WgXcQ?a="><svg/onload=alert(1)>#{{x}}';
     T::same($odd, FieldSanitizer::sanitizeAll((new YoutubeBlock)->fields(), ['url' => $odd])['url'], '저장 값은 넣은 주소 그대로');
     $json = json_encode(g7b_mb_view('youtube', ['url' => $odd]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
@@ -74,7 +74,7 @@ T::case('유튜브 블록 — 화면 데이터: 재생 주소·보러 가는 주
     foreach ([[], ['url' => ''], ['url' => 'https://www.youtube.com/@channel']] as $i => $props) {
         T::same(['wrap_class' => 'gbuilder:w-full', 'has_video' => false], g7b_mb_view('youtube', $props), '주소가 없거나 받지 않으면 그리지 않음 #'.$i);
     }
-    // 정제를 거치지 않은 값이 와도 출력 때 다시 읽는다
+    // even an uncleaned value is read again on output
     $raw = (new YoutubeBlock)->view(['url' => 'javascript:alert(1)//youtu.be/dQw4w9WgXcQ', 'start' => '5', 'title' => ['x'], 'caption' => null]);
     T::same(false, $raw['has_video'], '출력 때 다시 검사');
     $raw = (new YoutubeBlock)->view(['url' => 'https://youtu.be/dQw4w9WgXcQ', 'start' => 99999, 'aspect' => 7]);
@@ -137,11 +137,14 @@ T::case('유튜브 블록 — 높이: 영상에 맞춤(폭에 맞춘 비율) / �
 
 T::case('유튜브 블록 — 글자 색은 섹션 배경 톤을 따른다', function (): void {
     $p = ['url' => 'https://youtu.be/dQw4w9WgXcQ', 'caption' => 'c'];
-    T::true(str_contains(g7b_mb_view('youtube', $p, 'on-dark')['caption_class'], 'gbuilder:text-gray-200'), '어두운 배경');
-    T::true(str_contains(g7b_mb_view('youtube', $p, 'on-light')['caption_class'], 'gbuilder:text-gray-700'), '밝은 배경');
+    // plain white or black, like an image's caption: on a mid-tone background a gray falls below 4.5:1
+    foreach (['youtube' => $p, 'map' => ['code' => G7B_MB_MAP, 'caption' => 'c']] as $type => $props) {
+        T::true(str_contains(g7b_mb_view($type, $props, 'on-dark')['caption_class'], 'gbuilder:text-white'), $type.': 어두운 배경');
+        T::true(str_contains(g7b_mb_view($type, $props, 'on-light')['caption_class'], 'gbuilder:text-black'), $type.': 밝은 배경');
+    }
     T::true(str_contains(g7b_mb_view('youtube', $p)['caption_class'], 'gbuilder:dark:text-gray-300'), '배경 없음: 어두운 모드 짝');
     T::true(str_contains(g7b_mb_view('youtube', $p, 'other')['caption_class'], 'gbuilder:dark:text-gray-300') && str_contains(g7b_mb_view('map', ['code' => G7B_MB_MAP, 'caption' => 'c'], 'other')['caption_class'], 'gbuilder:dark:text-gray-300'), '모르는 톤은 배경 없음처럼');
-    // 스크립트의 지도 높이 꼴은 서버 범위(200~800)와 같다
+    // the script's map height pattern matches the server range (200–800)
     T::same(1, preg_match('~var MAP_HEIGHT = /(.+)/;~', (string) file_get_contents(dirname(__DIR__, 2).'/resources/js/main.js'), $hm), '지도 높이 꼴 정의');
     T::same([1, 1, 0, 0, 0], array_map(static fn (string $v): int => (int) preg_match('~'.$hm[1].'~D', $v), ['200px', '800px', '199px', '801px', '80px']), '지도 높이 꼴: 200~800px');
 });
@@ -222,7 +225,7 @@ T::case('판정 안내 — 관리자 폼에 돌려주는 답: 상태 · 문구 �
             T::true(is_string($messages[$key] ?? null) && $messages[$key] !== '', "{$lang} 문구: {$key}");
         }
     }
-    // 판정기가 낼 수 있는 사유가 문구 목록에 모두 있다
+    // every reason the checker can give has a message
     $seen = [];
     foreach (['', 'x y', 'ftp://youtu.be/a', 'https://a@youtu.be/b', 'https://x.example/', 'https://www.youtube.com/@a', 'https://youtu.be/short', 'https://youtu.be/dQw4w9WgXcQ?t=x'] as $in) {
         $seen[] = MediaCheck::verdict('youtube', $in)['message'];
@@ -254,18 +257,18 @@ T::case('레이아웃 — 유튜브·지도는 g7-builder.Embed 안에 봇용 �
         [$yt, $map] = $nodes;
         T::same(['composite', "{{blk.type === 'youtube' && blk.has_video === true}}", 'youtube', '{{blk.embed}}', '{{blk.thumb}}'], [$yt['type'], $yt['if'], $yt['props']['kind'], $yt['props']['address'], $yt['props']['thumb']], $file.': 유튜브 노드');
         T::same(['composite', "{{blk.type === 'map' && blk.has_map === true}}", 'map', '{{blk.src}}', '{{blk.height_px}}'], [$map['type'], $map['if'], $map['props']['kind'], $map['props']['address'], $map['props']['mapHeight']], $file.': 지도 노드');
-        // 봇 변환기가 상자의 속성으로 옮기는 이름(src·href·height·width·alt)으로는 값을 넘기지 않는다
+        // no value is passed under names the bot converter copies onto the box (src, href, height, width, alt)
         foreach (['src', 'href', 'height', 'width', 'alt'] as $attr) {
             T::same([false, false], [array_key_exists($attr, $yt['props']), array_key_exists($attr, $map['props'])], $file.': Embed prop 에 '.$attr.' 없음');
         }
         T::same('', $yt['children'][0]['children'][0]['props']['alt'], $file.': 링크 안 썸네일은 빈 대체 글(링크 글자가 이름)');
-        // 봇은 모르는 컴포넌트를 상자로 그리며 src·href 같은 속성을 그대로 옮긴다: 프레임 주소를 그런 이름으로 넘기지 않는다
+        // bots draw an unknown component as a box and copy attributes such as src and href: frame addresses never use those names
         T::same([false, false], [array_key_exists('src', $yt['props']) || array_key_exists('href', $yt['props']), array_key_exists('src', $map['props']) || array_key_exists('href', $map['props'])], $file.': 프레임 주소는 src·href 이름으로 넘기지 않음');
         T::same(['{{blk.link_text}}', '{{blk.link_text}}'], [$yt['children'][0]['children'][1]['text'], $map['children'][0]['text']], $file.': 봇 링크의 글자는 화면 데이터 값');
         T::same(false, array_key_exists('style', $yt['props']) || array_key_exists('style', $map['props']), $file.': 인라인 style 없음');
         // the height typed for a YouTube block goes to the page script by a name a bot does not carry over
         T::same('{{blk.height_px}}', $yt['props']['boxHeight'] ?? null, $file.': 유튜브 높이는 boxHeight 로(스크립트가 CSS 변수로 넘김)');
-        // 봇은 이 컴포넌트를 몰라 자식만 그린다: 유튜브 = 영상 링크 안의 썸네일, 지도 = 지도 링크
+        // bots do not know this component and draw only its children: YouTube = the thumbnail inside the video link, map = the map link
         $link = $yt['children'][0];
         T::same(['A', '{{blk.watch}}', 'noopener noreferrer', 'Img', '{{blk.thumb}}', '{{blk.has_thumb === true}}'], [$link['name'], $link['props']['href'], $link['props']['rel'], $link['children'][0]['name'], $link['children'][0]['props']['src'], $link['children'][0]['if']], $file.': 유튜브 봇 링크');
         T::same(['A', '{{blk.src}}', 'noopener noreferrer'], [$map['children'][0]['name'], $map['children'][0]['props']['href'], $map['children'][0]['props']['rel']], $file.': 지도 봇 링크');
@@ -283,13 +286,13 @@ T::case('화면 스크립트 — Embed: 서버가 만드는 꼴의 주소만 프
         T::true(str_contains($src, 'var MAP_SRC_MAX = '.(strlen(Plugins\G7\Builder\Schema\MapEmbed::PREFIX) + Plugins\G7\Builder\Schema\MapEmbed::MAX_PB).';'), $file.': 지도 주소 길이 상한 = 서버와 같음');
         T::same(2, substr_count($src, "h('iframe', {"), $file.': 프레임을 만드는 곳은 둘(지도, 누른 뒤의 유튜브)');
         T::true(strpos($src, 'if (playing) {') < strpos($src, "allow: YT_ALLOW") && strpos($src, "allow: YT_ALLOW") < strpos($src, "'data-testid': 'gbuilder-youtube-play'"), $file.': 유튜브 프레임은 누른 상태에서만');
-        // 누른 것은 주소로 기억한다: 같은 노드에 다른 영상이 오면 다시 단추부터
+        // a press is remembered by address: another video on the same node starts again from the button
         T::true(str_contains($src, "var played = React.useState('');") && str_contains($src, "var playing = props.kind === 'youtube' && src !== '' && played[0] === src;") && str_contains($src, 'played[1](src);'), $file.': 누른 상태 = 누른 주소');
         T::true(str_contains($src, "broken[0] !== props.thumb") && str_contains($src, 'broken[1](thumb);'), $file.': 실패한 썸네일도 주소로 기억');
         T::true(str_contains($src, "props.kind === 'map' ? 'Map' : 'Video'") && str_contains($src, "embedText('', props.playLabel, 'Play')") && str_contains($src, "'aria-label': play + ': ' + title,"), $file.': 번역 키가 풀리지 않아도 이름이 비지 않음');
         T::same(0, substr_count($src, 'dangerouslySetInnerHTML') + substr_count($src, 'innerHTML') + substr_count($src, 'document.write'), $file.': HTML 글자 넣기 없음');
         T::true(str_contains($src, "referrerPolicy: 'no-referrer',") && str_contains($src, "loading: 'lazy',"), $file.': 썸네일은 참조 주소 없이·늦게');
-        // 프레임은 둘 다 sandbox 안: 스크립트·자기 출처·새 창 링크만, 유튜브는 발표(다른 화면으로 보내기)까지. 위 창 이동·폼·내려받기·모달 허용은 없다
+        // both frames are sandboxed: scripts, own origin and new-window links only, plus presentation for YouTube; no top navigation, forms, downloads or modals
         T::true(str_contains($src, "var MAP_SANDBOX = 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox';"), $file.': 지도 sandbox 값');
         T::true(str_contains($src, "var YT_SANDBOX = 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation';"), $file.': 유튜브 sandbox 값');
         T::same([1, 1], [substr_count($src, 'sandbox: MAP_SANDBOX,'), substr_count($src, 'sandbox: YT_SANDBOX,')], $file.': 프레임마다 sandbox');
@@ -306,7 +309,7 @@ T::case('화면 스크립트 — Embed: 서버가 만드는 꼴의 주소만 프
     foreach ([(YoutubeBlock::HEIGHT_MIN - 1).'px', (YoutubeBlock::HEIGHT_MAX + 1).'px', '400', '400px;color:red', '0400px', '40%', '', "400px\n"] as $bad) {
         T::same(0, preg_match($height, $bad), '스크립트가 받지 않는 높이: '.json_encode($bad));
     }
-    // 스크립트의 주소 꼴은 서버가 만드는 주소를 받고, 그 밖은 받지 않는다(같은 정규식을 PHP 로 옮겨 대조)
+    // the script's address patterns accept the addresses the server makes and nothing else (the same regex checked in PHP)
     $js = (string) file_get_contents($root.'/resources/js/main.js');
     $rule = static function (string $name) use ($js): string {
         T::same(1, preg_match('~var '.$name.' = /(.+)/;~', $js, $m), $name.' 정의');
@@ -359,12 +362,14 @@ T::case('관리자 칸 — 유튜브 높이: 「영상에 맞춤 / 직접 입력
     $upright = "((blk.props?.aspect ?? 'wide') === 'tall' || String(blk.props?.url ?? '').split('?')[0].split('#')[0].includes('/shorts/'))";
     $mode = g7b_one_node($tree, 'gbuilder-admin-f-youtube-height_mode');
     T::same(['Select', ['auto', 'fixed'], "{{blk.props?.height_mode ?? 'auto'}}"], [$mode['name'] ?? null, array_column($mode['props']['options'] ?? [], 'value'), $mode['props']['value'] ?? null], '높이 방식: 두 가지, 기본 영상에 맞춤');
-    T::same("{{blk.type === 'youtube' && !{$upright}}}", $holder($tree, 'gbuilder-admin-f-youtube-height_mode')['if'] ?? null, '세로 영상(모양 세로·쇼츠 주소)에는 높이 칸 없음');
+    // the fields are in the settings table — dimmed (disabled) where 0.11.0 hid them, same conditions
+    T::same(["{{!(!{$upright})}}", null], [$mode['props']['disabled'] ?? null, $holder($tree, 'gbuilder-admin-f-youtube-height_mode')['if'] ?? null], '세로 영상(모양 세로·쇼츠 주소)에는 높이 칸이 흐림(표 안 — 숨기지 않음)');
     $px = g7b_one_node($tree, 'gbuilder-admin-f-youtube-height');
     T::same(['number', YoutubeBlock::HEIGHT_MIN, YoutubeBlock::HEIGHT_MAX], [$px['props']['type'] ?? null, $px['props']['min'] ?? null, $px['props']['max'] ?? null], 'px 칸 범위');
-    T::same("{{blk.type === 'youtube' && (blk.props?.height_mode ?? 'auto') === 'fixed' && !{$upright}}}", $holder($tree, 'gbuilder-admin-f-youtube-height')['if'] ?? null, 'px 칸은 직접 입력일 때만');
+    T::same("{{!((blk.props?.height_mode ?? 'auto') === 'fixed' && !{$upright})}}", $px['props']['disabled'] ?? null, 'px 칸은 직접 입력일 때만 쓰임(그 밖에는 흐림)');
     $note = g7b_one_node($tree, 'gbuilder-admin-note-youtube-height');
-    T::same(['$t:g7-builder.admin.youtube_height_note', "{{blk.type === 'youtube' && !{$upright}}}"], [$note['text'] ?? null, $note['if'] ?? null], '안내 한 줄은 높이 칸과 함께 늘 보임(방식과 상관없이)');
+    // the note keeps 0.11.0's condition (hidden for an upright video) and starts with the field name
+    T::same(['$t:g7-builder.admin.field.youtube.height', '$t:g7-builder.admin.youtube_height_note', "{{blk.type === 'youtube' && !{$upright}}}"], [$note['children'][0]['text'] ?? null, $note['children'][2]['text'] ?? null, $note['if'] ?? null], '안내 한 줄은 높이 칸과 함께 늘 보임(방식과 상관없이), 세로 영상에는 없음');
     $ko = json_decode((string) file_get_contents($root.'/resources/lang/ko.json'), true);
     $en = json_decode((string) file_get_contents($root.'/resources/lang/en.json'), true);
     T::same('창이 넓어 높이가 모자라면 위아래가 잘리고(재생 막대가 가려질 수 있음), 남으면 검은 띠가 생깁니다.', $ko['admin']['youtube_height_note'] ?? null, '안내 문구(ko)');
@@ -397,8 +402,8 @@ T::case('관리자 칸 — 유튜브·지도 칸: 입력, 칸을 벗어나면 �
         }
     }
     $routes = (string) file_get_contents($root.'/src/routes/api.php');
-    T::true(str_contains($routes, "Route::post('media-check', [MediaCheckController::class, 'check'])\n        ->middleware('throttle:g7-builder-media-check')"), '판정 라우트: 요청 한도');
-    // 관리자 묶음(권한 미들웨어)의 닫는 줄이 이 라우트 바로 뒤, 파일의 마지막 줄이다
+    T::true(str_contains($routes, "Route::post('media-check', [MediaCheckController::class, 'check'])\n        ->middleware('throttle:'.BuilderServiceProvider::MEDIA_CHECK_LIMIT)"), '판정 라우트: 요청 한도');
+    // the closing line of the admin group (permission middleware) follows this route directly and is the file's last line
     T::same(1, preg_match("~->name\\('images\\.destroy'\\);\\n\\n    // [^\\n]+\\n    Route::post\\('media-check'[^;]+->name\\('media\\.check'\\);\\n\\}\\);\\n\$~D", $routes), '판정 라우트는 관리자 묶음 안의 마지막 라우트');
     T::same(1, substr_count($routes, "'media-check'"), '판정 라우트는 하나');
 });

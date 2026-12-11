@@ -2,7 +2,6 @@
 
 namespace Plugins\G7\Builder\Http\Controllers;
 
-use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Api\Base\PublicBaseController;
 use Plugins\G7\Builder\Support\IconStore;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,8 +14,10 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class IconController extends PublicBaseController
 {
+    use StoredFileAnswer;
+
     public function show(string $name, IconStore $icons): Response
     {
-        return $icons->response($name) ?? ResponseHelper::error('messages.icon_not_found', 404, domain: 'g7-builder');
+        return $this->fileOr404($icons->response($name), 'messages.icon_not_found');
     }
 }

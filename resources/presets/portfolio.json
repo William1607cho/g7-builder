@@ -2,7 +2,6 @@
     "id": "portfolio",
     "name": "포트폴리오형",
     "description": "작업 소개 머리말과 갤러리·이미지 3열로 결과물을 보여 주고 연락 링크로 마무리하는 구성",
-    "thumbnail": "/api/plugins/assets/g7-builder/resources/presets/img/thumb-portfolio.svg",
     "page": {
         "_meta": {
             "version": 2

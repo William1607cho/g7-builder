@@ -5,7 +5,7 @@ use Plugins\G7\Builder\Support\BundleLabel;
 use Plugins\G7\Builder\Support\RenameGuard;
 
 /*
- * 2a 명령서 5-2(C2) — 묶음 이름(키) 변경 불가·표시 이름(1~50자, 출력 때 이스케이프).
+ * A template's name (key) cannot change; its display name is 1–50 characters, escaped on output.
  */
 
 require_once dirname(__DIR__).'/stubs/FrameworkStubs.php';
@@ -24,7 +24,6 @@ T::case('2a 5-2 표시 이름 다듬기 — 1~50자, 앞뒤 공백 제거, 줄�
     }
     $tag = '<script>alert(1)</script> & "x"';
     T::same($tag, BundleLabel::clean($tag), '태그·따옴표는 바꾸지 않고 저장(출력 때 이스케이프)');
-    T::same('&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;x&quot;', BundleLabel::escape($tag), 'HTML 로 낼 때 이스케이프');
 });
 
 T::case('2a 5-2 이름 변경 시도 판정 — 주소와 다른 키·이름이 본문에 있으면 거부', function (): void {
@@ -55,7 +54,7 @@ T::case('2a 5-2 입구 — 이름 변경 입구 없음, 표시 이름 라우트�
     $routes = (string) file_get_contents($root.'/src/routes/api.php');
     T::same(0, preg_match('/rename/i', $routes), '라우트에 rename 없음');
     T::same(1, substr_count($routes, "Route::patch('bundles/{page}'"), '표시 이름 라우트 1');
-    T::true(str_contains($routes, "->where('page', 'embed-[a-z0-9-]{1,32}')"), '표시 이름 라우트는 묶음 키만(홈 입구 없음)');
+    T::true(str_contains($routes, "->where('page', PageKeys::EMBED_ROUTE_PATTERN)"),'표시 이름 라우트는 묶음 키만(홈 입구 없음)');
     $ctl = (string) file_get_contents($root.'/src/Http/Controllers/Admin/BundleAdminController.php');
     T::same(0, preg_match('/function\s+rename/i', $ctl), '이름 변경 메서드 없음');
     $fn = substr($ctl, (int) strpos($ctl, 'function updateLabel('));

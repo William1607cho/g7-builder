@@ -183,7 +183,7 @@ T::case('상태 문구 — 박스마다 발행됨·초안 있음·발행본 없�
     T::true(str_contains($json, '"if":"{{(b.published === true || b.published === false) && b.draft_pending === true}}"'), '둘 다면 구분점');
 });
 
-T::case('확인 창 — 발행·프리셋·삭제에 템플릿 이름, 삭제는 「템플릿만 지움」 하나', function (): void {
+T::case('확인 창 — 발행·프리셋·삭제에 템플릿 이름, 「템플릿만 지움」 단추는 하나', function (): void {
     $json = g7b_ts_json();
     T::true(str_contains($json, '$t:g7-builder.admin.modal.publish_named|name={{'.AdminLayoutGenerator::NAME.'}}'), '발행');
     T::true(str_contains($json, '$t:g7-builder.admin.modal.preset_named|template={{'.AdminLayoutGenerator::NAME.'}}|preset={{_global.gbuilderPreset?.name ?? \'\'}}'), '프리셋');
@@ -209,7 +209,7 @@ T::case('편집 화면 — 목록으로·발행, 아래 줄 미리보기·초안
     }
 });
 
-T::case('박스 — 고르면 「미리보기 · 편집 · 삭제」(홈은 삭제 없음), 그림·연결 자리는 글자 없는 빈 틀', function (): void {
+T::case('박스 — 모든 박스에 「미리보기 · 편집 · 삭제」(홈은 삭제 흐림), 약식 그림 자리에는 글자 없음', function (): void {
     $json = g7b_ts_json();
     $bar = g7b_ts_node(g7b_ts_layout(), 'gbuilder-admin-box-actions-{{b.key}}');
     T::same(1, count($bar), '동작 줄');

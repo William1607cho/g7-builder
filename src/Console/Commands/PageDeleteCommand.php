@@ -11,12 +11,13 @@ use Plugins\G7\Builder\Support\SafeLog;
 use Throwable;
 
 /**
- * 블록 묶음을 지운다 — 그 묶음의 기록·초안·게시본·이력. 관리자 「지우기」와 같은 서비스({@see BundleDeleter}).
+ * Deletes a template — its record, draft, published layout and history, with the same service as the admin "Delete"
+ * ({@see BundleDeleter}).
  *
- *   php artisan g7-builder:page-delete --page=embed-<이름>            (보고만 — 쓰기 0)
- *   php artisan g7-builder:page-delete --page=embed-<이름> --apply    (지움)
+ *   php artisan g7-builder:page-delete --page=embed-<name>            (report only — nothing is written)
+ *   php artisan g7-builder:page-delete --page=embed-<name> --apply    (deletes)
  *
- * 묶음 키만 받는다(홈은 거부). 출력에는 건수만 적고 구성 내용·예외 메시지는 적지 않는다.
+ * Takes template keys only (home is refused). The output has counts, not the layout or an exception's text.
  */
 class PageDeleteCommand extends Command
 {

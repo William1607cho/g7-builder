@@ -1,8 +1,9 @@
 <?php
 
 /*
- * `plugin.php`(코어 AbstractPlugin 을 잇는 진입 클래스)를 앱 부팅 없이 읽기 위한 최소 대역.
- * 메뉴 동기화는 아무것도 하지 않고 부른 차례만 남긴다 — 시험은 봇 캐시 비우기 시점만 본다.
+ * The smallest stand-ins for reading `plugin.php` (the entry class, which extends the core's AbstractPlugin) without
+ * booting the app. The menu sync does nothing but keep the order of its calls: the tests look at when the bot cache is
+ * cleared.
  */
 
 namespace App\Enums {
@@ -22,6 +23,14 @@ namespace App\Extension {
             public function getIdentifier(): string
             {
                 return 'g7-builder';
+            }
+
+            /** What the core's own install() gives back (a test may change it) */
+            public static bool $installs = true;
+
+            public function install(): bool
+            {
+                return self::$installs;
             }
 
             public function uninstallData(mixed ...$rest): void {}

@@ -148,7 +148,7 @@ T::case('판 기록이 있으면 읽기만 — 정제·디코드 없음(저장�
                 return null;
             }
         };
-        $status = (new DraftStatus($repo, new PageSanitizer(BlockRegistry::defaults())))->forList('embed-a');
+        $status = (new DraftStatus($repo, new PageSanitizer(BlockRegistry::defaults())))->forList('embed-a', $repo->pair('embed-a'));
         T::same(['source' => 'draft', 'same_as_published' => $want[$name]], $status, $name);
         // same revision with another stored string is compared after sanitizing (StatusRecheckTest) — two reads there
         T::same($name === 'edited' ? 2 : 0, $repo->finds, $name.' — 구성 찾기(같은 판·다른 문자열만 2)');
@@ -157,6 +157,7 @@ T::case('판 기록이 있으면 읽기만 — 정제·디코드 없음(저장�
 
 T::case('목록 응답 — 템플릿마다 가벼운 판정(편집 데이터 전체 읽기 아님)', function (): void {
     $src = (string) file_get_contents(dirname(__DIR__, 2).'/src/Http/Controllers/Admin/BundleAdminController.php');
-    T::true(str_contains($src, 'TemplateStatus::decorate($entry, $editor->listStatus($entry[\'key\'])'), '목록은 listStatus');
+    T::true(str_contains($src, 'TemplateStatus::decorate($entry, $editor->listStatus($entry[\'key\'], $pair)'), '목록은 listStatus');
+    T::same(1, substr_count($src, '->pair('), 'one read of the stored rows per template (status and sketch)');
     T::same(0, substr_count($src, '$editor->draft('), '목록에서 draft() 안 부름');
 });

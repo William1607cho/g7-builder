@@ -59,7 +59,7 @@ T::case('표시 맥락 — 화면 데이터: 템플릿도 전체 폭은 전체 �
     T::same([true, false], [$home['sections'][1]['cols'][0]['blocks'][0]['is_h1'], $home['sections'][1]['cols'][0]['blocks'][0]['is_h2']], '홈 히어로 h1');
     $home['sections'][1]['cols'][0]['blocks'][0]['is_h1'] = false;
     $home['sections'][1]['cols'][0]['blocks'][0]['is_h2'] = true;
-    T::same(json_encode($home), json_encode($emb), '달라지는 칸은 제목 단계 2 와 제목 숨김 표식뿐');
+    T::same(json_encode($home), json_encode($emb), '달라지는 칸은 h2 표식과 제목 숨김 표식뿐');
 });
 
 T::case('표시 맥락 — 저장: 템플릿 폭 「전체」도 저장(0.8.0 막힘 없앰)', function (): void {

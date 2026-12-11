@@ -3,20 +3,22 @@
 namespace Plugins\G7\Builder\Schema;
 
 /**
- * 페이지 구성(스키마 판 2) 검증·정제 — 순수 함수(HTTP·DB 없음). 판 1 구성은 먼저 판 변환기를 지난다.
+ * Page layout (schema version 2) check and clean-up — pure functions (no HTTP or DB). A version 1 layout goes through the
+ * version converter first.
  *
- * 형태:
+ * Shape:
  *   { "_meta": {"version": 2},
  *     "sections": [ { "id", "settings": {background, padding, width, hide_mobile, [border_*]},
  *                     "columns": [ { "id", "width", "blocks": [ { "id", "type", "props": {…} } ] } ] } ],
  *     ["options": {[hide_page_title]}] }   template settings ({@see TemplateOptions}), kept only when given
  *
- * 규칙
- * - **거부(오류, 아무것도 쓰지 않음)**: 최상위가 객체가 아님, 판 번호 문제, `sections` 가 목록이 아님,
- *   섹션 50개 초과, 열 수가 1~4 밖, 블록 합계 200개 초과.
- * - **정제(경고만 남기고 계속)**: 모르는 키는 버린다(은퇴한 섹션 칸 {@see SectionSettings::RETIRED} 은 경고 없이). 허용 목록 밖 값은 기본값으로 바꾼다. 문자열은 일반 텍스트로
- *   맞춘다({@see PlainText}). 등록되지 않은 블록 종류·객체가 아닌 섹션·열·블록은 버린다. 형식이 틀리거나 겹친 id 는
- *   자리 기반 id(`s1`, `s1-c2`, `s1-c2-b3`)로 바꾼다.
+ * Rules
+ * - **Refused (an error, nothing is written)**: the top is not an object, a version problem, `sections` is not a list,
+ *   more than 50 sections, a column count outside 1–4, more than 200 blocks in all.
+ * - **Cleaned (a note is kept and it goes on)**: unknown keys are dropped (retired section fields
+ *   {@see SectionSettings::RETIRED} without a note). Values off the allow list become the default. Strings are made plain
+ *   text ({@see PlainText}). Unregistered block types and sections, columns or blocks that are not objects are dropped.
+ *   An id of the wrong shape or a repeated one becomes a place-based id (`s1`, `s1-c2`, `s1-c2-b3`).
  */
 final class PageSanitizer
 {
@@ -28,16 +30,16 @@ final class PageSanitizer
 
     public const MAX_COLUMNS = 4;
 
-    private const ID_PATTERN = '/^[a-z0-9][a-z0-9_-]{0,39}$/';
+    private const ID_PATTERN = '/^[a-z0-9][a-z0-9_-]{0,39}$/D';
 
-    /** 거부 주소 안내 문구(관리자 화면이 저장 결과 notes 로 보인다) */
+    /** Note for a refused address (the admin screen shows it from the save result's notes) */
     public const REJECTED_LINK = '허용되지 않는 주소라 비웠습니다.';
 
     private const COLUMN_FIELDS = [
         'width' => ['kind' => 'int', 'min' => 1, 'max' => self::MAX_COLUMNS, 'default' => 1],
     ];
 
-    /** @var array<string, true> 이번 정제에서 쓴 id */
+    /** @var array<string, true> ids used in this clean-up */
     private array $usedIds = [];
 
     /** @var list<string> */
@@ -49,8 +51,8 @@ final class PageSanitizer
     ) {}
 
     /**
-     * @param  mixed  $doc  JSON 을 연관 배열로 디코드한 값
-     * @param  string|null  $pageKey  구성이 속한 페이지(옛 판 변환의 맥락, {@see WidthScheme}) — 저장된 줄·가져올 파일은 반드시 준다
+     * @param  mixed  $doc  the JSON decoded to an associative array
+     * @param  string|null  $pageKey  the page the layout belongs to (context of an older version's conversion, {@see WidthScheme}) — always given for stored rows and imported files
      */
     public function sanitize(mixed $doc, ?string $pageKey = null): SanitizeResult
     {
@@ -87,28 +89,7 @@ final class PageSanitizer
         }
 
         $errors = [];
-        $out = [];
-        $blockTotal = 0;
-
-        foreach ($sections as $i => $section) {
-            $pos = 's'.($i + 1);
-
-            if (! is_array($section) || ($section !== [] && array_is_list($section))) {
-                $this->notes[] = "{$pos}: 객체가 아닌 섹션을 버렸습니다.";
-
-                continue;
-            }
-
-            $clean = $this->section($section, $pos, $errors, $blockTotal);
-
-            if ($clean !== null) {
-                $out[] = $clean;
-            }
-        }
-
-        if ($blockTotal > self::MAX_BLOCKS) {
-            $errors[] = '블록이 '.$blockTotal.'개로 상한('.self::MAX_BLOCKS.')을 넘었습니다.';
-        }
+        $out = $this->sections($sections, $errors);
 
         if ($errors !== []) {
             return SanitizeResult::fail($errors);
@@ -154,6 +135,39 @@ final class PageSanitizer
     }
 
     /**
+     * @param  list<mixed>  $sections
+     * @param  list<string>  $errors
+     * @return list<array<string, mixed>>
+     */
+    private function sections(array $sections, array &$errors): array
+    {
+        $out = [];
+        $blockTotal = 0;
+
+        foreach ($sections as $i => $section) {
+            $pos = 's'.($i + 1);
+
+            if (! is_array($section) || ($section !== [] && array_is_list($section))) {
+                $this->notes[] = "{$pos}: 객체가 아닌 섹션을 버렸습니다.";
+
+                continue;
+            }
+
+            $clean = $this->section($section, $pos, $errors, $blockTotal);
+
+            if ($clean !== null) {
+                $out[] = $clean;
+            }
+        }
+
+        if ($blockTotal > self::MAX_BLOCKS) {
+            $errors[] = '블록이 '.$blockTotal.'개로 상한('.self::MAX_BLOCKS.')을 넘었습니다.';
+        }
+
+        return $out;
+    }
+
+    /**
      * @param  array<string, mixed>  $section
      * @param  list<string>  $errors
      * @return array<string, mixed>|null
@@ -163,13 +177,8 @@ final class PageSanitizer
         $this->noteUnknownKeys($section, ['id', 'settings', 'columns'], $pos);
 
         $id = $this->claimId($section['id'] ?? null, $pos);
+        // optional fields (block border) stay out unless given — the field flag, the same way as block fields
         $settings = FieldSanitizer::sanitizeAll(SectionSettings::fields(), $section['settings'] ?? []);
-        // optional fields (block border) stay out unless given — older layouts keep their exact stored form
-        foreach (SectionSettings::OPTIONAL as $optional) {
-            if (! is_array($section['settings'] ?? null) || ! array_key_exists($optional, $section['settings'])) {
-                unset($settings[$optional]);
-            }
-        }
 
         if (is_array($section['settings'] ?? null)) {
             // retired fields are left out quietly (not read, no note)
@@ -198,7 +207,7 @@ final class PageSanitizer
             $cpos = "{$pos}-c".($j + 1);
 
             if (! is_array($column) || ($column !== [] && array_is_list($column))) {
-                // 열 수를 지키려고 빈 열로 바꾼다(버리면 열 수가 달라진다).
+                // becomes an empty column to keep the column count (dropping it would change the count)
                 $this->notes[] = "{$cpos}: 객체가 아닌 열을 빈 열로 바꿨습니다.";
                 $column = [];
             }
@@ -277,7 +286,7 @@ final class PageSanitizer
             $this->noteUnknownKeys($block['props'], array_keys($fields), "{$pos}.props");
         }
 
-        // 1d-1(4-4): 허용되지 않는 주소는 빈 값으로 저장하고 관리자 화면에 안내한다
+        // an address that is not allowed is stored empty and the admin screen is told
         foreach (FieldSanitizer::rejectedLinks($fields, $block['props'] ?? []) as $where) {
             $this->notes[] = "{$pos}.props.{$where}: ".self::REJECTED_LINK;
         }
@@ -290,7 +299,7 @@ final class PageSanitizer
     }
 
     /**
-     * 쓸 수 있는 id 면 그대로, 아니면(형식 틀림·겹침) 자리 기반 id 를 준다.
+     * A usable id as it is, otherwise (wrong shape or repeated) a place-based id.
      */
     private function claimId(mixed $id, string $pos): string
     {

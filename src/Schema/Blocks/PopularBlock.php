@@ -3,9 +3,9 @@
 namespace Plugins\G7\Builder\Schema\Blocks;
 
 /**
- * `popular` — 인기글(기간 탭 이번주·이번달·1년을 한 응답에). home-widgets `popular` 위젯 흡수.
- * `period` 는 처음 열린 탭. 탭 전환은 브라우저 상태만 바꾼다(재호출 없음). 봇 화면은 처음 탭 목록만 그린다.
- * 데이터: {@see \Plugins\G7\Builder\Data\Blocks\PopularData}
+ * `popular` — popular posts with period tabs (this week, this month, one year), all three lists in one answer.
+ * `period` is the tab open at first; switching tabs only changes browser state (no new request). Bots get the list of
+ * the first tab only. Data: {@see \Plugins\G7\Builder\Data\Blocks\PopularData}
  */
 final class PopularBlock extends BoardListBlock
 {
@@ -31,16 +31,26 @@ final class PopularBlock extends BoardListBlock
         return 10;
     }
 
-    /** 기간마다 빈 문구를 따로 그린다 */
+    /** each period draws its own empty notice */
     protected function sharedEmpty(): bool
     {
         return false;
     }
 
+    protected function ownFields(): array
+    {
+        // `row: settings` (admin form only): the number of posts and the first tab are drawn as one table (stored data
+        // unchanged); the other board lists have the number alone, which keeps a line of its own
+        $fields = parent::ownFields();
+        $fields['limit']['row'] = 'settings';
+
+        return $fields;
+    }
+
     protected function extraFields(): array
     {
         return [
-            'period' => ['kind' => 'enum', 'values' => self::PERIODS, 'default' => 'week'],
+            'period' => ['kind' => 'enum', 'values' => self::PERIODS, 'default' => 'week', 'row' => 'settings'],
         ];
     }
 }

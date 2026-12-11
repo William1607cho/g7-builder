@@ -2,7 +2,6 @@
 
 namespace Plugins\G7\Builder\Schema\Blocks;
 
-use Plugins\G7\Builder\Schema\Contrast;
 use Plugins\G7\Builder\Schema\MapEmbed;
 
 /**
@@ -28,19 +27,6 @@ final class MapBlock implements BlockType
 
     public const HEIGHT_DEFAULT = 400;
 
-    private const RADIUS = [
-        'none' => 'gbuilder:rounded-none',
-        'sm' => 'gbuilder:rounded',
-        'md' => 'gbuilder:rounded-lg',
-        'lg' => 'gbuilder:rounded-2xl',
-    ];
-
-    private const CAPTION = [
-        Contrast::ON_DARK => 'gbuilder:text-gray-200',
-        Contrast::ON_LIGHT => 'gbuilder:text-gray-700',
-        '' => 'gbuilder:text-gray-600 gbuilder:dark:text-gray-300',
-    ];
-
     public function type(): string
     {
         return 'map';
@@ -50,8 +36,9 @@ final class MapBlock implements BlockType
     {
         return [
             'code' => ['kind' => 'map_code', 'default' => ''],
-            'height' => ['kind' => 'int', 'min' => self::HEIGHT_MIN, 'max' => self::HEIGHT_MAX, 'default' => self::HEIGHT_DEFAULT],
-            'radius' => ['kind' => 'enum', 'values' => array_keys(self::RADIUS), 'default' => 'md'],
+            // `row: settings` (admin form only): drawn as one table after the code, title and caption (stored data unchanged)
+            'height' => ['kind' => 'int', 'min' => self::HEIGHT_MIN, 'max' => self::HEIGHT_MAX, 'default' => self::HEIGHT_DEFAULT, 'row' => 'settings'],
+            'radius' => ['kind' => 'enum', 'values' => array_keys(ImageBlock::CORNERS), 'default' => 'md', 'row' => 'settings'],
             'title' => ['kind' => 'text', 'max' => self::TITLE_MAX, 'default' => ''],
             'caption' => ['kind' => 'text', 'max' => self::TEXT_MAX, 'default' => ''],
         ];
@@ -76,11 +63,11 @@ final class MapBlock implements BlockType
             'link_text' => $str('title') !== '' ? $str('title') : 'Google Maps',
             'height_px' => $height.'px',
             // `card_class`: the outer corners turn square on a full-width section
-            'card_class' => 'gbuilder:relative gbuilder:block gbuilder:w-full gbuilder:overflow-hidden gbuilder:bg-gray-100 gbuilder:dark:bg-gray-800 gbuilder:h-[var(--gbuilder-map-h,400px)] '.(self::RADIUS[$str('radius')] ?? self::RADIUS['md']),
+            'card_class' => 'gbuilder:relative gbuilder:block gbuilder:w-full gbuilder:overflow-hidden gbuilder:bg-gray-100 gbuilder:dark:bg-gray-800 gbuilder:h-[var(--gbuilder-map-h,400px)] '.(ImageBlock::CORNERS[$str('radius')] ?? ImageBlock::CORNERS['md']),
             'player_class' => 'gbuilder:absolute gbuilder:inset-0 gbuilder:size-full gbuilder:border-0',
             'link_class' => 'gbuilder:flex gbuilder:size-full gbuilder:items-center gbuilder:justify-center gbuilder:p-3 gbuilder:text-sm gbuilder:underline',
             'caption' => $str('caption'), 'has_caption' => $str('caption') !== '',
-            'caption_class' => 'gbuilder:m-0 gbuilder:mt-2 gbuilder:text-center gbuilder:text-sm '.(self::CAPTION[$tone ?? ''] ?? self::CAPTION['']),
+            'caption_class' => 'gbuilder:m-0 gbuilder:mt-2 gbuilder:text-center gbuilder:text-sm '.(ImageBlock::CAPTION_COLOR[$tone ?? ''] ?? ImageBlock::CAPTION_COLOR['']),
         ];
     }
 }

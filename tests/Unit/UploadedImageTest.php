@@ -83,7 +83,8 @@ T::case('배너(히어로) — 배경이 이미지일 때만 올린 배경을 �
     $plain = $view(['background' => 'image', 'bg_image' => '/h.png']);
     T::same(false, isset($plain['has_bg_picture']) || isset($plain['pic']) || str_contains($plain['wrap_class'], 'max-md'), '주소 배경은 그대로');
     $v = $view(['background' => 'image', 'bg_image' => '/h.png', 'bg_upload' => $ref, 'bg_focus' => '2']);
-    T::same([true, true, $ref, 'eager'], [$v['has_bg_image'], $v['has_bg_picture'], $v['bg_src'], $v['pic']['loading']], '올린 배경이 주소보다 먼저, 곧바로 불러옴');
+    // the block view keeps the uploaded picture default (lazy) — the page builder makes the first picture eager
+    T::same([true, true, $ref, 'lazy'], [$v['has_bg_image'], $v['has_bg_picture'], $v['bg_src'], $v['pic']['loading']], '올린 배경이 주소보다 먼저(곧바로 불러올지는 페이지에서 첫 그림일 때)');
     T::true(str_ends_with($v['pic']['square'], '-s2.webp') && str_ends_with($v['wrap_class'], ' gbuilder:max-md:aspect-square'), '정방형 벌과 1:1');
     T::true(str_contains($v['title_class'], 'gbuilder:text-white'), '이미지 배경 위 흰 글자 그대로');
     $off = $view(['background' => 'color', 'bg_color' => '#112233', 'bg_upload' => $ref]);
@@ -104,9 +105,10 @@ T::case('화면 데이터 — sizes 는 섹션 폭과 열 수로, 첫 섹션의 
     $pic = static fn (int $s, int $c, int $b): ?array => $view['sections'][$s]['cols'][$c]['blocks'][$b]['pic'] ?? null;
     T::same(['100vw', 'eager', 'high'], [$pic(0, 0, 0)['sizes'], $pic(0, 0, 0)['loading'], $pic(0, 0, 0)['priority']], '전체 폭 · 첫 그림');
     T::same(['100vw', 'lazy', 'auto'], [$pic(0, 0, 1)['sizes'], $pic(0, 0, 1)['loading'], $pic(0, 0, 1)['priority']], '같은 섹션의 둘째 그림은 늦게');
-    T::same(['(min-width: 1216px) 608px, 50vw', 'lazy'], [$pic(1, 0, 0)['sizes'], $pic(1, 0, 0)['loading']], '와이드 2열');
+    // page side gutters and column gaps are taken off below the section's maximum width
+    T::same(['(min-width: 1280px) 596px, calc((100vw - 88px) / 2)', 'lazy'], [$pic(1, 0, 0)['sizes'], $pic(1, 0, 0)['loading']], '와이드 2열');
     T::same(null, $pic(1, 1, 0), '주소 이미지에는 picture 재료 없음');
-    T::same('(min-width: 896px) 299px, 34vw', $pic(2, 0, 0)['sizes'], '본문 폭 3열');
+    T::same('(min-width: 960px) 283px, calc((100vw - 112px) / 3)', $pic(2, 0, 0)['sizes'], '본문 폭 3열');
     T::true(str_contains($view['sections'][0]['cols'][0]['blocks'][0]['img_class'], PageViewBuilder::SQUARE), '전체 폭: 바깥 모서리 사각 그대로');
 
     $late = $builder->build(['sections' => [$section('s1', 'full', [['id' => 'c1', 'blocks' => [['id' => 't', 'type' => 'image', 'props' => ['src' => '']]]]]), $section('s2', 'full', [['id' => 'c1', 'blocks' => [$img('b1')]]])]], 1);
@@ -114,7 +116,7 @@ T::case('화면 데이터 — sizes 는 섹션 폭과 열 수로, 첫 섹션의 
     T::same('eager', $builder->build($config, 1)['sections'][0]['cols'][0]['blocks'][0]['pic']['loading'], '다시 만들어도 같은 결과(앞 호출의 상태가 남지 않음)');
     $hero = $builder->build(['sections' => [$section('s1', 'outer', [['id' => 'c1', 'blocks' => [['id' => 'h', 'type' => 'hero', 'props' => ['title' => 't', 'background' => 'image', 'bg_upload' => $ref]]]]])]], 1);
     $hp = $hero['sections'][0]['cols'][0]['blocks'][0]['pic'];
-    T::same(['(min-width: 1216px) 1216px, 100vw', 'eager', 'high'], [$hp['sizes'], $hp['loading'], $hp['priority']], '배너 배경도 같은 규칙');
+    T::same(['(min-width: 1280px) 1216px, calc(100vw - 64px)', 'eager', 'high'], [$hp['sizes'], $hp['loading'], $hp['priority']], '배너 배경도 같은 규칙');
 
     $byAddress = ['id' => 't', 'type' => 'image', 'props' => ['src' => '/a.png']];
     $after = $builder->build(['sections' => [$section('s1', 'full', [['id' => 'c1', 'blocks' => [$byAddress, $img('b1')]]])]], 1);
@@ -144,7 +146,8 @@ T::case('화면 스크립트 — Picture 는 저장된 정방형 벌 주소와 m
         $src = (string) file_get_contents(dirname(__DIR__, 2).'/'.$file);
         T::true(str_contains($src, "registerExtensionComponent(PICTURE, Picture, { name: PICTURE, type: 'composite' })") && str_contains($src, "var PICTURE = ID + '.Picture'"), $file.': 등록 이름 g7-builder.Picture');
         T::true(str_contains($src, 'SQUARE_URL.test(props.square)') && str_contains($src, 'MEDIA_RULE.test(props.media)'), $file.': 두 값 모두 꼴 검사');
-        T::true(str_contains($src, "React.createElement(\n            'picture'") && str_contains($src, "React.createElement('source'"), $file.': picture · source 요소');
+        // the build has its indentation taken out (g7b_js_has also looks for the piece as the build leaves it)
+        T::true(g7b_js_has($src, "React.createElement(\n            'picture'") && str_contains($src, "React.createElement('source'"), $file.': picture · source 요소');
         T::same(0, substr_count($src, 'innerHTML') + substr_count($src, 'dangerouslySetInnerHTML'), $file.': HTML 문자열을 넣지 않음');
         T::true(str_contains($src, "registerHandler(ID + '.setImage', setImage") && str_contains($src, '!IMAGE_REF.test(p.url)') && str_contains($src, '!FIELD_RULE.test(p.field)') && str_contains($src, 'var FIELD_RULE = /^(?:[a-z]{1,12}_)?upload$/;') && str_contains($src, "local.gbImgBusy !== p.block + ':' + p.field"), $file.': 이미지 넣기 핸들러 — 참조 꼴·칸 이름·올리기 표식');
     }
@@ -165,7 +168,7 @@ T::case('라우트·응답 — 공개 읽기는 이름 꼴 고정, 올리기·�
         T::true((int) strpos($routes, $line) > $admin, '관리자 묶음 안: '.$line);
     }
     T::true(str_contains($routes, "->where('name', ImageRef::ROUTE_PATTERN)") && str_contains($routes, "->where('name', ImageRef::BASE_ROUTE_PATTERN)"), '이름 꼴 제약');
-    T::true(str_contains($routes, "->middleware(['throttle:g7-builder-images'])") && str_contains($routes, "->middleware('throttle:g7-builder-image-upload')"), '따로 세는 한도');
+    T::true(str_contains($routes, "->middleware(['throttle:'.BuilderServiceProvider::IMAGE_READ_LIMIT])") && str_contains($routes, "->middleware('throttle:'.BuilderServiceProvider::IMAGE_UPLOAD_LIMIT)"), '따로 세는 한도');
     T::true(str_contains($routes, "->middleware(['auth:sanctum', 'permission:admin,g7-builder.pages.manage'])"), '관리자 묶음 권한 그대로');
     foreach ([[str_repeat('a', 32).'-2560x1920.webp', 1], [str_repeat('a', 32).'-2560x1920-x.jpg', 1], [str_repeat('a', 32).'-2560x1920-s9.png', 1], ['../'.str_repeat('a', 32).'-2560x1920.webp', 0], [str_repeat('a', 32).'-2560x1920.svg', 0], [str_repeat('a', 32).'.webp', 0]] as [$name, $ok]) {
         T::same($ok, preg_match('/^(?:'.ImageRef::ROUTE_PATTERN.')$/D', $name), '공개 이름 꼴: '.$name);
@@ -178,35 +181,11 @@ T::case('라우트·응답 — 공개 읽기는 이름 꼴 고정, 올리기·�
     $h = ImageStore::headers(str_repeat('a', 32).'-2560x1920-s5.webp');
     T::same(['image/webp', 'nosniff', "default-src 'none'; sandbox"], [$h['Content-Type'], $h['X-Content-Type-Options'], $h['Content-Security-Policy']], '머리');
     T::same('images', ImageStore::CATEGORY, '아이콘과 다른 하위 폴더');
-    $req = static fn (?string $route): object => new class ($route)
-    {
-        public function __construct(private ?string $n) {}
-
-        public function route(): object
-        {
-            return new class ($this->n)
-            {
-                public function __construct(private ?string $n) {}
-
-                public function getName(): ?string
-                {
-                    return $this->n;
-                }
-            };
-        }
-    };
-    $res = static fn (int $s): object => new class ($s)
-    {
-        public function __construct(private int $s) {}
-
-        public function getStatusCode(): int
-        {
-            return $this->s;
-        }
-    };
-    T::same(true, NoStoreResponse::isIconFile($req('api.plugins.g7-builder.images.show'), $res(200)), '찾은 이미지');
-    T::same(false, NoStoreResponse::isIconFile($req('api.plugins.g7-builder.images.show'), $res(404)), '없는 이미지 → 캐시 금지');
-    T::same(false, NoStoreResponse::isIconFile($req('api.plugins.g7-builder.admin.images.index'), $res(200)), '관리자 목록 → 캐시 금지');
+    $req = g7b_fake_route_request(...);
+    $res = g7b_fake_status_response(...);
+    T::same(true, NoStoreResponse::isPublicFile($req('api.plugins.g7-builder.images.show'), $res(200)), '찾은 이미지');
+    T::same(false, NoStoreResponse::isPublicFile($req('api.plugins.g7-builder.images.show'), $res(404)), '없는 이미지 → 캐시 금지');
+    T::same(false, NoStoreResponse::isPublicFile($req('api.plugins.g7-builder.admin.images.index'), $res(200)), '관리자 목록 → 캐시 금지');
 });
 
 T::case('쓰임 — 발행본·초안·프리셋 칸이면 current, 이력에만 있으면 history, 없으면 unused', function (): void {
@@ -241,8 +220,9 @@ T::case('관리자 — 이미지 칸: 미리보기 칸·주소·고르기·자�
         [$call['handler'] ?? null, $call['target'] ?? null, $call['params']['method'] ?? null, $call['params']['contentType'] ?? null, $call['params']['body'] ?? null], '고르자마자 올림');
     $ok = $call['onSuccess'][0] ?? [];
     T::same(['g7-builder.setImage', '{{blk.id}}', 'upload', '{{response.data.url}}'], [$ok['handler'] ?? null, $ok['params']['block'] ?? null, $ok['params']['field'] ?? null, $ok['params']['url'] ?? null], '참조는 지금 편집 중인 구성의 그 블록에');
-    T::same(['target' => 'local', 'gbImgBusy' => null], $call['onSuccess'][1]['params'] ?? null, '진행 표시만 끔');
-    T::same('{{error.message}}', $call['onError'][0]['params']['gbImgErr']['msg'] ?? null, '거부 사유는 칸 아래 한 줄');
+    $done = ['handler' => 'g7-builder.uploadDone', 'params' => ['kind' => 'Img', 'key' => "{{(blk.id + ':upload')}}"]];
+    T::same($done, $call['onSuccess'][1] ?? null, 'the end of this upload: its own mark only');
+    T::same(['g7-builder.uploadDone', $done['params'] + ['msg' => '{{error.message}}']], [$call['onError'][0]['handler'] ?? null, $call['onError'][0]['params'] ?? null], '거부 사유는 칸 아래 한 줄');
     T::true(in_array('g7-builder.setImage', AdminLayoutGenerator::ALLOWED_HANDLERS, true), '허용 핸들러 목록');
 
     $focus = g7b_one_node($l,'gbuilder-admin-f-image-upload-focus-9');
@@ -269,7 +249,7 @@ T::case('관리자 — 이미지 칸: 미리보기 칸·주소·고르기·자�
     T::true(str_contains((string) g7b_one_node($l, 'gbuilder-admin-f-image-upload-state')['props']['className'], 'gbuilder:@md:row-span-1 gbuilder:@md:row-start-3'), '넓은 배치: 상태 글자는 셋째 줄에 고정');
     $css = (string) file_get_contents(dirname(__DIR__, 2).'/dist/css/plugin.css');
     T::true(str_contains($css, 'container-type') && str_contains($css, '@container (width >= 28rem)'), '빌드된 CSS 에 칸 폭 규칙');
-    T::same(2, substr_count($json, "\"if\":\"{{blk.type === 'hero' && (blk.props?.background ?? 'none') === 'image'}}\""), '배경이 이미지일 때만: 올린 배경 칸·덮개(주소 칸은 그 칸 안)');
+    T::same(1, substr_count($json, "\"if\":\"{{blk.type === 'hero' && (blk.props?.background ?? 'none') === 'image'}}\""), '배경이 이미지일 때만: 올린 배경 칸(주소 칸은 그 칸 안, 덮개는 설정 표 안에서 흐림)');
 });
 
 T::case('관리자 — 「올린 파일」: 아이콘·이미지 탭, 이미지 줄(가장 큰 벌의 크기·저장 벌·쓰임), 지우기는 흐림 + 이유', function (): void {

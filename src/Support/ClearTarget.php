@@ -5,10 +5,10 @@ namespace Plugins\G7\Builder\Support;
 use Plugins\G7\Builder\Store\PageStore;
 
 /**
- * `page-clear` 가 지울 상태 판정 — 순수 함수(1e, 명령서 4-2 `--published-only`).
+ * Which status `page-clear` deletes — pure functions (`--published-only`).
  *
- * `--published-only` 는 게시본(`published`)으로만 풀린다. `--status=draft` 와 함께 오면 거부(null)한다 — 초안·이력을 지우는
- * 길로 잘못 풀리지 않게.
+ * `--published-only` resolves only to the published layout (`published`). Together with `--status=draft` it is
+ * refused (null), so it can never turn into a way of deleting the draft or history.
  */
 final class ClearTarget
 {

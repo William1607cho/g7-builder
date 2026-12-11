@@ -7,9 +7,8 @@ use Plugins\G7\Builder\Schema\SchemaMigrator;
 use Plugins\G7\Builder\Store\PageStore;
 
 /**
- * artisan 쓰기 경로(넣기·게시·지우기) — 저장 뒤 캐시를 무효화한다({@see Invalidator}).
- *
- * 관리자 화면 쓰기 경로는 {@see PageEditor} 다. 둘 다 정제기를 지난 구성만 저장한다.
+ * The artisan commands' writes (import, publish, clear), with the caches cleared after them ({@see Invalidator}). The
+ * admin screen writes through {@see PageEditor}. Both store sanitized layouts only.
  */
 final class PageWriter
 {
@@ -19,12 +18,13 @@ final class PageWriter
     ) {}
 
     /**
-     * `$before` 를 주면 같은 트랜잭션의 맨 앞에서 부른다(새 묶음 만들기) — false 면 아무것도 쓰지 않고 false.
-     * 캐시 무효화는 늘 트랜잭션이 끝난 **뒤**에 한다(커밋 전 무효화는 옛 게시본으로 캐시가 다시 채워질 틈을 만든다).
+     * `$before` is called first in the same transaction (making a new template); when it says false nothing is written.
+     * The caches are cleared **after** the transaction: before the commit a reader could fill them with the old layout
+     * again.
      *
-     * @param  array<string, mixed>  $config  정제된 구성
+     * @param  array<string, mixed>  $config  sanitized layout
      * @param  (\Closure(): bool)|null  $before
-     * @return int|false 게시했으면 새 판 번호, 초안만 넣었으면 0, `$before` 가 막았으면 false
+     * @return int|false the new published revision, 0 when only the draft was written, false when `$before` refused
      */
     public function import(string $pageKey, array $config, bool $publish, ?int $userId, ?\Closure $before = null): int|false
     {
@@ -33,7 +33,7 @@ final class PageWriter
                 return false;
             }
 
-            // 0.8.0: an import replaces the draft — it is based on the published revision at this moment
+            // an import replaces the draft — it is based on the published revision at this moment
             $this->store->replaceDraft($pageKey, $config, SchemaMigrator::CURRENT, $userId);
 
             return $publish ? $this->store->publish($pageKey, $config, SchemaMigrator::CURRENT, $userId) : 0;
@@ -49,7 +49,7 @@ final class PageWriter
     }
 
     /**
-     * @return int 지운 줄 수
+     * @return int rows deleted
      */
     public function clear(string $pageKey, string $status): int
     {

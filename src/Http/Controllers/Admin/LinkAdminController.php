@@ -19,7 +19,7 @@ use Plugins\G7\Builder\Support\PageLinks;
  */
 class LinkAdminController extends AdminBaseController
 {
-    private const DOMAIN = 'g7-builder';
+    use AdminAnswers;
 
     /** Refusals and their status codes */
     private const STATUS = [
@@ -52,7 +52,7 @@ class LinkAdminController extends AdminBaseController
             return ResponseHelper::error('messages.bundle_not_found', 404, domain: self::DOMAIN);
         }
 
-        $pageId = self::id($request->input('page_id'));
+        $pageId = self::intInput($request->input('page_id'), 1);
         $where = $request->input('where', PageLinker::WHERE_END);
         if ($pageId === null || ! in_array($where, [PageLinker::WHERE_START, PageLinker::WHERE_END], true)) {
             return ResponseHelper::validationError(['page_id' => ['invalid']], 'messages.link_page_not_found', domain: self::DOMAIN);
@@ -67,7 +67,7 @@ class LinkAdminController extends AdminBaseController
             return ResponseHelper::error('messages.bundle_not_found', 404, domain: self::DOMAIN);
         }
 
-        $id = self::id($pageId);
+        $id = self::intInput($pageId, 1);
         if ($id === null) {
             return ResponseHelper::error('messages.link_page_not_found', 404, domain: self::DOMAIN);
         }
@@ -87,17 +87,5 @@ class LinkAdminController extends AdminBaseController
         }
 
         return ResponseHelper::success($message, ['version' => $result['version'], 'skipped' => $result['skipped']], domain: self::DOMAIN);
-    }
-
-    /** A page id: a positive integer up to 9 digits (or its digits as a string); anything else is null */
-    private static function id(mixed $value): ?int
-    {
-        if (is_int($value)) {
-            return $value > 0 && $value <= 999999999 ? $value : null;
-        }
-
-        $digits = is_string($value) && $value !== '' && strlen($value) <= 9 && ctype_digit($value) && $value[0] !== '0';
-
-        return $digits ? (int) $value : null;
     }
 }

@@ -25,9 +25,9 @@ use Plugins\G7\Builder\Schema\Blocks\WebzineBlock;
 use Plugins\G7\Builder\Schema\Blocks\YoutubeBlock;
 
 /**
- * 블록 등록부 — 종류 이름 → 블록 선언.
+ * Block registry — type name → block declaration.
  *
- * 새 블록은 `Schema/Blocks/` 에 파일 하나를 만들고 {@see defaults()} 에 한 줄 더한다.
+ * A new block is one file in `Schema/Blocks/` plus one line in {@see defaults()}.
  */
 final class BlockRegistry
 {
@@ -55,7 +55,7 @@ final class BlockRegistry
     }
 
     /**
-     * 이 판의 기본 등록부.
+     * The registry of this version.
      */
     public static function defaults(): self
     {
@@ -67,7 +67,7 @@ final class BlockRegistry
             new HtmlBlock,
             new GalleryBlock,
             new WebzineBlock,
-            // 1d-1 랜딩 블록
+            // landing blocks
             new SpacerBlock,
             new ButtonBlock,
             new ImageBlock,
@@ -77,6 +77,7 @@ final class BlockRegistry
             new StatsBlock,
             new FaqBlock,
             new SocialBlock,
+            // media blocks
             new YoutubeBlock,
             new MapBlock,
             new SliderBlock,

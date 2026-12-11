@@ -5,18 +5,21 @@ declare(strict_types=1);
 namespace G7BuilderDev;
 
 /**
- * 관리자 생성기 — 1d-1 칸 종류의 입력 부품(링크·이미지 주소·반복 항목). {@see AdminLayoutGenerator} 가 쓴다.
+ * Admin generator — controls for links and repeated items, used by {@see AdminLayoutGenerator}.
  *
- * - link·image: 글자 입력 + 허용 형태 안내 + 「허용되지 않는 주소」 안내(입력 즉시, 엔진 식의 문자열 메서드로 대강 판정).
- *   최종 판정은 서버 검사기(`LinkUrl`)다 — 거부하면 빈 값으로 저장하고 저장 결과 안내(notes)에도 위치가 나온다.
- * - list: 항목마다 한 줄(항목 칸 이름 + 입력 + 위·아래·삭제), 끝에 「항목 추가」. 개수 상한·하한은 서버 칸 선언(`min`·`max`)과 같다.
+ * - link: a text input, a line on what is accepted and an "address not allowed" line shown as soon as it applies (a
+ *   rough check with the engine's string methods). The server's checker (`LinkUrl`) has the last word: a refused address
+ *   is stored empty and its place is named in the save notes.
+ * - list: one row per item (item field name + input, up, down, remove) and "add item" at the end. The limits are those
+ *   of the server field declaration (`min`, `max`).
  *
- * 깊이: 칸 감싸개가 블록 폼에서 7단이므로 항목 줄은 8단, 항목 입력·버튼은 9단(잎)이다 — 항목 입력은 감싸개 없이 잎으로만 둔다.
+ * Depth: a field wrapper sits at level 7 of the block form, so an item row is at 8 and its inputs and buttons at 9 (the
+ * leaves) — item inputs have no wrapper of their own.
  */
 trait AdminRepeatKinds
 {
     /**
-     * 주소 판정 식(대강 — 서버 검사기가 최종). 참이면 「허용되지 않는 주소」 안내를 보인다.
+     * Rough address check (the server has the last word); true shows the "address not allowed" line.
      */
     private function badUrlExpr(string $valueExpr, bool $image): string
     {
@@ -33,31 +36,26 @@ trait AdminRepeatKinds
      * @param  callable(string): string  $update
      * @return list<array<string, mixed>>
      */
-    private function urlControls(string $valueExpr, callable $update, string $testid, bool $image, bool $leafOnly = false): array
+    private function urlControls(string $valueExpr, callable $update, string $testid, bool $leafOnly = false): array
     {
         $nodes = [
-            $this->input('Input', ['type' => 'text', 'inputMode' => 'url', 'maxLength' => 2048, 'spellCheck' => 'false', 'placeholder' => $image ? '/storage/…' : '/boards/free'], "{{{$valueExpr} ?? ''}}", $update('$event.target.value'), $testid),
+            $this->input('Input', ['type' => 'text', 'inputMode' => 'url', 'maxLength' => 2048, 'spellCheck' => 'false', 'placeholder' => '/boards/free'], "{{{$valueExpr} ?? ''}}", $update('$event.target.value'), $testid),
         ];
 
         if (! $leafOnly) {
-            $nodes[] = $this->text('P', self::C_MUTED, self::LANG.($image ? 'image_hint' : 'link_hint'));
+            $nodes[] = $this->text('P', self::C_MUTED, self::LANG.'link_hint');
         }
 
-        if ($image && ! $leafOnly) {
-            // 관리자 미리보기 자리표시(4-5): 이미지 주소가 비면 화면에는 아무것도 그리지 않는다는 안내 상자
-            $nodes[] = $this->text('P', 'gbuilder:rounded-md gbuilder:border gbuilder:border-dashed gbuilder:border-gray-300 gbuilder:bg-gray-50 gbuilder:p-3 gbuilder:text-center gbuilder:text-sm gbuilder:text-gray-600 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-300', self::LANG.'image_placeholder', "{{String({$valueExpr} ?? '').trim() === ''}}");
-        }
-
-        $nodes[] = $this->text('P', self::C_WARN, self::LANG.'link_rejected', '{{'.$this->badUrlExpr($valueExpr, $image).'}}');
+        $nodes[] = $this->text('P', self::C_WARN, self::LANG.'link_rejected', '{{'.$this->badUrlExpr($valueExpr, false).'}}');
 
         return $nodes;
     }
 
     /**
-     * 반복 항목 — 항목 줄 iteration(`it`·`ii`) + 항목 추가.
+     * Repeated items — one row per item (iteration `it`, `ii`) and "add item".
      *
-     * @param  array<string, mixed>  $field  `kind: list` 칸 선언
-     * @param  callable(string): string  $update  새 목록 식 → 새 sections 식
+     * @param  array<string, mixed>  $field  the `kind: list` field declaration
+     * @param  callable(string): string  $update  new list expression → new sections expression
      * @return list<array<string, mixed>>
      */
     private function listControls(string $scope, string $name, array $field, string $valueExpr, callable $update, string $testid): array
@@ -79,7 +77,8 @@ trait AdminRepeatKinds
 
         foreach ($item as $sub => $subField) {
             $set = fn (string $value): string => $update("{$list}.map((x, k) => k === ii ? {...x, {$sub}: {$value}} : x)");
-            $cells[] = $this->text('Span', self::C_MUTED, self::LANG."item.{$scope}.{$sub}");
+            // a name takes a line of its own (after a switch it would otherwise stand right beside it)
+            $cells[] = $this->text('Span', self::C_MUTED.' gbuilder:w-full', self::LANG."item.{$scope}.{$sub}");
             array_push($cells, ...$this->itemControl($scope, (string) $sub, $subField, "it.{$sub}", $set, "{$testid}-{$sub}-{{ii + 1}}", $name));
         }
 
@@ -102,7 +101,7 @@ trait AdminRepeatKinds
     }
 
     /**
-     * 항목 칸 하나의 잎 부품(감싸개 없음).
+     * The leaf controls of one item field (no wrapper).
      *
      * @param  array<string, mixed>  $f
      * @param  callable(string): string  $set
@@ -115,16 +114,10 @@ trait AdminRepeatKinds
         return match ($kind) {
             'text' => [$this->input('Input', ['type' => 'text', 'maxLength' => (int) ($f['max'] ?? 200)], "{{{$valueExpr} ?? ''}}", $set('$event.target.value'), $testid)],
             'multiline' => [$this->input('Textarea', ['rows' => 2, 'maxLength' => (int) ($f['max'] ?? 500)], "{{{$valueExpr} ?? ''}}", $set('$event.target.value'), $testid)],
-            // whole number in the declared range (an empty box keeps the value; the server checks the range again)
-            'int' => [$this->input('Input', ['type' => 'number', 'min' => (int) ($f['min'] ?? 0), 'max' => (int) ($f['max'] ?? 0), 'step' => 1], "{{String({$valueExpr} ?? '')}}", $set("(\$event.target.value === '' ? {$valueExpr} : Math.max(".(int) ($f['min'] ?? 0).', Math.min('.(int) ($f['max'] ?? 0).', Math.round(Number($event.target.value) || 0))))'), $testid)],
-            'link', 'image' => $this->urlControls($valueExpr, $set, $testid, $kind === 'image', true),
+            'int' => [$this->intControl($f, $valueExpr, $set, $testid)],
+            'link' => $this->urlControls($valueExpr, $set, $testid, true),
             'enum' => [$this->select($scope, $sub, (array) ($f['values'] ?? []), "{{{$valueExpr} ?? '".(string) ($f['default'] ?? '')."'}}", $set('$event.target.value'), $testid)],
-            'bool' => [[
-                'type' => 'composite',
-                'name' => 'Toggle',
-                'props' => ['checked' => "{{{$valueExpr} === true}}", 'size' => 'sm', 'ariaLabel' => self::LANG."item.{$scope}.{$sub}", 'data-testid' => $testid],
-                'actions' => [$this->edit($set('$event.target.checked === true'), [], 'change')],
-            ]],
+            'bool' => [$this->switchControl("item.{$scope}.{$sub}", $valueExpr, $set, $testid)],
             'icon' => $this->iconControls($scope, $valueExpr, $testid, (string) ($f['default'] ?? ''), $list),
             default => throw new \RuntimeException("알 수 없는 항목 칸 종류: {$scope}.{$sub} ({$kind})"),
         };

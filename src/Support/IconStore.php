@@ -17,8 +17,6 @@ final class IconStore implements IconFileStore
 {
     public const CATEGORY = 'icons';
 
-    private const TYPES = ['png' => 'image/png', 'jpg' => 'image/jpeg', 'webp' => 'image/webp'];
-
     public function __construct(private readonly StorageInterface $storage) {}
 
     /**
@@ -72,19 +70,13 @@ final class IconStore implements IconFileStore
     }
 
     /**
-     * Response headers of an icon file: the image type from the checked name, never sniffed, and no script or page
-     * context even when opened on its own. (The cache header is set where every builder response gets its headers.)
+     * Response headers of an icon file ({@see StoredFile} — the same policy as images).
      *
      * @return array<string, string>
      */
     public static function headers(string $name): array
     {
-        return [
-            'Content-Type' => self::TYPES[pathinfo($name, PATHINFO_EXTENSION)] ?? 'application/octet-stream',
-            'Content-Disposition' => 'inline; filename="'.$name.'"',
-            'X-Content-Type-Options' => 'nosniff',
-            'Content-Security-Policy' => "default-src 'none'; sandbox",
-        ];
+        return StoredFile::headers($name);
     }
 
     private static function valid(string $name): bool

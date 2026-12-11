@@ -109,11 +109,12 @@ T::case('전체 폭 아닌 섹션 — 블록 화면 데이터 그대로(바깥 �
 T::case('전체 폭 — 바깥 틀 여백 CSS: 섹션의 여백 변수 절반(기본 1rem·데스크톱 2rem), 층 밖', function (): void {
     $root = dirname(__DIR__, 2);
     foreach (['resources/css/main.css', 'dist/css/plugin.css'] as $file) {
-        $flat = preg_replace('/\s+/', ' ', (string) file_get_contents($root.'/'.$file));
-        T::true(str_contains($flat, '.gbuilder-fb { padding-inline: calc(var(--gbuilder-gut, 2rem) / 2); }'), $file.' — .gbuilder-fb');
+        // compared without whitespace (the build has it taken out; a last `;` goes too)
+        $css = (string) file_get_contents($root.'/'.$file);
+        T::true(g7b_css_has($css, '.gbuilder-fb { padding-inline: calc(var(--gbuilder-gut, 2rem) / 2)'), $file.' — .gbuilder-fb');
     }
     $css = (string) file_get_contents($root.'/dist/css/plugin.css');
-    $at = strpos($css, '.gbuilder-fb {');
+    $at = strpos($css, '.gbuilder-fb{');
     $before = substr($css, 0, (int) $at);
     T::same(0, substr_count($before, '{') - substr_count($before, '}'), '중괄호 깊이 0(층 밖)');
 });

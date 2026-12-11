@@ -30,7 +30,7 @@ trait AdminPresetSlots
     /**
      * Cards for the layout state (the server list's shape, all slots at their bundled default).
      *
-     * @param  list<array{id: string, name: string, description: string, thumbnail: string}>  $files
+     * @param  list<array{id: string, name: string, description: string}>  $files
      * @return list<array<string, mixed>>
      */
     public static function defaultSlotCards(array $files): array
@@ -42,7 +42,7 @@ trait AdminPresetSlots
 
         $out = [];
         foreach (PresetSlots::DEFAULTS as $slot => $id) {
-            $card = $byId[$id] ?? ['id' => $id, 'name' => $id, 'description' => '', 'thumbnail' => ''];
+            $card = $byId[$id] ?? ['id' => $id, 'name' => $id, 'description' => ''];
             // `fallback`: shown before (or without) the server list — a slot may be overwritten there, so no apply
             $out[] = $card + ['slot' => $slot, 'modified' => false, 'from' => '', 'default_name' => $card['name'], 'updated_at' => null, 'fallback' => true,
                 'sketch' => LayoutSketch::of((new PresetRegistry)->get($id)['page'] ?? null)];
@@ -153,10 +153,10 @@ trait AdminPresetSlots
         return [
             $this->confirmModal(self::SLOT_MODAL, 'slot', 'PUT', $target, 'slot_saved', self::C_BTN_PRIMARY, ['showMore' => false],
                 ['page' => '{{'.self::KEY.'}}', 'mode' => '{{'.self::MODE.'}}'],
-                $this->div('gbuilder:flex gbuilder:flex-col gbuilder:gap-1', $named('slot_target', '')), ['presetSlots']),
+                $this->div('gbuilder:flex gbuilder:flex-col gbuilder:gap-1', $named('slot_target', '')), ['presetSlots'], page: false),
             $this->confirmModal(self::SLOT_RESET_MODAL, 'slot_reset', 'DELETE', $target, 'slot_reset', self::C_BTN_DANGER, ['showMore' => false],
                 null,
-                $this->div('gbuilder:flex gbuilder:flex-col gbuilder:gap-1', $named('slot_reset_target', "|default={{_global.gbuilderSlot?.default_name ?? ''}}")), ['presetSlots']),
+                $this->div('gbuilder:flex gbuilder:flex-col gbuilder:gap-1', $named('slot_reset_target', "|default={{_global.gbuilderSlot?.default_name ?? ''}}")), ['presetSlots'], page: false),
         ];
     }
 }

@@ -2,7 +2,6 @@
     "id": "community",
     "name": "커뮤니티형",
     "description": "공지 티커와 최근·인기 게시물, 갤러리·웹진 최근글을 한 화면에 모은 구성",
-    "thumbnail": "/api/plugins/assets/g7-builder/resources/presets/img/thumb-community.svg",
     "page": {
         "_meta": {
             "version": 2

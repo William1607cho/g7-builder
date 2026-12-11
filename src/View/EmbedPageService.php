@@ -6,11 +6,12 @@ use Plugins\G7\Builder\Support\PageAccess;
 use Plugins\G7\Builder\Support\PageKeys;
 
 /**
- * 묶음(`embed-<이름>`) 공개 화면 데이터 — **게시본만**.
+ * Screen data of a template (`embed-<name>`) — the **published layout only** (no draft or preset here).
  *
- * - 초안·프리셋 갈래가 없다(호출처가 `draft`·`preset` 을 넘기지 않는다 — 주어져도 무시).
- * - 없는 이름·게시본 없음·형식 틀린 키는 모두 같은 빈 화면 데이터({@see PageViewBuilder::empty()}) — 있는지 드러내지 않는다.
- * - 없는 이름은 캐시에도 쓰지 않는다(아무 이름으로나 캐시 키가 늘지 않게). 있는 묶음은 홈과 같은 게시본 서비스·캐시를 쓴다.
+ * - An unknown name, nothing published and a malformed key all give the same empty screen data
+ *   ({@see PageViewBuilder::empty()}): whether the template exists is not told.
+ * - An unknown name is not put into the cache either (or any name would add a key). A template that exists uses the same
+ *   service and cache as home.
  */
 final class EmbedPageService
 {
@@ -20,14 +21,39 @@ final class EmbedPageService
     ) {}
 
     /**
+     * @param  bool|null  $known  whether the template exists, when the caller already looked it up ({@see knownKeys()});
+     *                           null = look it up here
      * @return array<string, mixed>
      */
-    public function view(string $pageKey): array
+    public function view(string $pageKey, ?bool $known = null): array
     {
-        if (! PageKeys::isEmbed($pageKey) || ! $this->access->known($pageKey)) {
+        if (! PageKeys::isEmbed($pageKey) || ! ($known ?? $this->access->known($pageKey))) {
             return PageViewBuilder::empty();
         }
 
         return $this->published->view($pageKey);
+    }
+
+    /**
+     * Which of these template keys exist — one lookup for a whole page body.
+     *
+     * @param  list<string>  $pageKeys
+     * @return array<string, bool>
+     */
+    public function knownKeys(array $pageKeys): array
+    {
+        return $this->access->knownAmong($pageKeys);
+    }
+
+    /**
+     * Answer of the public data API (`pages/embed-<name>`): the published layout for the builder permission,
+     * otherwise the same empty view as an unknown name. Pages carry their templates through the page response
+     * ({@see \Plugins\G7\Builder\Embed\PageEmbedder}, which uses {@see view()}).
+     *
+     * @return array<string, mixed>
+     */
+    public function publicView(string $pageKey, bool $privileged): array
+    {
+        return $privileged ? $this->view($pageKey) : PageViewBuilder::empty();
     }
 }

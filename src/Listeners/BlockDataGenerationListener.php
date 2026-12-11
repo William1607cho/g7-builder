@@ -4,6 +4,7 @@ namespace Plugins\G7\Builder\Listeners;
 
 use App\Contracts\Extension\HookListenerInterface;
 use App\Seo\Contracts\SeoCacheManagerInterface;
+use Illuminate\Support\Facades\DB;
 use Plugins\G7\Builder\Data\BlockDataCache;
 use Plugins\G7\Builder\Data\ExtensionContract;
 use Plugins\G7\Builder\Store\BundleStore;
@@ -11,14 +12,18 @@ use Plugins\G7\Builder\Support\PageShowCache;
 use Plugins\G7\Builder\Support\SafeLog;
 
 /**
- * 블록 데이터 캐시 세대 올리기(1c).
- * 원본: g7-home-widgets v0.5.0 src/Listeners/HomeCacheGenerationListener.php(게시판 훅·애드온 활성 훅 부분 복사).
+ * Moves the block data cache's generation on when the board lists may have changed.
  *
- * - 글 작성·수정·삭제·블라인드·복원, 게시판 수정: 세대를 올린다. 봇 홈 캐시는 게시판 모듈이 같은 이벤트에서 지운다.
- *   묶음이 있으면 일반 페이지 봇 캐시(`page/show`)도 비운다(커밋 뒤).
- *   세대를 함께 올려야 그 직후의 봇 재렌더가 옛 블록 데이터를 읽지 않는다({@see BlockDataCache}).
- * - g7-webzine-addon 활성·비활성: 웹진 블록이 웹진 ↔ 최근 게시물 대체로 바뀌므로 세대를 올리고 봇 홈 캐시를 지운다
- *   (코어는 비활성화 때 SEO 캐시를 비우지 않는다).
+ * - A post written, changed, deleted, hidden or restored, a board changed: the generation moves on, and, when there is
+ *   any template, the bot pages of general pages are cleared. (The board module clears the bot home page on the same
+ *   events; the generation has to move with it, or the bot page drawn next would read the old lists —
+ *   {@see BlockDataCache}.)
+ * - The webzine add-on switched on or off: webzine blocks change between webzine and recent posts, so the bot home page
+ *   is cleared too (the core does not clear the bot cache when a plugin is switched off).
+ *
+ * Runs in the same request (`sync`): a queued listener runs when the queue gets to it — never, on a site without a queue
+ * worker — and the lists would stay old until they expire. After the commit, so nobody puts the old lists back between
+ * the two.
  */
 class BlockDataGenerationListener implements HookListenerInterface
 {
@@ -35,15 +40,8 @@ class BlockDataGenerationListener implements HookListenerInterface
 
     public static function getSubscribedHooks(): array
     {
-        $hooks = [];
-        foreach (self::BOARD_HOOKS as $hook) {
-            $hooks[$hook] = ['method' => 'onBoardDataChanged', 'priority' => 30];
-        }
-        foreach (self::ADDON_TOGGLE_HOOKS as $hook) {
-            $hooks[$hook] = ['method' => 'onPluginToggled', 'priority' => 30];
-        }
-
-        return $hooks;
+        return array_fill_keys(self::BOARD_HOOKS, ['method' => 'onBoardDataChanged', 'priority' => 30, 'sync' => true])
+            + array_fill_keys(self::ADDON_TOGGLE_HOOKS, ['method' => 'onPluginToggled', 'priority' => 30, 'sync' => true]);
     }
 
     public function handle(...$args): void {}
@@ -55,8 +53,9 @@ class BlockDataGenerationListener implements HookListenerInterface
     }
 
     /**
-     * 묶음이 하나라도 있으면 일반 페이지 봇 캐시도 비운다 — 묶음 블록(최근글 등)이 글 변경으로 낡는다.
-     * 게시판 모듈은 글 변경 때 홈·게시판 주소만 비운다. 묶음 수를 못 읽으면 비우는 쪽(낡은 화면을 남기지 않는 쪽)으로.
+     * Clears the bot pages of general pages when there is any template (its board blocks are old now; the board module
+     * clears only the home and board addresses). When the templates cannot be counted: clear, rather than leave an old
+     * page.
      */
     private function pageShow(): void
     {
@@ -73,7 +72,7 @@ class BlockDataGenerationListener implements HookListenerInterface
     }
 
     /**
-     * @param  mixed  $identifier  플러그인 식별자(문자열이 아니면 무시)
+     * @param  mixed  $identifier  the plugin's identifier (ignored when not a string)
      */
     public function onPluginToggled(mixed $identifier = null, mixed ...$rest): void
     {
@@ -87,14 +86,21 @@ class BlockDataGenerationListener implements HookListenerInterface
         } catch (\Throwable $e) {
             SafeLog::warning('home seo cache invalidation failed', $e);
         }
-        // 묶음의 웹진 블록도 같은 대체가 일어난다
+        // webzine blocks in templates change the same way
         $this->pageShow();
     }
 
+    /** After the commit (at once outside a transaction); a failure only warns — writing a post goes on */
     private function bump(): void
     {
         try {
-            app(BlockDataCache::class)->bump();
+            DB::afterCommit(static function (): void {
+                try {
+                    app(BlockDataCache::class)->bump();
+                } catch (\Throwable $e) {
+                    SafeLog::warning('block data generation bump failed', $e);
+                }
+            });
         } catch (\Throwable $e) {
             SafeLog::warning('block data generation bump failed', $e);
         }

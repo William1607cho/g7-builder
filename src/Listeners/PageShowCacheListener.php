@@ -3,15 +3,17 @@
 namespace Plugins\G7\Builder\Listeners;
 
 use App\Contracts\Extension\HookListenerInterface;
+use Plugins\G7\Builder\Embed\CodeGuard;
 use Plugins\G7\Builder\Support\PageShowCache;
 
 /**
- * 일반 페이지 변경 → 일반 페이지 봇 SEO 캐시 비우기.
+ * A general page changed → clear the bot cache of general pages.
  *
- * 페이지 만들기·수정·지우기·공개 전환(단건·일괄)·**버전 복원**(`after_restore` — 저장과 다른 훅이다)마다
- * `page/show` 를 비운다({@see PageShowCache} — 커밋 뒤, 실패는 경고만). 페이지 모듈이 그 페이지의 봇 캐시를 이미 비우지만,
- * 본문에 묶음 코드를 넣거나 뺀 변경이 빌더 쪽에서도 확실히 반영되게 같은 이벤트에서 한 번 더 비운다.
- * 페이지 모듈 SEO 캐시 리스너와 같이 동기 실행이다(`sync`).
+ * On create, update, delete, publish (one or many) and **version restore** (`after_restore`, a hook of its own) the
+ * `page/show` bot cache is cleared ({@see PageShowCache} — after the commit, a failure only warns). The page module
+ * already clears the cache of that page; it is cleared here once more so that putting a template code into a body, or
+ * taking it out, surely shows. Only when the body held a template code before the change or holds one after it (a
+ * restore: always). Runs in the same request (`sync`), like the page module's own listener.
  */
 class PageShowCacheListener implements HookListenerInterface
 {
@@ -27,7 +29,9 @@ class PageShowCacheListener implements HookListenerInterface
     {
         $hooks = [];
         foreach (self::PAGE_HOOKS as $hook) {
-            $hooks[$hook] = ['method' => 'onPageChanged', 'priority' => 30, 'sync' => true];
+            // a restore does not pass the body from before the restore: always clear there
+            $method = $hook === 'sirsoft-page.page.after_restore' ? 'onPageRestored' : 'onPageChanged';
+            $hooks[$hook] = ['method' => $method, 'priority' => 30, 'sync' => true];
         }
 
         return $hooks;
@@ -35,7 +39,37 @@ class PageShowCacheListener implements HookListenerInterface
 
     public function handle(...$args): void {}
 
+    /**
+     * Create (page, data), update (page, data, snapshot before), delete (page), publish (page, bool): clear only when the
+     * body held a template code before or holds one now. When no body can be read from the arguments, clear.
+     */
     public function onPageChanged(mixed ...$args): void
+    {
+        $read = false;
+        foreach ($args as $arg) {
+            $content = null;
+            try {
+                $content = is_object($arg) ? ($arg->content ?? null) : (is_array($arg) ? ($arg['content'] ?? null) : null);
+            } catch (\Throwable) {
+                $content = null;
+            }
+            if ($content === null) {
+                continue;
+            }
+            $read = true;
+            if (CodeGuard::names($content) !== []) {
+                PageShowCache::invalidate();
+
+                return;
+            }
+        }
+
+        if (! $read) {
+            PageShowCache::invalidate();
+        }
+    }
+
+    public function onPageRestored(mixed ...$args): void
     {
         PageShowCache::invalidate();
     }

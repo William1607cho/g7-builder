@@ -5,15 +5,18 @@ namespace Plugins\G7\Builder\Store;
 use Illuminate\Support\Facades\DB;
 
 /**
- * 게시 판 번호 — 페이지(키) 안에서 늘 커진다. 같은 (페이지 키, 판 번호)가 다른 게시 내용을 가리키지 않게 한다.
+ * Published revisions — they only grow within a page (key), so one (page key, revision) never names two layouts. The
+ * revision is part of the block data cache's scope and of the screen data key.
  *
- * 판 번호는 블록 데이터 캐시 범위와 화면 데이터 키에 들어간다. 그래서
- * - 다음 판 = (지금 게시본 · 이력 · 판 표식 줄 가운데 가장 큰 판) + 1
- * - 게시본을 지울 때 그 판 번호를 같은 표의 `status = revmark` 한 줄에 남긴다 — 이력에 들지 않은 게시본(첫 게시본 등)을
- *   지운 뒤 다시 게시해도 옛 번호를 다시 쓰지 않는다. 남은 번호보다 작은 판은 남기지 않는다(줄지 않는다).
- * - 표식 줄은 판 번호만 쓴다(config `{}`). 다른 조회는 늘 `draft`·`published`·`meta` 조건을 걸어 이 줄을 읽지 않는다.
- * - 묶음을 지우고 같은 이름으로 다시 만들면 표식 줄도 함께 지워진다 — 그 경로는 블록 데이터 세대 올리기가 맡는다.
- * - 날것 SQL·표 별칭 없음.
+ * - Next revision = the highest of the published row, the history and the mark row, plus 1.
+ * - When a published layout is deleted its revision is remembered in one row of the same table (`status = revmark`): a
+ *   layout that never went into the history (the first one, say) does not give its number to the next one. A lower
+ *   number than the one remembered is not written.
+ * - The mark row holds the revision only (config `{}`). Every other query filters by `draft`, `published` or `meta`, so
+ *   it never reads this row.
+ * - Deleting a template takes its mark row along. Made again under the same name it counts from 1 again: the block data
+ *   generation and the page cache epoch, both moved on by the delete, keep the old data out.
+ * - Query builder only (no raw SQL, no table aliases).
  */
 final class PageRevisions
 {
@@ -31,7 +34,7 @@ final class PageRevisions
     }
 
     /**
-     * 지울 게시본의 판 번호를 남긴다 — 부르는 쪽 트랜잭션 안에서, 게시본을 지우기 전에.
+     * Remembers the revision of a published layout about to be deleted — inside the caller's transaction, before the delete.
      */
     public function remember(string $pageKey, int $revision): void
     {

@@ -85,12 +85,12 @@ trait AdminSliderItems
                         'onSuccess' => [
                             // the reference goes onto the item of the layout as it is now (see `g7-builder.setImage`)
                             ['handler' => 'g7-builder.setImage', 'params' => ['block' => '{{blk.id}}', 'field' => 'upload', 'at' => '{{ii}}', 'url' => '{{response.data.url}}', 'sections' => '{{'.self::S.'}}']],
-                            ['handler' => 'setState', 'params' => ['target' => 'local', 'gbImgBusy' => null]],
+                            self::uploadDone('Img', $key),
                             ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'gbuilderImages']],
                             $refocus,
                         ],
                         'onError' => [
-                            ['handler' => 'setState', 'params' => ['target' => 'local', 'gbImgBusy' => null, 'gbImgErr' => ['at' => "{{{$key}}}", 'msg' => '{{error.message}}']]],
+                            self::uploadDone('Img', $key, '{{error.message}}'),
                             $refocus,
                         ],
                     ],

@@ -6,14 +6,15 @@ use Plugins\G7\Builder\Schema\Contrast;
 use Plugins\G7\Builder\Schema\LinkUrl;
 
 /**
- * `image` — 이미지 한 장. 이미지는 올리거나 주소로 넣는다(주소는 사이트 경로·https 만).
+ * `image` — one image, uploaded or given by address (a site path or https only).
  * An uploaded image ({@see UploadedPicture}) is shown instead of the address when one is set: a `<picture>` with the
  * stored copies, 1:1 on narrow screens.
  *
- * 칸: 이미지 주소, 대체 글(120자, 「장식 이미지」면 빈 대체 글), 캡션(120자), 링크(검사기), 맞춤(원본 비율·채우기),
- * 둥근 모서리 단계, 정렬, 최대 폭. `<img>` 는 `loading="lazy"`·`decoding="async"`.
- * 이미지 주소가 비면 아무것도 그리지 않는다(관리자 폼에 자리표시 안내). 링크가 있으면 「장식 이미지」여도 대체 글을 남긴다
- * (링크 이름이 비지 않게 — 결정 D-14). 출력 때 주소·링크를 한 번 더 검사한다.
+ * Fields: image address, alt text (120 chars, empty for a decorative image), caption (120 chars), link (checked),
+ * fit (original ratio or fill), corner radius, alignment and maximum width. The page's first picture loads at once with
+ * high priority, any later one lazily (decided in {@see \Plugins\G7\Builder\View\PageViewBuilder}).
+ * Nothing is drawn while the address is empty (the admin form shows a placeholder hint). A linked image keeps its alt
+ * text even when marked decorative, so the link always has a name. Address and link are checked again on output.
  */
 final class ImageBlock implements BlockType
 {
@@ -22,13 +23,15 @@ final class ImageBlock implements BlockType
     /** Caption title (bold text, not a heading) */
     public const TITLE_MAX = 60;
 
-    private const RADIUS = [
+    /** Corner steps of a picture-like box (also the map's, {@see MapBlock}) */
+    public const CORNERS = [
         'none' => 'gbuilder:rounded-none',
         'sm' => 'gbuilder:rounded',
         'md' => 'gbuilder:rounded-lg',
         'lg' => 'gbuilder:rounded-2xl',
-        'full' => 'gbuilder:rounded-full',
     ];
+
+    private const RADIUS = self::CORNERS + ['full' => 'gbuilder:rounded-full'];
 
     private const MAX_WIDTH = [
         'sm' => 'gbuilder:max-w-sm',
@@ -43,9 +46,10 @@ final class ImageBlock implements BlockType
         'right' => 'gbuilder:ml-auto gbuilder:items-end gbuilder:text-right',
     ];
 
-    private const CAPTION_COLOR = [
+    /** Letters of a caption below a picture, map or video, per tone of the section background ('' = none) */
+    public const CAPTION_COLOR = [
         '' => 'gbuilder:text-gray-600 gbuilder:dark:text-gray-300',
-        // 1d-2(4-7): 순수 흰·검정(서버 톤 판정과 같은 색)
+        // plain white or black: the tone check promises 4.5:1 for these two only, not for a gray
         Contrast::ON_DARK => 'gbuilder:text-white',
         Contrast::ON_LIGHT => 'gbuilder:text-black',
     ];
@@ -62,18 +66,21 @@ final class ImageBlock implements BlockType
             // an uploaded image (shown instead of the address) and the place its square copy is cut at
             ...UploadedPicture::fields('src'),
             'alt' => ['kind' => 'text', 'max' => self::TEXT_MAX, 'default' => ''],
-            'decorative' => ['kind' => 'bool', 'default' => false],
+            // `row: settings` (admin form only): the switch and the dropdowns are drawn as one table where the first of
+            // them is declared — names on one line, controls on the next (stored data unchanged)
+            // `hint` (admin form only): the long explanation, out of the field name
+            'decorative' => ['kind' => 'bool', 'default' => false, 'row' => 'settings', 'hint' => 'image_decorative_hint'],
             // caption: below the image (default, as before) or over it — optional fields (older blocks unchanged)
-            'caption_pos' => ['kind' => 'enum', 'values' => ['below', 'overlay'], 'default' => 'below', 'optional' => true],
+            'caption_pos' => ['kind' => 'enum', 'values' => ['below', 'overlay'], 'default' => 'below', 'optional' => true, 'row' => 'settings'],
             'caption_title' => ['kind' => 'text', 'max' => self::TITLE_MAX, 'default' => '', 'optional' => true],
             'caption' => ['kind' => 'text', 'max' => self::TEXT_MAX, 'default' => ''],
-            // vertical place and layer strength: the shared overlay caption fields, shown only over the image
-            ...OverlayCaption::fields(['caption_pos', 'overlay'], true),
+            // vertical place and layer strength: the shared overlay caption fields, in use only over the image
+            ...OverlayCaption::fields(['caption_pos', 'overlay'], true, 'settings'),
             'href' => ['kind' => 'link', 'default' => ''],
-            'fit' => ['kind' => 'enum', 'values' => ['contain', 'cover'], 'default' => 'contain'],
-            'radius' => ['kind' => 'enum', 'values' => array_keys(self::RADIUS), 'default' => 'md'],
-            'align' => ['kind' => 'enum', 'values' => array_keys(self::ALIGN), 'default' => 'center'],
-            'max_width' => ['kind' => 'enum', 'values' => array_keys(self::MAX_WIDTH), 'default' => 'full'],
+            'fit' => ['kind' => 'enum', 'values' => ['contain', 'cover'], 'default' => 'contain', 'row' => 'settings'],
+            'radius' => ['kind' => 'enum', 'values' => array_keys(self::RADIUS), 'default' => 'md', 'row' => 'settings'],
+            'align' => ['kind' => 'enum', 'values' => array_keys(self::ALIGN), 'default' => 'center', 'row' => 'settings'],
+            'max_width' => ['kind' => 'enum', 'values' => array_keys(self::MAX_WIDTH), 'default' => 'full', 'row' => 'settings'],
         ];
     }
 
@@ -106,7 +113,12 @@ final class ImageBlock implements BlockType
 
         $view = self::captionView($view, $props, $tone, $radius);
         if ($pic === null) {
-            // an image by address: screen data exactly as before
+            // an image by address has no width/height: with "fit: contain" it keeps a 16:9 box until it has loaded
+            // (`aspect-ratio: auto 16/9` — its own shape after that), so the page does not grow from nothing
+            if (! $cover && $src !== '') {
+                $view['img_class'] .= ' gbuilder:aspect-[auto_16/9]';
+            }
+
             return $view;
         }
         if ($pic['square'] !== '') {

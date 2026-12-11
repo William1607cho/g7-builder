@@ -3,21 +3,25 @@
 namespace Plugins\G7\Builder\Schema;
 
 /**
- * 섹션 설정 칸 선언과 화면 클래스 — 배경·여백·폭·모바일 숨김(스키마 판 2).
+ * Section setting field declarations and screen classes — background, padding, width, hide on phones (schema version 2),
+ * and the optional block border group.
  *
- * - 배경: `#rrggbb` 또는 없음(''). 형식 밖이면 없음. 화면에서는 열 영역 노드의 CSS 변수 `--gbuilder-accent` 로 넘긴다.
- * - 여백: none·sm·md·lg
- * - 폭(0.9.0): content(본문 폭, 최대 896px)·outer(와이드, 최대 1216px)·full(전체 폭, 창 너비 — 섹션 안 블록도 창 끝까지)
- * - 모바일 숨김: bool
+ * - background: `#rrggbb` or none (''). Anything else is none. On screen it is passed as the CSS variable
+ *   `--gbuilder-accent` of the column area node.
+ * - padding: none · sm · md · lg
+ * - width: content (body width, at most 896px) · outer (wide, at most 1216px) · full (window width — the blocks
+ *   in the section reach the window edges too)
+ * - hide on phones: bool
  *
- * 옛 폭 값(narrow·normal·wide)은 허용 목록 밖이라 정제에서 기본값 content 가 된다.
- * 그래서 새 와이드의 저장 값은 `wide` 가 아니라 `outer` 다. 판 1 의 홈 content 는 읽을 때 outer 로 바뀐다({@see WidthScheme}).
+ * Older width values (narrow · normal · wide) are off the allow list and become the default content when cleaned. So
+ * the stored value of the new wide width is `outer`, not `wide`. Version 1 home content is read as outer
+ * ({@see WidthScheme}).
  *
- * 관리자 폼 생성기(`scripts/build-admin.php`)도 이 선언을 읽는다.
+ * The admin form generator (`scripts/build-admin.php`) reads these declarations too.
  */
 final class SectionSettings
 {
-    /** 여백 단계 → 섹션 클래스 */
+    /** Padding step → section class */
     public const PADDING = [
         'none' => 'gbuilder:py-0',
         'sm' => 'gbuilder:py-4',
@@ -26,12 +30,13 @@ final class SectionSettings
     ];
 
     /**
-     * 폭 단계 → 섹션 줄 클래스(기본·모바일·태블릿 구간) — 0.9.0 세 폭.
+     * Width step → section row class (base, phone and tablet ranges).
      *
-     * - content(본문 폭): 최대 896px
-     * - outer(와이드): 최대 1216px — 홈 바깥 틀 안쪽(옛 홈 본문 폭)과 같다
-     * - full(전체 폭): 창 너비(스크롤바 제외)
-     * 템플릿 `main_content` 의 안쪽 여백은 기본 1rem(px-4)·데스크톱 2rem(px-8)이라 같은 구간 이름(`desktop`)으로 나눈다.
+     * - content (body width): at most 896px
+     * - outer (wide): at most 1216px — the same as inside the home frame (the old home body width)
+     * - full (full width): the window width (without the scrollbar)
+     * The theme's `main_content` inner padding is 1rem (px-4) by default and 2rem (px-8) on desktop, so the ranges are split
+     * by the same range name (`desktop`).
      */
     public const WIDTH = [
         // order = the editor's choices, widest first
@@ -41,9 +46,10 @@ final class SectionSettings
     ];
 
     /**
-     * 폭 단계 → 데스크톱 구간 섹션 줄 클래스. 0.9.0: 빌더 자체 CSS(`resources/css/main.css`) — 실제 폭은
-     * min(최대 너비, 창 − 스크롤바 − 양옆 여백)이고 부모(가운데 정렬)의 가운데에 놓는다. 양옆 여백은 템플릿 바깥 틀
-     * (`main_content`)과 같게 기본 1rem·데스크톱 2rem(`gbuilder-w-desk`). 템플릿 클래스를 쓰지 않는다.
+     * Width step → section row class of the desktop range: the builder's own CSS (`resources/css/main.css`) — the
+     * real width is min(maximum width, window − scrollbar − side gutters), centred in the (centring) parent. The side
+     * gutters equal the theme's outer frame (`main_content`): 1rem by default, 2rem on desktop (`gbuilder-w-desk`). No
+     * theme classes are used.
      */
     public const WIDTH_DESKTOP = [
         'full' => 'gbuilder-w gbuilder-w-desk gbuilder-w-full',
@@ -81,12 +87,9 @@ final class SectionSettings
 
     /**
      * Only when a radius is picked — "none" leaves each block's own corners as they are. Not drawn in a full-width
-     * section (0.9.0: blocks are square there); the stored value stays.
+     * section (blocks are square there); the stored value stays.
      */
     public const BORDER_RADIUS_CLASS = 'gbuilder:rounded-[var(--gbuilder-br,0)]!';
-
-    /** Fields kept only when given (the sanitizer does not add them — stored layouts without them stay byte for byte) */
-    public const OPTIONAL = ['border_color', 'border_width', 'border_style', 'border_radius'];
 
     public const DEFAULT_PADDING = 'md';
 
@@ -99,12 +102,14 @@ final class SectionSettings
     {
         return [
             'background' => ['kind' => 'color', 'default' => ''],
-            // block card border group — width/style/radius are dimmed (kept) while the colour is "none"
-            'border_color' => ['kind' => 'color', 'default' => ''],
-            'border_width' => ['kind' => 'enum', 'values' => self::BORDER_WIDTHS, 'default' => '1', 'off_unless' => 'border_color'],
-            'border_style' => ['kind' => 'enum', 'values' => self::BORDER_STYLES, 'default' => 'solid', 'off_unless' => 'border_color'],
-            // 0.9.0: not used in a full-width section either (blocks are square there) — dimmed, value kept
-            'border_radius' => ['kind' => 'enum', 'values' => self::BORDER_RADII, 'default' => '0', 'off_unless' => 'border_color', 'off_if' => ['width', 'full']],
+            // block card border group — `off_if_empty` (admin form only): width/style/radius are dimmed (kept) while the
+            // colour is "none". Optional (the same field flag blocks use): kept only when given — the sanitizer does not
+            // add them, so stored layouts without them stay byte for byte
+            'border_color' => ['kind' => 'color', 'default' => '', 'optional' => true],
+            'border_width' => ['kind' => 'enum', 'values' => self::BORDER_WIDTHS, 'default' => '1', 'off_if_empty' => 'border_color', 'optional' => true],
+            'border_style' => ['kind' => 'enum', 'values' => self::BORDER_STYLES, 'default' => 'solid', 'off_if_empty' => 'border_color', 'optional' => true],
+            // not used in a full-width section either (blocks are square there) — dimmed, value kept
+            'border_radius' => ['kind' => 'enum', 'values' => self::BORDER_RADII, 'default' => '0', 'off_if_empty' => 'border_color', 'off_if' => ['width', 'full'], 'optional' => true],
             'padding' => ['kind' => 'enum', 'values' => array_keys(self::PADDING), 'default' => self::DEFAULT_PADDING],
             'width' => ['kind' => 'enum', 'values' => array_keys(self::WIDTH), 'default' => self::DEFAULT_WIDTH],
             'hide_mobile' => ['kind' => 'bool', 'default' => false],

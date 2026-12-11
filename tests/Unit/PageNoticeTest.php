@@ -8,11 +8,12 @@ use Plugins\G7\Builder\Embed\PageEmbedder;
 use Plugins\G7\Builder\Http\Middleware\PageEmbedExtension;
 
 /*
- * 2b 5-5(C5) — 본문 자리 안내: 빌더 권한자·그 페이지 수정 권한자에게만, 비회원·operator·봇에게 0. 판정은 서버.
- * 환경은 PageEmbedTest 의 g7b_embedder()·g7b_page_response() 를 쓴다(파일 이름 순서상 먼저 읽힌다).
+ * Body placeholder notices: only for the builder permission and those who may edit that page; none for guests,
+ * operators or bots. Decided on the server. Uses g7b_embedder() and g7b_page_response() of PageEmbedTest (loaded first
+ * by file name order).
  */
 
-/** 권한 판정 가짜 사용자 */
+/** Fake user for permission checks */
 final class G7bNoticeUser
 {
     public function __construct(private readonly bool $builder) {}
@@ -23,7 +24,7 @@ final class G7bNoticeUser
     }
 }
 
-/** 응답에 실린 안내 글 목록(조각 차례) */
+/** Notices carried in the answer (in piece order) */
 function g7b_notices(mixed $response): array
 {
     $segments = $response->getData(true)['data']['gbuilder_embed']['segments'] ?? [];

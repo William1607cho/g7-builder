@@ -1,13 +1,14 @@
 <?php
 
 /**
- * g7-builder 단위 테스트 실행기 — DB·HTTP·프레임워크 없이 순수 클래스만 시험한다.
+ * g7-builder unit test runner — tests plain classes only, without a database, HTTP or the framework.
  *
- * 서버에 PHPUnit 이 없어(정본 7장) 작은 대용 실행기를 둔다. 네트워크를 끊은 일회용 PHP 컨테이너에서 돌린다.
+ * A small stand-in for PHPUnit, so the suite runs with nothing but PHP (for example in a throwaway container with no
+ * network).
  *
  *   php tests/run.php
  *
- * 끝 줄: `통과 N / 실패 M`. 실패가 있으면 종료 코드 1.
+ * Last line: `통과 N / 실패 M` (passed / failed). Exit code 1 when anything failed.
  */
 
 declare(strict_types=1);
@@ -64,7 +65,7 @@ final class T
     }
 }
 
-// 여러 시험 파일이 함께 쓰는 도우미(1c) — 시험 파일보다 먼저 읽는다.
+// helpers shared by several test files — loaded before the test files
 if (is_file(__DIR__.'/helpers.php')) {
     require __DIR__.'/helpers.php';
 }

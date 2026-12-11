@@ -34,6 +34,54 @@ async function walk(dir) {
   return files;
 }
 
+// A small, safe pass over the built CSS — comments out (a `/*!` notice is kept), whitespace runs to one space,
+// and that space dropped next to `{ } ; ,` and after `:` (one space stays before `;`/`}` for an empty custom property
+// value). Nothing inside a string is touched; spaces inside calc() and around parentheses stay. A `;` before `}` goes.
+// Deterministic: the same input gives the same bytes.
+function minify(src) {
+  let out = '';
+  let space = false;
+  const tight = '{};,';
+  const last = () => (out.length ? out[out.length - 1] : '');
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (c === '/' && src[i + 1] === '*') {
+      const end = src.indexOf('*/', i + 2);
+      const stop = end === -1 ? src.length : end + 2;
+      if (src[i + 2] === '!') {
+        out += src.slice(i, stop) + '\n';
+        space = false;
+      } else {
+        // a comment separates tokens like a space does
+        space = true;
+      }
+      i = stop - 1;
+      continue;
+    }
+    if (/\s/.test(c)) {
+      space = true;
+      continue;
+    }
+    if (space) {
+      const prev = last();
+      const empty = prev === ':' && (c === ';' || c === '}');
+      const keep = empty || (prev !== '' && prev !== '\n' && prev !== ':' && !tight.includes(prev) && !tight.includes(c));
+      if (keep) out += ' ';
+      space = false;
+    }
+    if (c === '"' || c === "'") {
+      let j = i + 1;
+      while (j < src.length && src[j] !== c) j += src[j] === '\\' ? 2 : 1;
+      out += src.slice(i, j + 1);
+      i = j;
+      continue;
+    }
+    if (c === '}' && last() === ';') out = out.slice(0, -1);
+    out += c;
+  }
+  return out.trim() + '\n';
+}
+
 const found = new Set();
 for (const d of SCAN_DIRS) {
   for (const f of await walk(path.join(repo, d))) {
@@ -56,7 +104,7 @@ const compiler = await compile(input, {
   },
 });
 
-const css = compiler.build(candidates);
+const css = minify(compiler.build(candidates));
 await writeFile(outPath, css, { mode: 0o644 });
 if (candidatesOut) await writeFile(candidatesOut, candidates.join('\n') + '\n', { mode: 0o644 });
 console.log('후보=' + candidates.length + ' 출력 바이트=' + Buffer.byteLength(css));

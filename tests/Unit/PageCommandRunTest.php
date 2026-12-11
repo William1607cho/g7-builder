@@ -1,19 +1,38 @@
 <?php
 
-use Plugins\G7\Builder\Console\Commands\ImportHomeWidgetsCommand;
 use Plugins\G7\Builder\Console\Commands\PageClearCommand;
+use Plugins\G7\Builder\Console\Commands\PageExportCommand;
 use Plugins\G7\Builder\Console\Commands\PagePublishCommand;
 use Plugins\G7\Builder\Schema\BlockRegistry;
 use Plugins\G7\Builder\Schema\PageSanitizer;
 use Plugins\G7\Builder\Store\PageStore;
+use Plugins\G7\Builder\Support\Invalidator;
 use Plugins\G7\Builder\Support\PageEditor;
 use Plugins\G7\Builder\Support\PageWriter;
 
 /*
- * 1e-3 명령서 4-6(1e-2 검토 F9) — artisan 명령 점검을 소스 글자 세기에서 `handle()` 실제 실행으로 넓힌다.
- * 대상: import-home-widgets(기본·--apply·--allow-defaults·같은 구성 건너뜀), page-publish, page-clear --published-only.
- * 명령 흉내는 tests/stubs/ConsoleStubs.php, 도우미는 ImportHomeWidgetsTest·ImportOutputTest·ImportSafeWriteTest 와 같다. 가짜 구성만 쓴다.
+ * artisan commands run through `handle()` (not only source text checks): page-publish, page-clear --published-only,
+ * page-export --history. Command stand-ins are in tests/stubs/ConsoleStubs.php. Fake layouts only.
  */
+
+require_once dirname(__DIR__).'/stubs/FrameworkStubs.php';
+require_once dirname(__DIR__).'/stubs/DbStubs.php';
+require_once dirname(__DIR__).'/stubs/ConsoleStubs.php';
+
+final class G7bCmdInvalidator implements Invalidator
+{
+    public array $calls = [];
+
+    public function published(string $pageKey): void
+    {
+        $this->calls[] = 'published';
+    }
+
+    public function draftChanged(string $pageKey): void
+    {
+        $this->calls[] = 'draftChanged';
+    }
+}
 
 /** @return array{0: int, 1: Illuminate\Console\Command} */
 function g7b_cmd_exec(Illuminate\Console\Command $cmd, array $opts, object ...$deps): array
@@ -23,89 +42,21 @@ function g7b_cmd_exec(Illuminate\Console\Command $cmd, array $opts, object ...$d
     return [$cmd->handle(...$deps), $cmd];
 }
 
-/** 2a: 명령의 페이지 키 판정기(메모리 DB 의 묶음 기록을 본다) */
+/** The page key checker of the commands (looks at the template records of the in-memory DB) */
 function g7b_cmd_access(): Plugins\G7\Builder\Support\PageAccess
 {
     return new Plugins\G7\Builder\Support\PageAccess(new Plugins\G7\Builder\Store\BundleStore);
 }
 
-/** 파일 권한 4자리 */
-function g7b_perm(string $path): string
+/** @return array{0: PageStore, 1: G7bCmdInvalidator} */
+function g7b_cmd_store(): array
 {
-    clearstatcache();
-
-    return substr(sprintf('%o', fileperms($path)), -4);
+    return [new PageStore, new G7bCmdInvalidator];
 }
-
-T::case('4-6 import-home-widgets 기본 — 쓰기 0, 보고서만(파일 0600·표준출력), 구성 원문 없음', function (): void {
-    $dir = g7b_out_dir();
-    [$imp] = g7b_cmd_setup();
-    $before = G7bDb::$tables;
-    [$rc, $cmd] = g7b_cmd_exec(new ImportHomeWidgetsCommand, ['report' => $dir.'/r.json'], $imp);
-    T::same(ImportHomeWidgetsCommand::SUCCESS, $rc, '종료 코드 0');
-    T::same($before, G7bDb::$tables, '초안·이력 그대로(쓰기 0)');
-    T::same('0600', g7b_perm($dir.'/r.json'), '보고서 파일 0600');
-    $doc = json_decode((string) file_get_contents($dir.'/r.json'), true);
-    T::same(['report'], array_keys($doc), '보고서 파일 = 보고서 문서');
-    T::same(['stored', false, 'not_requested'], [$doc['report']['state'], $doc['report']['written'], $doc['report']['result_file']], '상태 stored·쓰지 않음·결과 파일 없음');
-    T::same([], $cmd->output->out->lines, '--report 를 주면 표준출력 0');
-    T::true(str_starts_with($cmd->output->err->lines[0] ?? '', '입력: stored / 섹션: 4 / 블록: 6 / 결과: 쓰지 않음'), '요약 줄(표준오류)');
-    unlink($dir.'/r.json');
-
-    [$rc, $cmd] = g7b_cmd_exec(new ImportHomeWidgetsCommand, [], $imp);
-    T::same(0, $rc, '--report 없음: 종료 코드 0');
-    T::same(1, count($cmd->output->out->lines), '표준출력은 보고서 문서 하나');
-    $text = $cmd->output->out->lines[0] ?? '';
-    T::same(['report'], array_keys(json_decode($text, true) ?? []), '표준출력 = 보고서 문서');
-    foreach (g7b_out_secrets() as $s) {
-        T::same(false, str_contains($text, $s), '표준출력에 구성 원문 없음: '.$s);
-    }
-    T::same([], array_values(array_diff(scandir($dir), ['.', '..'])), '남은 파일 0');
-    rmdir($dir);
-    $GLOBALS['g7b_plugin_settings'] = [];
-});
-
-T::case('4-6 import-home-widgets --apply — 초안에 씀(백업 1, --result = 초안), 다시 주면 「변화 없음」(DB 그대로)', function (): void {
-    $dir = g7b_out_dir();
-    [$imp, $store] = g7b_cmd_setup();
-    [$rc, $cmd] = g7b_cmd_exec(new ImportHomeWidgetsCommand, ['report' => $dir.'/r.json', 'result' => $dir.'/x.json', 'apply' => true], $imp);
-    T::same(0, $rc, '종료 코드 0');
-    $report = json_decode((string) file_get_contents($dir.'/r.json'), true)['report'];
-    T::same(['초안에 씀', true, 'written'], [$report['apply'], $report['written'], $report['result_file']], '보고서: 씀·결과 파일 씀');
-    T::same(1, g7b_import_backups(), '가져오기 전 백업 1');
-    T::same(json_decode((string) file_get_contents($dir.'/x.json'), true), $store->find('home', PageStore::STATUS_DRAFT)['config'], '--result 파일 = 초안');
-    T::same(['0600', '0600'], [g7b_perm($dir.'/r.json'), g7b_perm($dir.'/x.json')], '두 파일 0600');
-    unlink($dir.'/r.json');
-    unlink($dir.'/x.json');
-
-    $tables = G7bDb::$tables;
-    [$rc, $cmd] = g7b_cmd_exec(new ImportHomeWidgetsCommand, ['report' => $dir.'/r.json', 'apply' => true], $imp);
-    T::same(0, $rc, '같은 구성 다시: 종료 코드 0');
-    T::same('변화 없음', json_decode((string) file_get_contents($dir.'/r.json'), true)['report']['apply'] ?? null, '같은 구성 다시: 변화 없음');
-    T::same($tables, G7bDb::$tables, '같은 구성 다시: DB 그대로(백업 0)');
-    T::true(str_contains($cmd->output->err->lines[0] ?? '', '변화 없음 — 쓰지 않음'), '요약 줄 변화 없음');
-    unlink($dir.'/r.json');
-    rmdir($dir);
-    $GLOBALS['g7b_plugin_settings'] = [];
-});
-
-T::case('4-6 import-home-widgets --allow-defaults — 저장 구성 없음: 없으면 거부(실패·DB 그대로), 주면 씀', function (): void {
-    [$imp] = g7b_cmd_setup();
-    $GLOBALS['g7b_plugin_settings'] = ['g7-home-widgets' => []];
-    $before = G7bDb::$tables;
-    [$rc, $cmd] = g7b_cmd_exec(new ImportHomeWidgetsCommand, ['apply' => true], $imp);
-    T::same(ImportHomeWidgetsCommand::FAILURE, $rc, '거부 → 실패 종료');
-    T::same($before, G7bDb::$tables, '거부 → DB 그대로');
-    T::same('거부(기본 구성)', json_decode($cmd->output->out->lines[0] ?? '{}', true)['report']['apply'] ?? null, '보고서 거부');
-    [$rc] = g7b_cmd_exec(new ImportHomeWidgetsCommand, ['apply' => true, 'allow-defaults' => true], $imp);
-    T::same(0, $rc, '--allow-defaults → 종료 코드 0');
-    T::same(1, g7b_import_backups(), '--allow-defaults → 백업 1·씀');
-    $GLOBALS['g7b_plugin_settings'] = [];
-});
 
 T::case('4-6 page-publish — 초안 게시(판 1, 이력 0), 허용 밖 키 INVALID, 초안 없으면 실패·게시본 없음', function (): void {
     G7bDb::reset();
-    [, $store, $inv] = g7b_importer();
+    [$store, $inv] = g7b_cmd_store();
     $editor = new PageEditor($store, new PageSanitizer(BlockRegistry::defaults()), $inv);
     [$rc, $cmd] = g7b_cmd_exec(new PagePublishCommand, ['page' => 'home'], $editor, g7b_cmd_access());
     T::same(PagePublishCommand::FAILURE, $rc, '초안 없음 → 실패');
@@ -122,7 +73,7 @@ T::case('4-6 page-publish — 초안 게시(판 1, 이력 0), 허용 밖 키 INV
 
 T::case('4-6 page-clear --published-only — 게시본만 지움(초안·이력 그대로), draft 와 함께·지정 없음은 INVALID(지움 0)', function (): void {
     G7bDb::reset();
-    [, $store, $inv] = g7b_importer();
+    [$store, $inv] = g7b_cmd_store();
     $editor = new PageEditor($store, new PageSanitizer(BlockRegistry::defaults()), $inv);
     $store->saveDraft('home', ['_meta' => ['version' => 1], 'sections' => []], 1, 3);
     g7b_cmd_exec(new PagePublishCommand, ['page' => 'home'], $editor, g7b_cmd_access());
@@ -142,4 +93,30 @@ T::case('4-6 page-clear --published-only — 게시본만 지움(초안·이력 
     T::same($draft, $store->find('home', PageStore::STATUS_DRAFT), '초안 그대로');
     T::same($history, $store->historyCount('home'), '이력 그대로');
     T::true(in_array('line: 지운 줄: 1 / 남은 이력: '.$history, $cmd->g7bMessages, true), '안내 「지운 줄: 1」');
+});
+
+T::case('page-export --history: the list without layouts, the latest backup of a kind, one entry by its id', function (): void {
+    G7bDb::reset();
+    [$store] = g7b_cmd_store();
+    $doc = static fn (string $id): array => ['_meta' => ['version' => 2], 'sections' => [['id' => $id, 'columns' => []]]];
+    $run = static function (string $which) use ($store): array {
+        [$rc, $cmd] = g7b_cmd_exec(new PageExportCommand, ['page' => 'home', 'status' => 'published', 'history' => $which], $store, g7b_cmd_access());
+
+        return [$rc, json_decode($cmd->output->out->lines[0] ?? 'null', true)];
+    };
+    T::same([0, []], $run('list'), 'nothing yet');
+    T::same([PageExportCommand::FAILURE, null], $run('last-backup'), 'no backup: nothing on the standard output');
+    $store->publish('home', $doc('one'), 2, 3);
+    $store->publish('home', $doc('two'), 2, 3);
+    $store->saveDraft('home', $doc('draft'), 2, 3);
+    $store->applyPreset('home', $doc('preset'), 2, 3, 'landing');
+    [$rc, $list] = $run('list');
+    $kinds = array_column($list, 'kind');
+    sort($kinds);
+    T::same([0, ['preset_backup', 'publish'], false], [$rc, $kinds, str_contains((string) json_encode($list), 'sections')], 'two entries, no layout in the list');
+    T::same([0, $doc('draft')], $run('last-backup'), 'the layout before the preset');
+    $first = array_column($list, 'id', 'kind')['publish'];
+    T::same([0, $doc('one')], $run((string) $first), 'one entry by its id');
+    T::same([PageExportCommand::FAILURE, PageExportCommand::FAILURE], [$run('last-import-backup')[0], $run('999')[0]], 'none of that kind, an unknown id');
+    T::same([PageExportCommand::INVALID, PageExportCommand::INVALID], [$run('latest')[0], $run('-1')[0]], 'other words');
 });

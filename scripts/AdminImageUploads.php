@@ -186,12 +186,12 @@ trait AdminImageUploads
                         'onSuccess' => [
                             // the reference goes onto the block of the layout as it is now (see `g7-builder.setImage`)
                             ['handler' => 'g7-builder.setImage', 'params' => ['block' => '{{blk.id}}', 'field' => $name, 'url' => '{{response.data.url}}', 'sections' => '{{'.self::S.'}}']],
-                            ['handler' => 'setState', 'params' => ['target' => 'local', 'gbImgBusy' => null]],
+                            self::uploadDone('Img', $key),
                             ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'gbuilderImages']],
                             $refocus,
                         ],
                         'onError' => [
-                            ['handler' => 'setState', 'params' => ['target' => 'local', 'gbImgBusy' => null, 'gbImgErr' => ['at' => "{{{$key}}}", 'msg' => '{{error.message}}']]],
+                            self::uploadDone('Img', $key, '{{error.message}}'),
                             $refocus,
                         ],
                     ],
@@ -499,6 +499,6 @@ trait AdminImageUploads
             self::IMAGES_API."/{{{$who}?.name}}{{{$who}?.usage === 'history' ? '?confirm=history' : ''}}",
             'image_deleted', self::C_BTN_DANGER, ['showIcons' => true, 'filesImages' => true],
             null, $this->text('P', self::C_WARN, self::LANG.'image_delete_history_warn', "{{{$who}?.usage === 'history'}}"),
-            ['gbuilderImages']);
+            ['gbuilderImages'], page: false);
     }
 }

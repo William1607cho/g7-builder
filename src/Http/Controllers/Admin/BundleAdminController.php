@@ -23,18 +23,20 @@ use Plugins\G7\Builder\View\PageCache;
 use Throwable;
 
 /**
- * 블록 묶음 관리자 API — 권한은 라우트 미들웨어(`auth:sanctum` + `permission:admin,g7-builder.pages.manage`)가 판정한다.
+ * Template admin API — the permission is decided by the route middleware (`auth:sanctum` +
+ * `permission:admin,g7-builder.pages.manage`).
  *
- * GET    /api/plugins/g7-builder/admin/bundles          목록(홈 맨 위 + 묶음 — 이름·표시 이름·게시 여부·마지막 게시 시각·코드)
- * POST   /api/plugins/g7-builder/admin/bundles          만들기(본문 `name`·`label`) — 형식·중복·상한 서버 검사
- * PATCH  /api/plugins/g7-builder/admin/bundles/{page}   표시 이름 바꾸기(본문 `label`) — 이름(키)은 바꾸지 않는다
- * DELETE /api/plugins/g7-builder/admin/bundles/{page}   지우기 — 그 묶음의 초안·게시본·이력을 함께
+ * GET    /api/plugins/g7-builder/admin/bundles          list (home first + templates — name, display name, published or not, last publish time, code)
+ * POST   /api/plugins/g7-builder/admin/bundles          create (body `name`, `label`) — shape, duplicate and limit checked on the server
+ * PATCH  /api/plugins/g7-builder/admin/bundles/{page}   change the display name (body `label`) — the name (key) is not changed
+ * DELETE /api/plugins/g7-builder/admin/bundles/{page}   delete — that template's draft, published layout and history together
  *
- * 홈은 바꾸기·지우기 입구가 없다(라우트 제약이 묶음 키만 받는다 — 홈 표시 이름은 관리자 언어 파일의 고정 문구).
+ * Home has no way in to change or delete (the route takes template keys only — home's display name is a fixed text of
+ * the admin language file).
  */
 class BundleAdminController extends AdminBaseController
 {
-    private const DOMAIN = 'g7-builder';
+    use AdminAnswers;
 
     public function __construct(private readonly BundleStore $bundles)
     {
@@ -47,11 +49,10 @@ class BundleAdminController extends AdminBaseController
         $homeLabel = (string) __('g7-builder::messages.home_label');
 
         foreach ($this->bundles->all() as $entry) {
-            // 0.8.0: status wording needs to know whether a saved draft differs from the published layout
-            // 0.8.0: light check per template (base revision, stored strings — no sanitizing)
-            $entry = TemplateStatus::decorate($entry, $editor->listStatus($entry['key']), $homeLabel);
-            // layout sketch of what visitors see (the published layout, else the draft; none: an empty frame)
+            // whether a saved draft differs from the published layout (base revision and stored strings — no sanitizing)
             $pair = $store->pair($entry['key']);
+            $entry = TemplateStatus::decorate($entry, $editor->listStatus($entry['key'], $pair), $homeLabel);
+            // layout sketch of what visitors see (the published layout, else the draft; none: an empty frame)
             $stored = $pair['published']['config'] ?? $pair['draft']['config'] ?? null;
             $entry['sketch'] = LayoutSketch::of(is_string($stored) ? json_decode($stored, true) : null);
             $out[] = ['code' => PageKeys::code($entry['key'])] + ['published_at' => $presenter->siteTime($entry['published_at'])] + $entry;
@@ -62,7 +63,7 @@ class BundleAdminController extends AdminBaseController
 
     public function store(Request $request, PageCache $cache): JsonResponse
     {
-        // 다듬기(TrimStrings) 전 원문 JSON 본문 — 앞뒤 공백도 바꿔 주지 않고 거부한다
+        // the raw JSON body before trimming (TrimStrings) — leading or trailing blanks are refused, not fixed
         $name = PreviewGate::rawJson((string) $request->getContent(), 'name');
 
         if (! PageKeys::isValidName($name)) {
@@ -75,27 +76,25 @@ class BundleAdminController extends AdminBaseController
             return ResponseHelper::validationError(['label' => ['invalid']], 'messages.invalid_label', domain: self::DOMAIN);
         }
 
-        $key = (string) PageKeys::embedKey($name);
-
-        try {
+        return $this->write('bundle create failed', function () use ($request, $cache, $name, $label): JsonResponse {
+            $key = (string) PageKeys::embedKey($name);
             $result = $this->bundles->create($key, $label, $this->userId($request));
-        } catch (Throwable $e) {
-            return $this->writeFailed('bundle create failed', $e);
-        }
 
-        try {
-            // 같은 이름을 지웠다 다시 만들 때 옛 화면 포인터가 남지 않게(판 번호가 1부터 다시 쓰인다) — 실패해도 만들기는 성공
-            $cache->forget($key);
-        } catch (Throwable $e) {
-            SafeLog::warning('bundle cache cleanup failed', $e);
-        }
+            try {
+                // a name deleted and made again must not find the old screen pointer (revisions start at 1 again) — a
+                // failure here does not fail the create
+                $cache->forget($key);
+            } catch (Throwable $e) {
+                SafeLog::warning('bundle cache cleanup failed', $e);
+            }
 
-        return match ($result) {
-            'created' => ResponseHelper::success('messages.bundle_created', ['key' => $key, 'name' => $name, 'label' => $label, 'code' => PageKeys::code($key)], domain: self::DOMAIN),
-            'exists' => ResponseHelper::validationError(['name' => ['exists']], 'messages.bundle_exists', domain: self::DOMAIN),
-            'limit' => ResponseHelper::validationError(['name' => ['limit']], 'messages.bundle_limit', domain: self::DOMAIN),
-            default => ResponseHelper::validationError(['name' => ['invalid']], 'messages.invalid_name', domain: self::DOMAIN),
-        };
+            return match ($result) {
+                'created' => ResponseHelper::success('messages.bundle_created', ['key' => $key, 'name' => $name, 'label' => $label, 'code' => PageKeys::code($key)], domain: self::DOMAIN),
+                'exists' => ResponseHelper::validationError(['name' => ['exists']], 'messages.bundle_exists', domain: self::DOMAIN),
+                'limit' => ResponseHelper::validationError(['name' => ['limit']], 'messages.bundle_limit', domain: self::DOMAIN),
+                default => ResponseHelper::validationError(['name' => ['invalid']], 'messages.invalid_name', domain: self::DOMAIN),
+            };
+        });
     }
 
     public function updateLabel(Request $request, string $page): JsonResponse
@@ -114,13 +113,11 @@ class BundleAdminController extends AdminBaseController
             return ResponseHelper::validationError(['label' => ['invalid']], 'messages.invalid_label', domain: self::DOMAIN);
         }
 
-        try {
+        return $this->write('bundle label failed', function () use ($request, $page, $label): JsonResponse {
             $this->bundles->setLabel($page, $label, $this->userId($request));
-        } catch (Throwable $e) {
-            return $this->writeFailed('bundle label failed', $e);
-        }
 
-        return ResponseHelper::success('messages.label_saved', ['key' => $page, 'label' => $label], domain: self::DOMAIN);
+            return ResponseHelper::success('messages.label_saved', ['key' => $page, 'label' => $label], domain: self::DOMAIN);
+        });
     }
 
     /**
@@ -133,40 +130,23 @@ class BundleAdminController extends AdminBaseController
             return ResponseHelper::error('messages.bundle_not_found', 404, domain: self::DOMAIN);
         }
 
-        // the template first: when deleting fails, no page code has been taken out yet
-        try {
+        return $this->write('bundle delete failed', function () use ($request, $page, $deleter, $links): JsonResponse {
+            // the template first: when deleting fails, no page code has been taken out yet
             $deleted = $deleter->delete($page);
-        } catch (Throwable $e) {
-            return $this->writeFailed('bundle delete failed', $e);
-        }
 
-        if ($deleted === null) {
-            return ResponseHelper::error('messages.bundle_not_found', 404, domain: self::DOMAIN);
-        }
+            if ($deleted === null) {
+                return ResponseHelper::error('messages.bundle_not_found', 404, domain: self::DOMAIN);
+            }
 
-        $codes = $request->query('codes') === '1' ? $links->unlinkAll($page) : null;
+            $codes = $request->query('codes') === '1' ? $links->unlinkAll($page) : null;
 
-        return ResponseHelper::success('messages.bundle_deleted', [
-            'key' => $page,
-            'deleted' => $deleted,
-            'codes_left' => array_column($codes['failed'] ?? [], 'title'),
-            'codes_module_missing' => ($codes['module_missing'] ?? false) === true,
-            'codes_truncated' => ($codes['truncated'] ?? false) === true,
-        ], domain: self::DOMAIN);
-    }
-
-    /** DB 예외 — 로그는 클래스 이름·코드·사유 키만(SQL·바인딩 값 없음), 응답은 사유 키 문구만 */
-    private function writeFailed(string $reason, Throwable $e): JsonResponse
-    {
-        SafeLog::error($reason, $e);
-
-        return ResponseHelper::error('messages.bundle_write_failed', 500, domain: self::DOMAIN);
-    }
-
-    private function userId(Request $request): ?int
-    {
-        $id = $request->user()?->id;
-
-        return is_int($id) ? $id : (is_numeric($id) ? (int) $id : null);
+            return ResponseHelper::success('messages.bundle_deleted', [
+                'key' => $page,
+                'deleted' => $deleted,
+                'codes_left' => array_column($codes['failed'] ?? [], 'title'),
+                'codes_module_missing' => ($codes['module_missing'] ?? false) === true,
+                'codes_truncated' => ($codes['truncated'] ?? false) === true,
+            ], domain: self::DOMAIN);
+        });
     }
 }

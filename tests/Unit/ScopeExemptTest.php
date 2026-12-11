@@ -8,21 +8,22 @@ use Modules\Sirsoft\Board\Models\Post;
 use Plugins\G7\Builder\Data\CoreScopeFacts;
 
 /*
- * 1e-2 명령서 4-1(1e 검토 #1) — 로그인 사용자 캐시 판정이 코어 Post 의 프레임워크 스코프(SoftDeletes·Scout)를 세지 않는다.
- * 제외는 등록 이름 = 실제 클래스 이름 = 목록 값일 때만. 판정은 요청당 1회(요청 객체에 묶음). 가짜 코어·도우미는 ScopeCacheTest 와 같다.
+ * The signed-in cache check does not count the framework scopes of the core Post (SoftDeletes, Scout). A scope is left
+ * out only when registered name = real class name = a listed value. Checked once per request (tied to the request
+ * object). The fake core and helpers are those of ScopeCacheTest.
  */
 
 require_once dirname(__DIR__).'/stubs/FrameworkStubs.php';
 require_once dirname(__DIR__).'/stubs/HookListenerInterface.php';
 require_once dirname(__DIR__).'/stubs/BoardCoreStubs.php';
 
-/** 코어 7.2.0 Post 가 늘 붙이는 두 스코프(Laravel 이 클래스 이름으로 등록하는 모양) */
+/** The two scopes the core 7.2.0 Post always has (registered under their class names, as Laravel does) */
 function g7b_core_scopes(): array
 {
     return [SoftDeletingScope::class => new SoftDeletingScope, SearchableScope::class => new SearchableScope];
 }
 
-/** 새 요청 하나를 연다(요청 객체를 새로 둔다) */
+/** Opens a new request (sets a new request object) */
 function g7b_new_request(): void
 {
     G7bRequest::$current = new G7bRequest;
@@ -186,7 +187,7 @@ T::case('4-1 판정은 요청당 1회 — 같은 요청은 다시 쓰고, 새 �
 
 T::case('4-1 SoftDeletes + Scout 에서 1d-3 지문 섞임 0 — 순서쌍(먼저 → 다음)마다 다음 사용자 출력 = 그 사용자 단독 출력', function (): void {
     $users = g7b_scope_users();
-    // 1e-3(1e-2 검토 F9): 순서쌍의 두 번째 사용자($second)를 실제로 채워, 캐시를 비우고 그 사용자만 채운 출력과 비교한다.
+    // really fill the second user of each ordered pair ($second) and compare with that user's output on an empty cache
     $alone = [];
     foreach (['admin', 'member', 'operator'] as $who) {
         g7b_scope_reset();

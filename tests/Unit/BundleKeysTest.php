@@ -11,8 +11,8 @@ use Plugins\G7\Builder\Support\PageKeys;
 use Plugins\G7\Builder\View\PageCache;
 
 /*
- * 2a 명령서 5-1(C1) — 페이지 키 `embed-<이름>`·묶음 기록(`builder_pages` 의 `meta` 줄)·상한·접근 판정·키별 이력.
- * 메모리 DB 가짜(tests/stubs/DbStubs.php) 위에서 실제 저장소 클래스를 돌린다. 가짜 구성만 쓴다.
+ * Page keys `embed-<name>`, template records (the `meta` row of `builder_pages`), limits, access checks and per-key
+ * history. The real store classes run on a fake in-memory DB (tests/stubs/DbStubs.php), with fake layouts only.
  */
 
 require_once dirname(__DIR__).'/stubs/FrameworkStubs.php';
@@ -40,19 +40,21 @@ T::case('2a 5-1 키 검사기 — 거부(대문자·빈 값·embed- 만·33자·
     T::same(true, PageKeys::isValid('embed-home'), 'embed-home 은 묶음 키로서 형식이 맞음(홈과 섞이지 않음)');
 });
 
-T::case('2a 5-1 키 검사기 — 0.6.x 판정(isAllowed = 홈만)·이름 ↔ 키', function (): void {
-    T::same(true, PageKeys::isAllowed('home'), '홈');
-    T::same(false, PageKeys::isAllowed('embed-a'), '묶음 키는 0.6.x 판정 밖');
+T::case('2a 5-1 키 검사기 — 이름 ↔ 키', function (): void {
     T::same('embed-probe', PageKeys::embedKey('probe'), '이름 → 키');
     T::same(null, PageKeys::embedKey('Probe'), '틀린 이름 → null');
     T::same('probe', PageKeys::name('embed-probe'), '키 → 이름');
     T::same(null, PageKeys::name('home'), '홈 → 이름 없음');
 });
 
-T::case('2a 5-1 라우트 제약 — 페이지 라우트 8곳(공개 1·관리자 7, C3 부터 공개 포함)은 PageKeys::ROUTE_PATTERN, 모양만 거른다', function (): void {
+T::case('2a 5-1 라우트 제약 — 페이지 라우트 10곳(공개 1·관리자 9)은 PageKeys::ROUTE_PATTERN, 템플릿만 받는 4곳은 PageKeys::EMBED_ROUTE_PATTERN, 모양만 거른다', function (): void {
     $routes = (string) file_get_contents(dirname(__DIR__, 2).'/src/routes/api.php');
-    // 0.8.0: + direct save (PUT published) and copy to draft
-    T::same(10, substr_count($routes, "->where('page', '".PageKeys::ROUTE_PATTERN."')"), '페이지 라우트 10곳');
+    // the constraints come from the constants, the strings are written nowhere else
+    T::same(10, substr_count($routes, "->where('page', PageKeys::ROUTE_PATTERN)"), '페이지 라우트 10곳');
+    T::same(3, substr_count($routes, "->where('page', PageKeys::EMBED_ROUTE_PATTERN)"), '템플릿만 받는 라우트 3곳(+ 연결 해제 1곳은 배열 제약)');
+    T::same(1, substr_count($routes, "'page' => PageKeys::EMBED_ROUTE_PATTERN"), '연결 해제 라우트 배열 제약');
+    T::same(0, substr_count($routes, "embed-[a-z0-9-]"), '제약 글자를 따로 적은 곳 0');
+    T::same('home|embed-[a-z0-9-]{1,32}', PageKeys::ROUTE_PATTERN, '페이지 키 제약 글자 그대로(0.11.0 과 같음)');
     T::same(0, substr_count($routes, "->where('page', 'home')"), '홈만 받는 제약 없음');
     $re = '#^(?:'.PageKeys::ROUTE_PATTERN.')$#';
     foreach (['home', 'embed-a', 'embed-'.str_repeat('z', 32), 'embed--a'] as $k) {
@@ -64,7 +66,7 @@ T::case('2a 5-1 라우트 제약 — 페이지 라우트 8곳(공개 1·관리�
     T::same(false, PageKeys::isValid('embed--a'), '라우트를 지난 연속 하이픈은 검사기가 거부');
 });
 
-/** 메모리 DB 를 비우고 저장소를 준다 */
+/** Empties the in-memory DB and returns a store */
 function g7b_bundles(): BundleStore
 {
     G7bDb::reset();
@@ -114,7 +116,7 @@ T::case('2a 5-1 접근 판정 — 홈은 늘, 묶음은 있을 때만', function
     T::same(true, $access->known('home'), '표가 비어도 홈');
 });
 
-T::case('2a 5-1 이력·판 번호는 키마다 따로(상한 10 도 키마다)', function (): void {
+T::case('history and revisions are counted per key (the limit of 5 entries too)', function (): void {
     g7b_bundles();
     \Illuminate\Support\Facades\Cache::$store = [];
     $store = new PageStore;

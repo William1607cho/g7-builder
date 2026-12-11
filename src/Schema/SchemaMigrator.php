@@ -5,25 +5,25 @@ namespace Plugins\G7\Builder\Schema;
 use Closure;
 
 /**
- * 구성 스키마 판 변환기 — 순수 함수.
+ * Converts a layout to the current schema version — pure functions.
  *
- * 판 번호는 `_meta.version`(1 이상의 정수)이다. 판 N 에서 N+1 로 바꾸는 단계를 `$steps[N]` 에 두고,
- * 지금 판({@see CURRENT})에 이를 때까지 차례로 적용한다. 지금 판이면 그대로 통과한다.
- * 판 번호가 없거나, 지금 판보다 크거나, 단계가 빠져 있으면 오류다(추측해서 고치지 않는다).
+ * The version is `_meta.version` (a whole number from 1 on). `$steps[N]` converts version N to N+1; the steps are applied
+ * one after the other up to {@see CURRENT}, and a layout of that version passes as it is. No version, a newer one than
+ * the current, or a missing step is an error (nothing is guessed).
  *
- * 0.9.0: 판 2 — 폭 세 단계({@see WidthScheme}). 단계는 구성이 속한 페이지 키(맥락)를 함께 받는다.
- * 저장된 줄은 고치지 않고 읽을 때 바꾸며, 다시 저장하면 새 판으로 기록된다.
+ * Version 2 (0.9.0): three widths ({@see WidthScheme}); its step also gets the key of the page the layout belongs to.
+ * Stored rows are not rewritten: they are converted when read, and stored in the new form when saved again.
  */
 final class SchemaMigrator
 {
-    /** 지금 스키마 판 */
+    /** The current schema version */
     public const CURRENT = 2;
 
-    /** @var array<int, Closure(array<string, mixed>, ?string): array<string, mixed>> 판 N → N+1 변환 */
+    /** @var array<int, Closure(array<string, mixed>, ?string): array<string, mixed>> conversion of version N to N+1 */
     private array $steps;
 
     /**
-     * @param  array<int, Closure(array<string, mixed>, ?string): array<string, mixed>>|null  $steps  시험용 주입(없으면 기본 단계)
+     * @param  array<int, Closure(array<string, mixed>, ?string): array<string, mixed>>|null  $steps  given by tests (default: the steps below)
      */
     public function __construct(?array $steps = null, private readonly int $current = self::CURRENT)
     {

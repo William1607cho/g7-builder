@@ -53,27 +53,28 @@ T::case('폭 — CSS: 세 폭·여백·스크롤바 변수가 빌더 CSS 원본�
     $root = dirname(__DIR__, 2);
     foreach (['resources/css/main.css', 'dist/css/plugin.css'] as $file) {
         $css = (string) file_get_contents($root.'/'.$file);
-        $flat = preg_replace('/\s+/', ' ', $css);
+        // compared without whitespace (the build has it taken out)
         foreach ([
             '.gbuilder-w-content', '.gbuilder-w-outer', '.gbuilder-w-full', '.gbuilder-w-desk',
             'var(--gbuilder-sbw, 0px)', '896px', '1216px', '--gbuilder-gut: 2rem', '--gbuilder-gut: 4rem',
         ] as $needle) {
-            T::true(str_contains($flat, $needle), $file.' — '.$needle);
+            T::true(g7b_css_has($css, $needle), $file.' — '.$needle);
         }
-        T::true(str_contains($flat, 'margin-inline: calc((100% - var(--gbuilder-w)) / 2)'), $file.' — 부모 가운데 기준으로 꺼냄');
+        T::true(g7b_css_has($css, 'margin-inline: calc((100% - var(--gbuilder-w)) / 2)'), $file.' — 부모 가운데 기준으로 꺼냄');
+        T::true(str_contains((string) preg_replace('/\s+/', ' ', $css), '(100% - var(--gbuilder-w)) / 2'), $file.' — calc 안 빈칸 그대로');
     }
 });
 
 T::case('폭 — 빌드 CSS: 폭 규칙은 층(@layer) 밖(같은 칸 유틸리티보다 앞섬), 인쇄 때 스크롤바 변수 0', function (): void {
     $css = (string) file_get_contents(dirname(__DIR__, 2).'/dist/css/plugin.css');
-    foreach (['.gbuilder-w {', '.gbuilder-w-desk {', '.gbuilder-w-full {'] as $sel) {
+    // the build has no whitespace before `{` (a rule start follows `}` or the notice line)
+    foreach (['.gbuilder-w{', '.gbuilder-w-desk{', '.gbuilder-w-full{'] as $sel) {
         $at = strpos($css, $sel);
         T::true($at !== false, '빌드 CSS 에 있음: '.$sel);
         $before = substr($css, 0, (int) $at);
         T::same(0, substr_count($before, '{') - substr_count($before, '}'), '중괄호 깊이 0(층·미디어 밖): '.$sel);
     }
-    $flat = preg_replace('/\s+/', ' ', $css);
-    T::true(str_contains($flat, '@media print { :root { --gbuilder-sbw: 0px !important; } }'), '인쇄: 화면에서 잰 스크롤바 폭을 쓰지 않음');
+    T::true(g7b_css_has($css, '@media print { :root { --gbuilder-sbw: 0px !important } }'), '인쇄: 화면에서 잰 스크롤바 폭을 쓰지 않음');
 });
 
 T::case('폭 — 스크롤바 보정 JS: 문서 루트 변수 하나, 창·문서 크기 바뀔 때만 다시 계산, 요청 없음', function (): void {
@@ -89,10 +90,10 @@ T::case('폭 — 스크롤바 보정 JS: 문서 루트 변수 하나, 창·문�
 });
 
 T::case('폭 — 화면 데이터 캐시 키에 폭 체계 판(업데이트 직후 옛 화면 데이터를 쓰지 않음)', function (): void {
-    // w5: three widths, full-width blocks, square corners and the "hide the title of linked pages" section mark
-    T::same('gbuilder:page:home:w5:rev:3', (new PageCache)->dataKey('home', 3), '데이터 키');
+    // w5: three widths, full-width blocks, square corners and the "hide the title of linked pages" section mark; moved on since
+    T::same('gbuilder:page:home:w8:rev:3', (new PageCache)->dataKey('home', 3), '데이터 키');
     T::same(false, (new PageCache)->dataKey('home', 3) === 'gbuilder:page:home:rev:3', '0.8.0 화면 데이터를 다시 쓰지 않음');
-    foreach ([':w2:', ':w3:', ':w4:'] as $old) {
+    foreach ([':w2:', ':w3:', ':w4:', ':w5:', ':w6:'] as $old) {
         T::same(false, str_contains((new PageCache)->dataKey('home', 3), $old), '다른 표식 화면 데이터를 다시 쓰지 않음: '.$old);
     }
     T::same('gbuilder:page:home:current', (new PageCache)->pointerKey('home'), '포인터 키는 그대로');

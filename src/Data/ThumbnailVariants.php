@@ -3,22 +3,26 @@
 namespace Plugins\G7\Builder\Data;
 
 /**
- * 갤러리·웹진 블록 썸네일을 image-delivery 변환본으로 바꾼다 — 순수 함수 모음.
- * 원본: g7-home-widgets v0.5.0 src/Home/ThumbnailVariants.php(0.4.2 방식). 규칙(`applyItem`)은 그대로 복사했고,
- * 모으기·입히기는 섹션·칸 대신 빌더의 「블록 데이터 목록」(`[{type, items}]`)을 돈다.
+ * Swaps gallery and webzine block thumbnails for image-delivery copies — pure functions.
+ * Taken from the g7-home-widgets v0.5.0 thumbnail variant helpers (the 0.4.2 way). The rule (`applyItem`) is copied
+ * as it is; collecting and applying walk the builder's block data list (`[{type, items}]`) instead of sections and
+ * slots.
  *
- * 조회는 응답 전체에서 한 번이다 — {@see self::urls()} 로 모든 블록의 썸네일 주소를 모아 계약을 한 번 부르고,
- * {@see self::apply()} 로 결과를 입힌다. 캐시 뒤에서 요청마다 하므로 변환본이 생기면 다음 요청부터 바로 쓰인다.
+ * One lookup per answer — {@see self::urls()} collects every block's thumbnail address, the contract is called once,
+ * and {@see self::apply()} puts the result in. It runs per request after the cache, so a new copy is used from the
+ * next request on.
  *
- * 규칙
- * - 기본 `thumbnail` = 240 변환본(없으면 있는 것 중 가장 작은 것). `thumbnail_srcset` = 240·960 중 있는 것.
- *   960 이 없고(원본이 960 이하) 원본이 240 보다 넓은 JPEG·WebP 면 원본을 제 폭으로 후보에 더한다.
- * - 변환본이 없으면 값을 그대로 둔다 — 원본 주소, `thumbnail_srcset` 없음.
- * - 비밀글·썸네일 없는 글(`thumbnail` null)과 웹진 대체 이미지(`fallback_image`)는 건드리지 않는다.
+ * Rules
+ * - Base `thumbnail` = the 240 copy (else the smallest there is). `thumbnail_srcset` = whichever of 240 and 960 exist.
+ *   With no 960 (an original of 960 or less) and a JPEG or WebP original wider than 240, the original is added as a
+ *   candidate at its own width.
+ * - No copies: the values stay — the original address, no `thumbnail_srcset`.
+ * - Secret posts, posts without a thumbnail (`thumbnail` null) and the webzine stand-in image (`fallback_image`) are
+ *   not touched.
  */
 final class ThumbnailVariants
 {
-    /** 변환본을 입히는 블록 종류 */
+    /** Block types that get the copies */
     public const TYPES = ['gallery', 'webzine'];
 
     public const BASE_WIDTH = 240;
@@ -28,7 +32,7 @@ final class ThumbnailVariants
     public const ORIGINAL_MIMES = ['image/jpeg', 'image/webp'];
 
     /**
-     * @param  array<array-key, array<string, mixed>>  $blocks  블록 데이터(`type`·`items`)
+     * @param  array<array-key, array<string, mixed>>  $blocks  block data (`type`, `items`)
      * @return array<int, string>
      */
     public static function urls(array $blocks): array
@@ -51,7 +55,7 @@ final class ThumbnailVariants
 
     /**
      * @param  array<array-key, array<string, mixed>>  $blocks
-     * @param  array<string, mixed>  $found  주소 => 계약 결과
+     * @param  array<string, mixed>  $found  address => contract result
      * @return array<array-key, array<string, mixed>>
      */
     public static function apply(array $blocks, array $found): array

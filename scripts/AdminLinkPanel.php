@@ -94,22 +94,12 @@ trait AdminLinkPanel
     }
 
     /**
-     * Edit view card "Pages to link".
+     * One linked page (iteration `lp`): title, address, "Unlink" (dimmed with the reason when the page cannot be edited).
      *
      * @return array<string, mixed>
      */
-    private function linkPanel(): array
+    private function linkRow(): array
     {
-        $pick = '('.self::LPAGES.'.filter((p) => p.linkable === true))';
-        // Nothing picked by hand (`gbLinkPage` empty): the page this template was linked to first, which the server
-        // marks in `first`; no link at all leaves 「―」. A pick by hand — a page id, or '-' for 「―」 — wins.
-        $first = '('.self::LPAGES.'.filter((p) => (p.first ?? []).includes('.self::LNAME."))[0]?.id ?? '')";
-        $shown = "((_local.gbLinkPage ?? '') !== '' ? String(_local.gbLinkPage) : String({$first}))";
-        $picked = "({$shown} === '-' ? '' : {$shown})";
-        $already = '('.self::LINKED.".some((p) => String(p.id) === {$picked}))";
-        $off = "(pageLinks?.data?.available === false || {$picked} === '')";
-        $embed = self::KEY." !== 'home'";
-
         $row = $this->div(self::C_LINK_ROW, [
             $this->text('Span', self::C_H3.' gbuilder:text-sm', '{{lp.title}}'),
             // the page address opens in a new tab — a site path made from the slug only (a private page may answer 404)
@@ -132,55 +122,86 @@ trait AdminLinkPanel
         ], ['data-testid' => 'gbuilder-admin-link-row-{{lp.id}}']);
         $row['iteration'] = ['source' => '{{'.self::LINKED.'}}', 'item_var' => 'lp'];
 
+        return $row;
+    }
+
+    /**
+     * The picker line: which page, where in its body, "Link" (dimmed with the reason when that page is already linked).
+     *
+     * @return array<string, mixed>
+     */
+    private function linkForm(string $embed): array
+    {
+        $pick = '('.self::LPAGES.'.filter((p) => p.linkable === true))';
+        // Nothing picked by hand (`gbLinkPage` empty): the page this template was linked to first, which the server
+        // marks in `first`; no link at all leaves 「―」. A pick by hand — a page id, or '-' for 「―」 — wins.
+        $first = '('.self::LPAGES.'.filter((p) => (p.first ?? []).includes('.self::LNAME."))[0]?.id ?? '')";
+        $shown = "((_local.gbLinkPage ?? '') !== '' ? String(_local.gbLinkPage) : String({$first}))";
+        $picked = "({$shown} === '-' ? '' : {$shown})";
+        $already = '('.self::LINKED.".some((p) => String(p.id) === {$picked}))";
+        $off = "(pageLinks?.data?.available === false || {$picked} === '')";
+
+        return $this->div(self::C_INLINE, [
+            $this->text('Label', self::C_LABEL, self::LANG.'links.pick'),
+            [
+                'type' => 'basic',
+                'name' => 'Select',
+                'props' => [
+                    'className' => str_replace('gbuilder:w-full', 'gbuilder:w-auto gbuilder:min-w-48 gbuilder:max-w-md', self::C_INPUT),
+                    'value' => "{{{$picked} === '' ? '-' : {$picked}}}",
+                    'options' => "{{[{value: '-', label: '―'}, ...{$pick}.map((p) => ({value: String(p.id), label: p.title + ' (/page/' + p.slug + ')'}))]}}",
+                    'aria-label' => self::LANG.'links.pick',
+                    'data-testid' => 'gbuilder-admin-link-pick',
+                ],
+                'actions' => [['type' => 'change', 'handler' => 'setState', 'params' => ['target' => 'local', 'gbLinkPage' => '{{$event.target.value}}']]],
+            ],
+            $this->text('Label', self::C_LABEL, self::LANG.'links.where'),
+            [
+                'type' => 'basic',
+                'name' => 'Select',
+                'props' => [
+                    // the input class is full width; the place picker keeps its own width on the same line
+                    'className' => str_replace('gbuilder:w-full', 'gbuilder:w-auto', self::C_INPUT),
+                    'value' => "{{_local.gbLinkWhere === 'start' ? 'start' : 'end'}}",
+                    'options' => [['value' => 'end', 'label' => self::LANG.'links.where_end'], ['value' => 'start', 'label' => self::LANG.'links.where_start']],
+                    'aria-label' => self::LANG.'links.where',
+                    'data-testid' => 'gbuilder-admin-link-where',
+                ],
+                'actions' => [['type' => 'change', 'handler' => 'setState', 'params' => ['target' => 'local', 'gbLinkWhere' => '{{$event.target.value}}']]],
+            ],
+            $this->button(self::C_BTN_PRIMARY, self::LANG.'links.link', [$this->linkCall('POST', self::LINKS_BASE, [
+                'page_id' => "{{Number({$picked} === '' ? '0' : {$picked})}}",
+                'where' => "{{_local.gbLinkWhere === 'start' ? 'start' : 'end'}}",
+            ], 'page_linked')], ['disabled' => "{{{$off}}}", 'data-testid' => 'gbuilder-admin-link-add']) + ['if' => "{{!{$already}}}"],
+            // the page shown is already linked: the same button dimmed, the reason on hover and in words beside it
+            $this->offButton(self::C_BTN_OFF_MD, 'links.link', 'links.already_linked', 'gbuilder-admin-link-add-off', "{{{$already}}}"),
+            array_replace($this->text('Span', self::C_MUTED, self::LANG.'links.already_linked', "{{{$already}}}"), ['props' => ['className' => self::C_MUTED, 'role' => 'status', 'data-testid' => 'gbuilder-admin-link-already']]),
+        ], ['data-testid' => 'gbuilder-admin-link-form'], "{{{$embed} && pageLinks?.data?.available !== false}}");
+    }
+
+    /**
+     * Edit view card "Pages to link".
+     *
+     * @return array<string, mixed>
+     */
+    private function linkPanel(): array
+    {
+        $embed = self::KEY." !== 'home'";
+
         return $this->div(self::C_CARD, [
             $this->text('H3', self::C_H3, self::LANG.'links.title'),
             $this->text('P', self::C_MUTED, self::LANG.'links.home_fixed', '{{'.self::KEY." === 'home'}}"),
             $this->text('P', self::C_WARN, self::LANG.'links.module_missing', "{{{$embed} && pageLinks?.data?.available === false}}"),
             $this->text('P', self::C_WARN, self::LANG.'links.no_published', "{{{$embed} && pageDraft?.data?.has_published !== true}}"),
             $this->text('P', self::C_WARN, self::LANG.'links.truncated', "{{{$embed} && pageLinks?.data?.truncated === true}}"),
-            $this->div(self::C_INLINE, [
-                $this->text('Label', self::C_LABEL, self::LANG.'links.pick'),
-                [
-                    'type' => 'basic',
-                    'name' => 'Select',
-                    'props' => [
-                        'className' => str_replace('gbuilder:w-full', 'gbuilder:w-auto gbuilder:min-w-48 gbuilder:max-w-md', self::C_INPUT),
-                        'value' => "{{{$picked} === '' ? '-' : {$picked}}}",
-                        'options' => "{{[{value: '-', label: '―'}, ...{$pick}.map((p) => ({value: String(p.id), label: p.title + ' (/page/' + p.slug + ')'}))]}}",
-                        'aria-label' => self::LANG.'links.pick',
-                        'data-testid' => 'gbuilder-admin-link-pick',
-                    ],
-                    'actions' => [['type' => 'change', 'handler' => 'setState', 'params' => ['target' => 'local', 'gbLinkPage' => '{{$event.target.value}}']]],
-                ],
-                $this->text('Label', self::C_LABEL, self::LANG.'links.where'),
-                [
-                    'type' => 'basic',
-                    'name' => 'Select',
-                    'props' => [
-                        // the input class is full width; the place picker keeps its own width on the same line
-                        'className' => str_replace('gbuilder:w-full', 'gbuilder:w-auto', self::C_INPUT),
-                        'value' => "{{_local.gbLinkWhere === 'start' ? 'start' : 'end'}}",
-                        'options' => [['value' => 'end', 'label' => self::LANG.'links.where_end'], ['value' => 'start', 'label' => self::LANG.'links.where_start']],
-                        'aria-label' => self::LANG.'links.where',
-                        'data-testid' => 'gbuilder-admin-link-where',
-                    ],
-                    'actions' => [['type' => 'change', 'handler' => 'setState', 'params' => ['target' => 'local', 'gbLinkWhere' => '{{$event.target.value}}']]],
-                ],
-                $this->button(self::C_BTN_PRIMARY, self::LANG.'links.link', [$this->linkCall('POST', self::LINKS_BASE, [
-                    'page_id' => "{{Number({$picked} === '' ? '0' : {$picked})}}",
-                    'where' => "{{_local.gbLinkWhere === 'start' ? 'start' : 'end'}}",
-                ], 'page_linked')], ['disabled' => "{{{$off}}}", 'data-testid' => 'gbuilder-admin-link-add']) + ['if' => "{{!{$already}}}"],
-                // the page shown is already linked: the same button dimmed, the reason on hover and in words beside it
-                $this->offButton(self::C_BTN_OFF_MD, 'links.link', 'links.already_linked', 'gbuilder-admin-link-add-off', "{{{$already}}}"),
-                array_replace($this->text('Span', self::C_MUTED, self::LANG.'links.already_linked', "{{{$already}}}"), ['props' => ['className' => self::C_MUTED, 'role' => 'status', 'data-testid' => 'gbuilder-admin-link-already']]),
-            ], ['data-testid' => 'gbuilder-admin-link-form'], "{{{$embed} && pageLinks?.data?.available !== false}}"),
+            $this->linkForm($embed),
             $this->text('P', self::C_MUTED, self::LANG.'links.none', "{{{$embed} && ".self::LINKED.'.length === 0}}'),
-            $this->div('gbuilder:flex gbuilder:flex-col gbuilder:gap-2', [$row], ['data-testid' => 'gbuilder-admin-link-list'], "{{{$embed}}}"),
+            $this->div('gbuilder:flex gbuilder:flex-col gbuilder:gap-2', [$this->linkRow()],['data-testid' => 'gbuilder-admin-link-list'], "{{{$embed}}}"),
         ], ['data-testid' => 'gbuilder-admin-links']);
     }
 
     /** Link API of the template being edited (address key, `embed-` only — the server route takes nothing else) */
-    public const LINKS_BASE ='/api/plugins/g7-builder/admin/pages/{{'.self::KEY.'}}/links';
+    public const LINKS_BASE = '/api/plugins/g7-builder/admin/pages/{{'.self::KEY.'}}/links';
 
     /**
      * @param  array<string, mixed>|null  $body

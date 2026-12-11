@@ -16,7 +16,6 @@ use Plugins\G7\Builder\Store\PageStore;
 use Plugins\G7\Builder\Support\PageAccess;
 use Plugins\G7\Builder\Support\PageKeys;
 use Plugins\G7\Builder\Support\PreviewGate;
-use Throwable;
 
 /**
  * Preset slots 1–4 (builder permission by the route group).
@@ -31,7 +30,7 @@ use Throwable;
  */
 class PresetAdminController extends AdminBaseController
 {
-    private const DOMAIN = 'g7-builder';
+    use AdminAnswers;
 
     public function __construct(private readonly PresetSlots $slots, private readonly PageAccess $access)
     {
@@ -62,14 +61,12 @@ class PresetAdminController extends AdminBaseController
             return ResponseHelper::error('messages.slot_empty', 422, domain: self::DOMAIN);
         }
 
-        try {
+        return $this->write('preset slot save failed', function () use ($request, $bundles, $page, $number, $result): JsonResponse {
             $label = PageKeys::isHome($page) ? '' : (string) ($bundles->label($page) ?? '');
             $this->slots->save($number, $result->config, $label, $page, SchemaMigrator::CURRENT, $this->userId($request));
-        } catch (Throwable) {
-            return ResponseHelper::error('messages.bundle_write_failed', 500, domain: self::DOMAIN);
-        }
 
-        return ResponseHelper::success('messages.slot_saved', ['slot' => $number], domain: self::DOMAIN);
+            return ResponseHelper::success('messages.slot_saved', ['slot' => $number], domain: self::DOMAIN);
+        });
     }
 
     public function reset(string $slot): JsonResponse
@@ -80,13 +77,6 @@ class PresetAdminController extends AdminBaseController
             return ResponseHelper::error('messages.bundle_not_found', 404, domain: self::DOMAIN);
         }
 
-        return ResponseHelper::success('messages.slot_reset', ['slot' => $number, 'was_modified' => $this->slots->reset($number)], domain: self::DOMAIN);
-    }
-
-    private function userId(Request $request): ?int
-    {
-        $id = $request->user()?->id;
-
-        return is_int($id) ? $id : (is_numeric($id) ? (int) $id : null);
+        return $this->write('preset slot reset failed', fn (): JsonResponse => ResponseHelper::success('messages.slot_reset', ['slot' => $number, 'was_modified' => $this->slots->reset($number)], domain: self::DOMAIN));
     }
 }

@@ -49,9 +49,11 @@ final class FaqBlock implements BlockType
                 'q' => ['kind' => 'text', 'max' => 200, 'default' => ''],
                 'a' => ['kind' => 'multiline', 'max' => 2000, 'default' => ''],
             ], 'min' => self::MIN, 'max' => self::MAX, 'default' => array_fill(0, 2, ['q' => '', 'a' => ''])],
-            'mode' => ['kind' => 'enum', 'values' => ['multi', 'single'], 'default' => 'multi'],
-            'open_first' => ['kind' => 'bool', 'default' => false],
-            'style' => ['kind' => 'enum', 'values' => ['line', 'card'], 'default' => 'line'],
+            // `row: settings` (admin form only): drawn as one table under the items — names on one line, controls on the
+            // next (stored data unchanged)
+            'mode' => ['kind' => 'enum', 'values' => ['multi', 'single'], 'default' => 'multi', 'row' => 'settings'],
+            'open_first' => ['kind' => 'bool', 'default' => false, 'row' => 'settings'],
+            'style' => ['kind' => 'enum', 'values' => ['line', 'card'], 'default' => 'line', 'row' => 'settings'],
         ];
     }
 

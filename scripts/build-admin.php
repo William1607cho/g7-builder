@@ -1,16 +1,17 @@
 <?php
 
 /**
- * 관리자 편집 화면 생성기·대조기(1b-2).
+ * Admin edit screen generator and checker.
  *
- *   php scripts/build-admin.php <저장소 루트>           생성물을 다시 쓴다
- *   php scripts/build-admin.php <저장소 루트> --check   쓰지 않고 「생성 결과 = 커밋된 파일」 + 구조 검사만 한다
+ *   php scripts/build-admin.php <repo root>           rewrites the generated file (not when a check fails)
+ *   php scripts/build-admin.php <repo root> --check   writes nothing: "generated = committed file" plus structure checks
  *
- * 원본: 블록 등록부(`src/Schema/BlockRegistry.php` → 각 블록 `fields()`), 섹션 설정(`src/Schema/SectionSettings.php`),
- *       생성 규칙(`scripts/AdminLayoutGenerator.php`), 번역(`resources/lang/{ko,en}.json`)
- * 생성물: `resources/layouts/admin/builder_page.json`
+ * Sources: the block registry (`src/Schema/BlockRegistry.php` → each block's `fields()`), section settings
+ *          (`src/Schema/SectionSettings.php`), generation rules (`scripts/AdminLayoutGenerator.php`) and translations
+ *          (`resources/lang/{ko,en}.json`)
+ * Output: `resources/layouts/admin/builder_page.json`
  *
- * 네트워크를 끊은 일회용 PHP 컨테이너에서 돈다(호스트에 php 가 없다). 끝 줄: BUILD_ADMIN_OK / BUILD_ADMIN_FAIL
+ * Needs only PHP (it can run in a throwaway container with no network). Last line: BUILD_ADMIN_OK / BUILD_ADMIN_FAIL
  */
 
 declare(strict_types=1);
@@ -54,6 +55,8 @@ if ($current === $encoded) {
 } elseif ($check) {
     echo "FAIL: OUT OF DATE: resources/layouts/admin/".AdminLayoutGenerator::LAYOUT_NAME.".json\n";
     $status = 1;
+} elseif ($status !== 0) {
+    echo "not written: the checks failed\n";
 } else {
     if (! is_dir(dirname($out))) {
         mkdir(dirname($out), 0755, true);

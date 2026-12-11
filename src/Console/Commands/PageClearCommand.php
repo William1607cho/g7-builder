@@ -9,10 +9,10 @@ use Plugins\G7\Builder\Support\PageAccess;
 use Plugins\G7\Builder\Support\PageWriter;
 
 /**
- * 그 상태의 구성 한 줄만 지운다. 이력은 남긴다(개발·이전용).
+ * Deletes the layout of one state only; the history stays.
  *
  *   php artisan g7-builder:page-clear --page=home --status=published|draft
- *   php artisan g7-builder:page-clear --page=home --published-only        (1e: 게시본만 — 초안·이력은 그대로)
+ *   php artisan g7-builder:page-clear --page=home --published-only        (the published layout; draft and history stay)
  */
 class PageClearCommand extends Command
 {
@@ -28,7 +28,7 @@ class PageClearCommand extends Command
         $page = (string) $this->option('page');
         $status = ClearTarget::status($this->option('status'), (bool) $this->option('published-only'));
 
-        // 홈 또는 있는 묶음(embed-<이름>) — 묶음 자체를 지우는 것은 page-delete
+        // home, or a template that exists (embed-<name>) — the template itself is deleted by page-delete
         if (! $access->known($page)) {
             $this->error('허용되지 않은 페이지 키이거나 없는 빌더 템플릿입니다: '.$page);
 

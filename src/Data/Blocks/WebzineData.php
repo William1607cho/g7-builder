@@ -11,11 +11,11 @@ use Plugins\G7\Builder\Data\WebzineItems;
 use Plugins\G7\Builder\Data\WikiBoards;
 
 /**
- * 웹진 최근글 데이터. 원본: g7-home-widgets v0.5.0 src/Home/Widgets/WebzineWidget.php `data()`(복사).
+ * Webzine recent posts data. Taken from `data()` of the g7-home-widgets v0.5.0 webzine widget (copied).
  *
- * 글 목록은 갤러리와 같은 코어 경로, 요약·썸네일만 g7-webzine-addon 공개 계약 `WebzineCards` 로 받는다.
- * 애드온이 없으면 이 제공자는 쓰이지 않는다 — {@see \Plugins\G7\Builder\View\BlockDataService} 가 같은 칸 값으로
- * 최근 게시물을 대신 그린다.
+ * The post list takes the same core path as the gallery; only summaries and thumbnails come from the g7-webzine-addon
+ * public contract `WebzineCards`. Without the addon this provider is not used —
+ * {@see \Plugins\G7\Builder\View\BlockDataService} draws recent posts with the same field values instead.
  */
 final class WebzineData implements BlockData
 {
@@ -27,11 +27,6 @@ final class WebzineData implements BlockData
         private readonly ExtensionContract $contracts,
         private readonly BlockDataCache $cache,
     ) {}
-
-    public function type(): string
-    {
-        return 'webzine';
-    }
 
     public function usesBoards(): bool
     {
@@ -48,7 +43,7 @@ final class WebzineData implements BlockData
         $items = PostLists::withCategory($items, null, WikiBoards::slugsIn($boards));
 
         $contractInput = WebzineItems::contractInput($items);
-        // 카드 값은 사용자와 무관하다(비밀글은 누구에게나 비운다) → 계약 입력 묶음으로 짧게 캐시한다.
+        // card values do not depend on the user (secret posts are emptied for everyone) → cached briefly by contract input
         $cards = $contractInput === [] ? [] : $this->cache->remember(
             'webzine:'.sha1((string) json_encode($contractInput)),
             fn () => $this->contracts->webzineCards($contractInput),

@@ -32,7 +32,7 @@ final class PageLinker
     /** The code paragraph for a template name (main syntax) */
     public static function paragraph(string $name): string
     {
-        return '<p>[빌더페이지내용:'.$name.']</p>';
+        return '<p>['.PageKeys::CODE_WORD.':'.$name.']</p>';
     }
 
     /**
@@ -100,6 +100,6 @@ final class PageLinker
             return false;
         }
 
-        return preg_match('/\[(?:빌더페이지내용|g7-builder):'.preg_quote($name, '/').'\]/u', $html) === 1;
+        return preg_match('/\['.PageKeys::CODE_WORDS.':'.preg_quote($name, '/').'\]/u', $html) === 1;
     }
 }

@@ -16,31 +16,39 @@ use Plugins\G7\Builder\Support\SafeLog;
 use Throwable;
 
 /**
- * 화면 뼈대({@see PageViewBuilder}) 의 데이터 블록에 요청별 데이터를 채운다(1c).
+ * Fills the data blocks of a screen skeleton ({@see PageViewBuilder}) per request — visitor pages (the public API) and
+ * bot pages (the context filter) call this same method.
  *
- * 사람 화면(공개 API)과 봇 화면(컨텍스트 필터)이 같은 이 메서드를 부른다.
- *
- * - 1d-1: 누구 기준인지({@see Audience})를 인자로 받는다. 사람 화면은 호출자 기준, 봇 화면은 비회원 기준이다
- *   (요청에 로그인 세션이 실려 있어도 — 봇 결과는 사용자와 무관한 공용 캐시에 담긴다). 요청의 인증 상태는 바꾸지 않는다.
- * - 열람 가능 게시판은 요청마다 코어가 정한다(문맥 기준). 블록마다 게시판 선택({@see BoardScope})을 적용한다.
- * - 웹진 애드온이 없으면 웹진 블록은 같은 칸 값(제목·아이콘·게시판·개수)으로 최근 게시물을 그린다(`type` 이 `recent` 가 되고
- *   `fallback_from: webzine` 이 붙는다).
- * - 갤러리·웹진 썸네일은 모든 블록을 모아 image-delivery 계약을 한 번만 부른다(캐시 뒤).
- * - 정렬·자르기는 여기서 끝낸다(봇 화면이 그대로 그린다).
- * - 실패해도 화면 전체를 깨뜨리지 않는다 — 그 블록만 빈 목록으로 두고, `_data`(입력)는 언제나 지운다.
+ * - For whom is an argument ({@see Audience}): the caller on visitor pages, a guest on bot pages (even when the request
+ *   carries a login session — the result goes into a cache everyone shares). The request's sign-in state is not changed.
+ * - Which boards may be read is the core's decision, per request; each block then applies its own board choice
+ *   ({@see BoardScope}).
+ * - Without the webzine add-on a webzine block is drawn as recent posts with the same fields (title, icon, boards,
+ *   count): its `type` becomes `recent` and `fallback_from: webzine` is added.
+ * - Gallery and webzine thumbnails: all blocks together ask the image-delivery contract once (after the cache).
+ * - Sorting and cutting are finished here (a bot page draws the result as it is).
+ * - A failure never breaks the screen: only that block is an empty list, and `_data` (the input) is always removed.
  */
 final class BlockDataService
 {
     /** @var Closure(string): BlockData */
     private Closure $resolve;
 
-    /** 1e-2(4-4 #5): 마지막 {@see fill()} 에서 예외로 빈 블록이 된 것이 있었는가 */
+    /** Did the last {@see fill()} leave a block empty because of an exception? */
     private bool $blocksFailed = false;
 
     /**
-     * 데이터 제공자는 블록 선언의 `dataClass()` 로 찾는다(블록 등록부 한 곳 — 새 블록은 파일 하나 + 등록 한 줄).
+     * Readable boards per audience, kept for this object's life (one request): a page with several templates fills
+     * each of them with this service and the boards are worked out once.
      *
-     * @param  (Closure(string): BlockData)|null  $resolve  제공자 클래스 → 객체(기본은 컨테이너)
+     * @var array<string, array<int, array<string, mixed>>>
+     */
+    private array $readable = [];
+
+    /**
+     * The class that gets a block's data is named by the block's declaration (`dataClass()`).
+     *
+     * @param  (Closure(string): BlockData)|null  $resolve  that class → an object (default: the container)
      */
     public function __construct(
         private readonly BlockRegistry $blocks,
@@ -53,9 +61,9 @@ final class BlockDataService
     }
 
     /**
-     * @param  array<string, mixed>  $view  화면 뼈대
-     * @param  Audience  $audience  누구 기준인가 — 사람 화면 {@see Audience::caller()}, 봇 화면 {@see Audience::guest()}
-     * @param  string  $preset  공개 미리보기 프리셋 캐시 칸(1d-2 — `<id>@<내용 해시>`, 없으면 `-`)
+     * @param  array<string, mixed>  $view  the screen skeleton
+     * @param  Audience  $audience  for whom: {@see Audience::caller()} on visitor pages, {@see Audience::guest()} on bot pages
+     * @param  string  $preset  cache slot of a public preset preview (`<id>@<content hash>`, else `-`)
      * @return array<string, mixed>
      */
     public function fill(array $view, string $pageKey, int $revision, bool $draft, Audience $audience, string $preset = BlockDataCache::NO_PRESET): array
@@ -66,9 +74,14 @@ final class BlockDataService
             return self::strip($view);
         }
 
-        // 1d-2(4-1): 문맥도 캐시에 알린다 — 로그인 + 비회원 기준(봇 경로)이면 비회원 요청이 만든 캐시만 읽고 쓰지 않는다.
+        // the cache is told for whom too: a signed-in request filled as a guest (bot path) only reads what a guest's
+        // request has cached and writes nothing
         $this->cache->scope($pageKey, $revision, $draft, $preset, $audience);
-        $scope = null;
+        // worked out once, by the first block that needs boards (a page of HTML blocks only asks for none)
+        $boards = null;
+        $scope = function () use (&$boards, $audience): BoardScope {
+            return $boards ??= $this->boardScope($audience);
+        };
         $filled = [];
 
         foreach ($view['sections'] as $s => $section) {
@@ -79,7 +92,6 @@ final class BlockDataService
                     }
 
                     try {
-                        $scope ??= $this->boardScope($audience);
                         $block = $this->fillBlock($block, $scope, $audience);
                     } catch (Throwable $e) {
                         SafeLog::warning('block data failed', $e, ['type' => (string) ($block['type'] ?? '')]);
@@ -97,25 +109,26 @@ final class BlockDataService
         return $this->applyThumbnails($view, $filled);
     }
 
-    /** 마지막 {@see fill()} 에서 블록 채우기가 예외로 끝나 빈 블록으로 그린 것이 있었는가(1e-2, 봇 리스너가 SEO 캐시 표시에 쓴다) */
+    /** Did the last {@see fill()} leave a block empty because of an exception? (a bot page then stays out of the SEO cache) */
     public function blocksFailed(): bool
     {
         return $this->blocksFailed;
     }
 
     /**
-     * 열람 가능 게시판(문맥 기준, 요청마다 코어) — 캐시에도 알린다(1d-3: 로그인 사용자 권한 범위 지문의 입력).
+     * The boards this audience may read (the core decides, per request) — the cache is told too (its fingerprint of a
+     * signed-in reader's scope is made from them).
      */
     private function boardScope(Audience $audience): BoardScope
     {
-        $readable = $this->source->readableBoards($audience);
+        $readable = $this->readable[$audience->name()] ??= $this->source->readableBoards($audience);
         $this->cache->readable($readable);
 
         return new BoardScope($readable);
     }
 
     /**
-     * 실패 경로·빈 화면용 — 모든 블록에서 `_data` 를 지운다.
+     * Removes `_data` from every block — for a failed fill and an empty screen.
      *
      * @param  array<string, mixed>  $view
      * @return array<string, mixed>
@@ -136,7 +149,7 @@ final class BlockDataService
     }
 
     /**
-     * 실제로 그릴 종류 — 웹진은 애드온이 없으면 최근 게시물. 순수 함수.
+     * The type that is really drawn: a webzine without its add-on is recent posts.
      */
     public static function effectiveType(string $type, bool $webzineAvailable): string
     {
@@ -145,9 +158,10 @@ final class BlockDataService
 
     /**
      * @param  array<string, mixed>  $block
+     * @param  Closure(): BoardScope  $scope
      * @return array<string, mixed>
      */
-    private function fillBlock(array $block, BoardScope $scope, Audience $audience): array
+    private function fillBlock(array $block, Closure $scope, Audience $audience): array
     {
         $type = (string) ($block['type'] ?? '');
         $effective = self::effectiveType($type, $type === 'webzine' ? $this->contracts->webzineAvailable() : true);
@@ -164,13 +178,13 @@ final class BlockDataService
 
         $provider = ($this->resolve)($declared->dataClass());
         $input = $block['_data'];
-        $boards = $provider->usesBoards() ? $scope->resolve(is_array($input['boards'] ?? null) ? $input['boards'] : []) : [];
+        $boards = $provider->usesBoards() ? $scope()->resolve(is_array($input['boards'] ?? null) ? $input['boards'] : []) : [];
 
         return self::labels($block, $effective) + $provider->data($input, $boards, $audience);
     }
 
     /**
-     * 제목(비면 종류 기본 제목)·빈 목록 문구.
+     * The title (empty: the type's own) and the line for an empty list.
      *
      * @param  array<string, mixed>  $block
      * @return array<string, mixed>
@@ -199,7 +213,7 @@ final class BlockDataService
 
     /**
      * @param  array<string, mixed>  $view
-     * @param  array<string, array<string, mixed>>  $filled  자리 => 채운 블록
+     * @param  array<string, array<string, mixed>>  $filled  place => filled block
      * @return array<string, mixed>
      */
     private function applyThumbnails(array $view, array $filled): array

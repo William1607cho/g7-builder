@@ -71,23 +71,11 @@ final class ImageSizes
     /** A place 1–9, or the centre for anything else */
     public static function focus(mixed $value): int
     {
-        if (is_string($value) && preg_match('/^[1-9]$/', $value) === 1) {
+        if (is_string($value) && preg_match('/^[1-9]$/D', $value) === 1) {
             $value = (int) $value;
         }
 
         return is_int($value) && in_array($value, self::FOCI, true) ? $value : self::DEFAULT_FOCUS;
-    }
-
-    /**
-     * The place as words (`object-position` of a preview that shows the same cut).
-     *
-     * @return array{0: string, 1: string} [left|center|right, top|center|bottom]
-     */
-    public static function position(mixed $focus): array
-    {
-        $focus = self::focus($focus);
-
-        return [['left', 'center', 'right'][($focus - 1) % 3], ['top', 'center', 'bottom'][intdiv($focus - 1, 3)]];
     }
 
     /**

@@ -3,17 +3,18 @@
 namespace Plugins\G7\Builder\Support;
 
 /**
- * 묶음 표시 이름 — 순수 함수.
+ * Template display name — pure functions.
  *
- * - 앞뒤 공백(전각 공백 포함)을 떼고 1~50자(유니코드 글자 수). 제어 문자·줄바꿈이 들면 거부한다.
- * - 저장은 받은 글자 그대로(태그·따옴표를 바꾸지 않는다). **출력할 때 이스케이프한다** — 관리자 화면은 글자 바인딩(text)으로만 그리고,
- *   HTML 로 내보낼 일이 있으면 {@see escape()}.
+ * - Leading and trailing blanks (the ideographic space too) are taken off; 1–50 characters (Unicode). A control
+ *   character or a line break is refused.
+ * - It is stored as received (tags and quotes are not changed). It is escaped where it is shown — the admin screen
+ *   draws it only through text bindings.
  */
 final class BundleLabel
 {
     public const MAX = 50;
 
-    /** 받을 수 있으면 다듬은 값, 아니면 null */
+    /** The trimmed value when it is acceptable, else null */
     public static function clean(mixed $value): ?string
     {
         if (! is_string($value) || preg_match('//u', $value) !== 1) {
@@ -27,10 +28,5 @@ final class BundleLabel
         }
 
         return $value;
-    }
-
-    public static function escape(string $label): string
-    {
-        return htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');
     }
 }

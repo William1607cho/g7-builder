@@ -56,11 +56,12 @@ final class OverlayCaption
      * @param  array{0: string, 1: string}|null  $showWhen  admin form only: the fields show while this field has this
      *                                                      value (block fields; items of a list leave it out)
      * @param  bool  $optional  true where blocks stored before these fields existed must keep their exact form
+     * @param  string  $row  admin form only: how the editor draws the two fields ('settings' — in the block's settings table)
      * @return array<string, array<string, mixed>>
      */
-    public static function fields(?array $showWhen = null, bool $optional = false): array
+    public static function fields(?array $showWhen = null, bool $optional = false, string $row = ''): array
     {
-        $extra = ($optional ? ['optional' => true] : []) + ($showWhen !== null ? ['show_when' => $showWhen] : []);
+        $extra = ($optional ? ['optional' => true] : []) + ($showWhen !== null ? ['show_when' => $showWhen] : []) + ($row !== '' ? ['row' => $row] : []);
 
         return [
             'caption_v' => ['kind' => 'enum', 'values' => array_keys(self::PLACES), 'default' => self::DEFAULT_PLACE] + $extra,

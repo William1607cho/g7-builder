@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace G7BuilderDev;
 
 /**
- * 관리자 템플릿 목록의 서버 쪽 연결(2a, 0.8.0 개편) — 목록 데이터 소스·만들기 칸·지우기 확인 창.
+ * The admin template list's server side — the list data source, the create form and the delete dialog.
  *
  * Template keys in write addresses come only from the server list (`b.key`, create result `key`) or from the
  * shape-checked address key ({@see AdminTemplateList::KEY}). Display names are drawn as text bindings (escaped).
@@ -13,10 +13,10 @@ namespace G7BuilderDev;
  */
 trait AdminBundlePanel
 {
-    /** 템플릿 목록·만들기 API(경로 이름은 그대로) */
+    /** Template list and create API (the path keeps the older word "bundles") */
     public const BUNDLES_API = '/api/plugins/g7-builder/admin/bundles';
 
-    /** 지우기 확인 모달 */
+    /** Delete dialog */
     public const BUNDLE_DELETE_MODAL = 'gbuilder_bundle_delete_modal';
 
     /**
@@ -63,7 +63,7 @@ trait AdminBundlePanel
             $this->text('H3', self::C_H3, self::LANG.'bundles.add'),
             $this->text('P', self::C_MUTED, self::LANG.'bundles.description'),
             $this->text('P', self::C_WARN, self::LANG.'bundles.restore_note'),
-            // 2b: 페이지 모듈 관리 화면의 미리보기는 저장 원문을 그린다(펼치지 않음)
+            // the page module's own preview draws the stored text as it is (codes are not expanded)
             $this->text('P', self::C_WARN, self::LANG.'bundles.preview_note'),
             [
                 'type' => 'basic',
@@ -75,7 +75,7 @@ trait AdminBundlePanel
                     $field('label', 'newBundleLabel', 'gbuilder-admin-bundle-label', ['maxLength' => 50, 'autoComplete' => 'off']),
                 ],
             ],
-            $this->div(self::C_BAR, [
+            $this->div(self::C_INLINE, [
                 $this->button(self::C_BTN_PRIMARY, self::LANG.'bundles.create', [[
                     'type' => 'click',
                     'handler' => 'apiCall',
@@ -98,7 +98,8 @@ trait AdminBundlePanel
     }
 
     /**
-     * 지우기 확인 모달 — 엔진 모달(브라우저 confirm 아님). 「템플릿만 지움」 하나(④ 전). 고른 템플릿을 지웠으면 홈으로.
+     * Delete dialog (an engine modal, not the browser's confirm): "delete with codes" or "delete template only". When
+     * the template in view is deleted the screen goes home.
      *
      * @return array<string, mixed>
      */

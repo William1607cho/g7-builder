@@ -3,29 +3,30 @@
 namespace Plugins\G7\Builder\Data;
 
 /**
- * 블록 제공자가 게시판 글을 얻는 통로(1d-1) — 구현은 {@see BoardPostsSource}(코어 게시판 서비스 어댑터).
+ * The way block providers get board posts — implemented by {@see BoardPostsSource} (the core board service adapter).
  *
- * 인터페이스로 둔 까닭: 봇 경로 비회원 강제(명령서 4-1)를 프레임워크 없이 시험하려고(가짜 원천을 넣는다).
- * 빌더 안쪽 계약이다 — 다른 확장에 공개하지 않는다.
+ * An interface so the forced guest view on the bot path can be tested without the framework (a fake source is put in).
+ * An internal contract of the builder — not offered to other extensions.
  */
 interface BoardSource
 {
     /**
-     * 문맥 기준 열람 가능 활성 게시판(코어 표시 순서).
+     * Readable active boards for the context (core display order).
      *
      * @return array<int, array{id: int, slug: string, name: string}>
      */
     public function readableBoards(Audience $audience): array;
 
     /**
-     * 게시판별 최근글(사용자와 무관한 안전집합 — 삭제·답글·미발행 제외, `is_secret` 값 포함).
+     * Recent posts of a board (a safe set that does not depend on the user — deleted, replies and unpublished left out,
+     * `is_secret` included).
      *
      * @return array<int, array<string, mixed>>
      */
     public function recentOfBoard(int $boardId): array;
 
     /**
-     * 인기글 풀(코어 캐시 — 비밀글 제외). 게시판 범위는 제공자가 문맥 기준 게시판으로 다시 좁힌다.
+     * Popular posts pool (core cache — secret posts left out). The provider narrows the boards again to the context's.
      *
      * @return array<int, array<string, mixed>>
      */

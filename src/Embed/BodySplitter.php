@@ -5,30 +5,31 @@ namespace Plugins\G7\Builder\Embed;
 use Plugins\G7\Builder\Support\PageKeys;
 
 /**
- * 일반 페이지 본문 속 묶음 코드 인식·분할 — 순수 함수(DB·요청·프레임워크 없음).
+ * Finds the template codes in a general page body and splits it there — pure functions (no DB, request or framework).
  *
- * 입력은 본문 HTML 문자열, 출력은 조각 목록이다. 조각은 차례대로
- * `['type' => 'html', 'html' => <원문 바이트 그대로>]` 또는 `['type' => 'bundle', 'name' => <이름>]` 이다.
+ * Takes the body HTML and gives a list of pieces, in order: `['type' => 'html', 'html' => <the original bytes>]` or
+ * `['type' => 'bundle', 'name' => <name>]`.
  *
- * 인식 규칙(안전 쪽 — 확실한 것만 인식하고 나머지는 글자 그대로 남긴다):
- * - 본문 **최상위** 요소인 속성 없는 `<p>` 하나에 코드 하나만 들었을 때만 인식한다. 문법은
- *   `[빌더페이지내용:이름]`(주)·`[g7-builder:이름]`(별칭)이고, 이름은 {@see PageKeys::isValidName()} 규칙이다.
+ * What counts as a code (the safe side — only what is certain; the rest stays as plain text):
+ * - One code alone in a `<p>` without attributes that is a **top-level** element of the body. The spelling is
+ *   `[빌더페이지내용:name]` (main) or `[g7-builder:name]` (alias); the name follows {@see PageKeys::isValidName()}.
  * - Around the code: whitespace (space, tab, CR, LF, U+00A0, `&nbsp;`, `&#160;`, `&#xA0;`) and bare `<br>` / `<br/>` / `<br />`
  *   (any case, any number) are allowed. The editor stores an empty line before the code as `<br>`.
  * - Other text or elements (formatting tags, `<br>` with attributes), comments, invisible characters (U+200B, U+FEFF),
  *   nesting (tables, lists, quotes), or attribute values keep the paragraph as plain text.
- * - 본문 구조를 끝까지 확실히 읽지 못하면(닫히지 않은 태그·주석, 짝이 맞지 않는 닫는 태그) 하나도 인식하지 않는다.
- * - 한 본문에서 {@see MAX_CODES} 개까지 인식한다(같은 이름 반복 허용). 넘친 코드는 글자 그대로 남는다.
+ * - When the structure cannot be read with certainty to the end (a tag or comment left open, closing tags that do not
+ *   pair up), no code is taken at all.
+ * - At most {@see MAX_CODES} codes per body (the same name may repeat). Codes past that stay as plain text.
  *
- * 분할은 원문의 **바이트 위치**로 자른다 — HTML 조각을 고치거나 다시 직렬화하지 않는다. 그래서 모든 `html` 조각을 이으면
- * 코드 문단을 뺀 원문과 바이트가 같다. 빈 `html` 조각은 내지 않는다.
+ * The body is cut at **byte positions** of the original — no HTML piece is changed or written out again. So all `html`
+ * pieces joined are, byte for byte, the original without its code paragraphs. Empty `html` pieces are left out.
  */
 final class BodySplitter
 {
     public const MAX_CODES = 20;
 
-    /** 코드 꼴 — 이름 모양만 거르고 하이픈 규칙은 {@see PageKeys::isValidName()} 으로 한 번 더 본다 */
-    private const CODE_RULE = '/^\[(?:빌더페이지내용|g7-builder):([a-z0-9-]{1,32})\]$/D';
+    /** Shape of a code — the name's letters only; the hyphen rule is checked after it ({@see PageKeys::isValidName()}) */
+    private const CODE_RULE = '/^\['.PageKeys::CODE_WORDS.':([a-z0-9-]{1,32})\]$/D';
 
     /** Bare line break allowed around the code: <br>, <br/>, <br /> (any letter case, no attributes) */
     private const BARE_BREAK = '/\G<br(?:\/| \/)?>/Ai';
@@ -36,14 +37,14 @@ final class BodySplitter
     /** One whitespace unit allowed around the code (U+200B / U+FEFF are deliberately not included) */
     private const SPACE = '[ \t\r\n]|\x{00A0}|&nbsp;|&#160;|&#x[aA]0;';
 
-    /** 내용을 따로 읽는 요소(그 안의 `<` 는 태그가 아니다) */
-    private const RAW_TEXT = ['script', 'style', 'textarea', 'title', 'xmp', 'iframe', 'noembed', 'noframes', 'noscript', 'plaintext'];
+    /** Elements whose content is read apart (a `<` inside is not a tag) */
+    public const RAW_TEXT = ['script', 'style', 'textarea', 'title', 'xmp', 'iframe', 'noembed', 'noframes', 'noscript', 'plaintext'];
 
-    /** 닫는 태그가 없는 요소 */
+    /** Elements without a closing tag */
     private const VOID = ['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr', 'param', 'keygen'];
 
     /**
-     * @return list<array{type: string, html?: string, name?: string}>|null 코드가 하나도 없거나 구조를 확실히 읽지 못하면 null
+     * @return list<array{type: string, html?: string, name?: string}>|null null: no code at all, or the structure cannot be read with certainty
      */
     public static function split(string $html): ?array
     {
@@ -72,7 +73,8 @@ final class BodySplitter
     }
 
     /**
-     * 최상위 코드 문단의 바이트 구간 — `[시작, 끝(배타), 이름]` 목록. 구조를 확실히 읽지 못하면 null.
+     * Byte ranges of the top-level code paragraphs — a list of `[start, end (exclusive), name]`; null when the structure
+     * cannot be read with certainty.
      *
      * @return list<array{0: int, 1: int, 2: string}>|null
      */
@@ -120,7 +122,7 @@ final class BodySplitter
                 continue;
             }
 
-            // 태그가 아닌 `<`(글자)
+            // a `<` that is no tag (a letter)
             $i++;
         }
 
@@ -128,7 +130,8 @@ final class BodySplitter
     }
 
     /**
-     * 주석(`<!-- … -->`)·선언(`<!…>`·`<?…>`)의 끝 바로 뒤 위치. 해당 없으면 null, 닫히지 않으면 false.
+     * The place right after a comment (`<!-- … -->`) or a declaration (`<!…>`, `<?…>`). null: it is neither; false: left
+     * open.
      */
     private static function markupEnd(string $html, int $at): int|false|null
     {
@@ -148,10 +151,11 @@ final class BodySplitter
     }
 
     /**
-     * 여는 태그 하나를 읽는다 — 최상위 코드 문단이면 구간을 더하고, 아니면 깊이를 맞춘다. 다음 읽을 위치(구조를 못 읽으면 null).
+     * Reads one opening tag — a top-level code paragraph adds its range, anything else its depth. Gives the place to read
+     * on from (null when the structure cannot be read).
      *
-     * @param  list<string>  $stack  열린 요소 이름
-     * @param  list<array{0: int, 1: int, 2: string}>  $found  찾은 코드 문단
+     * @param  list<string>  $stack  names of the open elements
+     * @param  list<array{0: int, 1: int, 2: string}>  $found  code paragraphs found so far
      */
     private static function openTag(string $html, int $at, string $name, int $nameLen, array &$stack, array &$found): ?int
     {
@@ -170,7 +174,7 @@ final class BodySplitter
         }
 
         if (in_array($name, self::RAW_TEXT, true)) {
-            // 내용은 건너뛰고 닫는 태그 앞에서 멈춘다(닫는 태그는 바깥 고리가 짝을 맞춘다)
+            // skip the content and stop before the closing tag (the outer loop pairs it up)
             $close = stripos($html, '</'.$name, $tagEnd);
             if ($close === false) {
                 return null;
@@ -188,7 +192,7 @@ final class BodySplitter
     }
 
     /**
-     * 여는 태그 `>` 바로 뒤 위치 — 따옴표 속 `>` 는 건너뛴다. 닫히지 않으면 null.
+     * The place right after the opening tag's `>` — a `>` inside quotes does not count. null: left open.
      */
     private static function tagEnd(string $html, int $from): ?int
     {
@@ -218,7 +222,7 @@ final class BodySplitter
     }
 
     /**
-     * `<p>` 바로 뒤에서 코드 문단인지 — 맞으면 [`</p>` 뒤 위치, 이름], 아니면 null.
+     * Right after a `<p>`: is this a code paragraph? [the place after `</p>`, the name], or null.
      *
      * @return array{0: int, 1: string}|null
      */

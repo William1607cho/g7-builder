@@ -3,7 +3,7 @@
 namespace Plugins\G7\Builder\Schema;
 
 /**
- * 정제 결과 — 성공이면 정제된 구성과 경고, 실패면 오류 목록(구성 없음).
+ * What the sanitizer gives back: the sanitized layout and its notes, or the errors (and no layout).
  */
 final class SanitizeResult
 {
@@ -37,7 +37,7 @@ final class SanitizeResult
     }
 
     /**
-     * 정제된 구성의 블록 합계(실패면 0).
+     * Blocks in the sanitized layout (0 after a failure).
      */
     public function blockCount(): int
     {

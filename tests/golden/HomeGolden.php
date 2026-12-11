@@ -1,11 +1,12 @@
 <?php
 
 /*
- * 2a(명령서 5-6) 홈 골든 — 홈(`home`) 페이지 키의 공개·관리자 서비스 결과를 한 덩이로 모은다.
+ * Home golden — gathers the public and admin service results of the `home` page key into one piece.
  *
- * 0.6.3 코드로 한 번 뽑아 `home.json` 에 고정했고(dump.php), 그 뒤 판은 같은 바이트여야 한다(HomeGoldenTest).
- * 컨트롤러는 이 시험 틀에서 돌지 않으므로 컨트롤러가 부르는 서비스(게시본·초안·프리셋 화면 데이터, 편집 서비스의
- * 초안·저장·게시·이력·되돌리기·버리기, 캐시 키)를 같은 순서로 부른다. 가짜 구성만 쓴다.
+ * Taken once with the 0.6.3 code and fixed in `home.json`; later versions must give the same bytes
+ * (HomeGoldenTest). Controllers do not run in this test frame, so the services they call (published, draft and preset
+ * screen data; the edit service's draft, save, publish, history, restore and discard; cache keys) are called in the
+ * same order. Fake layouts only.
  */
 
 use Illuminate\Support\Facades\Cache;
@@ -26,7 +27,7 @@ use Plugins\G7\Builder\View\PublishedPageService;
 require_once dirname(__DIR__).'/stubs/FrameworkStubs.php';
 require_once dirname(__DIR__).'/stubs/DbStubs.php';
 
-/** 가짜 구성(섹션 1 — 텍스트·최근글·여백) */
+/** Fake layout (one section — text, recent posts, spacer) */
 function g7b_golden_doc(string $text): array
 {
     return ['_meta' => ['version' => 1], 'sections' => [[

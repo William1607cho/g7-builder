@@ -36,13 +36,13 @@ T::case('이름 — 플러그인 목록 표시 이름·메뉴·화면 제목, �
     T::same(false, array_key_exists('back_to_list', $ko['admin']) || array_key_exists('back_to_list', $en['admin']), '「목록으로」 문구 없앰');
 });
 
-T::case('머리 줄 — 제목 · by William · 빌더 홈 · 프리셋 · 올린 아이콘 순서, 목록·편집 모두 같은 노드', function (): void {
+T::case('머리 줄 — 제목 · by William · 빌더 홈 · 프리셋 · 올린 파일 순서, 목록·편집 모두 같은 노드', function (): void {
     $header = g7b_ts_node(g7b_ts_layout(), 'gbuilder-admin-header');
     T::same(1, count($header), '머리 1');
     T::same(false, array_key_exists('if', $header[0]), '머리는 조건 없이 모든 화면에');
     $row = $header[0]['children'][0]['children'] ?? [];
     T::same(['H1', 'Span', 'Button', 'Button', 'Button'], array_column($row, 'name'), '부품 차례');
-    T::same('gbuilder-admin-icons-toggle', $row[4]['props']['data-testid'] ?? null, '올린 아이콘은 프리셋 오른쪽');
+    T::same('gbuilder-admin-icons-toggle', $row[4]['props']['data-testid'] ?? null, '올린 파일은 프리셋 오른쪽');
     T::same('$t:g7-builder.admin.title', $row[0]['text'] ?? null, '제목');
     T::same('$t:g7-builder.admin.by', $row[1]['text'] ?? null, 'by William');
     $by = (string) ($row[1]['props']['className'] ?? '');
@@ -88,4 +88,16 @@ T::case('README 머리 — 윌리엄 페이지 빌더 / William Page Builder', f
     $readme = (string) file_get_contents(dirname(__DIR__, 2).'/README.md');
     T::true(str_starts_with($readme, "# 윌리엄 페이지 빌더 (g7-builder)\n"), '한국어 머리');
     T::true(str_contains($readme, "## English summary\nWilliam Page Builder "), '영어 요약 머리');
+});
+
+T::case('README, CHANGELOG and plugin.json tell the same version', function (): void {
+    $root = dirname(__DIR__, 2);
+    $version = (string) json_decode((string) file_get_contents($root.'/plugin.json'), true)['version'];
+    $readme = (string) file_get_contents($root.'/README.md');
+    foreach (['지금 판은 **'.$version.'**', '/tags/v'.$version.'.zip', 'g7-builder-'.$version.'/', 'g7-builder-'.$version.'.zip', 'This is version **'.$version.'**'] as $text) {
+        T::true(str_contains($readme, $text), 'README: '.$text);
+    }
+    preg_match('/^## \[([^\]]+)\]/m', (string) file_get_contents($root.'/CHANGELOG.md'), $m);
+    T::same($version, $m[1] ?? null, 'the newest CHANGELOG entry');
+    T::same(false, array_key_exists('version', (array) json_decode((string) file_get_contents($root.'/composer.json'), true)), 'no second version in composer.json');
 });

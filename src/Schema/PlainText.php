@@ -3,25 +3,26 @@
 namespace Plugins\G7\Builder\Schema;
 
 /**
- * 일반 텍스트 정제 — 순수 함수(HTTP·DB·프레임워크 없음).
+ * Plain text cleaning — pure functions (no HTTP, DB or framework).
  *
- * 빌더는 HTML 을 받지 않는다. 문자열은 일반 텍스트로만 다루고, 화면(React)과 봇 렌더러가
- * 출력할 때 이스케이프한다. 여기서는 그 전에 다음을 한다.
+ * The builder takes no HTML. Strings are handled as plain text only and escaped on output by the screen (React) and
+ * the bot renderer. Before that, this class:
  *
- * - 문자열·정수·실수만 받는다(그 밖은 빈 문자열).
- * - 깨진 UTF-8 을 고친다.
- * - 줄바꿈을 `\n` 하나로 맞춘다.
- * - 태그 모양(`<영문…>`, `</영문…>`, `<!-- … -->`)을 지운다. `1<2` 처럼 태그가 아닌 부등호는 남긴다.
- * - 제어 문자를 지운다(여러 줄 칸의 `\n` 만 남긴다). 탭은 공백으로 바꾼다.
- * - 앞뒤 공백을 지우고 글자 수 상한으로 자른다.
+ * - accepts only strings, integers and floats (anything else becomes an empty string);
+ * - repairs broken UTF-8;
+ * - turns every line break into a single `\n`;
+ * - removes tag shapes (`<letters…>`, `</letters…>`, `<!-- … -->`); a less-than sign that is not a tag, as in `1<2`,
+ *   stays;
+ * - removes control characters (only the `\n` of multi-line fields stays); tabs become spaces;
+ * - trims surrounding spaces and cuts to the character limit.
  */
 final class PlainText
 {
-    /** 태그 모양: 영문으로 시작하는 여는·닫는 태그와 주석 */
+    /** Tag shapes: opening and closing tags that start with a letter, and comments */
     private const TAG_PATTERN = '/<!--.*?-->|<\/?[A-Za-z][^<>]*>/su';
 
     /**
-     * 한 줄 칸 — 줄바꿈은 공백 하나로 바꾼다.
+     * Single-line field — a line break becomes one space.
      */
     public static function singleLine(mixed $value, int $max): string
     {
@@ -33,7 +34,7 @@ final class PlainText
     }
 
     /**
-     * 여러 줄 칸 — 줄바꿈을 남기되 빈 줄은 두 줄까지만 둔다.
+     * Multi-line field — line breaks stay, but at most two in a row.
      */
     public static function multiLine(mixed $value, int $max): string
     {
@@ -59,7 +60,7 @@ final class PlainText
         $text = str_replace("\t", ' ', $text);
         $text = (string) preg_replace(self::TAG_PATTERN, '', $text);
 
-        // \n(0x0A) 밖의 C0 제어 문자와 DEL, C1 제어 문자를 지운다.
+        // remove the C0 control characters other than \n (0x0A), DEL and the C1 control characters
         return (string) preg_replace('/[\x{0000}-\x{0009}\x{000B}-\x{001F}\x{007F}-\x{009F}]/u', '', $text);
     }
 

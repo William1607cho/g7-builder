@@ -42,7 +42,7 @@ T::case('블록 머리 띠 — 카드 가장자리까지 옅은 바탕, 어두�
     T::true(str_contains($card, 'gbuilder:dark:bg-gray-900'), '어두움 카드 gray-900 → 띠 gray-800(한 단계 밝음)');
 });
 
-T::case('블록 머리 차례 — 손잡이 · 아이콘 · 굵은 이름(12종) · 위로 · 아래로 · 삭제', function (): void {
+T::case('블록 머리 차례 — 손잡이 · 아이콘 · 굵은 이름(종류마다 하나) · 위로 · 아래로 · 삭제', function (): void {
     $c = g7b_bh_one(G7B_BH_HEAD)['children'] ?? [];
     $types = BlockRegistry::defaults()->names();
     T::same(2 + count($types) + 3, count($c), '자식 수(손잡이·아이콘 + 이름 + 단추 셋)');

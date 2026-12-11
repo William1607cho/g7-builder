@@ -21,6 +21,9 @@ final class G7bFakePages implements PageGateway
 
     public bool $throw = false;
 
+    /** Reading the pages after this id fails */
+    public ?int $throwAfter = null;
+
     public function available(): bool
     {
         return $this->up;
@@ -32,6 +35,9 @@ final class G7bFakePages implements PageGateway
     public function pages(int $limit, int $afterId = 0): array
     {
         $this->reads[] = [$limit, $afterId];
+        if ($this->throwAfter !== null && $afterId >= $this->throwAfter) {
+            throw new RuntimeException('db');
+        }
         $rows = $this->rows;
         ksort($rows);
 
@@ -142,8 +148,8 @@ T::case('목록 — 연결할 수 있는 페이지만(고칠 권한 + HTML), 본
     $g->rows[11] = ['id' => 11, 'slug' => 'n', 'title' => '못 고침', 'mode' => 'html', 'can_update' => false, 'content' => ['ko' => '<p>[빌더페이지내용:demo]</p>']];
     $o = $links->overview();
     T::same([true, false], [$o['available'], $o['truncated']], '모듈 있음·상한 안 넘음');
-    T::same([[9, true, null, ['demo', 'gone']]],
-        array_map(static fn (array $p): array => [$p['id'], $p['linkable'], $p['reason'], $p['codes']], $o['pages']), '고칠 수 없는 페이지·글자 페이지는 목록에 없음');
+    T::same([[9, true, ['demo', 'gone']]],
+        array_map(static fn (array $p): array => [$p['id'], $p['linkable'], $p['codes']], $o['pages']), '고칠 수 없는 페이지·글자 페이지는 목록에 없음');
     T::same(0, substr_count((string) json_encode($o, JSON_UNESCAPED_UNICODE), '못 고침'), '고칠 수 없는 페이지 제목이 응답에 없음');
     [$g, $links] = g7b_pl_kit();
     $g->throw = true;
@@ -349,6 +355,10 @@ T::case('템플릿 삭제 「코드도 지움」 — 코드가 든 페이지마�
     [$g, $links] = g7b_pl_kit(['content' => ['ko' => '<p>[빌더페이지내용:demo]</p>']]);
     $g->up = false;
     T::same(['removed' => 0, 'failed' => [], 'module_missing' => true, 'truncated' => false], $links->unlinkAll('embed-demo'), '페이지 모듈 없음 — 알림');
+    // the template is deleted already: a failure while the pages are read is "not all of them", not a failed delete
+    $g->up = true;
+    $g->throwAfter = 0;
+    T::same(['removed' => 0, 'failed' => [], 'module_missing' => false, 'truncated' => true], $links->unlinkAll('embed-demo'), 'the pages cannot be read');
 });
 
 T::case('모든 페이지를 나눠 읽음 — 상한 500 없음, 안전 상한 넘으면 truncated', function (): void {
@@ -376,7 +386,7 @@ T::case('라우트 — 연결 입구 3개는 빌더 권한 관리자 묶음 안,
         $at = strpos($src, $route);
         T::true($at !== false && $at > $group, $route.' — 관리자 묶음 안');
     }
-    T::same(2, substr_count($src, "'page' => 'embed-[a-z0-9-]{1,32}', 'pageId' => '[0-9]{1,9}'") + substr_count($src, "->where('page', 'embed-[a-z0-9-]{1,32}')\n        ->name('pages.links.store')"), '키·id 제약');
+    T::same(2, substr_count($src, "'page' => PageKeys::EMBED_ROUTE_PATTERN, 'pageId' => '[0-9]{1,9}'") + substr_count($src, "->where('page', PageKeys::EMBED_ROUTE_PATTERN)\n        ->name('pages.links.store')"), '키·id 제약');
     $gw = (string) file_get_contents(dirname(__DIR__, 2).'/src/Support/CorePageGateway.php');
     T::true(str_contains($gw, "app(PageService::class)->updatePage(\$page, ['content' => \$content])"), '쓰기는 코어 저장 서비스로만');
     T::same(0, preg_match('/DB::(table|update|insert|statement)|->update\(\[|->save\(\)/', $gw), 'DB 직접 쓰기 0');

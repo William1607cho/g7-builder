@@ -12,8 +12,9 @@ use Plugins\G7\Builder\Support\PageEditor;
 use Plugins\G7\Builder\Support\PresetApplier;
 
 /*
- * 1d-2 명령서 4-6 — 프리셋 적용 + 적용 전 자동 백업: 실제 PageStore 를 메모리 DB 가짜(tests/stubs/DbStubs.php) 위에서 돌린다.
- * 백업 대상(초안 → 게시본 → 없음), 게시본 불변, 트랜잭션 실패 시 변화 0, 백업 → 되돌리기 왕복, 종류별 이력 상한, 마이그레이션 up/down.
+ * Applying a preset with the automatic backup before it: the real PageStore runs on a fake in-memory DB
+ * (tests/stubs/DbStubs.php). Backup source (draft → published → none), published layout unchanged, no change on a
+ * failed transaction, backup → restore round trip, history limit, migration up/down.
  */
 
 require_once dirname(__DIR__).'/stubs/FrameworkStubs.php';
@@ -73,7 +74,7 @@ function g7b_applier(): array
     $inv = new G7bBackupInvalidator;
     $san = new PageSanitizer(BlockRegistry::defaults());
 
-    return [new PresetApplier($store, $san, $inv, new PresetRegistry(dirname(__DIR__, 2)), new G7bAdminBoards), $store, new PageEditor($store, $san, $inv), $inv];
+    return [new PresetApplier($store, $san, $inv, new \Plugins\G7\Builder\Presets\PresetSource(new PresetRegistry(dirname(__DIR__, 2))), new G7bAdminBoards), $store, new PageEditor($store, $san, $inv), $inv];
 }
 
 function g7b_history_rows(string $kind): array

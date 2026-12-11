@@ -9,7 +9,8 @@ use Plugins\G7\Builder\View\PageViewBuilder;
 use Plugins\G7\Builder\View\PresetPageService;
 
 /*
- * 1d-2 명령서 4-3 — 프리셋 공통 기반: 등록부·허용 목록 검증·고정 경로·SVG 금지 요소·대비·slug 표식(하위 호환).
+ * Preset basics: registry, allow list check, fixed paths, forbidden SVG elements, contrast and the slug marker (backward
+ * compatible).
  */
 
 require_once dirname(__DIR__, 2).'/scripts/PresetChecks.php';
@@ -81,7 +82,7 @@ T::case('4-3 SVG 검사 — 실제 파일 통과, 금지 요소는 거부(음성
         'href javascript' => '<svg viewBox="0 0 1 1"><a href="javascript:alert(1)">x</a></svg>',
         'href data' => '<svg viewBox="0 0 1 1"><image href="data:image/png;base64,AAAA"/></svg>',
         'use 외부(따옴표 없음)' => '<svg viewBox="0 0 1 1"><use href=//evil.example/x.svg#a /></svg>',
-        // 규약 검사(check.py 2번)가 소스의 그 낱말을 세므로 나눠 적는다
+        // written in two parts because the convention check (check.py item 2) counts that word in the source
         'style @import' => '<svg viewBox="0 0 1 1"><'.'style>@import "x.css";</'.'style></svg>',
         'style url(' => '<svg viewBox="0 0 1 1"><'.'style>rect{fill:url(https://evil.example/a)}</'.'style></svg>',
         '칠하기 url 외부' => '<svg viewBox="0 0 1 1"><rect fill="url(#a)"/><rect fill="url(https://evil.example/p)"/></svg>',
@@ -99,7 +100,7 @@ T::case('4-3 SVG 검사 — 실제 파일 통과, 금지 요소는 거부(음성
 T::case('4-3 배경 글자 대비 — 서버 톤 + 실제 글자색', function (): void {
     T::true(PresetChecks::toneMin('#1e3a8a') >= 4.5, '진한 파랑 #1e3a8a ≥ 4.5');
     T::true(PresetChecks::toneMin('#fde68a') >= 4.5, '밝은 노랑 #fde68a ≥ 4.5(검정 톤)');
-    // 1d-2 순서 7(1d-1 검토 #3): 톤 글자가 순수 흰·검정이 되어 경계 배경에서도 4.5 이상 — 회색 256단계·색 표본 전수
+    // tone text is plain white or black, so even borderline backgrounds keep 4.5:1 — all 256 greys and every colour sample
     $worst = INF;
     for ($v = 0; $v <= 255; $v++) {
         $hex = sprintf('#%02x%02x%02x', $v, $v, $v);
@@ -120,7 +121,7 @@ T::case('4-3 게시판 slug 표식 — 모든 게시판 칸(하위 호환)', fun
     foreach (['No tice', '../x', '', str_repeat('a', 65), 'a/b', 'NOTICE', ['notice'], 3] as $bad) {
         T::same(['mode' => 'only', 'ids' => []], FieldSanitizer::sanitize($f, ['mode' => 'only', 'ids' => [], 'slug' => $bad]), '형식 밖 slug 버림: '.json_encode($bad));
     }
-    // 옛 데이터: 1d-1 티커 기본값 표식은 그대로, 표식 없는 옛 값도 그대로
+    // old data: the ticker's default marker stays, and old values without a marker stay too
     $ticker = ['kind' => 'boards', 'default' => ['mode' => 'only', 'ids' => [], 'slug' => 'notice']];
     T::same(['mode' => 'only', 'ids' => [], 'slug' => 'notice'], FieldSanitizer::sanitize($ticker, ['mode' => 'only', 'ids' => [], 'slug' => 'notice']), '옛 티커 표식 그대로');
     T::same(['mode' => 'only', 'ids' => [1]], FieldSanitizer::sanitize($ticker, ['mode' => 'only', 'ids' => [1]]), '옛 티커 선택 그대로');

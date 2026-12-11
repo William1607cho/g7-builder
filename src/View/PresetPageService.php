@@ -7,23 +7,31 @@ use Plugins\G7\Builder\Presets\PresetSlots;
 use Plugins\G7\Builder\Schema\PageSanitizer;
 
 /**
- * 공개 미리보기 `?preset=<id>` 화면 데이터(1d-2, 명령서 4-5) — 프리셋 파일을 저장된 데이터와 같은 정제기·화면 빌더로 그린다.
+ * Screen data of the public preview `?preset=<id>` — a preset file drawn with the same sanitizer and screen builder as
+ * stored data.
  *
- * - DB 에 아무것도 쓰지 않는다(초안·게시본·이력과 무관). 화면 데이터 캐시에도 넣지 않는다(파일이 작고 정제가 싸다).
- * - 판 번호는 0, `is_preset: true`·`preset: <id>` 를 덧붙인다. 초안 표식(`is_draft`)은 붙이지 않는다.
- * - 허용 목록 밖 id·깨진 파일이면 null — 호출처는 `?preset` 이 없는 것과 같게 처리한다.
+ * - Nothing is written to the DB (drafts, published layouts and history are not involved). A bundled preset (and a slot
+ *   answered with its default) is kept in a short cache under its content hash (the preset key of {@see PageCache}); an
+ *   overwritten slot is drawn every time.
+ * - Revision 0, with `is_preset: true` and `preset: <id>` added. No draft mark (`is_draft`).
+ * - An id off the allow list or a broken file gives null — the caller acts as if there were no `?preset`.
  * - Slot numbers `1`–`4` ({@see PresetSlots}): an overwritten slot only when `$privileged` (builder permission) —
  *   `preset: "<N>"`, cache tag `slot<N>@<stored text hash>`, `modified: true` (the caller answers `private, no-store`).
  *   Otherwise the slot's bundled default, answered exactly like its string id (same body, same cache tag).
  */
 final class PresetPageService
 {
+    private readonly PageCache $cache;
+
     public function __construct(
         private readonly PresetRegistry $presets,
         private readonly PageSanitizer $sanitizer,
         private readonly PageViewBuilder $builder,
         private readonly ?PresetSlots $slots = null,
-    ) {}
+        ?PageCache $cache = null,
+    ) {
+        $this->cache = $cache ?? new PageCache;
+    }
 
     /**
      * @return array<string, mixed>|null
@@ -34,14 +42,9 @@ final class PresetPageService
     }
 
     /**
-     * 블록 데이터 캐시의 preset 칸(`<id>@<내용 해시>`, overwritten slot `slot<N>@<hash>`).
-     */
-    public function cacheTag(string $id, bool $privileged = false): ?string
-    {
-        return $this->resolve($id, $privileged)['tag'] ?? null;
-    }
-
-    /**
+     * Screen data, the block data cache tag (`<id>@<content hash>`, an overwritten slot `slot<N>@<hash>`) and whether it
+     * is an overwritten slot — one call gives all three.
+     *
      * @return array{view: array<string, mixed>, tag: string, modified: bool}|null
      */
     public function resolve(string $flag, bool $privileged = false): ?array
@@ -60,11 +63,22 @@ final class PresetPageService
         }
 
         $id = $slot !== null ? PresetSlots::DEFAULTS[$slot] : PresetRegistry::validId($flag);
-        $doc = $id === null ? null : $this->presets->get($id);
         $tag = $id === null ? null : $this->presets->cacheTag($id);
-        $view = $doc === null ? null : $this->draw($doc['page'], $id);
+        if ($tag === null) {
+            return null;
+        }
 
-        return $view === null || $tag === null ? null : ['view' => $view, 'tag' => $tag, 'modified' => false];
+        // a bundled preset is the same for everyone: a short cache under its content hash
+        $view = $this->cache->preset($tag);
+        if ($view === null) {
+            $doc = $this->presets->get($id);
+            $view = $doc === null ? null : $this->draw($doc['page'], $id);
+            if ($view !== null) {
+                $this->cache->putPreset($tag, $view);
+            }
+        }
+
+        return $view === null ? null : ['view' => $view, 'tag' => $tag, 'modified' => false];
     }
 
     /**

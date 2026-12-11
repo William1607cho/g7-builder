@@ -81,7 +81,7 @@ final class SliderBlock implements BlockType
      * A frame over everything in the box, shown only while the box's direct child has keyboard focus: blue outside,
      * white inside, so it reads on any picture. It takes no clicks.
      */
-    private const FOCUS_FRAME = "gbuilder:after:pointer-events-none gbuilder:after:absolute gbuilder:after:inset-0 gbuilder:after:z-20 gbuilder:after:hidden gbuilder:after:rounded-[inherit] gbuilder:after:content-[''] gbuilder:after:outline-4 gbuilder:after:-outline-offset-4 gbuilder:after:outline-blue-500 gbuilder:after:shadow-[inset_0_0_0_6px_white] gbuilder:has-[>:focus-visible]:after:block";
+    private const FOCUS_FRAME = 'gbuilder:after:pointer-events-none gbuilder:after:absolute gbuilder:after:inset-0 gbuilder:after:z-20 gbuilder:after:hidden gbuilder:after:rounded-[inherit] gbuilder:after:outline-4 gbuilder:after:-outline-offset-4 gbuilder:after:outline-blue-500 gbuilder:after:shadow-[inset_0_0_0_6px_white] gbuilder:has-[>:focus-visible]:after:block';
 
     /**
      * An arrow button on the picture: a 44px place to press at the middle of a side; what shows is the disc inside
@@ -113,15 +113,18 @@ final class SliderBlock implements BlockType
         return [
             // drawn as "picture box · fields · up, down, remove" rows; a new slider starts with two empty slides
             'items' => ['kind' => 'list', 'min' => self::MIN, 'max' => self::MAX, 'row' => 'image_tile', 'item' => $item, 'default' => [$empty, $empty]],
-            'ratio' => ['kind' => 'enum', 'values' => array_keys(self::RATIO), 'default' => 'wide'],
-            'fit' => ['kind' => 'enum', 'values' => ['cover', 'contain'], 'default' => 'cover'],
-            'caption_pos' => ['kind' => 'enum', 'values' => ['below', 'overlay'], 'default' => 'below'],
-            // vertical place and layer strength: the shared overlay caption fields, shown only over the picture
-            ...OverlayCaption::fields(['caption_pos', 'overlay']),
-            'autoplay' => ['kind' => 'bool', 'default' => false, 'note' => 'slider_autoplay_note'],
-            'interval' => ['kind' => 'enum', 'values' => self::INTERVALS, 'default' => self::DEFAULT_INTERVAL],
-            'arrows' => ['kind' => 'bool', 'default' => true],
-            'dots' => ['kind' => 'bool', 'default' => true],
+            // `row: settings` (admin form only): the dropdowns and switches are drawn as one table under the slides —
+            // names on one line, controls on the next (stored data unchanged)
+            'ratio' => ['kind' => 'enum', 'values' => array_keys(self::RATIO), 'default' => 'wide', 'row' => 'settings'],
+            'fit' => ['kind' => 'enum', 'values' => ['cover', 'contain'], 'default' => 'cover', 'row' => 'settings'],
+            'caption_pos' => ['kind' => 'enum', 'values' => ['below', 'overlay'], 'default' => 'below', 'row' => 'settings'],
+            // vertical place and layer strength: the shared overlay caption fields, in use only over the picture
+            ...OverlayCaption::fields(['caption_pos', 'overlay'], false, 'settings'),
+            'autoplay' => ['kind' => 'bool', 'default' => false, 'note' => 'slider_autoplay_note', 'row' => 'settings'],
+            // `off_unless` (admin form only): dimmed while autoplay is off — stored data unchanged
+            'interval' => ['kind' => 'enum', 'values' => self::INTERVALS, 'default' => self::DEFAULT_INTERVAL, 'row' => 'settings', 'off_unless' => 'autoplay'],
+            'arrows' => ['kind' => 'bool', 'default' => true, 'row' => 'settings'],
+            'dots' => ['kind' => 'bool', 'default' => true, 'row' => 'settings'],
         ];
     }
 
@@ -142,38 +145,60 @@ final class SliderBlock implements BlockType
             return ['wrap_class' => 'gbuilder:w-full', 'has_slides' => false];
         }
 
-        $count = count($slides);
-        foreach ($slides as $i => $slide) {
-            $label = ($i + 1).' / '.$count;
-            $slides[$i] = ['n' => $i + 1, 'label' => $label] + $slide + ['link_text' => $slide['alt'] !== '' ? $slide['alt'] : ($slide['title_text'] !== '' ? $slide['title_text'] : $label)];
-            unset($slides[$i]['title_text']);
-        }
-        $several = $count > 1;
+        $several = count($slides) > 1;
         $arrows = $several && ($props['arrows'] ?? true) !== false;
         $dots = $several && ($props['dots'] ?? true) !== false;
         // an overlay caption keeps clear of the controls that are drawn on the picture
         $room = ($arrows ? ' '.self::CAPTION_BESIDE_ARROWS : '').($dots ? ' '.self::CAPTION_ABOVE_DOTS : '');
-        foreach ($slides as $i => $slide) {
-            if (($slide['overlay'] ?? false) !== true) {
-                continue;
-            }
-            $slides[$i]['overlay_box_class'] .= $room;
-            $slides[$i]['ov_title_class'] .= ' '.self::CAPTION_TITLE_ON_PHONES;
-            $slides[$i]['ov_body_class'] .= ' '.self::CAPTION_BODY_ON_PHONES;
-        }
-        [$text, $title] = self::TONE[$tone ?? ''] ?? self::TONE[''];
-        $ratio = self::RATIO[is_string($props['ratio'] ?? null) ? $props['ratio'] : ''] ?? self::RATIO['wide'];
-        $interval = in_array($props['interval'] ?? null, self::INTERVALS, true) ? (int) $props['interval'] : (int) self::DEFAULT_INTERVAL;
 
         return [
             'wrap_class' => 'gbuilder:w-full',
             'has_slides' => true,
-            'count' => $count,
-            'slides' => $slides,
+            'count' => count($slides),
+            'slides' => self::numbered($slides, $room),
             'autoplay' => $several && ($props['autoplay'] ?? false) === true,
-            'interval' => $interval,
+            'interval' => in_array($props['interval'] ?? null, self::INTERVALS, true) ? (int) $props['interval'] : (int) self::DEFAULT_INTERVAL,
             'arrows' => $arrows,
             'dots' => $dots,
+        ] + self::classes($props, $tone);
+    }
+
+    /**
+     * The slides with their place ("2 / 5"), the words of their link, and room for the controls in an overlay caption.
+     *
+     * @param  list<array<string, mixed>>  $slides
+     * @return list<array<string, mixed>>
+     */
+    private static function numbered(array $slides, string $room): array
+    {
+        $count = count($slides);
+        foreach ($slides as $i => $slide) {
+            $label = ($i + 1).' / '.$count;
+            $slide = ['label' => $label] + $slide + ['link_text' => $slide['alt'] !== '' ? $slide['alt'] : ($slide['title_text'] !== '' ? $slide['title_text'] : $label)];
+            unset($slide['title_text']);
+            if (($slide['overlay'] ?? false) === true) {
+                $slide['overlay_box_class'] .= $room;
+                $slide['ov_title_class'] .= ' '.self::CAPTION_TITLE_ON_PHONES;
+                $slide['ov_body_class'] .= ' '.self::CAPTION_BODY_ON_PHONES;
+            }
+            $slides[$i] = $slide;
+        }
+
+        return $slides;
+    }
+
+    /**
+     * The classes of the slider's parts.
+     *
+     * @param  array<string, mixed>  $props
+     * @return array<string, string>
+     */
+    private static function classes(array $props, ?string $tone): array
+    {
+        [$text, $title] = self::TONE[$tone ?? ''] ?? self::TONE[''];
+        $ratio = self::RATIO[is_string($props['ratio'] ?? null) ? $props['ratio'] : ''] ?? self::RATIO['wide'];
+
+        return [
             'root_class' => 'gbuilder:flex gbuilder:w-full gbuilder:flex-col gbuilder:gap-2',
             // `card_class`: the outer corners turn square on a full-width section
             // While the track (its direct child) has keyboard focus, a frame is drawn over the pictures: the track's
@@ -190,8 +215,9 @@ final class SliderBlock implements BlockType
             // the line that says the place after a move the reader made: for screen readers only
             'live_class' => 'gbuilder:sr-only',
             'slide_class' => 'gbuilder:relative gbuilder:flex gbuilder:w-full gbuilder:shrink-0 gbuilder:snap-start gbuilder:flex-col gbuilder:gap-2',
-            // every slide 1:1 on narrow screens
-            'frame_class' => 'gbuilder:relative gbuilder:w-full gbuilder:overflow-hidden gbuilder:bg-gray-100 gbuilder:dark:bg-gray-800 '.$ratio.' gbuilder:max-md:aspect-square',
+            // every slide 1:1 on narrow screens; `gbuilder-sf`: a slide's picture box is not drawn (and its picture not
+            // asked for) while it is off screen — CSS `content-visibility: auto`, nothing marks slides
+            'frame_class' => 'gbuilder:relative gbuilder:w-full gbuilder:overflow-hidden gbuilder:bg-gray-100 gbuilder:dark:bg-gray-800 '.$ratio.' gbuilder:max-md:aspect-square gbuilder-sf',
             'img_class' => 'gbuilder:block gbuilder:size-full '.(($props['fit'] ?? 'cover') === 'contain' ? 'gbuilder:object-contain' : 'gbuilder:object-cover'),
             'picture_class' => 'gbuilder:block gbuilder:size-full',
             // a link over the whole picture; its words are for screen readers and bots

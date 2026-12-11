@@ -3,16 +3,17 @@
 namespace Plugins\G7\Builder\Data;
 
 /**
- * 웹진 블록 항목에 애드온 카드 값(요약·썸네일)을 입힌다 — 순수 함수 모음.
- * 원본: g7-home-widgets v0.5.0 src/Home/WebzineItems.php(복사·이름공간만 바꿈).
+ * Puts the addon's card values (summary, thumbnail) into webzine block items — pure functions.
+ * Taken from the g7-home-widgets v0.5.0 webzine item helpers (copied; only the namespace changed).
  *
- * 비밀글은 애드온 결과와 무관하게 요약·썸네일·대체 이미지를 비운다 — 화면은 항상 자물쇠.
- * 썸네일이 없는 일반 글은 애드온 설정의 대체 이미지가 있으면 그것, 없으면 null(화면이 대체 틀을 그린다).
+ * Secret posts get an empty summary, thumbnail and stand-in image whatever the addon says — always a lock on screen.
+ * An ordinary post without a thumbnail gets the addon's stand-in image when one is set, else null (the screen draws a
+ * stand-in frame).
  */
 final class WebzineItems
 {
     /**
-     * 애드온에 넘길 입력(공개 계약 입력 키만).
+     * Input handed to the addon (public contract input keys only).
      *
      * @param  array<int, array<string, mixed>>  $items
      * @return array<int, array{id: int, is_secret: bool, status: string, deleted_at: null, thumbnail: ?string}>
@@ -30,7 +31,7 @@ final class WebzineItems
 
     /**
      * @param  array<int, array<string, mixed>>  $items
-     * @param  array<int, mixed>  $cards  id => 애드온 카드 값
+     * @param  array<int, mixed>  $cards  id => addon card values
      * @return array<int, array<string, mixed>>
      */
     public static function apply(array $items, array $cards): array

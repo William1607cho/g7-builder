@@ -3,43 +3,43 @@
 namespace Plugins\G7\Builder\Schema;
 
 /**
- * 칸 선언(스키마) 하나로 값 하나를 정제한다 — 순수 함수.
+ * Cleans one value by one field declaration — pure functions.
  *
- * 칸 선언 형식(블록·섹션 설정이 함께 쓴다):
+ * Field declarations (blocks and section settings use the same ones):
  *
  *   ['kind' => 'text',      'max' => 200,  'default' => '']
  *   ['kind' => 'multiline', 'max' => 5000, 'default' => '']
  *   ['kind' => 'enum',      'values' => ['sm', 'md', 'lg'], 'default' => 'md']
  *   ['kind' => 'bool',      'default' => false]
- *   ['kind' => 'color',     'default' => '']          // '' 또는 #rrggbb(소문자로 맞춘다)
+ *   ['kind' => 'color',     'default' => '']          // '' or #rrggbb (stored in lower case)
  *   ['kind' => 'int',       'min' => 1, 'max' => 4, 'default' => 1]
- *   ['kind' => 'icon',      'default' => 'clock']     // 아이콘 목록({@see IconSet}) 안의 이름(1c)
- *   ['kind' => 'boards',    'default' => ['mode' => 'all', 'ids' => []]]   // 게시판 선택(1c)
- *   ['kind' => 'html',      'max' => 20000, 'default' => '']   // 코어 HTML 정제기({@see HtmlCleaner}, 1c)
- *   ['kind' => 'link',      'default' => '']          // 링크 주소 검사기({@see LinkUrl::LINK}, 1d-1) — 거부하면 빈 값
- *   ['kind' => 'image',     'default' => '']          // 이미지 주소(사이트 경로·https 만, {@see LinkUrl::IMAGE}, 1d-1)
- *   ['kind' => 'list', 'item' => [칸 선언…], 'min' => 1, 'max' => 3, 'default' => [항목…]]   // 반복 항목(1d-1)
- *   ['kind' => 'social_link', 'default' => '']   // https·mailto 만({@see LinkUrl::SOCIAL})
- *   ['kind' => 'upload_icon', 'default' => '']   // 올린 아이콘 주소 꼴만({@see IconRef})
+ *   ['kind' => 'icon',      'default' => 'clock']     // a name of the icon list ({@see IconSet})
+ *   ['kind' => 'boards',    'default' => ['mode' => 'all', 'ids' => []]]   // a choice of boards
+ *   ['kind' => 'html',      'max' => 20000, 'default' => '']   // through the core's HTML cleaner ({@see HtmlCleaner})
+ *   ['kind' => 'link',      'default' => '']          // a checked link address ({@see LinkUrl::LINK}) — '' when refused
+ *   ['kind' => 'image',     'default' => '']          // an image address (site path or https, {@see LinkUrl::IMAGE})
+ *   ['kind' => 'list', 'item' => [field declarations…], 'min' => 1, 'max' => 3, 'default' => [items…]]   // repeated items
+ *   ['kind' => 'social_link', 'default' => '']   // https and mailto only ({@see LinkUrl::SOCIAL})
+ *   ['kind' => 'upload_icon', 'default' => '']   // address of an uploaded icon, that shape only ({@see IconRef})
  *   ['kind' => 'upload_image', 'default' => '']  // reference to an uploaded image, that shape only ({@see ImageRef})
  *   ['kind' => 'youtube', 'default' => '']       // a YouTube video or playlist address ({@see YoutubeUrl}) — '' when not taken
  *   ['kind' => 'map_code', 'default' => '']      // Google Maps embed code → the address put together again ({@see MapEmbed})
  *
- * 허용 목록 밖의 값·타입이 틀린 값은 기본값으로 바꾼다. 모르는 키는 {@see sanitizeAll()} 이 버린다.
+ * A value off the allow list or of the wrong type becomes the default. Unknown keys are dropped by {@see sanitizeAll()}.
  */
 final class FieldSanitizer
 {
-    /** 게시판 선택 방식 — 전체·포함(고른 것만)·제외(고른 것 빼고) */
+    /** How boards are chosen: all, only the ones picked, all but the ones picked */
     public const BOARD_MODES = ['all', 'only', 'exclude'];
 
-    /** 게시판 id 목록 상한 */
+    /** Most board ids in one choice */
     public const MAX_BOARD_IDS = 500;
 
-    /** 게시판 slug 표식 형식(1d-2) */
-    public const SLUG_PATTERN = '/^[a-z0-9][a-z0-9_-]{0,63}$/';
+    /** Shape of a board slug mark */
+    public const SLUG_PATTERN = '/^[a-z0-9][a-z0-9_-]{0,63}$/D';
 
     /**
-     * @param  array<string, mixed>  $field  칸 선언
+     * @param  array<string, mixed>  $field  the field declaration
      */
     public static function sanitize(array $field, mixed $value): mixed
     {
@@ -50,7 +50,7 @@ final class FieldSanitizer
             'multiline' => PlainText::multiLine($value, (int) ($field['max'] ?? 0)),
             'enum' => is_string($value) && in_array($value, (array) ($field['values'] ?? []), true) ? $value : $default,
             'bool' => is_bool($value) ? $value : (bool) $default,
-            'color' => is_string($value) && preg_match('/^#[0-9a-fA-F]{6}$/', $value) === 1 ? strtolower($value) : $default,
+            'color' => is_string($value) && preg_match('/^#[0-9a-fA-F]{6}$/D', $value) === 1 ? strtolower($value) : $default,
             'int' => self::intInRange($value, (int) ($field['min'] ?? 0), (int) ($field['max'] ?? 0), (int) $default),
             'icon' => is_string($value) && IconSet::has($value) ? $value : $default,
             'boards' => self::boards($value, is_array($default) ? $default : ['mode' => 'all', 'ids' => []]),
@@ -68,8 +68,8 @@ final class FieldSanitizer
     }
 
     /**
-     * 반복 항목 정제: 목록만 받고, 객체가 아닌 항목은 버리고, 항목마다 항목 칸 선언으로 정제, 상한으로 자르고, 하한보다 적으면
-     * 항목 기본값으로 채운다.
+     * Repeated items: only a list is taken, items that are not objects are dropped, each item is cleaned by the item's
+     * field declarations, the list is cut at the maximum and filled up to the minimum with default items.
      *
      * @param  array<string, mixed>  $field
      * @return list<array<string, mixed>>
@@ -98,10 +98,11 @@ final class FieldSanitizer
     }
 
     /**
-     * 비어 있지 않던 주소가 검사기에서 빈 값이 된 칸의 위치(관리자 안내 「허용되지 않는 주소」용). 반복 항목 안도 본다.
+     * Places of the addresses that were given but refused by the checker (for the admin's "address not allowed" notes),
+     * inside repeated items too.
      *
      * @param  array<string, array<string, mixed>>  $fields
-     * @return list<string> `칸` 또는 `칸[번호].항목칸`
+     * @return list<string> `field` or `field[number].item field`
      */
     public static function rejectedLinks(array $fields, mixed $values): array
     {
@@ -131,13 +132,12 @@ final class FieldSanitizer
     }
 
     /**
-     * 게시판 선택 정제: 방식은 허용 목록 안(밖이면 기본 방식), id 는 양의 정수만·중복 없이·입력 순서대로 최대 500개.
+     * A choice of boards: a mode of the allow list (else the default mode), and ids — positive integers, no repeats, in
+     * the order given, at most {@see MAX_BOARD_IDS}.
      *
-     * 1d-1(4-3): slug 표식(`slug`)은 「포함 + 고른 것 없음」일 때만 뜻이 있다({@see \Plugins\G7\Builder\Data\BoardScope::resolve()}).
-     * 1d-2(4-3, 하위 호환 선택 칸): 프리셋이 게시판을 숫자 id 없이 slug 로 가리키도록 **모든 게시판 칸**에서 slug 표식을 받는다
-     * (1d-1 은 기본값에 표식이 있는 티커의 `notice` 만). 형식은 {@see SLUG_PATTERN}. 옛 저장 데이터에는 티커 `notice` 말고 표식이
-     * 남아 있을 수 없으므로(그 전 정제기가 버렸다) 옛 데이터의 정제 결과는 바뀌지 않는다. 표식은 열람 가능 게시판 안에서만 풀리므로
-     * 권한을 넓히지 않는다.
+     * A slug mark (`slug`, shape {@see SLUG_PATTERN}) is kept only for "only the ones picked" with nothing picked: it lets
+     * a preset or a default name a board without its id ({@see \Plugins\G7\Builder\Data\BoardScope::resolve()}). It is
+     * looked up among the boards the reader may read, so it widens nobody's rights.
      *
      * @param  array{mode?: string, ids?: list<int>, slug?: string}  $default
      * @return array{mode: string, ids: list<int>, slug?: string}
@@ -150,7 +150,7 @@ final class FieldSanitizer
         $ids = [];
 
         foreach (is_array($value['ids'] ?? null) ? $value['ids'] : [] as $id) {
-            if (is_string($id) && preg_match('/^[1-9]\d{0,9}$/', $id) === 1) {
+            if (is_string($id) && preg_match('/^[1-9]\d{0,9}$/D', $id) === 1) {
                 $id = (int) $id;
             }
 
@@ -174,10 +174,10 @@ final class FieldSanitizer
     }
 
     /**
-     * 선언된 칸만 남기고 정제한다. 선언에 없는 키는 버린다.
+     * Keeps and cleans the declared fields only; other keys are dropped.
      *
-     * @param  array<string, array<string, mixed>>  $fields  칸 이름 → 칸 선언
-     * @param  mixed  $values  입력(객체가 아니면 모두 기본값)
+     * @param  array<string, array<string, mixed>>  $fields  field name => field declaration
+     * @param  mixed  $values  the input (not an object: every field gets its default)
      * @return array<string, mixed>
      */
     public static function sanitizeAll(array $fields, mixed $values): array
@@ -200,7 +200,7 @@ final class FieldSanitizer
 
     private static function intInRange(mixed $value, int $min, int $max, int $default): int
     {
-        if (is_string($value) && preg_match('/^-?\d+$/', $value) === 1) {
+        if (is_string($value) && preg_match('/^-?\d+$/D', $value) === 1) {
             $value = (int) $value;
         }
 

@@ -2,8 +2,6 @@
 
 namespace Plugins\G7\Builder\Schema\Blocks;
 
-use Plugins\G7\Builder\Schema\Contrast;
-
 /**
  * `stats` — number highlights: 1–6 items, each a whole number (0–999,999,999), a prefix and suffix (8 characters each,
  * e.g. "+" and "%"), a label (80) and an optional icon. Laid out like the feature grid ({@see GridBlock}): columns
@@ -29,22 +27,20 @@ final class StatsBlock implements BlockType
         '4' => 'gbuilder:grid-cols-1 gbuilder:@xs:grid-cols-2 gbuilder:@xl:grid-cols-3 gbuilder:@3xl:grid-cols-4',
     ];
 
-    private const COLS_MOBILE = ['1' => 'gbuilder:grid-cols-1', '2' => 'gbuilder:grid-cols-2'];
+    private const COLS_MOBILE = ColumnGrid::COLS_MOBILE;
 
     private const ITEM = 'gbuilder:flex gbuilder:min-w-0 gbuilder:flex-col gbuilder:items-center gbuilder:gap-2 gbuilder:text-center';
 
-    private const CARD = 'gbuilder:rounded-xl gbuilder:border gbuilder:border-gray-100 gbuilder:bg-white gbuilder:p-5 gbuilder:shadow-sm gbuilder:dark:border-gray-700 gbuilder:dark:bg-gray-800';
+    private const CARD = ColumnGrid::CARD;
 
-    /** [number, label, icon] letter tone — '' = no background (or a card) */
+    /** [number, label, icon] letter tone — '' = no background (or a card); on a background {@see ColumnGrid::ON_BACKGROUND} */
     private const TONE = [
         '' => [
             'gbuilder:text-[color:var(--color-primary-700,#1d4ed8)] gbuilder:dark:text-[color:var(--color-primary-400,#60a5fa)]',
             'gbuilder:text-gray-600 gbuilder:dark:text-gray-300',
             'gbuilder:text-[color:var(--color-primary-600,#2563eb)] gbuilder:dark:text-[color:var(--color-primary-400,#60a5fa)]',
         ],
-        Contrast::ON_DARK => ['gbuilder:text-white', 'gbuilder:text-white', 'gbuilder:text-white'],
-        Contrast::ON_LIGHT => ['gbuilder:text-black', 'gbuilder:text-black', 'gbuilder:text-black'],
-    ];
+    ] + ColumnGrid::ON_BACKGROUND;
 
     public function type(): string
     {
@@ -64,10 +60,12 @@ final class StatsBlock implements BlockType
         return [
             'items' => ['kind' => 'list', 'item' => $item, 'min' => self::MIN, 'max' => self::MAX,
                 'default' => array_fill(0, 3, ['value' => 0, 'prefix' => '', 'suffix' => '', 'label' => '', 'icon' => ''])],
-            'cols' => ['kind' => 'enum', 'values' => array_map('strval', array_keys(self::COLS)), 'default' => '3'],
-            'cols_mobile' => ['kind' => 'enum', 'values' => array_map('strval', array_keys(self::COLS_MOBILE)), 'default' => '2'],
-            'style' => ['kind' => 'enum', 'values' => ['flat', 'card'], 'default' => 'flat'],
-            'animate' => ['kind' => 'bool', 'default' => true, 'note' => 'stats_animate_note'],
+            // `row: settings` (admin form only): the dropdowns and the switch are drawn as one table under the items —
+            // names on one line, controls on the next (stored data unchanged)
+            'cols' => ['kind' => 'enum', 'values' => array_map('strval', array_keys(self::COLS)), 'default' => '3', 'row' => 'settings'],
+            'cols_mobile' => ['kind' => 'enum', 'values' => array_map('strval', array_keys(self::COLS_MOBILE)), 'default' => '2', 'row' => 'settings'],
+            'style' => ['kind' => 'enum', 'values' => ['flat', 'card'], 'default' => 'flat', 'row' => 'settings'],
+            'animate' => ['kind' => 'bool', 'default' => true, 'note' => 'stats_animate_note', 'row' => 'settings'],
         ];
     }
 
@@ -106,7 +104,7 @@ final class StatsBlock implements BlockType
         }
 
         $cols = self::COLS[(string) ($props['cols'] ?? '')] ?? self::COLS['3'];
-        $colsMobile = self::COLS_MOBILE[(string) ($props['cols_mobile'] ?? '')] ?? self::COLS_MOBILE['2'];
+        $colsMobile = ColumnGrid::mobile($props['cols_mobile'] ?? '', '2');
 
         return [
             'wrap_class' => 'gbuilder:w-full gbuilder:@container',

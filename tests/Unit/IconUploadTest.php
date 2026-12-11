@@ -166,39 +166,15 @@ T::case('아이콘 응답 — 형식 고정·nosniff·sandbox, 찾은 파일만 
     $h = \Plugins\G7\Builder\Support\IconStore::headers(str_repeat('a', 32).'.webp');
     T::same(['image/webp', 'nosniff', "default-src 'none'; sandbox"], [$h['Content-Type'], $h['X-Content-Type-Options'], $h['Content-Security-Policy']], '머리');
     T::same('image/jpeg', \Plugins\G7\Builder\Support\IconStore::headers(str_repeat('a', 32).'.jpg')['Content-Type'], 'jpg');
-    $req = static fn (?string $route): object => new class ($route)
-    {
-        public function __construct(private ?string $n) {}
-
-        public function route(): object
-        {
-            return new class ($this->n)
-            {
-                public function __construct(private ?string $n) {}
-
-                public function getName(): ?string
-                {
-                    return $this->n;
-                }
-            };
-        }
-    };
-    $res = static fn (int $s): object => new class ($s)
-    {
-        public function __construct(private int $s) {}
-
-        public function getStatusCode(): int
-        {
-            return $this->s;
-        }
-    };
+    $req = g7b_fake_route_request(...);
+    $res = g7b_fake_status_response(...);
     $N = \Plugins\G7\Builder\Http\Middleware\NoStoreResponse::class;
-    T::same(true, $N::isIconFile($req('api.plugins.g7-builder.icons.show'), $res(200)), '찾은 아이콘');
-    T::same(false, $N::isIconFile($req('api.plugins.g7-builder.icons.show'), $res(404)), '없는 아이콘 → 캐시 금지');
-    T::same(false, $N::isIconFile($req('api.plugins.g7-builder.icons.show'), $res(429)), '한도 초과 → 캐시 금지');
-    T::same(false, $N::isIconFile($req('api.plugins.g7-builder.pages.show'), $res(200)), '화면 데이터 → 캐시 금지');
-    T::same(false, $N::isIconFile($req('api.plugins.g7-builder.admin.icons.index'), $res(200)), '관리자 목록 → 캐시 금지');
-    T::same('public, max-age=31536000, immutable', $N::ICON_CACHE, '이름이 내용 해시라 오래 캐시');
+    T::same(true, $N::isPublicFile($req('api.plugins.g7-builder.icons.show'), $res(200)), '찾은 아이콘');
+    T::same(false, $N::isPublicFile($req('api.plugins.g7-builder.icons.show'), $res(404)), '없는 아이콘 → 캐시 금지');
+    T::same(false, $N::isPublicFile($req('api.plugins.g7-builder.icons.show'), $res(429)), '한도 초과 → 캐시 금지');
+    T::same(false, $N::isPublicFile($req('api.plugins.g7-builder.pages.show'), $res(200)), '화면 데이터 → 캐시 금지');
+    T::same(false, $N::isPublicFile($req('api.plugins.g7-builder.admin.icons.index'), $res(200)), '관리자 목록 → 캐시 금지');
+    T::same('public, max-age=31536000, immutable', $N::PUBLIC_FILE_CACHE, '이름이 내용 해시라 오래 캐시');
 });
 
 T::case('아이콘 주소 — 빌더 아이콘 경로 꼴만 받음, 구성에서 모으기, 없는 파일은 빈 값으로', function (): void {
@@ -221,7 +197,8 @@ T::case('아이콘 주소 — 빌더 아이콘 경로 꼴만 받음, 구성에�
 
 T::case('아이콘 라우트 — 공개는 이름 꼴 고정 GET 하나, 올리기·목록·지우기는 빌더 권한 묶음 안', function (): void {
     $routes = (string) file_get_contents(dirname(__DIR__, 2).'/src/routes/api.php');
-    T::same(1, preg_match("#Route::get\('icons/\{name\}', \[IconController::class, 'show'\]\)\s*->where\('name', '\[a-f0-9\]\{32\}\\\\.\(png\|webp\|jpg\)'\)#", $routes), '공개 GET 이름 꼴');
+    T::same(1, preg_match("#Route::get\('icons/\{name\}', \[IconController::class, 'show'\]\)\s*->where\('name', IconRef::ROUTE_PATTERN\)#", $routes), '공개 GET 이름 꼴');
+    T::same('[a-f0-9]{32}\.(png|webp|jpg)', \Plugins\G7\Builder\Schema\IconRef::ROUTE_PATTERN, '이름 꼴 글자(0.11.0 과 같음)');
     $at = (int) strpos($routes, "Route::prefix('admin')");
     T::true(str_contains(substr($routes, $at, 200), "'auth:sanctum', 'permission:admin,g7-builder.pages.manage'"), '관리자 묶음 미들웨어');
     foreach (["Route::get('icons'", "Route::post('icons'", "Route::delete('icons/{name}'"] as $r) {
@@ -230,9 +207,11 @@ T::case('아이콘 라우트 — 공개는 이름 꼴 고정 GET 하나, 올리�
     }
     T::same(1, substr_count($routes, "'icons/{name}', [IconController::class"), '공개 쪽에는 읽기 하나뿐');
     // named rate limits (an unnamed throttle shares its counter with the other unnamed ones)
-    T::true(str_contains($routes, "->middleware(['throttle:g7-builder-icons'])\n    ->name('icons.show')"), '공개 읽기 = 이름 있는 한도');
-    T::true(str_contains($routes, "->middleware('throttle:g7-builder-icon-upload')\n        ->name('icons.store')"), '올리기 = 이름 있는 한도');
+    T::true(str_contains($routes, "->middleware(['throttle:'.BuilderServiceProvider::ICON_READ_LIMIT])\n    ->name('icons.show')"), '공개 읽기 = 이름 있는 한도');
+    T::true(str_contains($routes, "->middleware('throttle:'.BuilderServiceProvider::ICON_UPLOAD_LIMIT)\n        ->name('icons.store')"), '올리기 = 이름 있는 한도');
     $provider = (string) file_get_contents(dirname(__DIR__, 2).'/src/Providers/BuilderServiceProvider.php');
     T::true(str_contains($provider, "ICON_READ_LIMIT = 'g7-builder-icons'") && str_contains($provider, "ICON_UPLOAD_LIMIT = 'g7-builder-icon-upload'"), '한도 이름 = 라우트');
     T::true(str_contains($provider, 'RateLimiter::for(self::ICON_READ_LIMIT') && str_contains($provider, 'RateLimiter::for(self::ICON_UPLOAD_LIMIT'), '두 한도 등록');
+    // every limiter key has a prefix of its own, icons read too
+    T::same(5, preg_match_all("/->by\\('(?:ic|u|i|iu|mc)'\\./", $provider), 'five limiter keys, each with its prefix');
 });

@@ -1,23 +1,24 @@
 <?php
 
 /*
- * 1d-2(명령서 4-1) 시험용 — 코어 게시판 모듈의 아주 작은 가짜. 실제 빌더 원천(BoardPostsSource·BoardGallerySource)과
- * 블록 데이터 캐시를 그대로 돌리려고 쓴다. 코어가 없을 때만 선언한다.
+ * For tests — a very small fake of the core board module, so the real builder sources (BoardPostsSource,
+ * BoardGallerySource) and the block data cache run as they are. Declared only when the core is absent.
  *
- * 흉내 내는 것(코어 7.2.0 동작의 요지):
- * - 게시판 3개: notice(1)·free(2) 는 비회원 열람 가능, members(3) 는 로그인 사용자만.
- * - 「현재 인증 사용자」(Auth::$user)에 따라 결과가 달라지는 호출: 게시판별 최근글(읽기 범위·확장 조건), 인기글(열람 권한 거르기),
- *   게시판 글 목록(getPosts 'user' — 결과 훅). 확장 훅이 사용자별로 결과를 늘리는 경우를 G7bCore::$expand 로 흉내 낸다.
- * - 호출 횟수를 센다(봇 경로 + 로그인 + 캐시 없음 → 코어 호출 0 을 확인).
+ * What it imitates (the gist of core 7.2.0 behaviour):
+ * - three boards: notice (1) and free (2) readable by guests, members (3) by signed-in users only;
+ * - calls whose result depends on the current signed-in user (Auth::$user): recent posts per board (read range and
+ *   extension conditions), popular posts (read permission filter) and board post lists (getPosts 'user' — result
+ *   hooks). G7bCore::$expand imitates an extension hook that adds results per user;
+ * - call counts (to confirm bot path + signed in + no cache → no core call).
  */
 
 namespace {
     final class G7bCore
     {
-        /** @var array<string, int> 호출 횟수 */
+        /** @var array<string, int> call counts */
         public static array $calls = [];
 
-        /** @var (Closure(object): list<array<string, mixed>>)|null 사용자별로 결과를 늘리는 가짜 확장 훅(시험에서만 등록) */
+        /** @var (Closure(object): list<array<string, mixed>>)|null fake extension hook adding results per user (set by tests only) */
         public static ?Closure $expand = null;
 
         public static function reset(): void
@@ -43,7 +44,7 @@ namespace {
             ];
         }
 
-        /** @return list<array<string, mixed>> 게시판의 글(원본) */
+        /** @return list<array<string, mixed>> the board's posts (originals) */
         public static function posts(int $boardId): array
         {
             $rows = [
@@ -65,7 +66,7 @@ namespace {
             return $board['guest'] || \Illuminate\Support\Facades\Auth::check();
         }
 
-        /** 사용자별로 늘어난 글(가짜 확장 훅) — 로그인했을 때만 */
+        /** Posts added per user (fake extension hook) — only when signed in */
         public static function extra(int $boardId): array
         {
             $user = \Illuminate\Support\Facades\Auth::user();
@@ -123,7 +124,7 @@ namespace {
             return $this->items;
         }
 
-        /** 1d-3: 역할 id 묶음(`roles()->pluck('roles.id')`) — 이미 id 목록이라 그대로 */
+        /** Role id set (`roles()->pluck('roles.id')`) — already an id list, so returned as it is */
         public function pluck(string $column): self
         {
             return $this;
@@ -157,8 +158,8 @@ namespace {
         }
     }
 
-    // request() 는 FrameworkStubs.php 가 선언한다(먼저 읽힌다).
-    // 1d-3(4-2): 권한 범위 가짜(G7bScope·G7bUser·PermissionHelper·HookManager)는 따로 둔다.
+    // request() is declared by FrameworkStubs.php (loaded first).
+    // the permission range fakes (G7bScope, G7bUser, PermissionHelper, HookManager) live in their own file
     require_once __DIR__.'/ScopeStubs.php';
 }
 
@@ -180,7 +181,7 @@ namespace App\Providers {
     }
 }
 
-// 1e-2(4-1): 코어 Post 가 늘 붙는 프레임워크 스코프 두 개의 이름만 흉내(내용 없음 — 판정은 클래스 이름으로만 한다)
+// only the names of the two framework scopes the core Post always has (empty — the check looks at class names only)
 namespace Illuminate\Database\Eloquent {
     if (! class_exists(SoftDeletingScope::class, false)) {
         class SoftDeletingScope {}
@@ -197,10 +198,10 @@ namespace Modules\Sirsoft\Board\Models {
     if (! class_exists(Post::class, false)) {
         final class Post
         {
-            /** 1e(4-7): 확장이 붙인 전역 쿼리 스코프 흉내(시험이 바꾼다) */
+            /** imitates global query scopes added by an extension (tests change it) */
             public static array $scopes = [];
 
-            /** 1e-2(4-1): 만든 횟수 — 「요청당 판정 1회」 시험이 센다 */
+            /** times constructed — counted by the "one check per request" test */
             public static int $made = 0;
 
             public function __construct()
@@ -213,7 +214,7 @@ namespace Modules\Sirsoft\Board\Models {
                 return new \G7bQuery;
             }
 
-            /** 1e-2(4-1): 참이면 스코프 목록 조회가 예외로 끝난다 */
+            /** when true, reading the scope list throws */
             public static bool $scopesFail = false;
 
             public function getGlobalScopes(): array
@@ -240,7 +241,7 @@ namespace Modules\Sirsoft\Board\Services {
                 return array_map(static fn (array $b) => new \G7bBoardModel($b['id'], $b['slug']), \G7bCore::boards());
             }
 
-            /** @return list<\G7bBoardModel> 현재 인증 사용자 기준 */
+            /** @return list<\G7bBoardModel> for the current signed-in user */
             public function getReadableActiveBoards(): array
             {
                 \G7bCore::hit('readable_boards');
@@ -254,7 +255,7 @@ namespace Modules\Sirsoft\Board\Services {
                 return $out;
             }
 
-            /** 게시판별 최근글 — 코어처럼 현재 인증 사용자의 범위·확장 조건이 걸린다(여기서는 가짜 훅이 늘린다) */
+            /** recent posts per board — like the core, the current user's range and extension conditions apply (here the fake hook adds) */
             public function getBoardRecentPostsById(int $boardId, int $limit, mixed $board = null): array
             {
                 \G7bCore::hit('recent');
@@ -265,7 +266,7 @@ namespace Modules\Sirsoft\Board\Services {
                 return array_slice($rows, 0, $limit);
             }
 
-            /** 인기글 — 현재 인증 사용자 기준으로 열람 권한을 거른다 */
+            /** popular posts — filtered by the current signed-in user's read permission */
             public function getCachedPopularPosts(string $period = 'week', int $limit = 20): array
             {
                 \G7bCore::hit('popular');
@@ -305,7 +306,7 @@ namespace Modules\Sirsoft\Board\Services {
                 return ['filters' => [], 'perPage' => 20];
             }
 
-            /** 게시판 글 목록('user' 문맥) — 코어처럼 결과 훅이 현재 인증 사용자 기준으로 돈다 */
+            /** board post list ('user' context) — like the core, result hooks run for the current signed-in user */
             public function getPosts(string $slug, array $filters = [], int $perPage = 15, bool $withTrashed = false, string $context = 'admin', mixed $board = null): array
             {
                 \G7bCore::hit('posts');

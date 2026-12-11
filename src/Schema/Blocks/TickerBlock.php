@@ -3,9 +3,9 @@
 namespace Plugins\G7\Builder\Schema\Blocks;
 
 /**
- * `ticker` — 뉴스 티커(고른 게시판들의 최신글을 한 줄씩 넘긴다, 비밀글은 뺀다). home-widgets `ticker` 위젯 흡수.
- * 감싸개는 카드가 아니라 티커 띠 자체다(overlay). 움직임은 CSS 만(빌더 `gbuilder-ticker-*`, JS 핸들러 없음).
- * 데이터: {@see \Plugins\G7\Builder\Data\Blocks\TickerData}
+ * `ticker` — news ticker: the latest posts of the picked boards, one line at a time, without secret posts.
+ * Its box is the ticker band, not a card (overlay). It moves by CSS alone (`gbuilder-ticker-*`, no script).
+ * Data: {@see \Plugins\G7\Builder\Data\Blocks\TickerData}
  */
 final class TickerBlock extends BoardListBlock
 {
@@ -30,8 +30,8 @@ final class TickerBlock extends BoardListBlock
     }
 
     /**
-     * 1d-1(4-3): home-widgets 0.5.0 티커 기본값으로 되돌림 — 게시판 1개(slug `notice`, `HomeLayoutService::DEFAULT_TICKER_SLUG`).
-     * `notice` 게시판이 없으면(또는 볼 수 없으면) 원본처럼 고른 게시판 없음 → 목록이 비어 티커를 그리지 않는다.
+     * The notice board alone. Without such a board (or when the reader may not read it) nothing is picked, the list is
+     * empty and no ticker is drawn.
      */
     protected function defaultBoardSlug(): ?string
     {
@@ -43,13 +43,13 @@ final class TickerBlock extends BoardListBlock
         return 'gbuilder:min-w-0';
     }
 
-    /** 제목은 띠 안 왼쪽 이름표로 그린다(카드 머리 없음) */
+    /** The title is a label at the left of the band (no card head) */
     protected function card(): bool
     {
         return false;
     }
 
-    /** home-widgets 티커처럼 목록이 비면 아무것도 그리지 않는다 */
+    /** An empty list draws nothing at all */
     protected function sharedEmpty(): bool
     {
         return false;

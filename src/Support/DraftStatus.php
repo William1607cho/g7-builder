@@ -7,7 +7,7 @@ use Plugins\G7\Builder\Store\PageRepository;
 use Plugins\G7\Builder\Store\PageStore;
 
 /**
- * 0.8.0: "is the saved draft the same as the published layout?" without sanitizing both for every template.
+ * "Is the saved draft the same as the published layout?" without sanitizing both for every template.
  *
  * The draft row records the published revision it was based on ({@see \Plugins\G7\Builder\Store\PageDrafts}):
  *   base ≠ published revision → not the same (the published layout moved since, or the draft came from another base)
@@ -25,12 +25,11 @@ final class DraftStatus
     /**
      * List entry status in the {@see TemplateStatus::draftPending()} shape.
      *
+     * @param  array{draft: array{revision: int, config: string}|null, published: array{revision: int, config: string}|null}  $pair
      * @return array{source: string, same_as_published: bool}
      */
-    public function forList(string $pageKey): array
+    public function forList(string $pageKey, array $pair): array
     {
-        $pair = $this->store->pair($pageKey);
-
         if ($pair['draft'] === null) {
             return $pair['published'] === null
                 ? ['source' => 'empty', 'same_as_published' => false]

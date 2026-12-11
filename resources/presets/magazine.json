@@ -2,7 +2,6 @@
     "id": "magazine",
     "name": "매거진형",
     "description": "짧은 머리말 뒤에 웹진 최근글을 크게 두고 인기글·최근 게시물·갤러리를 잇는 구성",
-    "thumbnail": "/api/plugins/assets/g7-builder/resources/presets/img/thumb-magazine.svg",
     "page": {
         "_meta": {
             "version": 2

@@ -88,7 +88,7 @@ return [
     'link_code_changed' => 'The code was changed by hand, so it was not removed automatically — remove it in the page editor.',
     'link_save_failed' => 'The page could not be saved.',
     'invalid_history' => 'The history entry is invalid and was not restored.',
-    // 1d-2 presets
+    // presets
     'preset_applied' => 'The preset was applied to the draft. The previous layout was backed up in the history.',
     'invalid_preset' => 'Unknown preset.',
     'bundle_not_found' => 'Template not found.',
@@ -101,10 +101,17 @@ return [
     'bundle_created' => 'Template created.',
     'bundle_deleted' => 'Template deleted.',
     'bundle_write_failed' => 'Could not save. Try again in a moment.',
-    // 0.8.0: home display name in the admin template list
+    // home's display name in the admin template list
     'home_label' => 'Home',
+    // note in a general page body (only for the builder permission and those who may edit that page)
     'embed_missing' => 'The builder template ":name" does not exist or is not published.',
-    // 1c blocks — default titles when the title is empty, empty-list text (same wording as g7-home-widgets 0.5.0)
+    // Preset slot API answers (the same wording as the admin screen's own admin.messages.slot_*)
+    'slot_saved' => 'The preset was overwritten.',
+    'slot_reset' => 'The preset is back to its default.',
+    'slot_empty' => 'There is no saved layout with sections to write into the preset.',
+    // A page body saved with a new template code by someone without the builder permission
+    'embed_code_needs_builder' => 'Only someone with the Page Builder permission can add a template code to a page body (:name). Ask a builder manager to link it.',
+    // blocks — default titles when the title is empty, empty-list text (the same wording as home-widgets 0.5.0)
     'blocks' => [
         'titles' => [
             'recent' => 'Recent Posts',

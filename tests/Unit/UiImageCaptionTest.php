@@ -55,13 +55,14 @@ T::case('겹침 — 아래 캡션 대신 덮개 상자(세로 위치·정렬·�
     T::same(false, g7b_img(['caption_pos' => 'overlay', 'caption' => 'x'])['overlay'] ?? false, '이미지가 없으면 덮개 없음');
 });
 
-T::case('관리자 — 세로 위치·덮개는 겹침일 때만 보임', function (): void {
+T::case('관리자 — 세로 위치·덮개는 겹침일 때만 쓰임(그 밖에는 설정 표 안에서 흐림)', function (): void {
     $l = g7b_ts_layout();
     foreach (['caption_v', 'overlay'] as $name) {
-        $node = g7b_ts_find($l, 'data-testid', 'gbuilder-admin-f-image-'.$name);
-        T::true($node !== [], $name.' 칸 있음');
+        $node = g7b_ts_node($l, 'gbuilder-admin-f-image-'.$name);
+        T::same(1, count($node), $name.' 칸 하나');
+        T::same(["{{!((blk.props?.caption_pos ?? 'below') === 'overlay')}}", null], [$node[0]['props']['disabled'] ?? null, $node[0]['if'] ?? null], $name.' 겹침이 아니면 흐림(숨기지 않음)');
     }
     $json = (string) json_encode($l, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    T::same(2, substr_count($json, "\"if\":\"{{blk.type === 'image' && (blk.props?.caption_pos ?? 'below') === 'overlay'}}\""), '겹침일 때만 두 칸');
+    T::same(0, substr_count($json, "\"if\":\"{{blk.type === 'image' && (blk.props?.caption_pos ?? 'below') === 'overlay'}}\""), '숨기는 조건은 없음');
     T::same(['caption_pos', 'caption_title', 'caption', 'caption_v', 'overlay'], array_values(array_intersect(array_keys((new ImageBlock)->fields()), ['caption_pos', 'caption_title', 'caption', 'caption_v', 'overlay'])), '칸 차례(위치·제목·본문·세로·덮개)');
 });

@@ -8,10 +8,10 @@ use Plugins\G7\Builder\Store\PageStore;
 use Plugins\G7\Builder\Support\Invalidator;
 use Plugins\G7\Builder\Support\PageEditor;
 
-/** 가짜 저장소 — 호출 기록만 남긴다. 게시는 이전 게시본 → 이력, 자기 상한 10개(HistoryPolicy)로 흉내 낸다(실제 저장소 상한은 PageStore::HISTORY_TOTAL). */
+/** A fake store that records its calls. Publishing moves the previous layout into history, cut to the real store's limit. */
 final class G7bFakeRepo implements PageRepository
 {
-    private const KEEP = 10;
+    private const KEEP = PageStore::HISTORY_TOTAL;
 
     /** @var array<string, array<string, mixed>> */
     public array $rows = [];
@@ -74,7 +74,7 @@ final class G7bFakeRepo implements PageRepository
         return $out;
     }
 
-    // 1d-2: 계약에 더한 메서드 — 이 시험 파일은 쓰지 않는다(실제 저장소 시험은 PageStoreBackupTest).
+    // part of the contract, not used by this file (tested on the real store in PageStoreBackupTest)
     public function applyPreset(string $pageKey, array $config, int $schemaVersion, ?int $userId, string $presetId): ?int
     {
         $this->calls[] = 'applyPreset';
@@ -164,21 +164,6 @@ T::case('이력 — 상한 개수만 남긴다(HistoryPolicy, 예: 상한 10)', 
     T::same([3, 1], HistoryPolicy::stale([5, 1, 13, 3, 4, 6, 7, 8, 9, 10, 11, 12], 10), '빈 번호가 있어도 작은 것부터');
     T::same([], HistoryPolicy::stale([], 10), '빈 이력');
     T::same([2, 1], HistoryPolicy::stale(['2', 1, 1], 0), '중복·문자열 정리, keep 0');
-});
-
-T::case('이력 — 게시 12회 뒤 이력 10개(가짜 저장소, 같은 규칙)', function (): void {
-    [$editor, $repo] = g7b_editor();
-
-    for ($n = 1; $n <= 12; $n++) {
-        $editor->saveDraft('home', g7b_config("판{$n}"), 1);
-        T::same(true, $editor->publish('home', 1)['ok'], "게시 {$n}");
-    }
-
-    $list = $editor->history('home');
-    T::same(10, count($list), '이력 10개');
-    T::same(11, $list[0]['revision'], '가장 최근 이력 = 직전 게시본(판 11)');
-    T::same(2, $list[9]['revision'], '가장 오래된 이력 = 판 2');
-    T::same(['id', 'revision', 'updated_by', 'published_at', 'archived_at'], array_keys($list[0]), '목록 칸은 시각·수정자 id·판 번호·id 뿐(구성 본문 없음)');
 });
 
 T::case('되돌리기 — 초안으로만 가져오고 게시하지 않는다', function (): void {

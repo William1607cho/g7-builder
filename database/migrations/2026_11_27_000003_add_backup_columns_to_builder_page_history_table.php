@@ -5,13 +5,15 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * 1d-2(명령서 4-6) — 이력 한 줄의 종류와 프리셋 id(추가형 마이그레이션: 칸만 더한다).
+ * The kind of a history row and its preset id (an additive migration: columns only).
  *
- * - `kind`: `publish`(게시할 때 남긴 그 전 게시본 — 기존 줄은 모두 이것) / `preset_backup`(프리셋 적용 전 자동 백업)
- * - `preset`: 프리셋 적용 전 백업이면 그때 적용한 프리셋 id, 아니면 null
+ * - `kind`: `publish` (the previous published layout kept on publishing — every older row is this) / `preset_backup`
+ *   (the automatic backup before a preset is applied)
+ * - `preset`: for a backup before a preset, the id of the preset applied then; otherwise null
  *
- * 되돌리기(`down`)는 칸만 지운다. 「데이터도 함께 삭제」 제거에서 코어가 마이그레이션을 역순으로 되돌리면
- * 이 칸이 먼저 지워지고, 그다음 표 생성 마이그레이션이 표를 지운다. 표나 칸이 없으면 건너뛴다.
+ * `down` drops the columns only. When an uninstall with "delete data too" makes the core roll migrations back in
+ * reverse order, these columns go first and the table-creating migration then drops the table. A missing table or
+ * column is skipped.
  */
 return new class extends Migration
 {

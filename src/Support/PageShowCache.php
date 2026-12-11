@@ -6,13 +6,16 @@ use App\Seo\Contracts\SeoCacheManagerInterface;
 use Illuminate\Support\Facades\DB;
 
 /**
- * 일반 페이지(`page/show`) 봇 SEO 캐시 비우기 — 한 곳.
+ * Clears the bot cache of general pages (`page/show`) — in this one place.
  *
- * 묶음이 들어간 일반 페이지의 봇 화면은 묶음 게시본·블록 데이터가 바뀌면 낡는다. 어느 페이지에 어느 묶음이 들었는지 색인이 없으므로
- * 레이아웃 단위로 비운다(`invalidateByLayout('page/show')`, 페이지 모듈 SEO 캐시 리스너와 같은 공개 수단).
+ * The bot page of a general page that holds a template goes stale when the template's published layout or its block data
+ * changes. There is no index of which page holds which template, so the whole layout is cleared
+ * (`invalidateByLayout('page/show')`, the same public means the page module's own SEO cache listener uses).
  *
- * - 비우기는 늘 **커밋 뒤**다(`DB::afterCommit` — 트랜잭션 밖이면 바로). 커밋 전에 비우면 그 틈의 봇 요청이 옛 데이터로 다시 채운다.
- * - 실패는 경고 로그(사유 키·예외 클래스)만 남기고 삼킨다 — 저장을 되돌리지 않고 호출한 쪽 응답도 성공 그대로다.
+ * - Always **after the commit** (`DB::afterCommit` — at once outside a transaction). Cleared before it, a bot request in
+ *   between would fill the cache with the old data again.
+ * - A failure leaves a warning in the log (reason key and exception class) and is swallowed: the save stands and the
+ *   caller's answer stays a success.
  */
 final class PageShowCache
 {

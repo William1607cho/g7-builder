@@ -141,6 +141,12 @@ foreach ($map as $name => $def) {
 
 $bundle = str_replace(PLACEHOLDER, "\n        ".implode(",\n        ", $entries)."\n    ", $template);
 
+// comments, indentation and blank lines out (line breaks kept — scripts/JsMinify.php), behind a short notice
+// that names the icon licence (the full notice: resources/icons/NOTICE.md)
+require_once __DIR__.'/JsMinify.php';
+const DIST_NOTICE = '/*! g7-builder — icons: Font Awesome Free 6.4.0 Solid (CC BY 4.0, resources/icons/NOTICE.md) */';
+$bundle = DIST_NOTICE."\n".\G7BuilderDev\JsMinify::strip($bundle)."\n";
+
 // ④ 묶음 내용 검사(인라인 스타일·외부 주소). 0.9.0: 허용하는 style 쓰기는 하나 — 문서 루트의 스크롤바 폭 변수
 // (`root.style.setProperty('--gbuilder-sbw', …)`, 정확히 1건). 그 밖의 `.style` 은 그대로 막는다.
 const SBW_WRITE = "root.style.setProperty('--gbuilder-sbw', ";

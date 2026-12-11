@@ -76,16 +76,18 @@ final class CtaBlock implements BlockType
             'body' => ['kind' => 'multiline', 'max' => 300, 'default' => ''],
             // 0–2 buttons; a new band starts with one empty button to fill in
             'buttons' => ['default' => [ButtonItems::defaultItem()]] + ButtonItems::listField(0, 2),
-            'align' => ['kind' => 'enum', 'values' => array_keys(self::ALIGN), 'default' => 'center'],
-            'inner' => ['kind' => 'enum', 'values' => array_keys(self::INNER), 'default' => 'content'],
-            'padding' => ['kind' => 'enum', 'values' => array_keys(self::PADDING), 'default' => 'md'],
+            // `row: settings` (admin form only): the dropdowns are drawn as one table after the buttons — names on one
+            // line, dropdowns on the next (stored data unchanged)
+            'align' => ['kind' => 'enum', 'values' => array_keys(self::ALIGN), 'default' => 'center', 'row' => 'settings'],
+            'inner' => ['kind' => 'enum', 'values' => array_keys(self::INNER), 'default' => 'content', 'row' => 'settings'],
+            'padding' => ['kind' => 'enum', 'values' => array_keys(self::PADDING), 'default' => 'md', 'row' => 'settings'],
         ];
     }
 
     public function view(array $props, ?string $tone = null): array
     {
         $str = static fn (string $k): string => is_string($props[$k] ?? null) ? $props[$k] : '';
-        $color = preg_match('/^#[0-9a-f]{6}$/', $str('bg')) === 1 ? $str('bg') : self::DEFAULT_BG;
+        $color = preg_match('/^#[0-9a-f]{6}$/D', $str('bg')) === 1 ? $str('bg') : self::DEFAULT_BG;
         $own = Contrast::toneFor($color) ?? Contrast::ON_DARK;
         [$titleTone, $bodyTone, $band] = self::TONE[$own];
         $align = isset(self::ALIGN[$str('align')]) ? $str('align') : 'center';

@@ -5,15 +5,17 @@ declare(strict_types=1);
 namespace G7BuilderDev;
 
 /**
- * 관리자 레이아웃 구조 검사 — 순수 함수. 문제 목록을 돌려준다(빈 목록 = 통과).
+ * Structure checks of the admin layout — pure functions that give a list of problems (an empty list: passed).
  *
- * 1 깊이: slots·modals 의 노드 깊이 최대 < 10(0부터, `children`·`itemTemplate` 을 한 단으로 센다 — 코어 ValidLayoutStructure MAX_DEPTH 10)
- * 2 id 중복 0
- * 3 부품 ⊂ 허용 목록
- * 4 핸들러 ⊂ 허용 목록(코어 기본 핸들러만)
- * 5 `$t:g7-builder.*` 번역 키가 ko·en 에 모두 있음
- * 6 클래스는 모두 `gbuilder:` 접두(정적 값과 식 안 문자열)
- * 7 인라인 스타일 0(`style` 속성 키, style 뒤에 =" 가 붙은 문자열 — 이 줄은 check.py 2번에 걸리지 않게 나눠 적는다)
+ * 1 depth: the nodes of slots and modals nest under 10 deep (from 0; `children` and `itemTemplate` are one step each — the
+ *   core's ValidLayoutStructure, MAX_DEPTH 10)
+ * 2 no id twice
+ * 3 components on the allow list
+ * 4 handlers on the allow list (the core's own and the builder's `g7-builder.*`)
+ * 5 every `$t:g7-builder.*` key is there in ko and en
+ * 6 every class has the `gbuilder:` prefix (fixed values and the strings inside expressions)
+ * 7 no inline styles (a `style` prop, or a string with the word style followed by =" — written apart here so that this
+ *   very line does not trip check 2 of check.py)
  */
 final class AdminLayoutChecks
 {

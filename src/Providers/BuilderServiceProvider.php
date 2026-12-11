@@ -11,9 +11,9 @@ use Plugins\G7\Builder\Http\Middleware\NoStoreResponse;
 use Plugins\G7\Builder\Console\Commands\PageClearCommand;
 use Plugins\G7\Builder\Console\Commands\PageDeleteCommand;
 use Plugins\G7\Builder\Console\Commands\PageExportCommand;
-use Plugins\G7\Builder\Console\Commands\ImportHomeWidgetsCommand;
 use Plugins\G7\Builder\Console\Commands\PageImportCommand;
 use Plugins\G7\Builder\Console\Commands\PagePublishCommand;
+use Plugins\G7\Builder\Console\Commands\UploadOrphansCommand;
 use Plugins\G7\Builder\Data\BlockDataCache;
 use Plugins\G7\Builder\Data\BoardGallerySource;
 use Plugins\G7\Builder\Data\BoardPostsSource;
@@ -32,13 +32,14 @@ use Plugins\G7\Builder\Support\ImageStore;
 use Plugins\G7\Builder\Support\Invalidator;
 use Plugins\G7\Builder\Support\PageGateway;
 use Plugins\G7\Builder\Support\PageInvalidator;
+use Plugins\G7\Builder\Support\UploadOrphans;
 
 /**
- * g7-builder 서비스 프로바이더.
+ * g7-builder service provider.
  *
- * 코어 `PluginServiceProvider` 가 `src/Providers/*ServiceProvider.php` 를 자동 발견해 등록한다.
- * 라우트(`src/routes/api.php`)와 마이그레이션도 규약대로 자동이다. 여기서는 블록 등록부, 저장소·무효화 계약,
- * artisan 명령만 더 등록한다.
+ * The core `PluginServiceProvider` finds and registers `src/Providers/*ServiceProvider.php` by convention. Routes
+ * (`src/routes/api.php`) and migrations are automatic by convention too. Registered here: the block registry, the store
+ * and invalidation contracts, the artisan commands, the response header listener and the named rate limiters.
  */
 class BuilderServiceProvider extends BasePluginServiceProvider
 {
@@ -57,6 +58,8 @@ class BuilderServiceProvider extends BasePluginServiceProvider
     protected array $storageServices = [
         IconStore::class,
         ImageStore::class,
+        // leftover uploaded files (the upload-orphans command)
+        UploadOrphans::class,
     ];
 
     /** named rate limiters of the image routes */
@@ -72,10 +75,10 @@ class BuilderServiceProvider extends BasePluginServiceProvider
         parent::register();
 
         $this->app->singleton(BlockRegistry::class, static fn (): BlockRegistry => BlockRegistry::defaults());
-        // 블록 데이터 캐시는 요청마다 범위(페이지·판·초안)를 정하므로 요청 단위로 묶는다(1c).
+        // the block data cache sets its scope (page, revision, draft) per request, so it is scoped to the request
         $this->app->scoped(BlockDataCache::class);
         $this->app->scoped(ExtensionContract::class);
-        // 1d-1: 게시판·갤러리 원천은 인터페이스로 받는다(봇 경로 비회원 강제 시험에서 가짜를 넣으려고).
+        // board and gallery sources behind interfaces (tests of the bot path's guest basis put fakes in)
         $this->app->bind(BoardSource::class, BoardPostsSource::class);
         $this->app->bind(GallerySource::class, BoardGallerySource::class);
         $this->app->bind(PageRepository::class, PageStore::class);
@@ -94,11 +97,12 @@ class BuilderServiceProvider extends BasePluginServiceProvider
                 PageImportCommand::class,
                 PageExportCommand::class,
                 PageClearCommand::class,
-                // 1e: home-widgets 구성 가져오기·리허설용 게시
-                ImportHomeWidgetsCommand::class,
+                // publish a draft from the command line
                 PagePublishCommand::class,
-                // 블록 묶음 지우기(기본 보고만)
+                // delete a template (report only by default)
                 PageDeleteCommand::class,
+                // leftover uploaded files (report only by default; --apply takes away kinds 1–3)
+                UploadOrphansCommand::class,
             ]);
         }
     }
@@ -107,19 +111,21 @@ class BuilderServiceProvider extends BasePluginServiceProvider
     {
         parent::boot();
 
-        // 1d-1(4-2): 빌더 API 경로의 모든 응답(인증·권한·한도 오류와 라우트 불일치 404 포함)에 캐시 금지 헤더.
-        // 요청 처리 끝 이벤트라 라우트 미들웨어 정렬과 무관하다({@see NoStoreResponse} 머리말).
-        // 1d-2(4-2): 판정은 디코딩된 경로 OR 매칭된 라우트(인코딩 변형 주소에도 붙는다).
+        // a no-store header on every answer of the builder API path (authentication, permission and rate limit errors and
+        // route-mismatch 404 too). The end-of-request event does not depend on route middleware order (header of
+        // {@see NoStoreResponse}). Decided by the decoded path OR the matched route (encoded variants of an address too).
         $this->app['events']->listen(RequestHandled::class, static function (RequestHandled $event): void {
-            if (NoStoreResponse::isIconFile($event->request, $event->response)) {
-                NoStoreResponse::applyIcon($event->response);
+            if (NoStoreResponse::isPublicFile($event->request, $event->response)) {
+                NoStoreResponse::applyPublicFile($event->response);
             } elseif (NoStoreResponse::forRequest($event->request)) {
                 NoStoreResponse::apply($event->response);
             }
         });
 
         // Rate limits of their own for the icon routes (an unnamed throttle shares its counter with other unnamed ones)
-        RateLimiter::for(self::ICON_READ_LIMIT, static fn (Request $r): Limit => Limit::perMinute(600)->by((string) $r->ip()));
+        // each limiter's key has its own short prefix (ic · u · i · iu · mc; the limiter name already keeps
+        // the counters apart, the prefix only keeps the key shapes alike)
+        RateLimiter::for(self::ICON_READ_LIMIT, static fn (Request $r): Limit => Limit::perMinute(600)->by('ic'.(string) $r->ip()));
         RateLimiter::for(self::ICON_UPLOAD_LIMIT, static fn (Request $r): Limit => Limit::perMinute(30)->by('u'.(string) ($r->user()?->getAuthIdentifier() ?? $r->ip())));
         // Images: a page may hold many pictures, so reading is wider than for icons; uploading is the same as for icons
         // (several pictures picked one after another must go through), counted apart from them

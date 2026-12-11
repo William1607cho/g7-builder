@@ -8,11 +8,12 @@ use Plugins\G7\Builder\View\PageCache;
 use Throwable;
 
 /**
- * 묶음 지우기 — 관리자 API·artisan 이 함께 쓴다.
+ * Deletes a template — used by the admin API and by artisan.
  *
- * 기록·초안·게시본·이력을 한 트랜잭션으로 지운 뒤({@see BundleStore::delete()}) 캐시를 정리한다:
- * 화면 데이터 포인터를 지우고, 블록 데이터 세대를 올린다(같은 이름을 다시 만들면 판 번호가 1부터 다시 쓰이므로 옛 블록 데이터가
- * 짧게라도 읽히지 않게). 일반 페이지 봇 캐시도 비운다({@see PageShowCache}). 홈·형식 틀린 키·없는 묶음은 지우지 않는다.
+ * Its record, draft, published layout and history go in one transaction ({@see BundleStore::delete()}); then the caches:
+ * the screen data pointer is forgotten and the block data generation moves on (a template made again under the same name
+ * counts its revisions from 1 again, and must not find the old data), and the bot pages of general pages are cleared
+ * ({@see PageShowCache}). Home, a malformed key and an unknown template are not deleted.
  */
 final class BundleDeleter
 {
@@ -23,30 +24,33 @@ final class BundleDeleter
     ) {}
 
     /**
-     * @return array{pages: int, history: int}|null 지운 줄 수(지우지 않았으면 null)
+     * @return array{pages: int, history: int}|null rows deleted (null: nothing was deleted)
      */
     public function delete(string $pageKey): ?array
     {
         $deleted = $this->bundles->delete($pageKey);
 
         if ($deleted !== null) {
-            $this->afterDelete($pageKey);
+            // each on its own: one that fails takes neither the other nor the delete back (the old data then stays
+            // readable under a template made again with the same name until it expires, a day at most)
+            $this->clean(fn () => $this->pages->forget($pageKey));
+            $this->clean(fn () => $this->data->bump());
+            // the bot pages that showed this template (after the commit; a failure only warns)
+            PageShowCache::invalidate();
         }
 
         return $deleted;
     }
 
-    private function afterDelete(string $pageKey): void
+    /**
+     * @param  callable(): mixed  $step
+     */
+    private function clean(callable $step): void
     {
         try {
-            $this->pages->forget($pageKey);
-            $this->data->bump();
+            $step();
         } catch (Throwable $e) {
-            // 캐시 정리 실패는 지우기를 되돌리지 않는다(포인터·세대 키는 수명이 짧다)
             SafeLog::warning('bundle cache cleanup failed', $e);
         }
-
-        // 이 묶음을 넣은 일반 페이지의 봇 화면(커밋 뒤, 실패는 경고만)
-        PageShowCache::invalidate();
     }
 }

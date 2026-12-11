@@ -18,7 +18,7 @@ final class ImageUpload
 {
     public const MAX_BYTES = 5242880;
 
-    /** Largest picture taken, by type: a JPEG is decoded at a reduced size, PNG and WebP are decoded whole */
+    /** Largest picture taken: a sequential JPEG can be decoded at a reduced size, everything else is decoded whole */
     public const MAX_PIXELS = 40000000;
 
     public const MAX_PIXELS_WHOLE = 20000000;
@@ -52,23 +52,11 @@ final class ImageUpload
     {
         $fail = static fn (string $why): array => ['ok' => false, 'reason' => $why, 'type' => null, 'width' => 0, 'height' => 0, 'orientation' => 1];
 
-        if ($bytes === '') {
-            return $fail('empty');
+        $first = UploadCheck::first($bytes, $extension, self::MAX_BYTES, self::TYPES);
+        if ($first['reason'] !== null) {
+            return $fail($first['reason']);
         }
-        if (strlen($bytes) > self::MAX_BYTES) {
-            return $fail('too_large');
-        }
-
-        $ext = strtolower($extension);
-        $type = null;
-        foreach (self::TYPES as $t => [$exts]) {
-            if (in_array($ext, $exts, true)) {
-                $type = $t;
-            }
-        }
-        if ($type === null) {
-            return $fail('type');
-        }
+        $type = $first['type'];
 
         $head = ImageHeader::read($bytes);
         if ($head === null) {

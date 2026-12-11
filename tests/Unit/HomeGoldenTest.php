@@ -1,18 +1,20 @@
 <?php
 
 /*
- * 2a 명령서 5-6 — 홈 골든: 0.6.3 코드로 뽑은 `tests/golden/home.json` 과 지금 코드의 결과가 같은 바이트인지.
- * 다르면 어느 칸이 다른지(최상위 키) 함께 적는다. 고정 자료는 고치지 않는다(정본 3장 M).
+ * Home golden: whether today's code gives the same bytes as `tests/golden/home.json`, taken from the 0.6.3 code. On a
+ * difference the differing top-level keys are named. The fixed data is never edited.
  *
- * 0.9.0 폭 체계: 허용 변화는 「스키마 판 1 → 2」와 「홈의 본문 폭 → 와이드(outer)」 둘뿐이다. 지금 결과에서 이 둘만
- * 옛 표기로 되돌린 뒤 고정 자료와 바이트 비교한다(그 밖의 차이는 그대로 실패).
+ * 0.9.0 width system: the only allowed changes are "schema version 1 → 2" and "home body width → wide (outer)". Only
+ * these two are turned back to the old notation in today's result before the byte comparison (any other difference
+ * still fails).
  */
 
 require_once dirname(__DIR__).'/golden/HomeGolden.php';
 
 /**
- * 0.9.0 허용 변화만 옛 표기로 — 판 번호(구성 _meta·schema_version 칸, 저장 문자열 안 포함), 홈 폭 값, 폭 클래스
- * (섹션 줄·격자 블록 열), 화면 데이터 캐시 키의 폭 체계 표식.
+ * Only the allowed 0.9.0 changes back to the old notation — the version number (layout _meta and schema_version, also
+ * inside stored strings), the home width value, width classes (section rows, grid block columns) and the width
+ * system marker of the screen data cache keys.
  */
 function g7b_golden_090_back(string $json): string
 {
@@ -26,7 +28,8 @@ function g7b_golden_090_back(string $json): string
         'gbuilder-w gbuilder-w-outer' => 'gbuilder:w-full',
         'gbuilder-w gbuilder-w-desk gbuilder-w-full' => 'gbuilder:-mx-8',
         'gbuilder-w gbuilder-w-full' => 'gbuilder:-mx-4',
-        ':w5:rev:' => ':rev:',
+        // the shape marker in the data key (0.9.0 w5, 1.0.0 w8)
+        ':w8:rev:' => ':rev:',
         // full width: square outer boxes of the blocks (landing preset's first section)
         ' gbuilder-sq' => '',
         'gbuilder:grid-cols-1 gbuilder:@sm:grid-cols-2 gbuilder:@xl:grid-cols-3 gbuilder:@3xl:grid-cols-4' => 'gbuilder:grid-cols-4',
@@ -34,6 +37,58 @@ function g7b_golden_090_back(string $json): string
         'gbuilder:grid-cols-1 gbuilder:@sm:grid-cols-2' => 'gbuilder:grid-cols-2',
         'gbuilder:w-full gbuilder:@container' => 'gbuilder:w-full',
     ]);
+}
+
+/**
+ * 1.0.0 allowed change: the spacer's old height steps are optional, so a saved spacer that came without them no
+ * longer gets `height: md, height_mobile: sm` added (screen data is the same — view() reads those when missing). Put them
+ * back where the golden spacer (`b3`) is stored: the four admin results (pretty JSON) and the two stored rows (a JSON
+ * string). `$count` is how many places were put back (the test checks they are really there).
+ */
+function g7b_golden_unu14_back(string $json, int &$count): string
+{
+    $pad = str_repeat(' ', 36);
+    $in = str_repeat(' ', 40);
+    $pretty = $pad.'"type": "spacer",'."\n".$pad.'"props": {'."\n".$in.'"line": "none",';
+    $stored = '\"type\":\"spacer\",\"props\":{\"line\":\"none\"';
+    $count = substr_count($json, $pretty) + substr_count($json, $stored);
+
+    return strtr($json, [
+        $pretty => $pad.'"type": "spacer",'."\n".$pad.'"props": {'."\n".$in.'"height": "md",'."\n".$in.'"height_mobile": "sm",'."\n".$in.'"line": "none",',
+        $stored => '\"type\":\"spacer\",\"props\":{\"height\":\"md\",\"height_mobile\":\"sm\",\"line\":\"none\"',
+    ]);
+}
+
+/**
+ * 1.0.0 allowed changes in block screen data (first picture rule): the loading/priority fields the page
+ * builder adds (`img_loading`, `img_priority`, `lead_items`) are taken out, and the provisional box class of an image
+ * by address is taken off `img_class`. `$seen` collects what was taken out (so a test can check it is really there).
+ *
+ * @param  array<string, mixed>  $view
+ * @param  array<string, true>  $seen
+ * @return array<string, mixed>
+ */
+function g7b_golden_opt1_back(array $view, array &$seen): array
+{
+    foreach ($view['sections'] ?? [] as $s => $section) {
+        foreach ($section['cols'] ?? [] as $c => $col) {
+            foreach ($col['blocks'] ?? [] as $b => $block) {
+                foreach (['img_loading', 'img_priority', 'lead_items'] as $k) {
+                    if (array_key_exists($k, $block)) {
+                        $seen[$k] = true;
+                        unset($block[$k]);
+                    }
+                }
+                if (isset($block['img_class']) && str_contains($block['img_class'], ' gbuilder:aspect-[auto_16/9]')) {
+                    $seen['img_box'] = true;
+                    $block['img_class'] = str_replace(' gbuilder:aspect-[auto_16/9]', '', $block['img_class']);
+                }
+                $view['sections'][$s]['cols'][$c]['blocks'][$b] = $block;
+            }
+        }
+    }
+
+    return $view;
 }
 
 /**
@@ -51,7 +106,9 @@ function g7b_golden_0100_split(string $want, string $got): array
     T::same($want, json_encode($w, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n", '고정 자료 왕복 = 같은 바이트');
     T::same($got, json_encode($g, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n", '지금 결과 왕복 = 같은 바이트');
     $wp = $w['public_preset'];
-    $gp = $g['public_preset'];
+    $seen = [];
+    $gp = g7b_golden_opt1_back($g['public_preset'], $seen);
+    T::true(isset($seen['img_loading']), 'the allowed change is really there (how a picture by address loads)');
     $enc = static fn (mixed $v): string => json_encode($v, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     $ws = array_column($wp['sections'], null, 'id');
     $gs = array_column($gp['sections'], null, 'id');
@@ -69,6 +126,19 @@ function g7b_golden_0100_split(string $want, string $got): array
     $wp['sections'] = $gp['sections'] = [];
     T::same($enc($wp), $enc($gp), '랜딩 화면 데이터의 섹션 밖 칸 그대로');
     unset($w['public_preset'], $g['public_preset']);
+    // allowed change: the public preset preview is kept in a short cache — exactly one more key in the store
+    $preset = array_values(array_filter($g['cache_store_keys'], static fn (string $k): bool => str_starts_with($k, 'gbuilder:preset:')));
+    T::same(1, count($preset), 'preset preview cache key (landing)');
+    $g['cache_store_keys'] = array_values(array_filter($g['cache_store_keys'], static fn (string $k): bool => ! str_starts_with($k, 'gbuilder:preset:')));
+    // allowed change: a publish also moves the page's pointer epoch on — exactly one epoch key for the golden home
+    $epochs = array_values(array_filter($g['cache_store_keys'], static fn (string $k): bool => str_ends_with($k, ':epoch')));
+    T::same(['gbuilder:page:home:epoch'], $epochs, 'pointer epoch key (home)');
+    $g['cache_store_keys'] = array_values(array_filter($g['cache_store_keys'], static fn (string $k): bool => ! str_ends_with($k, ':epoch')));
+    // allowed change: a draft write no longer takes the published pointer away (nothing about the published layout
+    // changed), so the pointer of the golden home is still there at the end — exactly one
+    $pointer = static fn (string $k): bool => str_ends_with($k, ':current');
+    T::same([[], ['gbuilder:page:home:current']], [array_values(array_filter($w['cache_store_keys'], $pointer)), array_values(array_filter($g['cache_store_keys'], $pointer))], 'published pointer kept by draft writes');
+    $g['cache_store_keys'] = array_values(array_filter($g['cache_store_keys'], static fn (string $k): bool => ! $pointer($k)));
 
     return [$enc($w), $enc($g)];
 }
@@ -76,7 +146,9 @@ function g7b_golden_0100_split(string $want, string $got): array
 T::case('2a 5-6 홈 골든 — 공개·관리자 서비스 결과와 캐시 키가 0.6.3 과 같은 바이트(0.9.0·0.10.0 허용 변화 빼고)', function (): void {
     $want = (string) file_get_contents(dirname(__DIR__).'/golden/home.json');
     $now = g7b_home_golden_json();
-    [$want, $got] = g7b_golden_0100_split($want, g7b_golden_090_back($now));
+    $spacers = 0;
+    [$want, $got] = g7b_golden_0100_split($want, g7b_golden_unu14_back(g7b_golden_090_back($now), $spacers));
+    T::same(6, $spacers, '허용 변화가 실제로 있음(관리자 결과 4·저장 줄 2 — 간격 블록 옛 높이 단계를 더하지 않음)');
     T::same(hash('sha256', $want), hash('sha256', $got), '홈 골든 sha256(랜딩 화면 데이터 빼고)');
     T::true($now !== $got, '허용 변화가 실제로 있음(판 2·와이드)');
     T::true(str_contains($now, '"width": "outer"') && ! str_contains($now, '"width": "content"'), '홈 구성의 본문 폭은 모두 와이드로');

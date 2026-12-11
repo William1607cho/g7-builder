@@ -2,7 +2,6 @@
 
 namespace Plugins\G7\Builder\Http\Controllers;
 
-use App\Enums\PermissionType;
 use App\Http\Controllers\Api\Base\PublicBaseController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,19 +18,21 @@ use Plugins\G7\Builder\View\PresetPageService;
 use Plugins\G7\Builder\View\PublishedPageService;
 
 /**
- * 공개 페이지 화면 데이터 API — `GET /api/plugins/g7-builder/pages/{page}`.
+ * Public page screen data API — `GET /api/plugins/g7-builder/pages/{page}`.
  *
- * - 기본은 게시본이다. 게시본이 없으면 `has_sections: false` 와 빈 섹션 목록이다.
- * - `?draft=1`: 로그인 사용자가 빌더 권한(`g7-builder.pages.manage`)을 가졌을 때만 초안을 준다
- *   (데이터 캐시에 넣지 않고, 응답은 `Cache-Control: private, no-store`). 그 밖에는 게시본을 준다(403 을 주지 않는다).
- *   비회원은 판정 없이 게시본이다({@see \Plugins\G7\Builder\Support\DraftGate}).
- * - 1d-2 `?preset=<id>`(명령서 4-5, {@see PreviewGate}): 허용 목록 값이면 설정 없이 누구에게나 그 프리셋을 그린다(DB 쓰기 없음).
- *   `draft` 는 무시한다. 허용 목록 밖 값은 `?preset` 이 없는 것과 같다(입력값을 응답에 되돌려 쓰지 않는다).
- *   게시본이 없어도 그린다(같은 overlay 자리 — `has_sections: true`).
- * - 페이지 키는 라우트 제약으로 허용 목록만 받는다. 봇 화면은 같은 서비스를 컨텍스트 필터로 받는다.
- * - 1c: 뼈대에 게시판 블록 데이터를 요청마다 채운다({@see BlockDataService}, 호출자 기준 열람 권한).
- * - 묶음 키 `embed-<이름>` 은 게시본만({@see EmbedPageService}). 없는 이름·게시본 없음·형식 틀린 키는 같은 빈 응답(200).
- *   라우트 모양에 맞지 않는 키(대문자·다른 접두·33자 이상)는 라우트가 맞지 않아 404 — 이름이 있는지와 무관하다.
+ * - The published layout by default. Without one: `has_sections: false` and an empty section list.
+ * - `?draft=1`: the draft only for a signed-in user with the builder permission (`g7-builder.pages.manage`) — not put
+ *   in the data cache, answered with `Cache-Control: private, no-store`. Anyone else gets the published layout (never
+ *   a 403). Guests get the published layout without a check ({@see \Plugins\G7\Builder\Support\DraftGate}).
+ * - `?preset=<id>` ({@see PreviewGate}): an allow-listed value draws that preset for anyone, with no setting (no DB
+ *   write); `draft` is ignored. A value outside the allow list is the same as no `?preset` (the input is never echoed
+ *   back). Drawn even without a published layout (the same overlay place — `has_sections: true`).
+ * - The route constraint admits only allow-listed page keys. Bot pages get the same service through the context
+ *   filter.
+ * - Board block data is filled into the skeleton per request ({@see BlockDataService}, read permission of the caller).
+ * - Template key `embed-<name>`: {@see EmbedPageService::publicView()}. An unknown name, no published layout and a
+ *   malformed key all give the same empty answer (200). Keys that do not fit the route shape (capitals, another
+ *   prefix, 33 characters or more) miss the route: 404, whether or not the name exists.
  */
 class PageController extends PublicBaseController
 {
@@ -47,27 +48,25 @@ class PageController extends PublicBaseController
 
     public function show(Request $request, string $page): JsonResponse
     {
-        // 홈이 아닌 키(묶음 `embed-<이름>`)는 게시본만 — `draft`·`preset` 은 보지 않는다. 홈 갈래는 아래 그대로.
+        // a key other than home (template `embed-<name>`) gets the published layout only — `draft` and `preset` are not
+        // looked at (see EmbedPageService::publicView()). The home branch follows below.
         if ($page !== PageKeys::HOME) {
-            $view = $this->embeds->view($page);
+            $view = $this->embeds->publicView($page, BuilderPermission::heldBy($request->user()));
 
             return $this->success('common.success', $this->filled($view, $page, (int) ($view['revision'] ?? 0), false));
         }
 
-        $can = static fn (object $user): bool => method_exists($user, 'hasPermission')
-            && $user->hasPermission(BuilderPermission::MANAGE, PermissionType::Admin) === true;
         $choice = PreviewGate::decide(
-            // 다듬기(TrimStrings) 전 원문 — 앞뒤 공백 거부(4-5)
+            // the raw value before TrimStrings — surrounding spaces are refused
             PreviewGate::rawQuery($request->server('QUERY_STRING'), 'preset'),
             $request->query('draft'),
             $request->user(),
-            $can,
+            BuilderPermission::heldBy(...),
         );
 
         if ($choice['preset'] !== null) {
             // slot numbers: the overwritten slot only for the builder permission, else the bundled default
-            $user = $request->user();
-            $resolved = $this->presets->resolve($choice['preset'], $user !== null && $can($user));
+            $resolved = $this->presets->resolve($choice['preset'], BuilderPermission::heldBy($request->user()));
 
             if ($resolved !== null) {
                 $response = $this->success('common.success', $this->filled($resolved['view'], $page, 0, false, $resolved['tag']));
@@ -95,7 +94,8 @@ class PageController extends PublicBaseController
     }
 
     /**
-     * 데이터 채우기 — 실패해도 화면을 깨뜨리지 않고 입력(`_data`)만 지운 뼈대를 준다.
+     * Fills the data — on failure the screen is not broken: the skeleton comes back with only its inputs (`_data`)
+     * removed.
      *
      * @param  array<string, mixed>  $view
      * @return array<string, mixed>
@@ -103,7 +103,7 @@ class PageController extends PublicBaseController
     private function filled(array $view, string $page, int $revision, bool $draft, string $preset = BlockDataCache::NO_PRESET): array
     {
         try {
-            // 사람 화면은 호출자 기준(봇 화면만 비회원 기준 — SeoHomeContextListener).
+            // the visitor screen is filled as the caller (only bot pages as a guest — SeoHomeContextListener)
             return $this->data->fill($view, $page, $revision, $draft, Audience::caller(), $preset);
         } catch (\Throwable $e) {
             SafeLog::error('page data fill failed', $e);

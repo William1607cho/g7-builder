@@ -1,9 +1,10 @@
 <?php
 
 /*
- * 2b 페이지 공개 응답 덧붙이기 시험용 — JSON 응답·요청·봇 렌더 서명 판정의 최소 가짜(코어·Laravel 이 없을 때만 선언).
- * 흉내 내는 것: 응답 본문 문자열·상태·머리글 묶음(get·set·all), `getData`·`setData`(같은 인코딩 옵션으로 다시 씀),
- * 요청 머리글·사용자. 서명 판정은 머리글 값이 시험용 고정 문자열과 같은지로 본다.
+ * For the tests that add to public page answers — the smallest fakes of JSON answers, requests and the bot render
+ * signature check (declared only when the core and Laravel are absent). Imitates the answer body string, status and
+ * header bag (get, set, all), `getData` and `setData` (rewritten with the same encoding options), and request headers
+ * and user. The signature check compares a header value with a fixed test string.
  */
 
 namespace Illuminate\Http {
@@ -31,8 +32,9 @@ namespace Illuminate\Http {
         }
 
         /*
-         * Laravel 과 같은 세 칸: 원래 값(`original`), 인코딩한 자료(`data` — `getData()` 가 읽음), 보내는 본문(`content`).
-         * `setData()` 는 앞의 둘을 바꾼 뒤 본문을 맞추고, `setJson()` 은 자료와 본문을, `setContent()` 는 본문만 바꾼다.
+         * The same three parts as Laravel: the original value (`original`), the encoded data (`data` — read by
+         * `getData()`) and the body sent (`content`). `setData()` changes the first two and then the body, `setJson()`
+         * the data and body, `setContent()` the body only.
          */
         class JsonResponse
         {
@@ -90,7 +92,7 @@ namespace Illuminate\Http {
                 return $this->content;
             }
 
-            /** 본문 바이트만 바꾼다(자료·원래 값은 그대로) */
+            /** changes the body bytes only (data and original value stay) */
             public function setContent(?string $content): static
             {
                 $this->content = (string) $content;
@@ -117,6 +119,32 @@ namespace Illuminate\Http {
     }
 }
 
+namespace Illuminate\Validation {
+    // validation error with field messages (the page save filter refuses with it)
+    if (! class_exists(ValidationException::class, false)) {
+        final class ValidationException extends \RuntimeException
+        {
+            /** @var array<string, list<string>> */
+            public array $messages = [];
+
+            /** @param  array<string, list<string>>  $messages */
+            public static function withMessages(array $messages): self
+            {
+                $e = new self('The given data was invalid.');
+                $e->messages = $messages;
+
+                return $e;
+            }
+
+            /** @return array<string, list<string>> */
+            public function errors(): array
+            {
+                return $this->messages;
+            }
+        }
+    }
+}
+
 namespace App\Enums {
     if (! enum_exists(PermissionType::class, false)) {
         enum PermissionType: string
@@ -133,7 +161,7 @@ namespace App\Seo {
         {
             public const HEADER = 'X-G7-Seo-Render';
 
-            /** 시험용 서명(코어는 앱 키 HMAC) */
+            /** test signature (the core uses an app key HMAC) */
             public const TEST_SIGNATURE = 'g7b-test-signature';
 
             public static function matches(?\Illuminate\Http\Request $request = null): bool

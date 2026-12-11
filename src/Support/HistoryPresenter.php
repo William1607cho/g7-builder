@@ -6,21 +6,22 @@ use Plugins\G7\Builder\Store\PageHistory;
 use Throwable;
 
 /**
- * 게시 이력 목록 표시값(1c, 관리자 다듬기) — 수정자 표시 이름·사이트 시간대 시각.
+ * The history list as the admin screen shows it — the editor's display name, times in the site's time zone.
  *
- * - 수정자: 코어 표시 이름 계산기(`App\DisplayName\DisplayNameResolver::resolveMany`, 영역 core:site)로 이름만 싣는다.
- *   회원은 `User::displayColumns()` 열로 읽는다(코어 권장 방식). 이메일 등 다른 칸은 응답에 싣지 않는다.
- *   없는 회원·이름 계산 실패는 null(화면 「알 수 없음」). artisan 으로 넣은 판은 수정자가 없다.
- * - 시각: 저장 값(앱 시간대)을 코어 `TimezoneHelper::toSiteDateTimeString`(사이트 기본 시간대, `Y-m-d H:i:s`)으로 바꾼다.
+ * - Editor: the name only, from the core's display name resolver (`App\DisplayName\DisplayNameResolver::resolveMany`); the
+ *   users are read with the columns of `User::displayColumns()`, and no other field (an email address, say) goes into
+ *   the answer. A user who is gone, or a name that cannot be worked out, is null ("Unknown" on the screen). A layout
+ *   put in by artisan has no editor.
+ * - Times: the stored value (the app's time zone) through the core's `TimezoneHelper::toSiteDateTimeString`.
  *
- * {@see self::format()} 은 순수 함수(시험용), {@see self::present()} 가 코어를 부른다.
+ * {@see self::format()} is a pure function, {@see self::present()} asks the core.
  */
 final class HistoryPresenter
 {
     /**
      * @param  list<array{id: int, revision: int, updated_by: int|null, published_at: string|null, archived_at: string|null}>  $rows
-     * @param  array<int|string, string|null>  $names  회원 id => 표시 이름
-     * @param  callable(string|null): (string|null)  $toSite  저장 시각 → 사이트 시간대 문자열
+     * @param  array<int|string, string|null>  $names  user id => display name
+     * @param  callable(string|null): (string|null)  $toSite  stored time → text in the site's time zone
      * @return list<array{id: int, revision: int, updated_by: int|null, updated_by_name: string|null, published_at: string|null, archived_at: string|null}>
      */
     public static function format(array $rows, array $names, callable $toSite): array
@@ -30,7 +31,7 @@ final class HistoryPresenter
         foreach ($rows as $row) {
             $by = $row['updated_by'] ?? null;
             $name = $by !== null ? ($names[$by] ?? null) : null;
-            // 1e: 「가져오기 전 백업」, 0.8.0: 「바로 편집 저장 전」도 백업 줄이다. 모르는 종류는 게시 이력(저장소와 같은 판정).
+            // every kind but `publish` is a backup; an unknown kind reads as `publish` (the store's own reading)
             $kind = PageHistory::kindOf($row['kind'] ?? null);
             $out[] = [
                 'id' => (int) $row['id'],
@@ -39,7 +40,6 @@ final class HistoryPresenter
                 'updated_by_name' => is_string($name) && $name !== '' ? $name : null,
                 'published_at' => $toSite($row['published_at'] ?? null),
                 'archived_at' => $toSite($row['archived_at'] ?? null),
-                // 1d-2: 「프리셋 적용 전 백업」 구분(목록에 따로 보인다)
                 'kind' => $kind,
                 'is_backup' => $kind !== 'publish',
                 'preset' => $kind !== 'publish' && is_string($row['preset'] ?? null) ? $row['preset'] : null,
@@ -82,7 +82,7 @@ final class HistoryPresenter
         }
     }
 
-    /** 저장 시각 → 사이트 시간대 문자열(묶음 목록의 마지막 게시 시각) */
+    /** A stored time as text in the site's time zone (the template list's last publish time) */
     public function siteTime(?string $at): ?string
     {
         return $this->toSite($at);

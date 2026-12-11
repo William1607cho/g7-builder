@@ -38,23 +38,11 @@ final class IconImage
     {
         $fail = static fn (string $why): array => ['ok' => false, 'reason' => $why, 'type' => null, 'width' => 0, 'height' => 0];
 
-        if ($bytes === '') {
-            return $fail('empty');
+        $first = UploadCheck::first($bytes, $extension, self::MAX_BYTES, self::TYPES);
+        if ($first['reason'] !== null) {
+            return $fail($first['reason']);
         }
-        if (strlen($bytes) > self::MAX_BYTES) {
-            return $fail('too_large');
-        }
-
-        $ext = strtolower($extension);
-        $type = null;
-        foreach (self::TYPES as $t => [$exts]) {
-            if (in_array($ext, $exts, true)) {
-                $type = $t;
-            }
-        }
-        if ($type === null) {
-            return $fail('type');
-        }
+        $type = $first['type'];
 
         $mime = (new finfo(FILEINFO_MIME_TYPE))->buffer($bytes);
         $info = @getimagesizefromstring($bytes);

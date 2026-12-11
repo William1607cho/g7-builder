@@ -22,10 +22,11 @@ use Modules\Sirsoft\Board\Services\BoardService;
 use Modules\Sirsoft\Board\Services\PostService;
 
 /*
- * 1d-3 명령서 4-2 — 로그인 사용자 블록 데이터 캐시를 권한 범위 지문(`s:<지문>`)별로 나눈다.
+ * The signed-in block data cache is split by permission range fingerprint (`s:<fingerprint>`).
  *
- * 실제 빌더 원천·캐시·제공자를 권한 범위가 사용자마다 다른 가짜 코어(tests/stubs/ScopeStubs.php) 위에서 돌린다.
- * 블록 12종 구성은 BotLoggedInTest 의 `g7b_login_view()`(같은 실행기에서 먼저 읽힌다).
+ * The real builder sources, cache and providers run on a fake core whose permission ranges differ per user
+ * (tests/stubs/ScopeStubs.php). The 12-block layout is `g7b_login_view()` of BotLoggedInTest (loaded first by the
+ * same runner).
  */
 
 require_once dirname(__DIR__).'/stubs/FrameworkStubs.php';
@@ -36,22 +37,12 @@ require_once dirname(__DIR__).'/stubs/BoardCoreStubs.php';
 function g7b_scope_service(?BlockDataCache $cache = null): array
 {
     $cache ??= new BlockDataCache;
-    $boards = new BoardPostsSource(new BoardService, $cache);
-    $gallery = new BoardGallerySource(new BoardService, new PostService, $cache);
-    $contracts = new ExtensionContract(new G7bLoginPlugins);
-    $providers = [
-        RecentData::class => new RecentData($boards),
-        PopularData::class => new PopularData($boards),
-        TickerData::class => new TickerData($boards),
-        GalleryData::class => new GalleryData($gallery),
-        WebzineData::class => new WebzineData($gallery, $contracts, $cache),
-        HtmlData::class => new HtmlData,
-    ];
 
-    return [new BlockDataService(BlockRegistry::defaults(), $boards, $contracts, $cache, static fn (string $class) => $providers[$class]), $cache];
+    // the same service as BotLoggedInTest (loaded first), over the given cache
+    return [g7b_login_service($cache), $cache];
 }
 
-/** 사람 화면(호출자 기준) 채우기 */
+/** Fills the visitor screen (as the caller) */
 function g7b_scope_fill(?object $user, ?BlockDataCache $cache = null, ?Audience $audience = null): array
 {
     Auth::$user = $user;
@@ -84,13 +75,13 @@ function g7b_scope_on(): void
     G7bScope::$on = true;
 }
 
-/** 지금 저장된 로그인 칸 키 */
+/** Signed-in slot keys stored now */
 function g7b_scope_keys(): array
 {
     return array_values(array_filter(array_keys(Cache::$store), static fn (string $k): bool => str_contains($k, ':s:')));
 }
 
-/** 로그인 칸 키(블록 하나의 접미사) — 그 사용자로 */
+/** Signed-in slot key (one block's suffix) — as that user */
 function g7b_scope_key(?object $user, string $suffix, ?int $boardId = null): ?string
 {
     Auth::$user = $user;

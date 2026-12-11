@@ -3,17 +3,19 @@
 namespace Plugins\G7\Builder\Schema;
 
 /**
- * HTML 블록 정제 — 코어 `App\Seo\HtmlSanitizer` 에 위임한다(home-widgets HTML 위젯과 같은 정제기).
- * 원본: g7-home-widgets v0.5.0 src/Home/HomeHtml.php(복사·이름공간만 바꿈).
+ * HTML block cleaning — handed to the core `App\Seo\HtmlSanitizer` (the same cleaner as the home-widgets HTML widget).
+ * Taken from the g7-home-widgets v0.5.0 HTML widget class (copied; only the namespace changed).
  *
- * 코어 정제기는 브라우저 HtmlContent 의 DOMPurify 설정을 옮긴 것이다: script·style·iframe·svg 등 요소째 제거,
- * on* 속성 제거, javascript: 등 허용 밖 스킴 제거, data: 는 비SVG 이미지만.
+ * The core cleaner ports the DOMPurify settings of the browser HtmlContent: script, style, iframe, svg and similar
+ * elements are removed whole, on* attributes are removed, schemes outside the allow list (javascript: …) are removed,
+ * and data: is kept only for non-SVG images.
  *
- * 정제 시점(명령서 1c 4-2 이중 정제): 저장 때(정제기 칸 종류 `html`) + 읽을 때(게시본 재정제) + 출력 때
- * ({@see \Plugins\G7\Builder\Data\Providers\HtmlData}) 같은 정제기를 다시 지난다. 화면은 엔진 HtmlContent(DOMPurify)를
- * 한 번 더 지난다.
+ * When: on save (sanitizer field kind `html`), on read (the published layout is cleaned again) and on output
+ * ({@see \Plugins\G7\Builder\Data\Blocks\HtmlData}) the same cleaner runs again. The screen then passes it through the
+ * engine HtmlContent (DOMPurify) once more.
  *
- * 코어 내부 클래스라 사라질 수 있다(core:update 확인 항목). 없으면 빈 문자열을 돌려준다(표시 안 함 — 안전한 쪽).
+ * The core class is internal and may go away (a point to check after core:update). Without it an empty string comes
+ * back (nothing shown — the safe side).
  */
 final class HtmlCleaner
 {

@@ -6,18 +6,18 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * 빌더의 예외 로그 한 곳(1e-3, 명령서 4-4 — 1e-2 검토 F10).
+ * The builder's one place for exception logs.
  *
- * 로그에는 **예외 클래스 이름·코드·빌더가 정한 짧은 사유 키**만 남긴다. 예외 메시지(SQL·바인딩 값·요청 값·구성 원문이 섞일 수 있다)와
- * 추적(trace)은 남기지 않는다. 코어 `report()` 도 메시지·추적을 남기므로 빌더는 부르지 않는다.
- * 로그 메시지 글자(`[g7-builder] <사유 키>`)는 1e-2 까지와 같다 — 맥락 칸만 바뀌었다(`error` 칸 없음).
+ * A log keeps **the exception class name, the code and a short reason key the builder chose** only. The exception message
+ * (SQL, bound values, request values or layout text may be in it) and the trace are not kept. The core `report()` keeps
+ * the message and trace too, so the builder does not call it.
  */
 final class SafeLog
 {
     public const PREFIX = '[g7-builder] ';
 
     /**
-     * @param  array<string, mixed>  $context  더 남길 칸(이름은 영문 소문자·밑줄, 값은 사유 키 모양 문자열·정수만 — 그 밖은 `?`)
+     * @param  array<string, mixed>  $context  more fields (names: lower-case letters and underscores; values: reason-key-shaped strings and integers only — anything else `?`)
      */
     public static function warning(string $reason, Throwable $e, array $context = []): void
     {
@@ -33,7 +33,7 @@ final class SafeLog
     }
 
     /**
-     * 로그 맥락 — 순수 함수.
+     * Log context — pure function.
      *
      * @param  array<string, mixed>  $context
      * @return array<string, int|string>
@@ -50,7 +50,7 @@ final class SafeLog
         return $out;
     }
 
-    /** 화면·콘솔 안내용 예외 이름(이름공간 뺀 클래스 이름 — 메시지는 싣지 않는다) */
+    /** Exception name for screen and console notes (class name without the namespace — no message) */
     public static function shortName(Throwable $e): string
     {
         $name = self::className($e);
@@ -59,13 +59,13 @@ final class SafeLog
         return $at === false ? $name : substr($name, $at + 1);
     }
 
-    /** 짧은 사유 키 — 영문 소문자·숫자·밑줄·하이픈·빈칸 1~60자, 아니면 `?` */
+    /** Short reason key — 1–60 lower-case letters, digits, underscores, hyphens and spaces, else `?` */
     private static function key(string $value): string
     {
         return preg_match('/^[a-z0-9_ -]{1,60}$/', $value) === 1 ? $value : '?';
     }
 
-    /** 예외 클래스 이름 — 익명 클래스는 파일 경로가 붙으므로 `class@anonymous` 까지만 */
+    /** Exception class name — an anonymous class carries a file path, so only up to `class@anonymous` */
     private static function className(Throwable $e): string
     {
         $name = get_class($e);
@@ -74,7 +74,7 @@ final class SafeLog
         return $at === false ? $name : substr($name, 0, $at + strlen('@anonymous'));
     }
 
-    /** 예외 코드 — 정수, 또는 SQLSTATE 같은 영숫자 10자 이하 문자열. 그 밖은 0 */
+    /** The log code: an integer, or a short letters-and-digits code (a SQLSTATE), else 0 — plugin.php's warnPageShow() keeps a copy */
     private static function code(mixed $code): int|string
     {
         if (is_int($code)) {

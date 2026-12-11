@@ -7,8 +7,9 @@ use Plugins\G7\Builder\Data\BlockDataCache;
 use Plugins\G7\Builder\Listeners\SeoHomeContextListener;
 
 /*
- * 1e 명령서 4-5(1d-2 검토 보통 #2) — 로그인 세션이 실린 봇 요청 + 빌더 비회원 칸(`g`) 없음 → 빈 블록 렌더를
- * 코어 요청 속성 `seo_render_degraded` 에 더해 공용 SEO 캐시 저장을 막는다(그 응답에만). BotLoggedInTest 의 도우미를 쓴다.
+ * A bot request carrying a signed-in session + no builder guest slot (`g`) → the empty block render is added to the
+ * core request attribute `seo_render_degraded`, which keeps it out of the shared SEO cache (for that answer only).
+ * Uses the BotLoggedInTest helpers.
  */
 
 final class G7bAttrBag
@@ -26,7 +27,7 @@ final class G7bAttrBag
     }
 }
 
-/** BotLoggedInTest 의 g7b_login_service() 와 같되 캐시 인스턴스를 받는다(요청 단위 scoped 바인딩 흉내) */
+/** Like g7b_login_service() of BotLoggedInTest but takes the cache instance (imitates a per-request scoped binding) */
 function g7b_login_service_with(BlockDataCache $cache): \Plugins\G7\Builder\View\BlockDataService
 {
     $boards = new \Plugins\G7\Builder\Data\BoardPostsSource(new \Modules\Sirsoft\Board\Services\BoardService, $cache);
@@ -105,7 +106,7 @@ T::case('4-5 코어 요청 속성에 더함 — 코어 값은 지우지 않고, 
     T::same(1, substr_count($src, 'if (app(BlockDataCache::class)->guestMissed() || $service->blocksFailed())'), '리스너는 빈 칸(g 없음·블록 예외)일 때만 표시');
 });
 
-/** 봇 리스너를 돌린다 — 요청 속성(코어 값 하나를 미리 둠)과 바꿔 끼울 서비스를 받는다 */
+/** Runs the bot listener — takes request attributes (one core value set beforehand) and the services to swap in */
 function g7b_degraded_run(object $published, object $service): array
 {
     $req = new G7bRequest;
@@ -174,7 +175,7 @@ T::case('4-4 #5 블록 하나가 예외로 빈 블록이 되면 표시, 모두 �
         \Plugins\G7\Builder\Data\Blocks\TickerData::class => new \Plugins\G7\Builder\Data\Blocks\TickerData($boards),
         \Plugins\G7\Builder\Data\Blocks\HtmlData::class => new \Plugins\G7\Builder\Data\Blocks\HtmlData,
     ];
-    // 최근글·갤러리·웹진 제공자는 예외(블록 채우기 실패) — 나머지는 실제 제공자
+    // the recent, gallery and webzine providers throw (block fill fails) — the rest are the real providers
     $failing = new \Plugins\G7\Builder\View\BlockDataService(\Plugins\G7\Builder\Schema\BlockRegistry::defaults(), $boards, $contracts, $cache,
         static function (string $class) use ($providers) {
             return $providers[$class] ?? throw new RuntimeException('제공자 실패: '.$class);

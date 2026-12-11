@@ -1,6 +1,5 @@
 <?php
 
-use Plugins\G7\Builder\Import\HomeWidgetsConverter;
 use Plugins\G7\Builder\Presets\PresetRegistry;
 use Plugins\G7\Builder\Presets\PresetSlots;
 use Plugins\G7\Builder\Schema\BlockRegistry;
@@ -79,10 +78,10 @@ T::case('읽을 때 변환 — 정제기: 판 1 홈 content → outer, 템플릿
     $emb = g7b_ws_sanitizer()->sanitize($doc, 'embed-a');
     T::same(['content', 'full', 'content', 'content'], g7b_ws_widths($emb->config), '템플릿: 바꾸지 않음');
     T::same(['content', 'full', 'content', 'content'], g7b_ws_widths(g7b_ws_sanitizer()->sanitize($doc)->config), '맥락 없음 = 바꾸지 않음');
-    // 판 2 구성은 다시 바꾸지 않는다(홈에 새로 고른 본문 폭)
+    // a version 2 layout is not converted again (a body width newly chosen for home)
     $v2 = g7b_ws_sanitizer()->sanitize(g7b_ws_doc(['content', 'outer'], 2), 'home');
     T::same(['content', 'outer'], g7b_ws_widths($v2->config), '판 2 홈 content 는 그대로');
-    // 멱등 — 같은 구성을 두 번 변환해도 같다
+    // idempotent — converting the same layout twice gives the same result
     $again = g7b_ws_sanitizer()->sanitize($home->config, 'home');
     T::same($home->config, $again->config, '두 번 정제해도 같음(홈)');
     T::same($emb->config, g7b_ws_sanitizer()->sanitize($emb->config, 'embed-a')->config, '두 번 정제해도 같음(템플릿)');
@@ -112,7 +111,7 @@ T::case('읽기 경로 — 게시본·초안·바로 편집·초안 복사·이�
     G7bDb::reset();
     (new BundleStore)->create('embed-a', '가', 1);
     $store = new PageStore;
-    // 0.8.0 이 저장한 그대로(판 1)의 줄
+    // a row as 0.8.0 stored it (version 1)
     $store->publish('home', g7b_ws_doc(['content', 'full']), 1, 1);
     $store->publish('embed-a', g7b_ws_doc(['content', 'full']), 1, 1);
     $editor = new PageEditor($store, g7b_ws_sanitizer(), new G7bBackupInvalidator);
@@ -126,7 +125,7 @@ T::case('읽기 경로 — 게시본·초안·바로 편집·초안 복사·이�
     T::true($editor->publish('home', 1)['ok'], '게시');
     T::same(['outer'], g7b_ws_widths($store->find('home', PageStore::STATUS_PUBLISHED)['config']), '게시본: 변환된 값');
     T::same(2, $store->find('home', PageStore::STATUS_PUBLISHED)['config']['_meta']['version'], '게시본: 판 2');
-    // 이력: 판 1 게시본이 이력으로 갔다 → 되돌리기
+    // history: a version 1 published layout went to history → restore
     $hist = $store->historyList('home');
     T::true($hist !== [], '이력 있음');
     $restored = $editor->restoreToDraft('home', (int) $hist[0]['id'], 1);
@@ -156,8 +155,6 @@ T::case('읽기 경로 — 화면 데이터·초안 미리보기·상태·가져
     T::same(false, is_file($root.'/src/Schema/DisplayContext.php'), '막힘 클래스 지움');
     // every one-argument sanitize() call is listed here with its reason; any other one is a read path without context
     $allowed = [
-        'src/Import/HomeWidgetsImporter.php' => 1, // converter output, already the current schema
-        'src/Import/ImportDefaults.php' => 1,      // same
         'src/Schema/HtmlCleaner.php' => 1,         // another sanitizer (HTML), not a layout
     ];
     $found = [];
@@ -188,7 +185,7 @@ T::case('프리셋 — 기본 4종은 판 2(와이드), 판 1 슬롯은 출처 �
     G7bDb::reset();
     (new BundleStore)->create('embed-a', '가', 1);
     [$applier, $store] = g7b_slot_applier();
-    // 0.8.0 이 덮어쓴 슬롯(판 1, 홈에서 옴)
+    // a slot 0.8.0 overwrote (version 1, from home)
     (new PresetSlots)->save(2, g7b_ws_doc(['content', 'full']), '', 'home', 1, 1);
     T::true($applier->apply('embed-a', '2', 1)['ok'], '판 1 홈 슬롯을 템플릿에 적용');
     T::same(['outer', 'full'], g7b_ws_widths($store->find('embed-a', PageStore::STATUS_DRAFT)['config']), '홈에서 온 판 1 슬롯 → 와이드, 전체 폭 그대로');
@@ -233,10 +230,4 @@ T::case('덮어쓴 슬롯 미리보기·초안 상태 — 판 1 슬롯은 출처
     T::true($editor->saveDraft('home', g7b_ws_sanitizer()->sanitize(g7b_ws_doc(['content']), 'home')->config, 1, $rev)['ok'], '보인 그대로 초안 저장');
     T::same(false, $editor->editing('home', 'draft')['draft_pending'], '판 1 게시본 = 판 2 초안(내용 같음) → 같음');
     T::same(['source' => 'draft', 'same_as_published' => true], $editor->listStatus('home'), '목록 상태도 같음');
-});
-
-T::case('홈 위젯 가져오기 — 홈 기본 폭은 와이드(옛 홈 본문 폭 1216 그대로)', function (): void {
-    T::same('outer', HomeWidgetsConverter::SECTION_SETTINGS['width'], '가져오기 섹션 폭');
-    $doc = HomeWidgetsConverter::convert(['state' => 'ok', 'extra_sections' => 0, 'sections' => []])['doc'];
-    T::same(2, $doc['_meta']['version'], '가져오기 판 2');
 });

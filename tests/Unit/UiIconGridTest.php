@@ -29,7 +29,7 @@ T::case('아이콘 원본 — 목록 65종(4종 더함), 사본·표시·라이�
     T::true(str_contains($notice, 'CC BY 4.0') && str_contains($notice, '65종'), 'NOTICE: CC BY 4.0·65종');
 });
 
-T::case('블록 아이콘·묶음 — 12종 모두 아이콘 하나·묶음 하나, 아이콘은 동봉 목록 안', function (): void {
+T::case('블록 아이콘·묶음 — 모든 종류에 아이콘 하나·묶음 하나, 아이콘은 동봉 목록 안', function (): void {
     $types = BlockRegistry::defaults()->names();
     $icons = AdminLayoutGenerator::BLOCK_ICONS;
     T::same($types, array_keys($icons), '블록 차례 = 등록부');

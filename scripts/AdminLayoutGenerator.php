@@ -12,17 +12,19 @@ use Plugins\G7\Builder\Schema\SectionSettings;
 use Plugins\G7\Builder\Support\BuilderPermission;
 
 /**
- * 관리자 편집 화면 생성기 — 블록 등록부(`BlockType::fields()`)와 섹션 설정(`SectionSettings::fields()`)의
- * 칸 선언에서 관리자 레이아웃 JSON(`resources/layouts/admin/builder_page.json`)을 만든다.
+ * Admin edit screen generator — builds the admin layout JSON (`resources/layouts/admin/builder_page.json`) from the
+ * field declarations of the block registry (`BlockType::fields()`) and the section settings
+ * (`SectionSettings::fields()`).
  *
- * 개발 도구다(아카이브 제외 `scripts/`). 실행은 `scripts/build-admin.php`, 대조는 `--check`.
+ * A development tool (`scripts/` is left out of the archive). Run by `scripts/build-admin.php`; compare with `--check`.
  *
- * 화면 상태(`_local`)
- *   sections  편집 중인 섹션 배열(null 이면 초안 데이터 소스 값) — 배열은 setState 가 통째로 교체한다
- *   gbTabSec  이 화면에서 연 섹션 탭의 섹션 id(0.8.0 — 연 탭 자체는 주소 `tab` 과 계산 값 `_computed.gbTab`)
- *   dirty     저장하지 않은 변경 여부(참이면 게시 버튼을 막는다)
- *   saveErrors 저장 실패 위치 목록, showHistory 이력 펼침
- * 모달은 부모 `_local` 을 `$parent._local` 로 고친다(closeModal 보다 먼저 — 엔진 modal-usage 규칙).
+ * Screen state (`_local`)
+ *   sections  the section array being edited (null: the draft data source value) — setState replaces it whole
+ *   gbTabSec  section id of the section tab opened on this screen (the open tab itself is the address `tab` and the
+ *             computed value `_computed.gbTab`)
+ *   dirty     whether there are unsaved changes (true blocks the publish button)
+ *   saveErrors list of save failure places, showHistory history expanded
+ * Dialogs change the parent `_local` through `$parent._local` (before closeModal — the engine modal-usage rule).
  */
 final class AdminLayoutGenerator
 {
@@ -56,10 +58,10 @@ final class AdminLayoutGenerator
 
     public const API = '/api/plugins/g7-builder/admin/pages/'.self::PAGE;
 
-    /** 게시판 선택 칩 목록(관리자 API — 활성 게시판 id·이름) */
+    /** Board chip list (admin API — active board ids and names) */
     public const BOARDS_API = '/api/plugins/g7-builder/admin/boards';
 
-    /** 이 화면이 쓰는 부품(관리자 템플릿 sirsoft-admin_basic + 빌더 확장 컴포넌트 아이콘 미리보기) */
+    /** Components this screen uses (admin template sirsoft-admin_basic + the builder Icon component for previews) */
     public const ALLOWED_COMPONENTS = [
         // Ol·Li: the list guide (both registered in sirsoft-admin_basic components.json)
         // Input also serves as the file input of the social link icon box (`type: file`)
@@ -67,15 +69,15 @@ final class AdminLayoutGenerator
         'composite' => ['Toggle', 'Modal', 'g7-builder.Icon'],
     ];
 
-    /** 게시판 선택 칩 — 고름/안 고름 */
+    /** Board chip — chosen / not chosen */
     private const C_CHIP_ON = 'gbuilder:inline-flex gbuilder:items-center gbuilder:rounded-full gbuilder:border gbuilder:border-blue-600 gbuilder:bg-blue-600 gbuilder:px-3 gbuilder:py-1 gbuilder:text-xs gbuilder:font-medium gbuilder:text-white gbuilder:dark:border-blue-400 gbuilder:dark:bg-blue-700';
 
     private const C_CHIP_OFF = 'gbuilder:inline-flex gbuilder:items-center gbuilder:rounded-full gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-3 gbuilder:py-1 gbuilder:text-xs gbuilder:text-gray-700 gbuilder:hover:bg-gray-100 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200 gbuilder:dark:hover:bg-gray-700';
 
     private const C_ICON_PREVIEW = 'gbuilder:size-5 gbuilder:shrink-0 gbuilder:text-gray-700 gbuilder:dark:text-gray-200';
 
-    /** 이 화면이 쓰는 엔진 핸들러(코어 기본 핸들러만 — 확장 핸들러는 0) */
-    public const ALLOWED_HANDLERS = ['setState', 'apiCall', 'openModal', 'closeModal', 'refetchDataSource', 'toast', 'sequence', 'showErrorPage', 'navigate', 'g7-builder.copyCode', 'g7-builder.reveal', 'g7-builder.setIcon', 'g7-builder.setImage'];
+    /** Engine handlers this screen uses (core handlers plus the builder's own `g7-builder.*` handlers) */
+    public const ALLOWED_HANDLERS = ['setState', 'apiCall', 'openModal', 'closeModal', 'refetchDataSource', 'toast', 'sequence', 'showErrorPage', 'navigate', 'g7-builder.copyCode', 'g7-builder.reveal', 'g7-builder.setIcon', 'g7-builder.setImage', 'g7-builder.uploadDone'];
 
     private const S = '(_local.sections ?? pageDraft?.data?.config?.sections ?? [])';
 
@@ -94,8 +96,6 @@ final class AdminLayoutGenerator
     private const C_PAGE_T = 'gbuilder:flex gbuilder:flex-col gbuilder:gap-6 gbuilder:bg-gray-50 gbuilder:p-6 gbuilder:dark:bg-gray-900';
 
     private const C_PAGE_M = 'gbuilder:flex gbuilder:flex-col gbuilder:gap-6 gbuilder:bg-gray-50 gbuilder:p-4 gbuilder:dark:bg-gray-900';
-
-    private const C_BAR = 'gbuilder:flex gbuilder:flex-wrap gbuilder:items-center gbuilder:gap-2';
 
     private const C_H2 = 'gbuilder:text-xl gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100';
 
@@ -151,20 +151,16 @@ final class AdminLayoutGenerator
 
     private const C_COLS = 'gbuilder:grid gbuilder:grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gbuilder:gap-4';
 
-    /** 1d-2 프리셋 칸 */
+    /** Preset panel */
     private const C_PRESET_GRID = 'gbuilder:grid gbuilder:grid-cols-4 gbuilder:gap-4';
-
-    private const C_PRESET_GRID_M = 'gbuilder:grid gbuilder:grid-cols-1 gbuilder:gap-3';
-
-    private const C_THUMB = 'gbuilder:block gbuilder:w-full gbuilder:h-auto gbuilder:rounded-md gbuilder:border gbuilder:border-gray-200 gbuilder:dark:border-gray-700';
 
     private const C_BADGE = 'gbuilder:inline-flex gbuilder:items-center gbuilder:rounded-full gbuilder:bg-amber-100 gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:font-medium gbuilder:text-amber-900 gbuilder:dark:bg-amber-900 gbuilder:dark:text-amber-100';
 
-    /** @var list<array{id: string, name: string, description: string, thumbnail: string}> 프리셋 카드(1d-2) */
+    /** @var list<array{id: string, name: string, description: string}> preset cards */
     private readonly array $presets;
 
     /**
-     * @param  list<array{id: string, name: string, description: string, thumbnail: string}>|null  $presets  프리셋 카드(없으면 저장소 프리셋 파일 — PresetRegistry::cards())
+     * @param  list<array{id: string, name: string, description: string}>|null  $presets  preset cards (default: the repository preset files — PresetRegistry::cards())
      */
     public function __construct(private readonly BlockRegistry $blocks, ?array $presets = null)
     {
@@ -172,10 +168,11 @@ final class AdminLayoutGenerator
     }
 
     /**
-     * 생성물 파일 형식 — 실행 스크립트와 시험이 같이 쓴다.
+     * Output file format — shared by the run script and the tests.
      *
-     * 1d-1 순서 10: 들여쓰기 4칸 → 1칸(깊은 중첩에서 줄 앞 공백이 파일의 3/4 를 차지했다). 내용(JSON 값)은 그대로다 —
-     * JSON 문자열 안의 줄바꿈은 이스케이프돼 있어 줄 앞 공백은 모두 들여쓰기다.
+     * Indentation is one space instead of four (with deep nesting, leading spaces took three quarters of the file). The
+     * content (JSON values) is unchanged — line breaks inside JSON strings are escaped, so every leading space is
+     * indentation.
      *
      * @param  array<string, mixed>  $layout
      */
@@ -195,8 +192,8 @@ final class AdminLayoutGenerator
     }
 
     /**
-     * 0.9.0: the template settings state follows the sections state — wherever the sections state is cleared (reload
-     * from the server) or refilled from a save result, the settings state is cleared / refilled the same way.
+     * The template settings state follows the sections state — wherever the sections state is cleared (reload from the
+     * server) or refilled from a save result, the settings state is cleared / refilled the same way.
      *
      * @param  array<array-key, mixed>  $node
      * @return array<array-key, mixed>
@@ -206,10 +203,11 @@ final class AdminLayoutGenerator
         if (($node['handler'] ?? null) === 'setState' && is_array($node['params'] ?? null) && array_key_exists('sections', $node['params'])) {
             if ($node['params']['sections'] === null) {
                 $node['params']['gbOpts'] = null;
-                // 0.10.0: a reload also drops the icon upload marks — an upload still on its way then finds no mark
-                // and leaves the newly loaded layout alone (`g7-builder.setIcon`), and no old error line stays behind
-                $node['params']['gbIconBusy'] = null;
-                $node['params']['gbIconErr'] = null;
+                // a reload also drops the upload marks — an upload still on its way then finds no mark and leaves the
+                // newly loaded layout alone (`g7-builder.setIcon`, `g7-builder.setImage`), and no old error line stays
+                foreach (['gbIconBusy', 'gbIconErr', 'gbImgBusy', 'gbImgErr'] as $mark) {
+                    $node['params'][$mark] = null;
+                }
             } elseif ($node['params']['sections'] === '{{result.data?.config?.sections ?? null}}') {
                 $node['params']['gbOpts'] = '{{result.data?.config?.options ?? null}}';
             }
@@ -237,131 +235,158 @@ final class AdminLayoutGenerator
                 'description' => self::LANG.'description',
             ],
             'permissions' => [BuilderPermission::MANAGE],
-            'state' => [
-                'sections' => null,
-                // 0.9.0: template settings being edited (null = read the loaded layout's)
-                'gbOpts' => null,
-                // 0.8.0: id of the section whose tab was opened on this screen ('' = trust the address number)
-                'gbTabSec' => '',
-                'dirty' => false,
-                'saveErrors' => null,
-                'saveNotes' => [],
-                'showHistory' => false,
-                // icon names, once (read by the icon fields and the icon dialog)
-                'gbIcons' => self::iconStateOptions(),
-                // 1d-2: 프리셋 칸(펼침·카드 목록 — 이름·설명·썸네일만)
-                'showPresets' => false,
-                // uploaded icons card (header button)
-                'showIcons' => false,
-                // preset slots: the bundled defaults until the slot list arrives
-                'gbPresets' => self::defaultSlotCards($this->presets),
-                // 0.8.0: template list (create form, missing-address notice) and the edit view "more" menu
-                'showCreate' => false,
-                'newBundleName' => '',
-                'newBundleLabel' => '',
-                'gbMissing' => false,
-                'showMore' => false,
-                // 0.8.0: the template list request failed (home box only + notice)
-                'gbListFailed' => false,
-                // page linking: picked page id (string, '' = none) and where (end | start)
-                'gbLinkPage' => '',
-                'gbLinkWhere' => 'end',
-            ],
-            // 0.8.0: the open edit tab (-1 = "Section layout") — the only reader of the address tab value
-            // 0.8.0: + the edit mode (the only other reader of the address mode value is the pageDraft parameter)
+            'state' => $this->state(),
+            // the open edit tab (-1 = "Section layout") — the only reader of the address tab value — and the edit mode
+            // (the only other reader of the address mode value is the pageDraft parameter)
             'computed' => ['gbTab' => '{{'.self::TAB_COMPUTED.'}}', 'gbMode' => '{{'.self::MODE_COMPUTED.'}}'],
             'transition_overlay' => ['wait_for' => ['pageDraft']],
-            'data_sources' => [
-                [
-                    'id' => 'pageDraft',
-                    'label_key' => '$t:g7-builder.editor.data_source.pageDraft',
-                    'type' => 'api',
-                    'endpoint' => self::API.'/draft',
-                    'method' => 'GET',
-                    // 0.8.0: the server answers for the edit mode (published layout for direct edit)
-                    'params' => ['mode' => '{{'.self::MODE_PARAM.'}}'],
-                    'auto_fetch' => true,
-                    'auth_required' => true,
-                    'loading_strategy' => 'progressive',
-                    'errorHandling' => [
-                        '403' => ['handler' => 'showErrorPage', 'params' => ['target' => 'content']],
-                        // 0.8.0: a well-formed address key that the server does not know — the list view sends it home
-                        '404' => ['handler' => 'setState', 'params' => ['target' => 'local', 'gbMissing' => true]],
-                    ],
-                    'fallback' => ['data' => ['source' => 'empty', 'config' => ['_meta' => ['version' => SchemaMigrator::CURRENT], 'sections' => []], 'revision' => 0]],
-                ],
-                [
-                    'id' => 'pageHistory',
-                    'label_key' => '$t:g7-builder.editor.data_source.pageHistory',
-                    'type' => 'api',
-                    'endpoint' => self::API.'/history',
-                    'method' => 'GET',
-                    'auto_fetch' => true,
-                    'auth_required' => true,
-                    'loading_strategy' => 'progressive',
-                    'fallback' => ['data' => []],
-                ],
-                [
-                    'id' => 'adminBoards',
-                    'label_key' => '$t:g7-builder.editor.data_source.adminBoards',
-                    'type' => 'api',
-                    'endpoint' => self::BOARDS_API,
-                    'method' => 'GET',
-                    'auto_fetch' => true,
-                    'auth_required' => true,
-                    'loading_strategy' => 'progressive',
-                    'fallback' => ['data' => []],
-                ],
-                $this->bundleDataSource(),
-                $this->linksDataSource(),
-                $this->presetSlotsDataSource(),
-                $this->iconsDataSource(),
-                $this->imagesDataSource(),
-            ],
-            'modals' => [
-                // 0.8.0: the publish dialog names the template ("‘<name>’ 템플릿을 발행합니다…") and refetches the list (status)
-                // 0.8.0: home + another plugin that draws home is active → one warning line (does not block)
-                // the published revision this dialog was shown with: the server refuses (409) when direct edits happened
-                // since and the draft would drop them — the dialog stays open, reloads, and shows the warning line
-                $this->confirmModal('gbuilder_publish_modal', 'publish', 'POST', self::API.'/publish', 'published', self::C_BTN_PRIMARY, ['sections' => null],
-                    ['expected_revision' => '{{pageDraft?.data?.published_revision ?? 0}}'], $this->publishExtra(), ['bundles'], 'publish_named|name={{'.self::NAME.'}}', [],
-                    $this->publishErrors()),
-                // 0.8.0: draft changes refetch the list too (status pills)
-                // the open tab keeps its section id: if the reloaded sections differ there, the computed tab is the layout tab
-                $this->confirmModal('gbuilder_discard_modal', 'discard', 'DELETE', self::API.'/draft', 'discarded', self::C_BTN_DANGER, ['sections' => null, 'dirty' => false, 'saveErrors' => null],
-                    null, null, ['bundles']),
-                // 0.8.0: restoring still goes into the draft only, then the view switches to draft edit
-                $this->confirmModal('gbuilder_restore_modal', 'restore', 'POST', self::API.'/history/{{_global.gbuilderRestore?.id}}/restore', 'restored', self::C_BTN_PRIMARY, ['sections' => null, 'dirty' => false, 'saveErrors' => null],
-                    null, null, ['bundles'], null, [$this->toDraftMode('gbuilderRestore')]),
-                // 1d-2: 프리셋 「초안에 적용」 — 엔진 모달로 한 번 확인(브라우저 confirm 아님)
-                // 0.8.0: target = selected template (list) or the one being edited; the dialog names both
-                $this->confirmModal('gbuilder_preset_modal', 'preset', 'POST', self::API.'/preset', 'preset_applied', self::C_BTN_PRIMARY,
-                    ['sections' => null, 'dirty' => false, 'saveErrors' => null, 'saveNotes' => [], 'showHistory' => true],
-                    ['preset' => '{{_global.gbuilderPreset?.id ?? \'\'}}'],
-                    null, ['bundles'], 'preset_named|template={{'.self::NAME.'}}|preset={{_global.gbuilderPreset?.name ?? \'\'}}', [$this->toDraftMode('gbuilderPreset')]),
-                $this->bundleDeleteModal(),
-                $this->addBlockModal(),
-                $this->iconModal(),
-                // 0.8.0: direct save, copy to draft (AdminEditMode)
-                $this->directModal(),
-                $this->copyModal(),
-                // preset slots: overwrite with this layout / back to default (AdminPresetSlots)
-                ...$this->slotModals(),
-                // image ↔ banner: fields that cannot be carried over (AdminShapeSwitch)
-                $this->shapeModal(),
-                // uploaded icons: delete by hand (AdminIconUploads)
-                $this->iconDeleteModal(),
-                // uploaded images: pick one for a block, delete by hand (AdminImageUploads)
-                $this->imagePickModal(),
-                $this->imageDeleteModal(),
-            ],
+            'data_sources' => $this->dataSources(),
+            'modals' => $this->modals(),
             'slots' => [
                 'content' => [$this->page()],
             ],
         ];
     }
 
-    // ------------------------------------------------------------------ 화면
+    /**
+     * The screen's own state at first (`_local`).
+     *
+     * @return array<string, mixed>
+     */
+    private function state(): array
+    {
+        return [
+            'sections' => null,
+            // template settings being edited (null = read the loaded layout's)
+            'gbOpts' => null,
+            // id of the section whose tab was opened on this screen ('' = trust the address number)
+            'gbTabSec' => '',
+            'dirty' => false,
+            'saveErrors' => null,
+            'saveNotes' => [],
+            'showHistory' => false,
+            // icon names, once (read by the icon fields and the icon dialog)
+            'gbIcons' => self::iconStateOptions(),
+            // preset panel (expandable card list — name, description and sketch)
+            'showPresets' => false,
+            // uploaded icons card (header button)
+            'showIcons' => false,
+            // preset slots: the bundled defaults until the slot list arrives
+            'gbPresets' => self::defaultSlotCards($this->presets),
+            // template list (create form, missing-address notice) and the edit view "more" menu
+            'showCreate' => false,
+            'newBundleName' => '',
+            'newBundleLabel' => '',
+            'gbMissing' => false,
+            'showMore' => false,
+            // the template list request failed (home box only + notice)
+            'gbListFailed' => false,
+            // page linking: picked page id (string, '' = none) and where (end | start)
+            'gbLinkPage' => '',
+            'gbLinkWhere' => 'end',
+        ];
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function dataSources(): array
+    {
+        return [
+            [
+                'id' => 'pageDraft',
+                'label_key' => '$t:g7-builder.editor.data_source.pageDraft',
+                'type' => 'api',
+                'endpoint' => self::API.'/draft',
+                'method' => 'GET',
+                // the server answers for the edit mode (published layout for direct edit)
+                'params' => ['mode' => '{{'.self::MODE_PARAM.'}}'],
+                'auto_fetch' => true,
+                'auth_required' => true,
+                'loading_strategy' => 'progressive',
+                'errorHandling' => [
+                    '403' => ['handler' => 'showErrorPage', 'params' => ['target' => 'content']],
+                    // a well-formed address key that the server does not know — the list view sends it home
+                    '404' => ['handler' => 'setState', 'params' => ['target' => 'local', 'gbMissing' => true]],
+                ],
+                'fallback' => ['data' => ['source' => 'empty', 'config' => ['_meta' => ['version' => SchemaMigrator::CURRENT], 'sections' => []], 'revision' => 0]],
+            ],
+            [
+                'id' => 'pageHistory',
+                'label_key' => '$t:g7-builder.editor.data_source.pageHistory',
+                'type' => 'api',
+                'endpoint' => self::API.'/history',
+                'method' => 'GET',
+                'auto_fetch' => true,
+                'auth_required' => true,
+                'loading_strategy' => 'progressive',
+                'fallback' => ['data' => []],
+            ],
+            [
+                'id' => 'adminBoards',
+                'label_key' => '$t:g7-builder.editor.data_source.adminBoards',
+                'type' => 'api',
+                'endpoint' => self::BOARDS_API,
+                'method' => 'GET',
+                'auto_fetch' => true,
+                'auth_required' => true,
+                'loading_strategy' => 'progressive',
+                'fallback' => ['data' => []],
+            ],
+            $this->bundleDataSource(),
+            $this->linksDataSource(),
+            $this->presetSlotsDataSource(),
+            $this->iconsDataSource(),
+            $this->imagesDataSource(),
+        ];
+    }
+
+    /**
+     * Every dialog of the screen. The four draft writes here refetch the template list too (its status pills).
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function modals(): array
+    {
+        $reload = ['sections' => null, 'dirty' => false, 'saveErrors' => null];
+
+        return [
+            // The publish dialog names the template; on home it warns (without blocking) while another plugin that draws
+            // home is active. It sends the published revision it was shown with: the server refuses (409) when direct
+            // edits happened since and the draft would drop them — the dialog stays open, reloads, and shows the warning.
+            $this->confirmModal('gbuilder_publish_modal', 'publish', 'POST', self::API.'/publish', 'published', self::C_BTN_PRIMARY, ['sections' => null],
+                ['expected_revision' => '{{pageDraft?.data?.published_revision ?? 0}}'], $this->publishExtra(), ['bundles'], 'publish_named|name={{'.self::NAME.'}}', [],
+                $this->publishErrors()),
+            // the open tab keeps its section id: if the reloaded sections differ there, the computed tab is the layout tab
+            $this->confirmModal('gbuilder_discard_modal', 'discard', 'DELETE', self::API.'/draft', 'discarded', self::C_BTN_DANGER, $reload,
+                null, null, ['bundles']),
+            // restoring goes into the draft only, then the view switches to draft edit
+            $this->confirmModal('gbuilder_restore_modal', 'restore', 'POST', self::API.'/history/{{_global.gbuilderRestore?.id}}/restore', 'restored', self::C_BTN_PRIMARY, $reload,
+                null, null, ['bundles'], null, [$this->toDraftMode('gbuilderRestore')]),
+            // preset "apply to draft": the target is the selected template (list) or the one being edited; both are named
+            $this->confirmModal('gbuilder_preset_modal', 'preset', 'POST', self::API.'/preset', 'preset_applied', self::C_BTN_PRIMARY,
+                $reload + ['saveNotes' => [], 'showHistory' => true],
+                ['preset' => '{{_global.gbuilderPreset?.id ?? \'\'}}'],
+                null, ['bundles'], 'preset_named|template={{'.self::NAME.'}}|preset={{_global.gbuilderPreset?.name ?? \'\'}}', [$this->toDraftMode('gbuilderPreset')]),
+            $this->bundleDeleteModal(),
+            $this->addBlockModal(),
+            $this->iconModal(),
+            // direct save, copy to draft (AdminEditMode)
+            $this->directModal(),
+            $this->copyModal(),
+            // preset slots: overwrite with this layout / back to default (AdminPresetSlots)
+            ...$this->slotModals(),
+            // image ↔ banner: fields that cannot be carried over (AdminShapeSwitch)
+            $this->shapeModal(),
+            // uploaded icons: delete by hand (AdminIconUploads)
+            $this->iconDeleteModal(),
+            // uploaded images: pick one for a block, delete by hand (AdminImageUploads)
+            $this->imagePickModal(),
+            $this->imageDeleteModal(),
+        ];
+    }
+
+    // ------------------------------------------------------------------ screen
 
     /**
      * @return array<string, mixed>
@@ -454,7 +479,8 @@ final class AdminLayoutGenerator
     }
 
     /**
-     * 저장하면서 바꾼 것(1d-1) — 저장 결과 `notes`(허용되지 않는 주소를 비운 위치 등). 다음 저장 때 새로 바뀐다.
+     * What saving changed — the save result `notes` (places where a disallowed address was emptied, and so on). Replaced
+     * on the next save.
      *
      * @return array<string, mixed>
      */
@@ -509,8 +535,9 @@ final class AdminLayoutGenerator
     }
 
     /**
-     * 1d-2(명령서 4-6): 프리셋 칸 — 카드 4종(이름·설명·썸네일), 「미리보기」(`/?preset=<id>` 새 창, noopener noreferrer),
-     * 「초안에 적용」(엔진 모달로 확인 — {@see confirmModal()}). 저장하지 않은 변경이 있으면 적용을 막는다(덮어쓰기 전에 저장하라고 안내).
+     * Preset panel — four cards (name, description, sketch), "preview" (`/?preset=<id>` in a new window, noopener
+     * noreferrer) and "apply to draft" (confirmed in an engine dialog — {@see confirmModal()}). Unsaved changes block
+     * applying (with a hint to save before overwriting).
      *
      * @return array<string, mixed>
      */
@@ -560,7 +587,7 @@ final class AdminLayoutGenerator
                 'type' => 'basic',
                 'name' => 'Div',
                 'props' => ['className' => self::C_PRESET_GRID, 'data-testid' => 'gbuilder-admin-presets-grid'],
-                'responsive' => ['mobile' => ['props' => ['className' => self::C_PRESET_GRID_M]]],
+                'responsive' => ['mobile' => ['props' => ['className' => self::C_GRID_FORM_M]]],
                 'children' => [$card],
             ],
         ], ['data-testid' => 'gbuilder-admin-presets'], '{{_local.showPresets === true}}');
@@ -609,16 +636,16 @@ final class AdminLayoutGenerator
     }
 
     /**
-     * "Section layout" tab: section list — drag to reorder (engine sortable) + up/down/delete buttons (keyboard),
-     * a row opens that section's tab, "add section" opens the new section's tab (0.8.0).
+     * One row of the section list: drag handle, the section (opens its tab), up, down, remove (iteration `sec`, `si`).
      *
      * @return array<string, mixed>
      */
-    private function sectionList(): array
+    private function sectionRow(): array
     {
         $s = self::S;
         $name = $this->sectionName();
-        $row = $this->div(self::C_ROW.' '.self::C_ROW_OFF, [
+
+        return $this->div(self::C_ROW.' '.self::C_ROW_OFF, [
             ['type' => 'basic', 'name' => 'Span', 'props' => [
                 'className' => self::C_HANDLE,
                 'data-drag-handle' => true,
@@ -649,9 +676,41 @@ final class AdminLayoutGenerator
                 "{$s}.filter((x, i) => i !== si)",
             )], ['aria-label' => self::LANG.'remove', 'data-testid' => 'gbuilder-admin-sec-remove-{{si + 1}}']),
         ]);
+    }
 
+    /**
+     * "Add section": one empty column, then the new section's tab opens and scrolls into view.
+     *
+     * @return array<string, mixed>
+     */
+    private function addSectionButton(): array
+    {
+        $s = self::S;
         $newSection = "{id: 's' + Date.now(), settings: ".$this->defaultsLiteral(SectionSettings::fields())
             .", columns: [{id: 'c' + Date.now(), width: 1, blocks: []}]}";
+
+        return $this->button(self::C_BTN, self::LANG.'add_section', [[
+            'type' => 'click',
+            'handler' => 'sequence',
+            'actions' => [
+                // a sequence step reads the state the previous step set: the new length = the new section's number
+                ['handler' => 'setState', 'params' => ['target' => 'local', 'sections' => "{{[...{$s}, {$newSection}]}}", 'dirty' => true, 'gbTabSec' => '']],
+                $this->go(['template' => '{{'.self::KEY.'}}', 'view' => 'edit', 'tab' => "{{String({$s}.length)}}", 'mode' => '{{'.self::MODE.'}}'], self::NO_REFETCH),
+                // the new tab scrolls into view in the tab bar (focus stays)
+                ['handler' => 'g7-builder.reveal', 'params' => ['testid' => "gbuilder-admin-tab-{{{$s}.length}}", 'focus' => false]],
+            ],
+        ]], ['data-testid' => 'gbuilder-admin-add-section', 'disabled' => "{{{$s}.length >= ".PageSanitizer::MAX_SECTIONS.'}}']);
+    }
+
+    /**
+     * "Section layout" tab: section list — drag to reorder (engine sortable) or the rows' own buttons (keyboard), and
+     * "add section".
+     *
+     * @return array<string, mixed>
+     */
+    private function sectionList(): array
+    {
+        $s = self::S;
 
         return $this->div(self::C_CARD, [
             $this->text('H3', self::C_H3, self::LANG.'sections'),
@@ -668,7 +727,7 @@ final class AdminLayoutGenerator
                     'itemVar' => 'sec',
                     'indexVar' => 'si',
                 ],
-                'itemTemplate' => $row,
+                'itemTemplate' => $this->sectionRow(),
                 'actions' => [[
                     'event' => 'onSortEnd',
                     'handler' => 'setState',
@@ -679,28 +738,17 @@ final class AdminLayoutGenerator
                     ],
                 ]],
             ],
-            $this->button(self::C_BTN, self::LANG.'add_section', [[
-                'type' => 'click',
-                'handler' => 'sequence',
-                'actions' => [
-                    // a sequence step reads the state the previous step set: the new length = the new section's number
-                    ['handler' => 'setState', 'params' => ['target' => 'local', 'sections' => "{{[...{$s}, {$newSection}]}}", 'dirty' => true, 'gbTabSec' => '']],
-                    $this->go(['template' => '{{'.self::KEY.'}}', 'view' => 'edit', 'tab' => "{{String({$s}.length)}}", 'mode' => '{{'.self::MODE.'}}'], self::NO_REFETCH),
-                    // 0.8.0: the new tab scrolls into view in the tab bar (focus stays)
-                    ['handler' => 'g7-builder.reveal', 'params' => ['testid' => "gbuilder-admin-tab-{{{$s}.length}}", 'focus' => false]],
-                ],
-            ]], ['data-testid' => 'gbuilder-admin-add-section', 'disabled' => "{{{$s}.length >= ".PageSanitizer::MAX_SECTIONS.'}}']),
+            $this->addSectionButton(),
         ], ['data-testid' => 'gbuilder-admin-section-list'], '{{'.self::TAB.' === -1}}');
     }
 
     /**
-     * 오른쪽: 고른 섹션의 설정·열 수·열별 블록.
+     * The fields of the chosen section's settings (from `SectionSettings::fields()`).
      *
-     * @return array<string, mixed>
+     * @return list<array<string, mixed>>
      */
-    private function sectionEditor(): array
+    private function sectionFields(): array
     {
-        $s = self::S;
         $sect = $this->sect();
         $fields = [];
 
@@ -712,14 +760,14 @@ final class AdminLayoutGenerator
                 $group['props']['data-testid'] = 'gbuilder-admin-section-border-group';
                 $fields[] = $group;
             }
-            $node = $this->field('section', $name, $field, "{$sect}.settings?.{$name}", fn (string $value): string => $this->mapSection("{...x, settings: {...x.settings, {$name}: {$value}}}"), 4);
+            $node = $this->field('section', $name, $field, "{$sect}.settings?.{$name}", fn (string $value): string => $this->mapSection("{...x, settings: {...x.settings, {$name}: {$value}}}"));
             $offs = [];
-            if (is_string($field['off_unless'] ?? null)) {
+            if (is_string($field['off_if_empty'] ?? null)) {
                 // dimmed (value kept) while the field it depends on is empty — e.g. border width without a colour
-                $offs[] = "({$sect}.settings?.{$field['off_unless']} ?? '') === ''";
+                $offs[] = "({$sect}.settings?.{$field['off_if_empty']} ?? '') === ''";
             }
             if (is_array($field['off_if'] ?? null)) {
-                // 0.9.0: not used while another field has one value (corner radius ← width "full"); dimmed with the
+                // not used while another field has one value (corner radius ← width "full"); dimmed with the
                 // reason then. The reason line always keeps its place and only turns invisible otherwise — switching the
                 // width never moves the form (no line appearing or going)
                 [$dep, $is] = $field['off_if'];
@@ -737,7 +785,19 @@ final class AdminLayoutGenerator
             $fields[] = $node;
         }
 
-        $fields[] = $this->div(self::C_FIELD, [
+        return $fields;
+    }
+
+    /**
+     * How many columns the chosen section has (a column taken away goes with its blocks).
+     *
+     * @return array<string, mixed>
+     */
+    private function columnsField(): array
+    {
+        $sect = $this->sect();
+
+        return $this->div(self::C_FIELD, [
             $this->text('Label', self::C_LABEL, self::LANG.'columns'),
             [
                 'type' => 'basic',
@@ -754,15 +814,15 @@ final class AdminLayoutGenerator
             ],
             $this->text('P', self::C_MUTED, self::LANG.'columns_hint'),
         ]);
+    }
 
-        $settings = [
-            'type' => 'basic',
-            'name' => 'Div',
-            'props' => ['className' => self::C_GRID_FORM, 'data-testid' => 'gbuilder-admin-section-form'],
-            'responsive' => ['mobile' => ['props' => ['className' => self::C_GRID_FORM_M]]],
-            'children' => $fields,
-        ];
-
+    /**
+     * One column of the chosen section: its blocks and the "+ add block" box (iteration `col`, `ci`).
+     *
+     * @return array<string, mixed>
+     */
+    private function columnCard(): array
+    {
         $column = $this->div(self::C_SUBCARD, [
             $this->div(self::C_INLINE, [
                 $this->text('H4', self::C_H3, self::LANG.'column'),
@@ -770,79 +830,56 @@ final class AdminLayoutGenerator
             ]),
             $this->blockList(),
             $this->text('P', self::C_MUTED, self::LANG.'no_blocks', '{{(col.blocks?.length ?? 0) === 0}}'),
-            // 0.8.0: one "+ add block" box opens the icon grid dialog (AdminBlockGrid)
+            // opens the icon grid dialog (AdminBlockGrid)
             $this->addBlockBox(),
         ], ['data-testid' => 'gbuilder-admin-col-{{ci + 1}}']);
-        $column['iteration'] = ['source' => "{{{$sect}.columns ?? []}}", 'item_var' => 'col', 'index_var' => 'ci'];
+        $column['iteration'] = ['source' => '{{'.$this->sect().'.columns ?? []}}', 'item_var' => 'col', 'index_var' => 'ci'];
 
-        // 0.8.0: one section tab — shown only when the computed tab opens a section (so the section exists)
+        return $column;
+    }
+
+    /**
+     * One section tab: the chosen section's settings, column count and blocks per column — shown only when the computed
+     * tab opens a section (so the section exists).
+     *
+     * @return array<string, mixed>
+     */
+    private function sectionEditor(): array
+    {
+        $settings = [
+            'type' => 'basic',
+            'name' => 'Div',
+            'props' => ['className' => self::C_GRID_FORM, 'data-testid' => 'gbuilder-admin-section-form'],
+            'responsive' => ['mobile' => ['props' => ['className' => self::C_GRID_FORM_M]]],
+            'children' => [...$this->sectionFields(), $this->columnsField()],
+        ];
+
         return $this->div(self::C_CARD, [
             $this->div(self::C_INLINE, [
                 $this->text('H3', self::C_H3, self::LANG.'section_settings'),
                 $this->text('Span', self::C_H3, '{{'.$this->sel().' + 1}}'),
             ]),
             $settings,
-            $this->div(self::C_COLS, [$column], ['data-testid' => 'gbuilder-admin-columns-area']),
+            $this->div(self::C_COLS, [$this->columnCard()],['data-testid' => 'gbuilder-admin-columns-area']),
         ], ['data-testid' => 'gbuilder-admin-section-editor'], '{{'.self::TAB.' >= 0}}');
     }
 
     /**
-     * 열 안의 블록 목록 — 끌어서 순서 바꾸기 + 위·아래·삭제 버튼, 블록 종류별 폼(칸 선언에서 생성).
+     * Block list of a column — drag to reorder plus up, down and delete buttons, and a form per block type (generated from
+     * the field declarations).
      *
      * @return array<string, mixed>
      */
     private function blockList(): array
     {
-        // 블록 종류별 폼 — 감싸개 없이 칸마다 종류 조건을 단다(깊이 상한 10).
+        // one form per block type — no wrapper; each field carries the type condition (depth limit 10)
         // image and hero start with "Shape: Image / Banner (hero)" (AdminShapeSwitch)
         $forms = [$this->shapeSwitch()];
         // fields drawn inside an image cell (its address and its place) are not drawn again on their own
         $inCell = $this->imageCellParts();
 
         foreach ($this->blocks->names() as $type) {
-            $settings = [];
-            foreach ($this->blocks->get($type)->fields() as $name => $field) {
-                if (in_array($name, $inCell[$type] ?? [], true)) {
-                    continue;
-                }
-                if (($field['hidden'] ?? false) === true) {
-                    // kept in the data, not shown (e.g. spacer height steps — the pixel field reads them)
-                    continue;
-                }
-                if (($field['row'] ?? '') === 'settings') {
-                    // drawn together after the block's other fields: names on one line, dropdowns on the next (AdminSettingsRow)
-                    $settings[$name] = $field;
-
-                    continue;
-                }
-                $node = $this->field($type, $name, $field, "blk.props?.{$name}", fn (string $value): string => $this->mapBlock("{...b, props: {...b.props, {$name}: {$value}}}"), 7);
-                // `hide_when`: an expression on the block that takes the field away (e.g. the height of an upright video)
-                $hide = is_string($field['hide_when'] ?? null) ? " && !({$field['hide_when']})" : '';
-                $node['if'] = "{{blk.type === '{$type}'{$hide}}}";
-                // where the field's note is shown: with the field, or (`note_always`) also while `show_when` hides the field
-                $noteIf = $node['if'];
-                if (is_array($field['show_when'] ?? null)) {
-                    // shown only while another field has a given value (e.g. overlay fields while the caption is over the image)
-                    [$on, $is] = $field['show_when'];
-                    $default = (string) ($this->blocks->get($type)->fields()[$on]['default'] ?? '');
-                    $node['if'] = "{{blk.type === '{$type}' && (blk.props?.{$on} ?? '{$default}') === '{$is}'{$hide}}}";
-                    $noteIf = ($field['note_always'] ?? false) === true ? $noteIf : $node['if'];
-                }
-                $forms[] = $node;
-
-                if (is_string($field['note'] ?? null)) {
-                    // a one-line note under the field, shown with it (e.g. how the band colour picks its letter colour)
-                    $forms[] = ['type' => 'basic', 'name' => 'P', 'if' => $noteIf, 'props' => ['className' => self::C_MUTED, 'data-testid' => "gbuilder-admin-note-{$type}-{$name}"], 'text' => self::LANG.$field['note']];
-                }
-
-                if ($type === 'hero' && $name === 'heading') {
-                    // 0.8.0 display context: outside home the hero title is drawn as h2 (the page title is the h1)
-                    $forms[] = ['type' => 'basic', 'name' => 'P', 'if' => "{{blk.type === 'hero' && ".self::KEY." !== 'home'}}", 'props' => ['className' => self::C_MUTED, 'data-testid' => 'gbuilder-admin-hero-heading-note'], 'text' => self::LANG.'hero_h2_note'];
-                }
-            }
-            if ($settings !== []) {
-                $forms[] = $this->settingsRow($type, $settings);
-            }
+            array_push($forms, ...$this->blockForms($type, $inCell[$type] ?? []));
         }
 
         // 0.8.0: head band drawn in one place (AdminBlockHead)
@@ -886,18 +923,203 @@ final class AdminLayoutGenerator
         ];
     }
 
-    // ------------------------------------------------------------------ 칸 → 입력 부품
+    /** fields typed in as words (one line, several lines, a link) — drawn before the settings table */
+    private const TEXT_KINDS = ['text', 'multiline', 'link'];
 
     /**
-     * 칸 선언 하나 → 라벨 + 입력 부품.
+     * The form of one block type: one field a line, except the fields declared `row: settings`, which are drawn as
+     * one table (AdminSettingsRow) followed by their notes.
      *
-     * @param  array<string, mixed>  $field  칸 선언({@see \Plugins\G7\Builder\Schema\FieldSanitizer} 형식)
-     * @param  string  $valueExpr  현재 값 식
-     * @param  callable(string): string  $update  새 값 식 → 새 sections 식
-     * @param  int  $depth  이 칸 감싸개의 깊이(색 칸의 줄 감싸개를 둘 수 있는지 판단)
+     * Order (every block with a table): the fields typed in as words come first, then the table. Everything else
+     * — an image cell, an item list, a colour — keeps its side of the table, i.e. of the place where the first table
+     * field is declared. Within each group the declaration order holds. The declarations themselves keep their order
+     * (it is the key order of the stored data and of a new block's defaults); only the form is ordered here.
+     *
+     * @param  list<string>  $skip  fields drawn inside an image cell (its address and its place)
+     * @return list<array<string, mixed>>
+     */
+    private function blockForms(string $type, array $skip): array
+    {
+        $all = $this->blocks->get($type)->fields();
+        $lead = [];
+        $tail = [];
+        $table = [];
+        $after = [];
+        $drawn = array_filter($all, static fn (array $f, string $n): bool => ! in_array($n, $skip, true) && ($f['hidden'] ?? false) !== true, ARRAY_FILTER_USE_BOTH);
+        // the notes under the table and where each is shown: the field is always drawn (dimmed while not in use), but its
+        // note keeps the one-field-per-line form's condition, letter for letter — hidden while `hide_when` holds, and
+        // while `show_when` does not unless `note_always`
+        $notes = array_map(
+            fn (array $f): string => $this->fieldConditions($type, $f, $all)[1],
+            array_filter($drawn, static fn (array $f): bool => ($f['row'] ?? '') === 'settings' && is_string($f['note'] ?? null)),
+        );
+
+        // not drawn: fields inside an image cell, and hidden ones kept in the data only (e.g. the spacer height steps,
+        // which the pixel field reads)
+        foreach ($drawn as $name => $field) {
+            self::refuseUnread($type, (string) $name, $field);
+            if (($field['row'] ?? '') !== 'settings') {
+                // before the table: everything declared ahead of it, and every text field
+                $words = in_array($field['kind'] ?? '', self::TEXT_KINDS, true);
+                if ($table === [] || $words) {
+                    array_push($lead, ...$this->blockField($type, (string) $name, $field, $all));
+                } else {
+                    array_push($tail, ...$this->blockField($type, (string) $name, $field, $all));
+                }
+
+                continue;
+            }
+            $table[$name] = $field;
+            if (isset($notes[$name])) {
+                $after[] = $this->fieldNote($type, (string) $name, $field['note'], $notes[$name], self::anyOther($type, $notes, (string) $name));
+            }
+            if ($type === 'hero' && $name === 'heading') {
+                $after[] = $this->heroHeadingNote();
+            }
+        }
+
+        return $table === [] ? $lead : [...$lead, $this->settingsRow($type, $table, $all), ...$after, ...$tail];
+    }
+
+    /**
+     * A form option the place of a field does not read would be lost without a word: it is refused. `hint`, `as` and
+     * `off_unless` are for the settings table (only the table has room for them), `off_if` and `off_if_empty` for the
+     * section settings, and `note_always` says nothing without a `note`.
+     *
+     * @param  array<string, mixed>  $field
+     */
+    private static function refuseUnread(string $type, string $name, array $field): void
+    {
+        $unread = ['off_if', 'off_if_empty'];
+        if (($field['row'] ?? '') !== 'settings') {
+            array_push($unread, 'hint', 'as', 'off_unless');
+        }
+        if (! is_string($field['note'] ?? null)) {
+            $unread[] = 'note_always';
+        }
+        foreach ($unread as $key) {
+            if (isset($field[$key])) {
+                throw new \RuntimeException("{$key} is not read here: {$type}.{$name}");
+            }
+        }
+    }
+
+    /**
+     * One field of a block on a line of its own, with its note.
+     *
+     * @param  array<string, mixed>  $field
+     * @param  array<string, array<string, mixed>>  $all
+     * @return list<array<string, mixed>>
+     */
+    private function blockField(string $type, string $name, array $field, array $all): array
+    {
+        $node = $this->field($type, $name, $field, "blk.props?.{$name}", fn (string $value): string => $this->mapBlock("{...b, props: {...b.props, {$name}: {$value}}}"));
+        [$node['if'], $noteIf] = $this->fieldConditions($type, $field, $all);
+        $out = [$node];
+        if (is_string($field['note'] ?? null)) {
+            // a one-line note under the field, shown with it (e.g. how the band colour picks its letter colour)
+            $out[] = $this->fieldNote($type, $name, $field['note'], $noteIf);
+        }
+        if ($type === 'hero' && $name === 'heading') {
+            $out[] = $this->heroHeadingNote();
+        }
+
+        return $out;
+    }
+
+    /**
+     * Where a field of the one-field-per-line form is shown, and where its note is — the settings table's notes use the
+     * same note condition, so a note that 0.11.0 hid is hidden in the table too.
+     *
+     * - `hide_when`: an expression on the block that takes the field away (e.g. the height of an upright video)
+     * - `show_when` [field, value]: shown only while another field has a given value (e.g. the background colour while
+     *   the background is a colour)
+     * - the note goes with the field, or (`note_always`) is also shown while `show_when` hides the field
+     *
+     * @param  array<string, mixed>  $field
+     * @param  array<string, array<string, mixed>>  $all
+     * @return array{0: string, 1: string} [field condition, note condition]
+     */
+    private function fieldConditions(string $type, array $field, array $all): array
+    {
+        $hide = is_string($field['hide_when'] ?? null) ? " && !({$field['hide_when']})" : '';
+        $if = "{{blk.type === '{$type}'{$hide}}}";
+        $noteIf = $if;
+        if (is_array($field['show_when'] ?? null)) {
+            [$on, $is] = $field['show_when'];
+            $default = (string) ($all[$on]['default'] ?? '');
+            $if = "{{blk.type === '{$type}' && (blk.props?.{$on} ?? '{$default}') === '{$is}'{$hide}}}";
+            $noteIf = ($field['note_always'] ?? false) === true ? $noteIf : $if;
+        }
+
+        return [$if, $noteIf];
+    }
+
+    /**
+     * When a note under the settings table is not the only one shown: '' = always (another note is always there),
+     * null = never (it is the table's only note), otherwise the condition under which some other note is shown.
+     *
+     * @param  array<string, string>  $notes  field name => the condition its note is shown under
+     */
+    private static function anyOther(string $type, array $notes, string $name): ?string
+    {
+        unset($notes[$name]);
+        if ($notes === []) {
+            return null;
+        }
+        if (in_array("{{blk.type === '{$type}'}}", $notes, true)) {
+            return '';
+        }
+
+        return '{{'.implode(' || ', array_map(static fn (string $if): string => '('.substr($if, 2, -2).')', $notes)).'}}';
+    }
+
+    /**
+     * A note line under a field (or under the settings table). With more than one note shown under one table each starts
+     * with its field's name in bold and a colon — which field it is about; alone it has no name. The note's own words do
+     * not change.
+     *
+     * @param  string|null  $named  when the name is shown ({@see anyOther()}); null: no name at all
      * @return array<string, mixed>
      */
-    private function field(string $scope, string $name, array $field, string $valueExpr, callable $update, int $depth): array
+    private function fieldNote(string $type, string $name, string $note, string $if, ?string $named = null): array
+    {
+        $p = ['type' => 'basic', 'name' => 'P', 'if' => $if, 'props' => ['className' => self::C_MUTED, 'data-testid' => "gbuilder-admin-note-{$type}-{$name}"]];
+        if ($named === null) {
+            return $p + ['text' => self::LANG.$note];
+        }
+        $when = $named === '' ? [] : ['if' => $named];
+
+        // the colon is a letter of its own (the CSS build takes no quoted `content-[…]` class); bold is 700 — the admin
+        // screen's font may come without the 500 and 600 weights, which then look like plain letters
+        return $p + ['children' => [
+            ['type' => 'basic', 'name' => 'Span'] + $when + ['props' => ['className' => 'gbuilder:font-bold'], 'text' => self::LANG."field.{$type}.{$name}"],
+            ['type' => 'basic', 'name' => 'Span'] + $when + ['props' => ['className' => 'gbuilder:me-1'], 'text' => ':'],
+            ['type' => 'basic', 'name' => 'Span', 'text' => self::LANG.$note],
+        ]];
+    }
+
+    /**
+     * 0.8.0 display context: outside home the hero title is drawn as h2 (the page title is the h1)
+     *
+     * @return array<string, mixed>
+     */
+    private function heroHeadingNote(): array
+    {
+        return ['type' => 'basic', 'name' => 'P', 'if' => "{{blk.type === 'hero' && ".self::KEY." !== 'home'}}", 'props' => ['className' => self::C_MUTED, 'data-testid' => 'gbuilder-admin-hero-heading-note'], 'text' => self::LANG.'hero_h2_note'];
+    }
+
+    // ------------------------------------------------------------------ field → input component
+
+    /**
+     * One field declaration → label + input component.
+     *
+     * @param  array<string, mixed>  $field  field declaration ({@see \Plugins\G7\Builder\Schema\FieldSanitizer} form)
+     * @param  string  $valueExpr  current value expression
+     * @param  callable(string): string  $update  new value expression → new sections expression
+     * @return array<string, mixed>
+     */
+    private function field(string $scope, string $name, array $field, string $valueExpr, callable $update): array
     {
         $label = $this->text('Label', self::C_LABEL, self::LANG."field.{$scope}.{$name}");
         $testid = "gbuilder-admin-f-{$scope}-{$name}";
@@ -913,14 +1135,9 @@ final class AdminLayoutGenerator
                 $this->text('P', self::C_MUTED, self::LANG.'text_hint'),
             ],
             // `fallback`: what to show while the value is not saved yet (e.g. the spacer step read as pixels)
-            'int' => [$this->input('Input', ['type' => 'number', 'min' => (int) ($field['min'] ?? 0), 'max' => (int) ($field['max'] ?? 0), 'step' => 1], "{{String({$valueExpr} ?? ".($field['fallback'] ?? "''").')}}', $update("(\$event.target.value === '' ? {$valueExpr} : Math.max(".(int) ($field['min'] ?? 0).', Math.min('.(int) ($field['max'] ?? 0).', Math.round(Number($event.target.value) || 0))))'), $testid)],
+            'int' => [$this->intControl($field, $valueExpr, $update, $testid)],
             'enum' => [$this->select($scope, $name, (array) ($field['values'] ?? []), "{{{$valueExpr} ?? '".(string) ($field['default'] ?? '')."'}}", $update('$event.target.value'), $testid)],
-            'bool' => [[
-                'type' => 'composite',
-                'name' => 'Toggle',
-                'props' => ['checked' => "{{{$valueExpr} === true}}", 'size' => 'sm', 'ariaLabel' => self::LANG."field.{$scope}.{$name}", 'data-testid' => $testid],
-                'actions' => [$this->edit($update('$event.target.checked === true'), [], 'change')],
-            ]],
+            'bool' => [$this->switchControl("field.{$scope}.{$name}", $valueExpr, $update, $testid)],
             'color' => ($field['required'] ?? false) === true && preg_match('/^#[0-9a-f]{6}$/', (string) ($field['default'] ?? '')) === 1
                 ? $this->colorControls($valueExpr, $update, $testid, true, (string) $field['default'])
                 : $this->colorControls($valueExpr, $update, $testid),
@@ -930,19 +1147,14 @@ final class AdminLayoutGenerator
             ],
             'icon' => [$this->div(self::C_INLINE, $this->iconControls($scope, $valueExpr, $testid, (string) ($field['default'] ?? '')))],
             'boards' => $this->boardControls($valueExpr, $update, $testid),
-            'link', 'image' => $this->urlControls($valueExpr, $update, $testid, $kind === 'image'),
-            // upload box · the block's address field · pick an uploaded image · where the square is cut (AdminImageUploads)
+            'link' => $this->urlControls($valueExpr, $update, $testid),
+            // an image address (kind `image`) is only ever drawn inside its image cell: upload box · the block's address field · pick an uploaded image · where the square is cut (AdminImageUploads)
             'upload_image' => $this->imageCell($scope, $name, $field, $testid),
             // a media address and, once the field is left, what the server made of it (AdminMediaKinds)
             'youtube', 'map_code' => $this->mediaControls($kind, $name, $valueExpr, $update, $testid),
             'list' => $this->listControls($scope, $name, $field, $valueExpr, $update, $testid),
             default => throw new \RuntimeException("알 수 없는 칸 종류: {$scope}.{$name} ({$kind})"),
         };
-
-        if ($kind === 'color' && $depth + 2 >= 10) {
-            // 깊이 상한 안에 두려고 색 칸은 줄 감싸개 없이 라벨 옆에 바로 놓는다.
-            return $this->div(self::C_INLINE, [$label, ...$controls]);
-        }
 
         if ($kind === 'color') {
             return $this->div(self::C_FIELD, [$label, $this->div(self::C_INLINE, $controls)]);
@@ -954,6 +1166,40 @@ final class AdminLayoutGenerator
         }
 
         return $this->div(self::C_FIELD, [$label, ...$controls]);
+    }
+
+    /**
+     * A whole number: kept within min…max and rounded; an empty input leaves the value as it is.
+     * `fallback`: what to show while the value is not saved yet (e.g. the spacer step read as pixels)
+     *
+     * @param  array<string, mixed>  $field
+     * @param  callable(string): string  $update
+     * @return array<string, mixed>
+     */
+    private function intControl(array $field, string $valueExpr, callable $update, string $testid): array
+    {
+        $min = (int) ($field['min'] ?? 0);
+        $max = (int) ($field['max'] ?? 0);
+
+        return $this->input('Input', ['type' => 'number', 'min' => $min, 'max' => $max, 'step' => 1], "{{String({$valueExpr} ?? ".($field['fallback'] ?? "''").')}}', $update("(\$event.target.value === '' ? {$valueExpr} : Math.max({$min}, Math.min({$max}, Math.round(Number(\$event.target.value) || 0))))"), $testid);
+    }
+
+    /**
+     * A yes/no switch named by its field name. (The admin template's switch does not write `data-testid` into the page: it
+     * marks the node in the layout file, for the tests; on the screen look for the name.)
+     *
+     * @param  string  $nameKey  language key of the name, under `admin.`
+     * @param  callable(string): string  $update
+     * @return array<string, mixed>
+     */
+    private function switchControl(string $nameKey, string $valueExpr, callable $update, string $testid): array
+    {
+        return [
+            'type' => 'composite',
+            'name' => 'Toggle',
+            'props' => ['checked' => "{{{$valueExpr} === true}}", 'size' => 'sm', 'ariaLabel' => self::LANG.$nameKey, 'data-testid' => $testid],
+            'actions' => [$this->edit($update('$event.target.checked === true'), [], 'change')],
+        ];
     }
 
     /**
@@ -1045,40 +1291,40 @@ final class AdminLayoutGenerator
         ];
     }
 
-    // ------------------------------------------------------------------ 상태 식
+    // ------------------------------------------------------------------ state expressions
 
-    /** 열린 섹션 탭의 자리(0.8.0 — 레이아웃 계산 값, -1 이면 섹션 레이아웃 탭이라 섹션 폼이 그려지지 않는다) */
+    /** Place of the open section tab (a layout computed value; -1 is the section layout tab, where no section form is drawn) */
     private function sel(): string
     {
         return self::TAB;
     }
 
-    /** 고른 섹션 */
+    /** The chosen section */
     private function sect(): string
     {
         return '('.self::S.'['.$this->sel().'] ?? {})';
     }
 
-    /** 고른 섹션만 바꾼 sections 식. 본문에서 x 가 고른 섹션이다. */
+    /** A sections expression with only the chosen section changed; in the body x is the chosen section. */
     private function mapSection(string $body): string
     {
         return self::S.'.map((x, i) => i === '.$this->sel().' ? ('.$body.') : x)';
     }
 
-    /** 고른 섹션의 ci 번째 열만 바꾼 sections 식. 본문에서 c 가 그 열이다. */
+    /** A sections expression with only column ci of the chosen section changed; in the body c is that column. */
     private function mapColumn(string $body): string
     {
         return $this->mapSection('{...x, columns: x.columns.map((c, k) => k === ci ? ('.$body.') : c)}');
     }
 
-    /** 고른 섹션 ci 열의 bi 번째 블록만 바꾼 sections 식. 본문에서 b 가 그 블록이다. */
+    /** A sections expression with only block bi of column ci of the chosen section changed; in the body b is that block. */
     private function mapBlock(string $body): string
     {
         return $this->mapColumn('{...c, blocks: c.blocks.map((b, j) => j === bi ? ('.$body.') : b)}');
     }
 
     /**
-     * sections 를 바꾸는 setState 액션(편집 표시 dirty 를 함께 켠다).
+     * A setState action that changes sections (and turns on the edit marker dirty).
      *
      * @param  array<string, mixed>  $extra
      * @return array<string, mixed>
@@ -1132,31 +1378,30 @@ final class AdminLayoutGenerator
     }
 
     /**
-     * 확인 모달(게시·버리기·되돌리기) — 브라우저 confirm 이 아니라 엔진 모달.
+     * Confirmation dialog (publish, discard, restore) — an engine dialog, not the browser confirm.
      *
-     * @param  array<string, mixed>  $parentState  성공 때 부모 `_local` 에 쓸 값
-     * @param  array<string, mixed>|null  $body  요청 본문(1d-2 프리셋 적용 — `preset`)
-     * @param  array<string, mixed>|null  $extra  확인 문구 위에 둘 노드(1d-2 — 고른 프리셋 이름)
-     * @param  list<string>  $refetch  Extra data sources to refetch on success, after draft and history (publish: bundle list)
-     * @param  string|null  $confirmText  Translation key (with `|param={{…}}`) under `modal.` replacing `{$key}_confirm` (0.8.0: names the template)
+     * @param  array<string, mixed>  $parentState  values written to the parent `_local` on success
+     * @param  array<string, mixed>|null  $body  request body (applying a preset — `preset`)
+     * @param  array<string, mixed>|null  $extra  node placed above the question (the chosen preset's name)
+     * @param  list<string>  $refetch  extra data sources to refetch on success, after draft and history (publish: bundle list)
+     * @param  string|null  $confirmText  translation key (with `|param={{…}}`) under `modal.` replacing `{$key}_confirm`
      * @param  list<array<string, mixed>>|null  $onError  actions on failure (default: close the dialog, error toast)
+     * @param  bool  $page  the request changes this page's draft, published layout or history: refetch them on success
      * @return array<string, mixed>
      */
-    private function confirmModal(string $id, string $key, string $method, string $target, string $message, string $confirmClass, array $parentState, ?array $body = null, ?array $extra = null, array $refetch = [], ?string $confirmText = null, array $after = [], ?array $onError = null): array
+    private function confirmModal(string $id, string $key, string $method, string $target, string $message, string $confirmClass, array $parentState, ?array $body = null, ?array $extra = null, array $refetch = [], ?string $confirmText = null, array $after = [], ?array $onError = null, bool $page = true): array
     {
         $onSuccess = [
             ['handler' => 'setState', 'params' => ['target' => '$parent._local'] + $parentState],
             ['handler' => 'closeModal', 'target' => $id],
             ['handler' => 'toast', 'params' => ['type' => 'success', 'message' => self::LANG.'messages.'.$message]],
-            ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'pageDraft']],
-            ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'pageHistory']],
         ];
 
-        foreach ($refetch as $source) {
+        foreach ([...($page ? ['pageDraft', 'pageHistory'] : []), ...$refetch] as $source) {
             $onSuccess[] = ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => $source]];
         }
 
-        // 0.8.0: e.g. switch to draft edit after a write that lands in the draft
+        // e.g. switch to draft edit after a write that lands in the draft
         array_push($onSuccess, ...$after);
 
         return [
@@ -1188,7 +1433,7 @@ final class AdminLayoutGenerator
         ];
     }
 
-    // ------------------------------------------------------------------ 노드 도우미
+    // ------------------------------------------------------------------ node helpers
 
     /**
      * @param  array<string, array<string, mixed>>  $fields
@@ -1198,8 +1443,12 @@ final class AdminLayoutGenerator
         $parts = [];
 
         foreach ($fields as $name => $field) {
+            // a hidden optional field only carries older data: a new block does not get it
+            if (($field['hidden'] ?? false) === true && ($field['optional'] ?? false) === true) {
+                continue;
+            }
             if (($field['kind'] ?? '') === 'boards' && is_string($field['default_slug'] ?? null)) {
-                // 1d-1(4-3): 새 블록의 기본 게시판(티커 notice)은 게시판 목록에서 그 slug 의 id 를 바로 채운다(없으면 빈 선택 — 원본과 같다).
+                // a new block's default board (the ticker's notice) gets that slug's id from the board list at once (none → an empty choice, as in home-widgets)
                 $slug = json_encode($field['default_slug'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                 $parts[] = $name.": {mode: 'only', ids: (adminBoards?.data ?? []).filter((x) => x.slug === {$slug}).map((x) => x.id).slice(0, 1)}";
 

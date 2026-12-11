@@ -5,7 +5,7 @@ use Plugins\G7\Builder\Schema\Blocks\ButtonItems;
 use Plugins\G7\Builder\Schema\Contrast;
 
 /*
- * 1d-1 명령서 4-5 — 버튼 블록(버튼 1~3개 묶음). 항목은 히어로와 같은 ButtonItems.
+ * Buttons block (a group of 1–3 buttons). The items are the same ButtonItems as the hero's.
  */
 
 T::case('4-5 버튼 — 스키마(1~3개, 글자 40자·일반 텍스트, 링크 검사기, 모양·크기·아이콘)', function (): void {

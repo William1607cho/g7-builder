@@ -105,7 +105,8 @@ function g7b_sq_rules(string $file): array
     preg_match_all('/([^{}]+)\{([^{}]*)\}/', $flat, $m, PREG_SET_ORDER);
     $out = [];
     foreach ($m as $r) {
-        $out[trim($r[1])] = trim($r[2]);
+        // declarations without whitespace and without a last `;` (the build has both taken out)
+        $out[trim($r[1])] = rtrim((string) preg_replace('/\s+/', '', $r[2]), ';');
     }
 
     return $out;
@@ -113,12 +114,12 @@ function g7b_sq_rules(string $file): array
 
 T::case('CSS — 사각 표식은 층 밖 !important(블록 둥근 모서리 유틸리티보다 앞섬)', function (): void {
     foreach (['resources/css/main.css', 'dist/css/plugin.css'] as $file) {
-        T::same('border-radius: 0 !important;', g7b_sq_rules($file)['.gbuilder-sq'] ?? null, $file.' — 규칙');
+        T::same('border-radius:0!important', g7b_sq_rules($file)['.gbuilder-sq'] ?? null, $file.' — 규칙');
         // the ticker's visible box is its band inside the wrapper (fixed class in the overlay, not screen data)
-        T::same('border-radius: 0 !important;', g7b_sq_rules($file)['.gbuilder-sq .gbuilder-ticker'] ?? null, $file.' — 티커 띠');
+        T::same('border-radius:0!important', g7b_sq_rules($file)['.gbuilder-sq .gbuilder-ticker'] ?? null, $file.' — 티커 띠');
     }
     $css = (string) file_get_contents(dirname(__DIR__, 2).'/dist/css/plugin.css');
-    $at = strpos($css, '.gbuilder-sq {');
+    $at = strpos($css, '.gbuilder-sq{');
     $before = substr($css, 0, (int) $at);
     T::true($at !== false, '빌드 CSS 에 있음');
     $ext = (string) file_get_contents(dirname(__DIR__, 2).'/resources/extensions/home.json');

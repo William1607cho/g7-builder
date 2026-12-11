@@ -13,11 +13,11 @@ use Plugins\G7\Builder\Support\PageWriter;
 use Plugins\G7\Builder\View\PageCache;
 
 /*
- * 2b 5-4(C4) — 일반 페이지(page/show) 봇 캐시 비우기: 이벤트마다 1회, 커밋 전 0회, 실패해도 저장 유지.
- * 기록 대역은 EmbedPublicTest 의 G7bSeoRecorder(파일 이름 순서상 먼저 읽힌다).
+ * Clearing the ordinary page (page/show) bot cache: once per event, never before the commit, and the save stands even
+ * when clearing fails. The recording stand-in is G7bSeoRecorder of EmbedPublicTest (loaded first by file name order).
  */
 
-/** 실패하는 무효화 대역 */
+/** A clearing stand-in that fails */
 final class G7bSeoThrower
 {
     public int $tries = 0;
@@ -116,18 +116,20 @@ T::case('2b 5-4 일반 페이지 이벤트 — 만들기·수정·지우기·공
     $rec = new G7bSeoRecorder;
     g7b_seo_rec($rec);
     $listener = new PageShowCacheListener;
+    // a page whose body holds a template code (page arguments as the page module passes them)
+    $coded = (object) ['content' => ['ko' => '<p>[g7-builder:probe]</p>']];
     foreach (array_keys($hooks) as $i => $hook) {
-        $listener->{$hooks[$hook]['method']}(new stdClass, ['x' => 1]);
+        $listener->{$hooks[$hook]['method']}($coded, ['x' => 1]);
         T::same($i + 1, count($rec->calls), $hook.' — 1회');
     }
     $rec->calls = [];
-    DB::transaction(static fn () => $listener->onPageChanged(new stdClass));
+    DB::transaction(static fn () => $listener->onPageChanged($coded));
     T::same(['page/show'], $rec->calls, '페이지 모듈 트랜잭션 안에서 불려도 커밋 뒤 1회');
     T::true(str_contains((string) file_get_contents(dirname(__DIR__, 2).'/plugin.php'), "'Plugins\\\\G7\\\\Builder\\\\Listeners\\\\PageShowCacheListener'"), 'plugin.php 리스너 등록');
     g7b_seo_done();
 });
 
-T::case('2b 5-4 글 변경(설계 D-12) — 묶음이 있을 때만 page/show 도, 웹진 켜기·끄기도', function (): void {
+T::case('2b 5-4 글 변경 — 묶음이 있을 때만 page/show 도, 웹진 켜기·끄기도', function (): void {
     [, , $bundles] = g7b_embed_env();
     $rec = new G7bSeoRecorder;
     g7b_seo_rec($rec);
@@ -146,7 +148,80 @@ T::case('2b 5-4 글 변경(설계 D-12) — 묶음이 있을 때만 page/show �
     g7b_seo_done();
 });
 
-T::case('2b 5-4 빌더 켜기·끄기(설계 D-15 D) — plugin.php 가 커밋 뒤 page/show 를 비움(원문 대조)', function (): void {
+T::case('board changes and the webzine switch run in the same request, and the generation moves on after the commit only', function (): void {
+    $hooks = BlockDataGenerationListener::getSubscribedHooks();
+    T::same([...BlockDataGenerationListener::BOARD_HOOKS, ...BlockDataGenerationListener::ADDON_TOGGLE_HOOKS], array_keys($hooks), 'every hook is there');
+    T::same([true], array_values(array_unique(array_column($hooks, 'sync'))), 'none goes to the queue (on a site without a queue worker it would never run)');
+    foreach ($hooks as $hook => $spec) {
+        T::true(method_exists(BlockDataGenerationListener::class, $spec['method']), $hook);
+    }
+    [, , $bundles] = g7b_embed_env();
+    $GLOBALS['g7b_app'][BundleStore::class] = $bundles;
+    $GLOBALS['g7b_app'][BlockDataCache::class] = new BlockDataCache;
+    $gen = static fn (): int => (int) (\Illuminate\Support\Facades\Cache::$store[BlockDataCache::GENERATION_KEY] ?? 0);
+    $listener = new BlockDataGenerationListener;
+    $before = $gen();
+    DB::transaction(function () use ($listener, $gen, $before): void {
+        $listener->onBoardDataChanged();
+        T::same($before, $gen(), 'not before the commit');
+    });
+    T::same($before + 1, $gen(), 'once after the commit');
+    try {
+        DB::transaction(static function () use ($listener): void {
+            $listener->onBoardDataChanged();
+
+            throw new RuntimeException('rolled back');
+        });
+    } catch (RuntimeException) {
+    }
+    T::same($before + 1, $gen(), 'a change rolled back moves nothing');
+    unset($GLOBALS['g7b_app'][BundleStore::class], $GLOBALS['g7b_app'][BlockDataCache::class]);
+    DB::$afterCommit = [];
+});
+
+T::case('deleting a template: one cache step that fails does not take the other with it', function (): void {
+    [, , $bundles] = g7b_embed_env();
+    $bundles->create('embed-x', 'X', 1);
+    $gen = static fn (): int => (int) (\Illuminate\Support\Facades\Cache::$store[BlockDataCache::GENERATION_KEY] ?? 0);
+    $before = $gen();
+    \Illuminate\Support\Facades\Cache::$fail = static function (string $op, string $key): void {
+        if (str_contains($key, 'gbuilder:page:embed-x')) {
+            throw new RuntimeException('cache down');
+        }
+    };
+    try {
+        $deleted = (new BundleDeleter($bundles, new PageCache, new BlockDataCache(static fn (): bool => false)))->delete('embed-x');
+    } finally {
+        \Illuminate\Support\Facades\Cache::$fail = null;
+    }
+    T::true($deleted !== null, 'deleted');
+    T::same($before + 1, $gen(), 'the block data generation still moved on');
+    DB::$afterCommit = [];
+});
+
+T::case('publishing: a screen cache that cannot be cleared fails neither the publish nor the bot pages', function (): void {
+    [, $editor, $bundles] = g7b_embed_env();
+    $rec = new G7bSeoRecorder;
+    g7b_seo_rec($rec);
+    $bundles->create('embed-c', 'C', 1);
+    $editor->saveDraft('embed-c', g7b_embed_doc('c'), 1);
+    $editor->saveDraft('home', g7b_embed_doc('h'), 1);
+    \Illuminate\Support\Facades\Cache::$fail = static function (string $op, string $key): void {
+        if (str_contains($key, 'gbuilder:page:')) {
+            throw new RuntimeException('cache down');
+        }
+    };
+    try {
+        $revisions = [$editor->publish('embed-c', 1)['revision'] ?? null, $editor->publish('home', 1)['revision'] ?? null];
+    } finally {
+        \Illuminate\Support\Facades\Cache::$fail = null;
+    }
+    T::same([1, 1], $revisions, 'published');
+    T::same(['page/show', 'home'], $rec->calls, 'the bot pages were cleared');
+    g7b_seo_done();
+});
+
+T::case('2b 5-4 빌더 켜기·끄기 — plugin.php 가 커밋 뒤 page/show 를 비움(원문 대조)', function (): void {
     $src = (string) file_get_contents(dirname(__DIR__, 2).'/plugin.php');
     T::same(2, substr_count($src, 'self::forgetPageShowCache();'), 'activate·deactivate 두 곳');
     T::true(str_contains($src, "DB::afterCommit(") && str_contains($src, "->invalidateByLayout('page/show')"), '커밋 뒤 page/show');

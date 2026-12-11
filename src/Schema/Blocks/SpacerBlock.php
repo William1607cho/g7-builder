@@ -5,10 +5,12 @@ namespace Plugins\G7\Builder\Schema\Blocks;
 use Plugins\G7\Builder\Schema\Contrast;
 
 /**
- * `spacer` — 간격·구분선(1d-1). 높이 단계 5개(데스크톱·모바일 따로), 구분선 없음·실선·점선, 굵기 1~2px, 회색·강조 톤, 폭 전체·가운데 절반.
+ * `spacer` — space and divider. A pixel height 0–240 (older blocks: five height steps, desktop and phone apart), a
+ * line none · solid · dotted · dashed, 1–2px thick, grey or accent tone, full width or centred half.
  *
- * 꾸밈 요소다(화면 읽기 프로그램에는 숨긴다). 모바일 높이는 엔진 `responsive`(모바일 구간에서 클래스를 통째로 바꾼다)로.
- * 섹션에 배경이 있으면 회색 톤 선은 배경 대비 톤(흰·검은 반투명)으로 바꾼다. 강조 톤은 템플릿 강조색 변수.
+ * Decorative (hidden from screen readers). The older phone step goes through the engine `responsive` (the class is
+ * swapped as a whole on phones). On a section with a background a grey line takes the background's contrast tone
+ * (white or black, see-through). The accent tone is the theme's accent colour variable.
  */
 final class SpacerBlock implements BlockType
 {
@@ -40,7 +42,7 @@ final class SpacerBlock implements BlockType
         'accent' => 'gbuilder:border-[color:var(--color-primary-600,#2563eb)] gbuilder:dark:border-[color:var(--color-primary-400,#60a5fa)]',
     ];
 
-    /** 배경 있는 섹션 위 회색 톤 */
+    /** Grey line tone on a section with a background */
     private const LINE_ON_TONE = [
         Contrast::ON_DARK => 'gbuilder:border-white/50',
         Contrast::ON_LIGHT => 'gbuilder:border-gray-900/40',
@@ -56,14 +58,18 @@ final class SpacerBlock implements BlockType
         return [
             // pixel height 0–240, desktop and mobile alike (optional: older blocks keep the steps below); the admin
             // form shows only this number, reading the step as pixels until it is set
+            // `row: settings` (admin form only): the number and the dropdowns are drawn as one table — names on one line,
+            // controls on the next (stored data unchanged); `hint` (admin form only): the range, out of the field name
             'height_px' => ['kind' => 'int', 'min' => 0, 'max' => self::PX_MAX, 'default' => self::HEIGHT_PX['md'], 'optional' => true,
-                'fallback' => "({xs: 8, sm: 24, md: 48, lg: 80, xl: 128})[blk.props?.height ?? 'md'] ?? 48"],
-            'height' => ['kind' => 'enum', 'values' => self::HEIGHTS, 'default' => 'md', 'hidden' => true],
-            'height_mobile' => ['kind' => 'enum', 'values' => self::HEIGHTS, 'default' => 'sm', 'hidden' => true],
-            'line' => ['kind' => 'enum', 'values' => self::LINES, 'default' => 'none'],
-            'thickness' => ['kind' => 'enum', 'values' => ['1', '2'], 'default' => '1'],
-            'tone' => ['kind' => 'enum', 'values' => ['gray', 'accent'], 'default' => 'gray'],
-            'line_width' => ['kind' => 'enum', 'values' => ['full', 'half'], 'default' => 'full'],
+                'fallback' => "({xs: 8, sm: 24, md: 48, lg: 80, xl: 128})[blk.props?.height ?? 'md'] ?? 48", 'row' => 'settings', 'hint' => 'spacer_height_hint'],
+            // the height steps of older blocks (before the pixel field): kept as stored, not added to a block without them
+            // and not put into a new block — view() reads md / sm when they are missing, as before
+            'height' => ['kind' => 'enum', 'values' => self::HEIGHTS, 'default' => 'md', 'hidden' => true, 'optional' => true],
+            'height_mobile' => ['kind' => 'enum', 'values' => self::HEIGHTS, 'default' => 'sm', 'hidden' => true, 'optional' => true],
+            'line' => ['kind' => 'enum', 'values' => self::LINES, 'default' => 'none', 'row' => 'settings'],
+            'thickness' => ['kind' => 'enum', 'values' => ['1', '2'], 'default' => '1', 'row' => 'settings'],
+            'tone' => ['kind' => 'enum', 'values' => ['gray', 'accent'], 'default' => 'gray', 'row' => 'settings'],
+            'line_width' => ['kind' => 'enum', 'values' => ['full', 'half'], 'default' => 'full', 'row' => 'settings'],
         ];
     }
 

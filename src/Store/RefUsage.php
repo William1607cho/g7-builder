@@ -25,16 +25,29 @@ final class RefUsage
     private const LIVE_STATUSES = ['draft', 'published', 'preset'];
 
     /**
+     * Every stored layout as it is now — for a caller that looks for several kinds of names in the same reading.
+     *
+     * @return array{current: list<mixed>, history: list<mixed>}
+     */
+    public function layouts(): array
+    {
+        return [
+            'current' => DB::table(self::PAGES)->whereIn('status', self::LIVE_STATUSES)->pluck('config')->all(),
+            'history' => DB::table(PageHistory::TABLE)->pluck('config')->all(),
+        ];
+    }
+
+    /**
      * @param  list<string>  $names
      * @param  callable(mixed): list<string>  $collect  names found in one decoded layout
+     * @param  array{current: list<mixed>, history: list<mixed>}|null  $layouts  {@see layouts()} read before (default: read now)
      * @return array<string, string> name => current · history · unused
      */
-    public function of(array $names, callable $collect): array
+    public function of(array $names, callable $collect, ?array $layouts = null): array
     {
-        $current = self::found(DB::table(self::PAGES)->whereIn('status', self::LIVE_STATUSES)->pluck('config')->all(), $collect);
-        $history = self::found(DB::table(PageHistory::TABLE)->pluck('config')->all(), $collect);
+        $layouts ??= $this->layouts();
 
-        return self::classify($names, $current, $history);
+        return self::classify($names, self::found($layouts['current'], $collect), self::found($layouts['history'], $collect));
     }
 
     /**
