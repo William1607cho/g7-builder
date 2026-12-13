@@ -62,15 +62,29 @@ trait AdminIconUploads
     /** "Clear" is always there where a finger may be used (no hover to bring it up); the "Replace" cover is not — it would hide the icon */
     private const C_TILE_TOUCH = 'gbuilder:any-pointer-coarse:opacity-100';
 
+    /** The picked file — the same object in the start of an upload and in its answer (the action hands it on) */
+    private const PICKED = '{{$event.target.files[0]}}';
+
+    /**
+     * The start of an upload (icons and images alike): notes the picked file, so the answer of an older upload of the
+     * same field can be told apart from the newer one (see `g7-builder.uploadStart`).
+     *
+     * @return array<string, mixed>
+     */
+    private static function uploadStart(string $kind): array
+    {
+        return ['handler' => 'g7-builder.uploadStart', 'params' => ['kind' => $kind, 'file' => self::PICKED]];
+    }
+
     /**
      * The end of an upload (icons and images alike): the mark goes, and a refused file's reason shows — only while the
-     * mark is still this upload's (see `g7-builder.uploadDone`).
+     * mark is still this upload's and its file the one picked last (see `g7-builder.uploadDone`).
      *
      * @return array<string, mixed>
      */
     private static function uploadDone(string $kind, string $key, ?string $msg = null): array
     {
-        return ['handler' => 'g7-builder.uploadDone', 'params' => ['kind' => $kind, 'key' => "{{{$key}}}"] + ($msg === null ? [] : ['msg' => $msg])];
+        return ['handler' => 'g7-builder.uploadDone', 'params' => ['kind' => $kind, 'key' => "{{{$key}}}", 'file' => self::PICKED] + ($msg === null ? [] : ['msg' => $msg])];
     }
 
     /**
@@ -120,6 +134,7 @@ trait AdminIconUploads
                 'handler' => 'sequence',
                 'actions' => [
                     ['handler' => 'setState', 'params' => ['target' => 'local', 'gbIconBusy' => "{{{$key}}}", 'gbIconErr' => null]],
+                    self::uploadStart('Icon'),
                     [
                         'handler' => 'apiCall',
                         'auth_required' => true,
@@ -128,7 +143,7 @@ trait AdminIconUploads
                         'onSuccess' => [
                             // the address goes onto the item of the layout as it is now — the page state seen here is the one
                             // from when the file was picked, and writing the layout back from it would undo later typing
-                            ['handler' => 'g7-builder.setIcon', 'params' => ['block' => '{{blk.id}}', 'at' => '{{ii}}', 'url' => '{{response.data.url}}', 'sections' => '{{'.self::S.'}}']],
+                            ['handler' => 'g7-builder.setIcon', 'params' => ['block' => '{{blk.id}}', 'at' => '{{ii}}', 'url' => '{{response.data.url}}', 'file' => self::PICKED, 'sections' => '{{'.self::S.'}}']],
                             self::uploadDone('Icon', $key),
                             ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'gbuilderIcons']],
                             $refocus,

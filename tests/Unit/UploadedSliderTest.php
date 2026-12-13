@@ -361,11 +361,12 @@ T::case('관리자 칸 — 슬라이드 줄: 그림 칸(누르면 올림)·주�
     $file = g7b_one_node($tree, $t.'-upload-{{ii + 1}}-file-{{ci + 1}}-{{bi + 1}}');
     T::same(['file', '.png,.webp,.jpg,.jpeg'], [$file['props']['type'], $file['props']['accept']], '그림 칸 = 파일 입력');
     $seq = $file['actions'][0]['actions'];
-    T::same(["{{(blk.id + ':upload:' + ii)}}", '/api/plugins/g7-builder/admin/images', 'POST'], [$seq[0]['params']['gbImgBusy'], $seq[1]['target'], $seq[1]['params']['method']], '올리기: 그 항목의 표식 → 이미지 올리기 API');
-    $set = $seq[1]['onSuccess'][0];
-    T::same(['g7-builder.setImage', '{{blk.id}}', 'upload', '{{ii}}', '{{response.data.url}}'], [$set['handler'], $set['params']['block'], $set['params']['field'], $set['params']['at'], $set['params']['url']], '받은 참조를 그 항목에');
-    $done = ['kind' => 'Img', 'key' => "{{(blk.id + ':upload:' + ii)}}"];
-    T::same([$done, $done + ['msg' => '{{error.message}}']], [$seq[1]['onSuccess'][1]['params'] ?? null, $seq[1]['onError'][0]['params'] ?? null], 'the end of this upload: its own mark only, with the reason after a refused file');
+    T::same(["{{(blk.id + ':upload:' + ii)}}", '/api/plugins/g7-builder/admin/images', 'POST'], [$seq[0]['params']['gbImgBusy'], $seq[2]['target'], $seq[2]['params']['method']], '올리기: 그 항목의 표식 → 이미지 올리기 API');
+    T::same(['handler' => 'g7-builder.uploadStart', 'params' => ['kind' => 'Img', 'file' => '{{$event.target.files[0]}}']], $seq[1], 'the picked file is noted before the upload');
+    $set = $seq[2]['onSuccess'][0];
+    T::same(['g7-builder.setImage', '{{blk.id}}', 'upload', '{{ii}}', '{{response.data.url}}', '{{$event.target.files[0]}}'], [$set['handler'], $set['params']['block'], $set['params']['field'], $set['params']['at'], $set['params']['url'], $set['params']['file'] ?? null], '받은 참조를 그 항목에');
+    $done = ['kind' => 'Img', 'key' => "{{(blk.id + ':upload:' + ii)}}", 'file' => '{{$event.target.files[0]}}'];
+    T::same([$done, $done + ['msg' => '{{error.message}}']], [$seq[2]['onSuccess'][1]['params'] ?? null, $seq[2]['onError'][0]['params'] ?? null], 'the end of this upload: its own mark only, with the reason after a refused file');
     foreach (['src' => 2048, 'alt' => 120, 'caption_title' => 60, 'caption' => 120, 'href' => 2048] as $sub => $max) {
         $input = g7b_one_node($tree, $t.'-'.$sub.'-{{ii + 1}}');
         T::same(['Input', $max, "{{it.{$sub} ?? ''}}"], [$input['name'], $input['props']['maxLength'], $input['props']['value']], $sub.' 입력');

@@ -2,7 +2,8 @@
  * g7-builder screen script. Registers the extension components `g7-builder.Icon` (icon), `g7-builder.Picture` (the
  * picture element of an uploaded image), `g7-builder.Embed` (YouTube and map frames) and `g7-builder.Slider` (image
  * slider), and the admin handlers `g7-builder.copyCode` (copy a code), `g7-builder.reveal` (focus and scroll to a new
- * block or tab), `g7-builder.setIcon` and `g7-builder.setImage` (put an uploaded icon or image into the item). It also
+ * block or tab), `g7-builder.setIcon` and `g7-builder.setImage` (put an uploaded icon or image into the item),
+ * `g7-builder.uploadStart` and `g7-builder.uploadDone` (the start and the end of an upload). It also
  * keeps the scrollbar width variable used by the section widths.
  *
  * - The components register themselves with the 7.2.0 engine
@@ -1140,6 +1141,34 @@
      */
     var ICON_URL = /^\/api\/plugins\/g7-builder\/icons\/[a-f0-9]{32}\.(?:png|webp|jpg)$/;
 
+    /*
+     * The file picked last, per kind (`Icon`, `Img`) — set by `g7-builder.uploadStart` when a file is picked. One field
+     * can get a second file while the first is still on its way (the layout was read again in between, which clears the
+     * mark, and the same field was used again): both carry the same mark, so the mark alone cannot tell the two answers
+     * apart. The file object can — the action that started an upload hands the same object to its answer.
+     */
+    var picked = {};
+
+    /* Is this answer the upload of the file picked last? An answer with no file is taken as before (one at a time). */
+    function latest(kind, file) {
+        return file === undefined || file === null || picked[kind] === undefined || picked[kind] === file;
+    }
+
+    /*
+     * Admin handler `g7-builder.uploadStart` — notes the file picked for an upload. Params: `kind` (`Icon`, `Img`),
+     * `file` (the picked file). No state, no network.
+     */
+    function uploadStart(action) {
+        var p = action && action.params ? action.params : {};
+
+        if ((p.kind !== 'Icon' && p.kind !== 'Img') || p.file === undefined || p.file === null) {
+            return false;
+        }
+        picked[p.kind] = p.file;
+
+        return true;
+    }
+
     function setIcon(action) {
         var p = action && action.params ? action.params : {};
         var state = window.G7Core && window.G7Core.state ? window.G7Core.state : null;
@@ -1155,6 +1184,10 @@
         // the upload mark is this item's while its upload runs; loading another layout (mode, template, discard, restore,
         // preset, publish) clears it — then the address belongs to a layout that is no longer on screen
         if (local.gbIconBusy !== p.block + ':' + at) {
+            return false;
+        }
+        // a second upload of the same item may have started since: then only its answer goes in
+        if (!latest('Icon', p.file)) {
             return false;
         }
 
@@ -1253,6 +1286,9 @@
         if (local.gbImgBusy !== p.block + ':' + p.field + (inItem ? ':' + at : '')) {
             return false;
         }
+        if (!latest('Img', p.file)) {
+            return false;
+        }
 
         var sections = Array.isArray(local.sections) ? local.sections : (Array.isArray(p.sections) ? p.sections : null);
 
@@ -1298,8 +1334,9 @@
     /*
      * Admin handler `g7-builder.uploadDone` — the end of an icon or image upload: takes the upload mark off, and after a
      * refused file sets the error line. Params: `kind` (`Icon`, `Img`), `key` (the mark this upload set), `msg` (the
-     * server's reason, refused files only). Acts only while the mark is still this upload's: loading another layout
-     * clears the mark, and a second upload started there has set its own, which must stay until that one ends.
+     * server's reason, refused files only), `file` (the picked file). Acts only while the mark is still this upload's:
+     * loading another layout clears the mark, and a second upload started there has set its own, which must stay until
+     * that one ends — also when it is the same field (then the file tells them apart).
      */
     function uploadDone(action) {
         var p = action && action.params ? action.params : {};
@@ -1312,10 +1349,15 @@
         if ((state.getLocal() || {})['gb' + p.kind + 'Busy'] !== p.key) {
             return false;
         }
+        if (!latest(p.kind, p.file)) {
+            return false;
+        }
 
         var next = {};
 
         next['gb' + p.kind + 'Busy'] = null;
+        // the file picked last has ended: let it go
+        delete picked[p.kind];
         if (typeof p.msg === 'string') {
             next['gb' + p.kind + 'Err'] = { at: p.key, msg: p.msg };
         }
@@ -1336,6 +1378,7 @@
         dispatcher.registerHandler(ID + '.reveal', reveal, { category: 'plugin', source: ID });
         dispatcher.registerHandler(ID + '.setIcon', setIcon, { category: 'plugin', source: ID });
         dispatcher.registerHandler(ID + '.setImage', setImage, { category: 'plugin', source: ID });
+        dispatcher.registerHandler(ID + '.uploadStart', uploadStart, { category: 'plugin', source: ID });
         dispatcher.registerHandler(ID + '.uploadDone', uploadDone, { category: 'plugin', source: ID });
 
         return true;

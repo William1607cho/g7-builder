@@ -854,6 +854,18 @@ attempt();
 });
 }
 var ICON_URL = /^\/api\/plugins\/g7-builder\/icons\/[a-f0-9]{32}\.(?:png|webp|jpg)$/;
+var picked = {};
+function latest(kind, file) {
+return file === undefined || file === null || picked[kind] === undefined || picked[kind] === file;
+}
+function uploadStart(action) {
+var p = action && action.params ? action.params : {};
+if ((p.kind !== 'Icon' && p.kind !== 'Img') || p.file === undefined || p.file === null) {
+return false;
+}
+picked[p.kind] = p.file;
+return true;
+}
 function setIcon(action) {
 var p = action && action.params ? action.params : {};
 var state = window.G7Core && window.G7Core.state ? window.G7Core.state : null;
@@ -864,6 +876,9 @@ return false;
 }
 var local = state.getLocal() || {};
 if (local.gbIconBusy !== p.block + ':' + at) {
+return false;
+}
+if (!latest('Icon', p.file)) {
 return false;
 }
 var sections = Array.isArray(local.sections) ? local.sections : (Array.isArray(p.sections) ? p.sections : null);
@@ -928,6 +943,9 @@ var local = state.getLocal() || {};
 if (local.gbImgBusy !== p.block + ':' + p.field + (inItem ? ':' + at : '')) {
 return false;
 }
+if (!latest('Img', p.file)) {
+return false;
+}
 var sections = Array.isArray(local.sections) ? local.sections : (Array.isArray(p.sections) ? p.sections : null);
 if (!sections) {
 return false;
@@ -968,8 +986,12 @@ return false;
 if ((state.getLocal() || {})['gb' + p.kind + 'Busy'] !== p.key) {
 return false;
 }
+if (!latest(p.kind, p.file)) {
+return false;
+}
 var next = {};
 next['gb' + p.kind + 'Busy'] = null;
+delete picked[p.kind];
 if (typeof p.msg === 'string') {
 next['gb' + p.kind + 'Err'] = { at: p.key, msg: p.msg };
 }
@@ -986,6 +1008,7 @@ dispatcher.registerHandler(ID + '.copyCode', copyCode, { category: 'plugin', sou
 dispatcher.registerHandler(ID + '.reveal', reveal, { category: 'plugin', source: ID });
 dispatcher.registerHandler(ID + '.setIcon', setIcon, { category: 'plugin', source: ID });
 dispatcher.registerHandler(ID + '.setImage', setImage, { category: 'plugin', source: ID });
+dispatcher.registerHandler(ID + '.uploadStart', uploadStart, { category: 'plugin', source: ID });
 dispatcher.registerHandler(ID + '.uploadDone', uploadDone, { category: 'plugin', source: ID });
 return true;
 }

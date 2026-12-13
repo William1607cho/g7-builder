@@ -182,8 +182,9 @@ T::case('새 블록 — SNS 아이콘 칸: 누르면 파일 고르기(PNG·WebP�
     T::same("{{!({$busyNow})}}", $up[0]['if'] ?? null, '올리는 동안에는 모든 칸의 입력을 뺐다가 다시 그림(한 번에 하나, 같은 파일을 다시 골라도 올라가게)');
     $seq = $up[0]['actions'][0] ?? [];
     T::same(['change', 'sequence', '{{($event.target.files ?? []).length > 0}}'], [$seq['type'] ?? null, $seq['handler'] ?? null, $seq['if'] ?? null], '파일을 골랐을 때만');
-    [$busy, $call] = $seq['actions'] ?? [[], []];
+    [$busy, $start, $call] = $seq['actions'] ?? [[], [], []];
     T::same(['setState', "{{{$key}}}", true], [$busy['handler'] ?? null, $busy['params']['gbIconBusy'] ?? null, array_key_exists('gbIconErr', $busy['params'] ?? []) && $busy['params']['gbIconErr'] === null], '먼저 진행 표시를 켜고 앞 오류를 지움');
+    T::same(['handler' => 'g7-builder.uploadStart', 'params' => ['kind' => 'Icon', 'file' => '{{$event.target.files[0]}}']], $start, 'then the picked file is noted');
     T::same(['apiCall', '/api/plugins/g7-builder/admin/icons', 'multipart/form-data', 'POST', '{{$event.target.files[0]}}'], [$call['handler'] ?? null, $call['target'] ?? null, $call['params']['contentType'] ?? null, $call['params']['method'] ?? null, $call['params']['body']['icon'] ?? null], '고른 파일을 바로 올림(파일을 지역 상태에 두지 않음, 올리는 길은 그대로)');
     T::same(['g7-builder.setIcon', 'g7-builder.uploadDone', 'refetchDataSource', 'g7-builder.reveal'], array_column($call['onSuccess'] ?? [], 'handler'), '성공: 그 항목에 주소 넣기 → 진행 표시 끔 → 목록 다시 읽기 → 칸으로 초점');
     $focus = ['testid' => "{{'gbuilder-admin-f-social-items-image-' + (ii + 1) + '-upload-' + (ci + 1) + '-' + (bi + 1)}}", 'focus' => true, 'idle' => true];
@@ -194,13 +195,18 @@ T::case('새 블록 — SNS 아이콘 칸: 누르면 파일 고르기(PNG·WebP�
     $ok = $call['onSuccess'][0]['params'] ?? [];
     T::same(['{{blk.id}}', '{{ii}}', '{{response.data.url}}'], [$ok['block'] ?? null, $ok['at'] ?? null, $ok['url'] ?? null], '주소는 블록 id·항목 자리로 지금 편집 중인 값에 넣음');
     T::same(false, str_contains(json_encode($call['onSuccess'] ?? []), 'image: response.data.url'), '올리기 전 화면 상태로 구성 전체를 덮어쓰지 않음(올리는 사이의 편집을 되돌리지 않게)');
-    T::same(['kind' => 'Icon', 'key' => "{{{$key}}}"], $call['onSuccess'][1]['params'] ?? null, 'the end of this upload: its own mark only');
+    T::same('{{$event.target.files[0]}}', $ok['file'] ?? null, 'the answer carries its picked file');
+    T::same(['kind' => 'Icon', 'key' => "{{{$key}}}", 'file' => '{{$event.target.files[0]}}'], $call['onSuccess'][1]['params'] ?? null, 'the end of this upload: its own mark only');
     foreach ([$js, $dist] as $src) {
         T::true(str_contains($src, "registerHandler(ID + '.setIcon', setIcon") && str_contains($src, 'state.getLocal()') && str_contains($src, "b.id !== p.block || b.type !== 'social'") && str_contains($src, '!ICON_URL.test(p.url)'), '핸들러: 지금 상태에서 그 SNS 블록의 그 항목만, 올린 아이콘 주소 꼴만');
         T::same([3, 2, 1], [substr_count($src, 'state.setLocal('), substr_count($src, 'state.setLocal({ sections: next, dirty: true })'), substr_count($src, 'state.setLocal(next)')], 'handlers write in three places: icon and image (the layout and the unsaved mark), the end of an upload');
         T::true(str_contains($src, "if ((state.getLocal() || {})['gb' + p.kind + 'Busy'] !== p.key) {") && str_contains($src, "registerHandler(ID + '.uploadDone', uploadDone"), 'the end of an upload acts only while the mark is its own');
     }
     T::true(in_array('g7-builder.setIcon', AdminLayoutGenerator::ALLOWED_HANDLERS, true), '허용 핸들러 목록');
+    T::true(in_array('g7-builder.uploadStart', AdminLayoutGenerator::ALLOWED_HANDLERS, true), 'the start handler is allowed');
+    foreach ([$js, $dist] as $src) {
+        T::true(str_contains($src, "registerHandler(ID + '.uploadStart', uploadStart") && str_contains($src, "if (!latest(p.kind, p.file)) {"), 'only the answer of the file picked last goes on (source and bundle)');
+    }
     // another layout loaded while a file is on its way (mode, template, discard, restore, preset, publish): the upload mark
     // goes with it, and the handler writes only while the mark is still this item's
     foreach ([$js, $dist] as $src) {
@@ -214,7 +220,7 @@ T::case('새 블록 — SNS 아이콘 칸: 누르면 파일 고르기(PNG·WebP�
         T::same($marks, array_intersect_key($prm, $marks), '구성을 다시 읽을 때 올리기 표식·오류 줄도 치움(아이콘·이미지)');
     }
     T::same(['g7-builder.uploadDone', 'g7-builder.reveal'], array_column($call['onError'] ?? [], 'handler'), '실패: 알림창이 아니라 줄 아래 오류');
-    T::same(['kind' => 'Icon', 'key' => "{{{$key}}}", 'msg' => '{{error.message}}'], $call['onError'][0]['params'] ?? null, '오류 = 서버가 준 사유(형식·크기·픽셀 상한)');
+    T::same(['kind' => 'Icon', 'key' => "{{{$key}}}", 'file' => '{{$event.target.files[0]}}', 'msg' => '{{error.message}}'], $call['onError'][0]['params'] ?? null, '오류 = 서버가 준 사유(형식·크기·픽셀 상한)');
     $err = g7b_ts_node($layout, $id.'-error');
     T::same(['P', "{{_local.gbIconErr?.at === {$key}}}", 'alert', '{{_local.gbIconErr?.msg}}'], [$err[0]['name'] ?? null, $err[0]['if'] ?? null, $err[0]['props']['role'] ?? null, $err[0]['text'] ?? null], '오류 한 줄(그 항목에만)');
     T::true(str_contains((string) ($err[0]['props']['className'] ?? ''), 'gbuilder:col-span-full'), '오류는 줄 아래 전체 폭');

@@ -3,6 +3,7 @@
 require_once __DIR__.'/../stubs/FrameworkStubs.php';
 require_once __DIR__.'/../stubs/HttpStubs.php';
 require_once __DIR__.'/../stubs/HookListenerInterface.php';
+require_once __DIR__.'/../stubs/PageMediaStub.php';
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -127,6 +128,66 @@ T::case('code guard: who is refused', function (): void {
     T::same([], CodeGuard::refused($old, $new, null), 'nobody signed in (console): saved');
     T::same([], CodeGuard::refused($old, '<p>edited</p>'.$old, false), 'no builder permission, existing codes only: saved');
     T::same([], CodeGuard::refused($old, '<p>no code</p>', false), 'no builder permission, code taken out: saved');
+});
+
+T::case('code guard: who is refused (more cases)', function (): void {
+    $said = '<p>Write [g7-builder:name] like this</p>';
+    $drawn = '<p>[g7-builder:name]</p>';
+    T::same(['name'], CodeGuard::refused($said, $drawn, false), 'case 1');
+    T::same(['name'], CodeGuard::refused(['ko' => $said], ['ko' => $drawn], false), 'case 2 (locale)');
+    T::same(['name'], CodeGuard::refused(json_encode(['ko' => $said]), json_encode(['ko' => $drawn]), false), 'case 3 (JSON string of locales)');
+    T::same([], CodeGuard::refused(['ko' => $drawn, 'en' => $said], ['ko' => $drawn, 'en' => $drawn], false), 'case 4 (several locales)');
+    T::same(['name'], CodeGuard::refused('<div>'.$drawn, '<div></div>'.$drawn, false), 'case 5');
+    T::same([], CodeGuard::refused($said, $drawn, true), 'builder permission: saved');
+    T::same([], CodeGuard::refused($said, $drawn, null), 'nobody signed in (console): saved');
+    T::same([], CodeGuard::refused($drawn, '<p>edited</p>'.$drawn, false), 'case 6: saved');
+    T::same([], CodeGuard::refused($drawn, $said, false), 'case 7: saved');
+    T::same(['name'], CodeGuard::refused($drawn, $drawn, false, 'text', 'html'), 'case 8');
+    T::same([], CodeGuard::refused($drawn, $drawn, false, 'html', 'text'), 'case 9: saved');
+    T::same([], CodeGuard::refused($drawn, $drawn, false, 'text', 'text'), 'case 10: saved');
+    T::same([], CodeGuard::refused($said, $drawn, false, 'html', 'text'), 'case 11: saved');
+});
+
+T::case('save filters: refused or passed through (more cases)', function (): void {
+    $l = new TemplateCodeGuardListener;
+    $text = (object) ['content' => ['ko' => '<p>[g7-builder:name]</p>'], 'content_mode' => 'text'];
+    $html = (object) ['content' => ['ko' => '<p>[g7-builder:name]</p>'], 'content_mode' => 'html'];
+    $said = (object) ['content' => ['ko' => '<p>Write [g7-builder:name] like this</p>']];
+
+    Auth::$user = g7b_guard_user(false);
+    T::same('g7-builder::messages.embed_code_needs_builder', g7b_guard_run(fn () => $l->onUpdate(['content_mode' => 'html'], $text)), 'case 1: refused');
+    T::same('g7-builder::messages.embed_code_needs_builder', g7b_guard_run(fn () => $l->onUpdate(['content_mode' => null], $text)), 'case 2: refused');
+    T::same(['content_mode' => 'text'], $l->onUpdate(['content_mode' => 'text'], $html), 'case 3: the data unchanged');
+    T::same(['content_mode' => 'html'], $l->onUpdate(['content_mode' => 'html'], $html), 'case 4: the data unchanged');
+    T::same('g7-builder::messages.embed_code_needs_builder', g7b_guard_run(fn () => $l->onUpdate(['content' => ['ko' => '<p>[g7-builder:name]</p>']], $said)), 'case 5: refused');
+    T::same('g7-builder::messages.embed_code_needs_builder', g7b_guard_run(fn () => $l->onCreate(['content' => '<p>[g7-builder:name]</p>', 'content_mode' => 'text'])), 'case 6 (create): refused');
+
+    Auth::$user = g7b_guard_user(true);
+    T::same(['content_mode' => 'html'], $l->onUpdate(['content_mode' => 'html'], $text), 'builder manager: saved');
+
+    Auth::$user = null;
+    T::same(['content_mode' => 'html'], $l->onUpdate(['content_mode' => 'html'], $text), 'nobody signed in (console): saved');
+});
+
+T::case('save filters: refused or passed through (more cases, 2)', function (): void {
+    $l = new TemplateCodeGuardListener;
+    $said = (object) ['content' => ['ko' => '<p>Write [g7-builder:name] like this</p>']];
+    $media = '"/api/modules/sirsoft-page/pages/content-media/abcdefghijkl?q=-->"';
+    $body = '<!--'.$media.'<div>--><p>[g7-builder:name]</p>';
+    $stored = (new \Modules\Sirsoft\Page\Services\PageContentMediaService)->normalizeContent($body);
+    T::same([], CodeGuard::drawn($body), 'case 1');
+    T::same(['name'], CodeGuard::drawn($stored), 'case 2');
+    T::same(['name'], CodeGuard::refused($said->content, $body, false, 'html', 'html', $stored), 'case 3');
+    T::same([], CodeGuard::refused($said->content, $body, false, 'html', 'html'), 'case 4');
+
+    Auth::$user = g7b_guard_user(false);
+    T::same('g7-builder::messages.embed_code_needs_builder', g7b_guard_run(fn () => $l->onUpdate(['content' => ['ko' => $body]], $said)), 'case 5: refused');
+    $plain = ['content' => ['ko' => '<p><img src="/api/modules/sirsoft-page/pages/content-media/abcdefghijkl?q=1"></p>'.'<p>Write [g7-builder:name] like this</p>']];
+    T::same($plain, $l->onUpdate($plain, $said), 'case 6: the data unchanged');
+
+    Auth::$user = g7b_guard_user(true);
+    T::same(['content' => ['ko' => $body]], $l->onUpdate(['content' => ['ko' => $body]], $said), 'builder manager: saved');
+    Auth::$user = null;
 });
 
 T::case('save filters: refused with a field message, passed through otherwise (create and update)', function (): void {

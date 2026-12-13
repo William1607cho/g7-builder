@@ -12320,6 +12320,13 @@
                        }
                       },
                       {
+                       "handler": "g7-builder.uploadStart",
+                       "params": {
+                        "kind": "Img",
+                        "file": "{{$event.target.files[0]}}"
+                       }
+                      },
+                      {
                        "handler": "apiCall",
                        "auth_required": true,
                        "target": "/api/plugins/g7-builder/admin/images",
@@ -12337,6 +12344,7 @@
                           "block": "{{blk.id}}",
                           "field": "upload",
                           "url": "{{response.data.url}}",
+                          "file": "{{$event.target.files[0]}}",
                           "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? [])}}"
                          }
                         },
@@ -12344,7 +12352,8 @@
                          "handler": "g7-builder.uploadDone",
                          "params": {
                           "kind": "Img",
-                          "key": "{{(blk.id + ':upload')}}"
+                          "key": "{{(blk.id + ':upload')}}",
+                          "file": "{{$event.target.files[0]}}"
                          }
                         },
                         {
@@ -12368,6 +12377,7 @@
                          "params": {
                           "kind": "Img",
                           "key": "{{(blk.id + ':upload')}}",
+                          "file": "{{$event.target.files[0]}}",
                           "msg": "{{error.message}}"
                          }
                         },
@@ -14905,6 +14915,13 @@
                        }
                       },
                       {
+                       "handler": "g7-builder.uploadStart",
+                       "params": {
+                        "kind": "Img",
+                        "file": "{{$event.target.files[0]}}"
+                       }
+                      },
+                      {
                        "handler": "apiCall",
                        "auth_required": true,
                        "target": "/api/plugins/g7-builder/admin/images",
@@ -14922,6 +14939,7 @@
                           "block": "{{blk.id}}",
                           "field": "bg_upload",
                           "url": "{{response.data.url}}",
+                          "file": "{{$event.target.files[0]}}",
                           "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? [])}}"
                          }
                         },
@@ -14929,7 +14947,8 @@
                          "handler": "g7-builder.uploadDone",
                          "params": {
                           "kind": "Img",
-                          "key": "{{(blk.id + ':bg_upload')}}"
+                          "key": "{{(blk.id + ':bg_upload')}}",
+                          "file": "{{$event.target.files[0]}}"
                          }
                         },
                         {
@@ -14953,6 +14972,7 @@
                          "params": {
                           "kind": "Img",
                           "key": "{{(blk.id + ':bg_upload')}}",
+                          "file": "{{$event.target.files[0]}}",
                           "msg": "{{error.message}}"
                          }
                         },
@@ -17084,6 +17104,13 @@
                        }
                       },
                       {
+                       "handler": "g7-builder.uploadStart",
+                       "params": {
+                        "kind": "Icon",
+                        "file": "{{$event.target.files[0]}}"
+                       }
+                      },
+                      {
                        "handler": "apiCall",
                        "auth_required": true,
                        "target": "/api/plugins/g7-builder/admin/icons",
@@ -17101,6 +17128,7 @@
                           "block": "{{blk.id}}",
                           "at": "{{ii}}",
                           "url": "{{response.data.url}}",
+                          "file": "{{$event.target.files[0]}}",
                           "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? [])}}"
                          }
                         },
@@ -17108,7 +17136,8 @@
                          "handler": "g7-builder.uploadDone",
                          "params": {
                           "kind": "Icon",
-                          "key": "{{(blk.id + ':' + ii)}}"
+                          "key": "{{(blk.id + ':' + ii)}}",
+                          "file": "{{$event.target.files[0]}}"
                          }
                         },
                         {
@@ -17132,6 +17161,7 @@
                          "params": {
                           "kind": "Icon",
                           "key": "{{(blk.id + ':' + ii)}}",
+                          "file": "{{$event.target.files[0]}}",
                           "msg": "{{error.message}}"
                          }
                         },
@@ -18484,7 +18514,7 @@
                    "props": {
                     "type": "file",
                     "accept": ".png,.webp,.jpg,.jpeg",
-                    "className": "gbuilder:col-start-1 gbuilder:row-start-1 gbuilder:row-span-3 gbuilder:self-start gbuilder:size-[88px] gbuilder:rounded-md gbuilder:peer/up gbuilder:relative gbuilder:z-10 gbuilder:cursor-pointer gbuilder:opacity-0",
+                    "className": "gbuilder:col-start-1 gbuilder:row-start-1 gbuilder:row-span-3 gbuilder:self-start gbuilder:peer/up gbuilder:relative gbuilder:z-10 gbuilder:size-[88px] gbuilder:cursor-pointer gbuilder:opacity-0",
                     "aria-label": "{{String(it.upload ?? '') === '' ? '$t:g7-builder.admin.image_upload' : '$t:g7-builder.admin.image_replace'}}",
                     "title": "$t:g7-builder.admin.image_upload_hint",
                     "data-testid": "gbuilder-admin-f-slider-items-upload-{{ii + 1}}-file-{{ci + 1}}-{{bi + 1}}"
@@ -18501,6 +18531,13 @@
                         "target": "local",
                         "gbImgBusy": "{{(blk.id + ':upload:' + ii)}}",
                         "gbImgErr": null
+                       }
+                      },
+                      {
+                       "handler": "g7-builder.uploadStart",
+                       "params": {
+                        "kind": "Img",
+                        "file": "{{$event.target.files[0]}}"
                        }
                       },
                       {
@@ -18522,6 +18559,7 @@
                           "field": "upload",
                           "at": "{{ii}}",
                           "url": "{{response.data.url}}",
+                          "file": "{{$event.target.files[0]}}",
                           "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? [])}}"
                          }
                         },
@@ -18529,7 +18567,8 @@
                          "handler": "g7-builder.uploadDone",
                          "params": {
                           "kind": "Img",
-                          "key": "{{(blk.id + ':upload:' + ii)}}"
+                          "key": "{{(blk.id + ':upload:' + ii)}}",
+                          "file": "{{$event.target.files[0]}}"
                          }
                         },
                         {
@@ -18553,6 +18592,7 @@
                          "params": {
                           "kind": "Img",
                           "key": "{{(blk.id + ':upload:' + ii)}}",
+                          "file": "{{$event.target.files[0]}}",
                           "msg": "{{error.message}}"
                          }
                         },
@@ -18612,7 +18652,7 @@
                    "type": "basic",
                    "name": "Span",
                    "props": {
-                    "className": "gbuilder:col-start-1 gbuilder:row-start-1 gbuilder:row-span-3 gbuilder:self-start gbuilder:size-[88px] gbuilder:rounded-md gbuilder:pointer-events-none gbuilder:flex gbuilder:items-center gbuilder:justify-center gbuilder:border gbuilder:border-dashed gbuilder:border-gray-500 gbuilder:bg-white gbuilder:text-3xl gbuilder:text-gray-600 gbuilder:peer-hover/up:border-blue-600 gbuilder:peer-focus-visible/up:ring-2 gbuilder:peer-focus-visible/up:ring-blue-500 gbuilder:dark:border-gray-400 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-300",
+                    "className": "gbuilder:col-start-1 gbuilder:row-start-1 gbuilder:row-span-3 gbuilder:self-start gbuilder:pointer-events-none gbuilder:flex gbuilder:size-[88px] gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:border gbuilder:border-dashed gbuilder:border-gray-500 gbuilder:bg-white gbuilder:text-3xl gbuilder:text-gray-600 gbuilder:peer-hover/up:border-blue-600 gbuilder:peer-focus-visible/up:ring-2 gbuilder:peer-focus-visible/up:ring-blue-500 gbuilder:dark:border-gray-400 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-300",
                     "aria-hidden": "true",
                     "data-testid": "gbuilder-admin-f-slider-items-upload-{{ii + 1}}-frame"
                    },
@@ -18625,7 +18665,7 @@
                    "props": {
                     "src": "{{(String(it.upload ?? '') !== '' ? String(it.upload ?? '') : ((String(it.src ?? '').trim().startsWith('/') && !String(it.src ?? '').trim().startsWith('//')) || String(it.src ?? '').trim().toLowerCase().startsWith('https://') ? String(it.src ?? '').trim() : ''))}}",
                     "alt": "",
-                    "className": "gbuilder:col-start-1 gbuilder:row-start-1 gbuilder:row-span-3 gbuilder:self-start gbuilder:size-[88px] gbuilder:rounded-md gbuilder:pointer-events-none gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:object-cover gbuilder:dark:border-gray-600",
+                    "className": "gbuilder:col-start-1 gbuilder:row-start-1 gbuilder:row-span-3 gbuilder:self-start gbuilder:pointer-events-none gbuilder:size-[88px] gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:dark:border-gray-600 gbuilder:object-cover",
                     "data-testid": "gbuilder-admin-f-slider-items-upload-{{ii + 1}}-preview"
                    }
                   },
@@ -18634,7 +18674,7 @@
                    "name": "Span",
                    "if": "{{(String(it.upload ?? '') !== '' ? String(it.upload ?? '') : ((String(it.src ?? '').trim().startsWith('/') && !String(it.src ?? '').trim().startsWith('//')) || String(it.src ?? '').trim().toLowerCase().startsWith('https://') ? String(it.src ?? '').trim() : '')) !== ''}}",
                    "props": {
-                    "className": "gbuilder:col-start-1 gbuilder:row-start-1 gbuilder:row-span-3 gbuilder:self-start gbuilder:size-[88px] gbuilder:rounded-md gbuilder:pointer-events-none gbuilder:z-20 gbuilder:flex gbuilder:items-center gbuilder:justify-center gbuilder:bg-gray-900/85 gbuilder:pb-6 gbuilder:text-xs gbuilder:font-medium gbuilder:text-white gbuilder:peer-hover/rm:opacity-100 gbuilder:peer-focus-visible/rm:opacity-100 gbuilder:opacity-0 gbuilder:peer-hover/up:opacity-100 gbuilder:peer-focus-visible/up:opacity-100",
+                    "className": "gbuilder:col-start-1 gbuilder:row-start-1 gbuilder:row-span-3 gbuilder:self-start gbuilder:pointer-events-none gbuilder:z-20 gbuilder:flex gbuilder:size-[88px] gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:bg-gray-900/85 gbuilder:pb-6 gbuilder:text-xs gbuilder:font-medium gbuilder:text-white gbuilder:peer-hover/rm:opacity-100 gbuilder:peer-focus-visible/rm:opacity-100 gbuilder:opacity-0 gbuilder:peer-hover/up:opacity-100 gbuilder:peer-focus-visible/up:opacity-100",
                     "aria-hidden": "true",
                     "data-testid": "gbuilder-admin-f-slider-items-upload-{{ii + 1}}-replace"
                    },
@@ -18645,7 +18685,7 @@
                    "name": "Span",
                    "if": "{{_local.gbImgBusy === (blk.id + ':upload:' + ii)}}",
                    "props": {
-                    "className": "gbuilder:col-start-1 gbuilder:row-start-1 gbuilder:row-span-3 gbuilder:self-start gbuilder:size-[88px] gbuilder:rounded-md gbuilder:z-30 gbuilder:flex gbuilder:items-center gbuilder:justify-center gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:text-xs gbuilder:text-gray-700 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200",
+                    "className": "gbuilder:col-start-1 gbuilder:row-start-1 gbuilder:row-span-3 gbuilder:self-start gbuilder:z-30 gbuilder:flex gbuilder:size-[88px] gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:text-xs gbuilder:text-gray-700 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200",
                     "role": "status",
                     "data-testid": "gbuilder-admin-f-slider-items-upload-{{ii + 1}}-busy"
                    },

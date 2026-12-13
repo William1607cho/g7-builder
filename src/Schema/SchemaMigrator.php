@@ -43,7 +43,7 @@ final class SchemaMigrator
     /**
      * @param  array<string, mixed>  $doc
      * @param  string|null  $pageKey  the page the layout belongs to (null: none — e.g. a bundled preset file)
-     * @return array{ok: bool, doc: array<string, mixed>, error: ?string, from: ?int}
+     * @return array{ok: bool, doc: array<string, mixed>, error: ?string}
      */
     public function migrate(array $doc, ?string $pageKey = null): array
     {
@@ -54,11 +54,11 @@ final class SchemaMigrator
         }
 
         if (! is_int($raw) || $raw < 1) {
-            return ['ok' => false, 'doc' => $doc, 'error' => '판 번호(_meta.version)가 없거나 1 이상의 정수가 아닙니다.', 'from' => null];
+            return ['ok' => false, 'doc' => $doc, 'error' => '판 번호(_meta.version)가 없거나 1 이상의 정수가 아닙니다.'];
         }
 
         if ($raw > $this->current) {
-            return ['ok' => false, 'doc' => $doc, 'error' => "판 {$raw} 은 이 플러그인이 아는 판({$this->current})보다 새 판입니다.", 'from' => $raw];
+            return ['ok' => false, 'doc' => $doc, 'error' => "판 {$raw} 은 이 플러그인이 아는 판({$this->current})보다 새 판입니다."];
         }
 
         $version = $raw;
@@ -67,7 +67,7 @@ final class SchemaMigrator
             $step = $this->steps[$version] ?? null;
 
             if ($step === null) {
-                return ['ok' => false, 'doc' => $doc, 'error' => "판 {$version} → ".($version + 1).' 변환 단계가 없습니다.', 'from' => $raw];
+                return ['ok' => false, 'doc' => $doc, 'error' => "판 {$version} → ".($version + 1).' 변환 단계가 없습니다.'];
             }
 
             $doc = $step($doc, $pageKey);
@@ -76,6 +76,6 @@ final class SchemaMigrator
 
         $doc['_meta'] = ['version' => $this->current];
 
-        return ['ok' => true, 'doc' => $doc, 'error' => null, 'from' => $raw];
+        return ['ok' => true, 'doc' => $doc, 'error' => null];
     }
 }

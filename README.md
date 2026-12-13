@@ -4,7 +4,7 @@
 발행한 구성만 방문자 화면과 검색 봇 화면에 나옵니다.
 빌더가 그리는 것은 **홈 본문**과 **일반 페이지 본문에 넣은 빌더 템플릿**뿐입니다. 머리말·메뉴·바닥글은 사이트 템플릿 몫이라 다루지 않습니다.
 
-> 지금 판은 **1.0.0**(첫 정식 판)입니다. 같은 블록 구성을 **빌더 템플릿**으로 만들어 일반 페이지 본문에 코드 한 줄로 넣을 수 있습니다(아래 「일반 페이지 본문에 넣기」). 블록은 19종입니다 — 텍스트(`text`), 게시판·HTML 블록
+> 지금 판은 **1.0.1**입니다. 같은 블록 구성을 **빌더 템플릿**으로 만들어 일반 페이지 본문에 코드 한 줄로 넣을 수 있습니다(아래 「일반 페이지 본문에 넣기」). 블록은 19종입니다 — 텍스트(`text`), 게시판·HTML 블록
 > 최근 게시물(`recent`)·인기글(`popular`)·뉴스 티커(`ticker`)·HTML 직접 입력(`html`)·갤러리 최근글(`gallery`)·웹진 최근글(`webzine`),
 > 랜딩 블록 간격·구분선(`spacer`)·버튼(`button`)·이미지(`image`)·기능 소개 격자(`grid`)·히어로(`hero`)·행동 유도 띠(`cta`)·숫자 강조(`stats`)·자주 묻는 질문(`faq`)·SNS 링크(`social`),
 > 미디어 블록 유튜브(`youtube`)·구글 지도(`map`)·이미지 슬라이더(`slider`). 이미지·배너·슬라이더에는 이미지를 올릴 수 있습니다(아래 「이미지 올리기」).
@@ -22,8 +22,8 @@
 - 선택: g7-image-delivery(썸네일 변환본, 공개 계약 `ThumbnailVariants::lookup`), g7-webzine-addon(웹진 카드, 공개 계약 `WebzineCards` — 없으면 웹진 블록은 최근 게시물로 그린다), g7-light-wiki(위키 게시판 글은 분류를 뺀다)
 
 ## 설치
-1. [Releases](https://github.com/William1607cho/g7-builder/releases)에서 `v1.0.0` 소스 zip(`https://github.com/William1607cho/g7-builder/archive/refs/tags/v1.0.0.zip`)을 받습니다.
-2. 압축을 풀면 최상위 폴더가 `g7-builder-1.0.0/` 입니다. 그 안의 내용을 그누보드7 앱 루트의 `plugins/_pending/g7-builder/` 에 둡니다.
+1. [Releases](https://github.com/William1607cho/g7-builder/releases)에서 `v1.0.1` 소스 zip(`https://github.com/William1607cho/g7-builder/archive/refs/tags/v1.0.1.zip`)을 받습니다.
+2. 압축을 풀면 최상위 폴더가 `g7-builder-1.0.1/` 입니다. 그 안의 내용을 그누보드7 앱 루트의 `plugins/_pending/g7-builder/` 에 둡니다.
 3. 앱 루트에서 설치하고 켭니다.
    ```bash
    php artisan plugin:install g7-builder
@@ -36,9 +36,10 @@
 ## 올리기(업데이트)
 코어 7.2.0 이상에서, 받은 zip 으로 아래 명령을 **같은 zip 으로 두 번** 실행합니다(바뀐 리스너·명령은 두 번째 실행에서 들어갑니다). 어느 판에서 올려도 같고, 마이그레이션은 따로 할 것이 없습니다.
 ```bash
-php artisan plugin:update g7-builder --zip=/path/to/g7-builder-1.0.0.zip --force --allow-unsigned
+php artisan plugin:update g7-builder --zip=/path/to/g7-builder-1.0.1.zip --force --allow-unsigned
 ```
 - 올리기 전에 DB 와 `storage/app/plugins/g7-builder/` 를 백업하세요. 올린 뒤 화면이 이상하면 그 템플릿을 다시 발행하세요.
+- **1.0.0 에서 올릴 때:** 저장된 구성과 방문자 화면은 그대로이고, 마이그레이션도 없습니다. 바뀐 것은 [CHANGELOG](CHANGELOG.md)의 1.0.1 항목에 있습니다(관리자 기능 보안 강화가 들어 있어 올리기를 권합니다).
 - **0.11.0 에서 올릴 때:** 발행된 구성은 그대로입니다. 일반 페이지 본문에 템플릿 코드를 **새로** 넣는 저장에는 빌더 권한이 필요합니다(아래 「일반 페이지 본문에 넣기」). 명령 `g7-builder:import-home-widgets` 가 없어졌습니다(아래 「home-widgets 에서 옮기기」). 공개 데이터 API 나 템플릿이 든 일반 페이지 응답의 `data.gbuilder_embed` 를 직접 읽는 코드를 만들어 쓴다면 CHANGELOG 의 「Removed」와 아래 「일반 페이지 본문에 넣기」의 응답 설명을 확인하세요.
 - **0.10.0 이하에서 바로 올릴 때:** 판마다 바뀐 것은 [CHANGELOG](CHANGELOG.md)에 있습니다. 업데이트만으로 화면이 바뀌는 것은 다음과 같습니다.
   - 0.9.0 이하: 동봉 프리셋 「상업 랜딩형」·「포트폴리오형」에 새 블록이 들어갑니다(공개 미리보기와, 덮어쓰지 않은 프리셋 칸).
@@ -47,7 +48,7 @@ php artisan plugin:update g7-builder --zip=/path/to/g7-builder-1.0.0.zip --force
   - 0.7.0: 코드 앞뒤에 빈 줄바꿈(`<br>`)이나 `&#160;`·`&#xA0;` 만 있는 문단도 템플릿 코드로 인식합니다.
 
 ## home-widgets 에서 옮기기
-- g7-home-widgets 0.5.0 홈 섹션을 빌더 구성으로 옮기는 명령 `g7-builder:import-home-widgets` 는 1.0.0 에서 뺐습니다(일회용 명령). 아직 옮기지 않은 사이트는 **0.11.0 을 먼저 설치**해 그 판 README 의 「home-widgets 에서 옮기기」 순서대로 옮긴 뒤 1.0.0 으로 올립니다. 옮긴 구성·이력(「가져오기 전 백업」 포함)은 그대로 읽힙니다.
+- g7-home-widgets 0.5.0 홈 섹션을 빌더 구성으로 옮기는 명령 `g7-builder:import-home-widgets` 는 1.0.0 에서 뺐습니다(일회용 명령). 아직 옮기지 않은 사이트는 **0.11.0 을 먼저 설치**해 그 판 README 의 「home-widgets 에서 옮기기」 순서대로 옮긴 뒤 지금 판으로 올립니다. 옮긴 구성·이력(「가져오기 전 백업」 포함)은 그대로 읽힙니다.
 
 ## 블록
 | 종류 | 칸(`text` 말고는 공통으로 제목 60자·아이콘) | 동작 |
@@ -324,13 +325,13 @@ MIT. 동봉 아이콘은 Font Awesome Free 6.4.0(CC BY 4.0) — `resources/icons
 William Page Builder draws the Gnuboard7 home page body from a published section/column/block layout (JSON).
 Only the published layout reaches visitors and search bots. The same blocks can also be built as **builder templates** and
 placed into the body of an ordinary page with one line of code (`[빌더페이지내용:<name>]`). The home body and page bodies are
-all it draws: the header, menus and footer stay with the site template. This is version **1.0.0**, the first stable release.
+all it draws: the header, menus and footer stay with the site template. This is version **1.0.1**.
 
 **Install:** put the contents of the source zip into `plugins/_pending/g7-builder/`, then run `php artisan plugin:install g7-builder`
 and `php artisan plugin:activate g7-builder`. Nothing changes on the home page until you publish a layout.
 
 **Update (from any version):** run `php artisan plugin:update g7-builder --zip=<zip> --force --allow-unsigned` **twice with the
-same zip** (changed listeners and commands are picked up on the second run). No migration step of your own. Back up the database
+same zip** (changed listeners and commands are picked up on the second run). No separate migration step is needed. Back up the database
 and `storage/app/plugins/g7-builder/` first, and publish a template again if its page looks wrong. Putting a template
 code that was not there before into a page body needs the builder permission. If code of your own reads the public page data API,
 see the answers described under 「일반 페이지 본문에 넣기」 above and "Removed" in the CHANGELOG. Updating from 0.8.0 or older also
@@ -355,7 +356,7 @@ play), a Google map block, and pictures given by an address on another site (wha
   the history.
 - Search-bot pages are filled for a guest audience. Builder API responses send `Cache-Control: private, no-store` and
   `Vary: Authorization`, except found uploaded icon and image files (public, one year, `immutable`).
-- Moving from g7-home-widgets 0.5.0: the one-off command `g7-builder:import-home-widgets` is not in 1.0.0. Install
+- Moving from g7-home-widgets 0.5.0: the one-off command `g7-builder:import-home-widgets` has not been in the plugin since 1.0.0. Install
   0.11.0 first, move the home sections with it (its README, 「home-widgets 에서 옮기기」), then update.
 - Known limitations: an uploaded image large enough for a square copy is always 1:1 on phones, header and footer are not
   edited, search-bot HTML carries the content only, secret posts show a lock and the title only, the count-up figure has

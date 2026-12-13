@@ -3,7 +3,7 @@
 /*
  * Home golden — gathers the public and admin service results of the `home` page key into one piece.
  *
- * Taken once with the 0.6.3 code and fixed in `home.json`; later versions must give the same bytes
+ * Fixed in `home.json` (its `_about` entry names the code it was taken from); later versions must give the same bytes
  * (HomeGoldenTest). Controllers do not run in this test frame, so the services they call (published, draft and preset
  * screen data; the edit service's draft, save, publish, history, restore and discard; cache keys) are called in the
  * same order. Fake layouts only.

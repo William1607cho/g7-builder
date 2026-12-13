@@ -158,70 +158,21 @@ trait AdminImageUploads
         }
         $previewBase = self::C_IMG_CELL.' gbuilder:pointer-events-none gbuilder:size-28 gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:dark:border-gray-600';
 
-        $upload = [
-            'type' => 'basic',
-            'name' => 'Input',
-            // taken out while a file is on its way and drawn again after: a fresh input sends a change even for the same file
-            'if' => "{{!({$busy})}}",
-            'props' => [
-                'type' => 'file',
-                'accept' => '.png,.webp,.jpg,.jpeg',
-                'className' => self::C_IMG_CELL.' gbuilder:peer/up gbuilder:relative gbuilder:z-10 gbuilder:size-28 gbuilder:cursor-pointer gbuilder:opacity-0',
-                'aria-label' => "{{{$up} === '' ? '".self::LANG."image_upload' : '".self::LANG."image_replace'}}",
-                'title' => self::LANG.'image_upload_hint',
-                'data-testid' => $tid.'-upload-{{ci + 1}}-{{bi + 1}}',
-            ],
-            'actions' => [[
-                'type' => 'change',
-                // closing the file dialog without a file sends nothing
-                'if' => '{{($event.target.files ?? []).length > 0}}',
-                'handler' => 'sequence',
-                'actions' => [
-                    ['handler' => 'setState', 'params' => ['target' => 'local', 'gbImgBusy' => "{{{$key}}}", 'gbImgErr' => null]],
-                    [
-                        'handler' => 'apiCall',
-                        'auth_required' => true,
-                        'target' => self::IMAGES_API,
-                        'params' => ['method' => 'POST', 'contentType' => 'multipart/form-data', 'body' => ['image' => '{{$event.target.files[0]}}']],
-                        'onSuccess' => [
-                            // the reference goes onto the block of the layout as it is now (see `g7-builder.setImage`)
-                            ['handler' => 'g7-builder.setImage', 'params' => ['block' => '{{blk.id}}', 'field' => $name, 'url' => '{{response.data.url}}', 'sections' => '{{'.self::S.'}}']],
-                            self::uploadDone('Img', $key),
-                            ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'gbuilderImages']],
-                            $refocus,
-                        ],
-                        'onError' => [
-                            self::uploadDone('Img', $key, '{{error.message}}'),
-                            $refocus,
-                        ],
-                    ],
-                ],
-            ]],
-        ];
-
-        $clear = [
-            'type' => 'basic',
-            'name' => 'Button',
-            'if' => "{{{$up} !== ''}}",
-            'props' => [
-                'type' => 'button',
-                // the bottom 24px of the box
-                'className' => self::C_IMG_CELL.' gbuilder:peer/rm gbuilder:relative gbuilder:z-30 gbuilder:mt-[88px] gbuilder:h-6 gbuilder:w-28 gbuilder:rounded-b-md gbuilder:bg-red-700 gbuilder:text-[11px] gbuilder:font-medium gbuilder:text-white gbuilder:hover:bg-red-800 gbuilder:hover:opacity-100 gbuilder:focus-visible:opacity-100 gbuilder:focus-visible:outline-none gbuilder:focus-visible:ring-2 gbuilder:focus-visible:ring-blue-500 '.self::C_TILE_REVEAL.' '.self::C_TILE_TOUCH,
-                'aria-label' => self::LANG.'image_clear_label',
-                'title' => self::LANG.'image_clear_label',
-                'data-testid' => $tid.'-clear',
-            ],
-            'actions' => [[
-                'type' => 'click',
-                'handler' => 'sequence',
-                'actions' => [
-                    // only the block lets go of the image; the files stay in "Uploaded files"
-                    ['handler' => 'setState', 'params' => ['target' => 'local', 'sections' => '{{'.$set($name, "''").'}}', 'dirty' => true, 'gbImgErr' => null]],
-                    $refocus,
-                ],
-            ]],
-            'text' => self::LANG.'icon_clear',
-        ];
+        $box = $this->imageBox([
+            'cell' => self::C_IMG_CELL,
+            'size' => 'gbuilder:size-28',
+            'clear' => 'gbuilder:mt-[88px] gbuilder:h-6 gbuilder:w-28',
+            'up' => $up,
+            'shown' => $shown,
+            'key' => $key,
+            'tid' => $tid,
+            'input' => $tid.'-upload-{{ci + 1}}-{{bi + 1}}',
+            'refocus' => $refocus,
+            'image' => ['block' => '{{blk.id}}', 'field' => $name],
+            'clearSections' => $set($name, "''"),
+            // an uploaded image with square copies is shown as the square will be cut; anything else whole
+            'preview' => "{{{$up} !== '' && {$square} ? '{$previewBase} gbuilder:object-cover ' + {$position} : '{$previewBase} gbuilder:object-contain'}}",
+        ]);
 
         $addrInput = $this->input('Input', ['type' => 'text', 'inputMode' => 'url', 'maxLength' => 2048, 'spellCheck' => 'false', 'placeholder' => self::LANG.'image_address_ph', 'aria-label' => self::LANG."field.{$scope}.{$addr}"], "{{blk.props?.{$addr} ?? ''}}", $set($addr, '$event.target.value'), "gbuilder-admin-f-{$scope}-{$addr}");
         $addrInput['props']['className'] = self::C_TILE_INPUT.' gbuilder:col-start-4 gbuilder:row-start-1 gbuilder:@md:col-span-4 gbuilder:@md:col-start-2';
@@ -242,48 +193,7 @@ trait AdminImageUploads
         ]], ['aria-haspopup' => 'dialog', 'disabled' => "{{{$busy}}}", 'title' => "{{{$busy} ? '".self::LANG."image_busy' : ''}}", 'data-testid' => $tid.'-pick-{{ci + 1}}-{{bi + 1}}']);
 
         $nodes = [
-            $upload,
-            $clear,
-            [
-                'type' => 'basic',
-                'name' => 'Span',
-                'props' => [
-                    'className' => self::C_IMG_CELL.' gbuilder:pointer-events-none gbuilder:flex gbuilder:size-28 gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:border gbuilder:border-dashed gbuilder:border-gray-500 gbuilder:bg-white gbuilder:text-3xl gbuilder:text-gray-600 gbuilder:peer-hover/up:border-blue-600 gbuilder:peer-focus-visible/up:ring-2 gbuilder:peer-focus-visible/up:ring-blue-500 gbuilder:dark:border-gray-400 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-300',
-                    'aria-hidden' => 'true',
-                    'data-testid' => $tid.'-frame',
-                ],
-                'text' => "{{{$shown} === '' ? '＋' : ''}}",
-            ],
-            [
-                'type' => 'basic',
-                'name' => 'Img',
-                'if' => "{{{$shown} !== ''}}",
-                // an uploaded image with square copies is shown as the square will be cut; anything else whole
-                'props' => ['src' => "{{{$shown}}}", 'alt' => '', 'className' => "{{{$up} !== '' && {$square} ? '{$previewBase} gbuilder:object-cover ' + {$position} : '{$previewBase} gbuilder:object-contain'}}", 'data-testid' => $tid.'-preview'],
-            ],
-            [
-                'type' => 'basic',
-                'name' => 'Span',
-                'if' => "{{{$shown} !== ''}}",
-                // pressing the box is "upload / replace"; this is only its visible word
-                'props' => [
-                    'className' => self::C_IMG_CELL.' gbuilder:pointer-events-none gbuilder:z-20 gbuilder:flex gbuilder:size-28 gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:bg-gray-900/85 gbuilder:pb-6 gbuilder:text-xs gbuilder:font-medium gbuilder:text-white gbuilder:peer-hover/rm:opacity-100 gbuilder:peer-focus-visible/rm:opacity-100 '.self::C_TILE_REVEAL,
-                    'aria-hidden' => 'true',
-                    'data-testid' => $tid.'-replace',
-                ],
-                'text' => "{{{$up} === '' ? '".self::LANG."image_upload' : '".self::LANG."icon_replace_short'}}",
-            ],
-            [
-                'type' => 'basic',
-                'name' => 'Span',
-                'if' => "{{_local.gbImgBusy === {$key}}}",
-                'props' => [
-                    'className' => self::C_IMG_CELL.' gbuilder:z-30 gbuilder:flex gbuilder:size-28 gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:text-xs gbuilder:text-gray-700 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200',
-                    'role' => 'status',
-                    'data-testid' => $tid.'-busy',
-                ],
-                'text' => self::LANG.'icon_uploading',
-            ],
+            ...$box,
             $addrInput,
             $pick,
             [
@@ -337,6 +247,166 @@ trait AdminImageUploads
         return [
             $this->div(self::C_IMG_ROW, $nodes, ['data-testid' => $tid.'-cell']),
             $this->text('P', self::C_MUTED, self::LANG.'image_hint'),
+        ];
+    }
+
+    /**
+     * The picture box of an image field — a block's image cell (image, banner background) and a slider item row share
+     * it: the file input (pressing the box uploads at once), "clear", the frame, the preview, the "upload / replace" word
+     * and the busy cover, all leaves stacked in one grid cell.
+     *
+     * Options: `cell` (grid place of every leaf), `size` (the box size), `clear` (place and size of "clear" — the bottom
+     * 24px of the box), `up` (expression: the uploaded reference), `shown` (expression: the picture to show), `key`
+     * (expression: this field's upload mark), `tid` (test id start), `input` (test id of the file input), `refocus`
+     * (action: focus back on the input), `image` (the `g7-builder.setImage` params naming the field: block, field and,
+     * for an item, its place), `clearSections` (expression: the sections without the reference), `preview` (class of the
+     * preview).
+     *
+     * @param  array<string, mixed>  $o
+     * @return list<array<string, mixed>>
+     */
+    private function imageBox(array $o): array
+    {
+        $cell = (string) $o['cell'];
+        $size = (string) $o['size'];
+        $up = (string) $o['up'];
+        $shown = (string) $o['shown'];
+        $key = (string) $o['key'];
+        $tid = (string) $o['tid'];
+
+        return [
+            $this->imageBoxInput($o),
+            $this->imageBoxClear($o),
+            [
+                'type' => 'basic',
+                'name' => 'Span',
+                'props' => [
+                    'className' => $cell." gbuilder:pointer-events-none gbuilder:flex {$size} gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:border gbuilder:border-dashed gbuilder:border-gray-500 gbuilder:bg-white gbuilder:text-3xl gbuilder:text-gray-600 gbuilder:peer-hover/up:border-blue-600 gbuilder:peer-focus-visible/up:ring-2 gbuilder:peer-focus-visible/up:ring-blue-500 gbuilder:dark:border-gray-400 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-300",
+                    'aria-hidden' => 'true',
+                    'data-testid' => $tid.'-frame',
+                ],
+                'text' => "{{{$shown} === '' ? '＋' : ''}}",
+            ],
+            [
+                'type' => 'basic',
+                'name' => 'Img',
+                'if' => "{{{$shown} !== ''}}",
+                'props' => ['src' => "{{{$shown}}}", 'alt' => '', 'className' => (string) $o['preview'], 'data-testid' => $tid.'-preview'],
+            ],
+            [
+                'type' => 'basic',
+                'name' => 'Span',
+                'if' => "{{{$shown} !== ''}}",
+                // pressing the box is "upload / replace"; this is only its visible word
+                'props' => [
+                    'className' => $cell." gbuilder:pointer-events-none gbuilder:z-20 gbuilder:flex {$size} gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:bg-gray-900/85 gbuilder:pb-6 gbuilder:text-xs gbuilder:font-medium gbuilder:text-white gbuilder:peer-hover/rm:opacity-100 gbuilder:peer-focus-visible/rm:opacity-100 ".self::C_TILE_REVEAL,
+                    'aria-hidden' => 'true',
+                    'data-testid' => $tid.'-replace',
+                ],
+                'text' => "{{{$up} === '' ? '".self::LANG."image_upload' : '".self::LANG."icon_replace_short'}}",
+            ],
+            [
+                'type' => 'basic',
+                'name' => 'Span',
+                'if' => "{{_local.gbImgBusy === {$key}}}",
+                'props' => [
+                    'className' => $cell." gbuilder:z-30 gbuilder:flex {$size} gbuilder:items-center gbuilder:justify-center gbuilder:rounded-md gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:text-xs gbuilder:text-gray-700 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200",
+                    'role' => 'status',
+                    'data-testid' => $tid.'-busy',
+                ],
+                'text' => self::LANG.'icon_uploading',
+            ],
+        ];
+    }
+
+    /**
+     * The file input of the picture box (pressing the box): the file goes up as soon as it is picked ({@see imageBox()}).
+     *
+     * @param  array<string, mixed>  $o
+     * @return array<string, mixed>
+     */
+    private function imageBoxInput(array $o): array
+    {
+        $cell = (string) $o['cell'];
+        $size = (string) $o['size'];
+        $up = (string) $o['up'];
+        $key = (string) $o['key'];
+        $busy = '(_local.gbImgBusy ?? null) !== null';
+
+        return [
+            'type' => 'basic',
+            'name' => 'Input',
+            // taken out while a file is on its way and drawn again after: a fresh input sends a change even for the same file
+            'if' => "{{!({$busy})}}",
+            'props' => [
+                'type' => 'file',
+                'accept' => '.png,.webp,.jpg,.jpeg',
+                'className' => $cell." gbuilder:peer/up gbuilder:relative gbuilder:z-10 {$size} gbuilder:cursor-pointer gbuilder:opacity-0",
+                'aria-label' => "{{{$up} === '' ? '".self::LANG."image_upload' : '".self::LANG."image_replace'}}",
+                'title' => self::LANG.'image_upload_hint',
+                'data-testid' => (string) $o['input'],
+            ],
+            'actions' => [[
+                'type' => 'change',
+                // closing the file dialog without a file sends nothing
+                'if' => '{{($event.target.files ?? []).length > 0}}',
+                'handler' => 'sequence',
+                'actions' => [
+                    ['handler' => 'setState', 'params' => ['target' => 'local', 'gbImgBusy' => "{{{$key}}}", 'gbImgErr' => null]],
+                    self::uploadStart('Img'),
+                    [
+                        'handler' => 'apiCall',
+                        'auth_required' => true,
+                        'target' => self::IMAGES_API,
+                        'params' => ['method' => 'POST', 'contentType' => 'multipart/form-data', 'body' => ['image' => '{{$event.target.files[0]}}']],
+                        'onSuccess' => [
+                            // the reference goes onto the field of the layout as it is now (see `g7-builder.setImage`)
+                            ['handler' => 'g7-builder.setImage', 'params' => $o['image'] + ['url' => '{{response.data.url}}', 'file' => self::PICKED, 'sections' => '{{'.self::S.'}}']],
+                            self::uploadDone('Img', $key),
+                            ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'gbuilderImages']],
+                            $o['refocus'],
+                        ],
+                        'onError' => [
+                            self::uploadDone('Img', $key, '{{error.message}}'),
+                            $o['refocus'],
+                        ],
+                    ],
+                ],
+            ]],
+        ];
+    }
+
+    /**
+     * "Clear" of the picture box — the bottom 24px of the box, only while an uploaded image is set ({@see imageBox()}).
+     *
+     * @param  array<string, mixed>  $o
+     * @return array<string, mixed>
+     */
+    private function imageBoxClear(array $o): array
+    {
+        $tid = (string) $o['tid'];
+
+        return [
+            'type' => 'basic',
+            'name' => 'Button',
+            'if' => "{{{$o['up']} !== ''}}",
+            'props' => [
+                'type' => 'button',
+                'className' => $o['cell'].' gbuilder:peer/rm gbuilder:relative gbuilder:z-30 '.$o['clear'].' gbuilder:rounded-b-md gbuilder:bg-red-700 gbuilder:text-[11px] gbuilder:font-medium gbuilder:text-white gbuilder:hover:bg-red-800 gbuilder:hover:opacity-100 gbuilder:focus-visible:opacity-100 gbuilder:focus-visible:outline-none gbuilder:focus-visible:ring-2 gbuilder:focus-visible:ring-blue-500 '.self::C_TILE_REVEAL.' '.self::C_TILE_TOUCH,
+                'aria-label' => self::LANG.'image_clear_label',
+                'title' => self::LANG.'image_clear_label',
+                'data-testid' => $tid.'-clear',
+            ],
+            'actions' => [[
+                'type' => 'click',
+                'handler' => 'sequence',
+                'actions' => [
+                    // only the field lets go of the image; the files stay in "Uploaded files"
+                    ['handler' => 'setState', 'params' => ['target' => 'local', 'sections' => '{{'.$o['clearSections'].'}}', 'dirty' => true, 'gbImgErr' => null]],
+                    $o['refocus'],
+                ],
+            ]],
+            'text' => self::LANG.'icon_clear',
         ];
     }
 

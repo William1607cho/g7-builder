@@ -97,7 +97,8 @@ T::case('README, CHANGELOG and plugin.json tell the same version', function (): 
     foreach (['지금 판은 **'.$version.'**', '/tags/v'.$version.'.zip', 'g7-builder-'.$version.'/', 'g7-builder-'.$version.'.zip', 'This is version **'.$version.'**'] as $text) {
         T::true(str_contains($readme, $text), 'README: '.$text);
     }
-    preg_match('/^## \[([^\]]+)\]/m', (string) file_get_contents($root.'/CHANGELOG.md'), $m);
-    T::same($version, $m[1] ?? null, 'the newest CHANGELOG entry');
+    // an `Unreleased` entry on top is the next release in the making; the newest released entry tells the version
+    preg_match('/^## \[(?!Unreleased\])([^\]]+)\]/m', (string) file_get_contents($root.'/CHANGELOG.md'), $m);
+    T::same($version, $m[1] ?? null, 'the newest released CHANGELOG entry');
     T::same(false, array_key_exists('version', (array) json_decode((string) file_get_contents($root.'/composer.json'), true)), 'no second version in composer.json');
 });

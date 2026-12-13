@@ -215,12 +215,14 @@ T::case('관리자 — 이미지 칸: 미리보기 칸·주소·고르기·자�
     }
     $up = g7b_one_node($l,'gbuilder-admin-f-image-upload-upload-{{ci + 1}}-{{bi + 1}}');
     T::same(['file', '.png,.webp,.jpg,.jpeg'], [$up['props']['type'] ?? null, $up['props']['accept'] ?? null], '누르면 바로 파일 고르기(PNG·WebP·JPG)');
-    $call = $up['actions'][0]['actions'][1] ?? [];
+    T::same(['handler' => 'g7-builder.uploadStart', 'params' => ['kind' => 'Img', 'file' => '{{$event.target.files[0]}}']], $up['actions'][0]['actions'][1] ?? null, 'the picked file is noted before the upload');
+    $call = $up['actions'][0]['actions'][2] ?? [];
     T::same(['apiCall', AdminLayoutGenerator::IMAGES_API, 'POST', 'multipart/form-data', ['image' => '{{$event.target.files[0]}}']],
         [$call['handler'] ?? null, $call['target'] ?? null, $call['params']['method'] ?? null, $call['params']['contentType'] ?? null, $call['params']['body'] ?? null], '고르자마자 올림');
     $ok = $call['onSuccess'][0] ?? [];
     T::same(['g7-builder.setImage', '{{blk.id}}', 'upload', '{{response.data.url}}'], [$ok['handler'] ?? null, $ok['params']['block'] ?? null, $ok['params']['field'] ?? null, $ok['params']['url'] ?? null], '참조는 지금 편집 중인 구성의 그 블록에');
-    $done = ['handler' => 'g7-builder.uploadDone', 'params' => ['kind' => 'Img', 'key' => "{{(blk.id + ':upload')}}"]];
+    T::same('{{$event.target.files[0]}}', $ok['params']['file'] ?? null, 'the answer carries its picked file');
+    $done = ['handler' => 'g7-builder.uploadDone', 'params' => ['kind' => 'Img', 'key' => "{{(blk.id + ':upload')}}", 'file' => '{{$event.target.files[0]}}']];
     T::same($done, $call['onSuccess'][1] ?? null, 'the end of this upload: its own mark only');
     T::same(['g7-builder.uploadDone', $done['params'] + ['msg' => '{{error.message}}']], [$call['onError'][0]['handler'] ?? null, $call['onError'][0]['params'] ?? null], '거부 사유는 칸 아래 한 줄');
     T::true(in_array('g7-builder.setImage', AdminLayoutGenerator::ALLOWED_HANDLERS, true), '허용 핸들러 목록');

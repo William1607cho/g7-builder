@@ -77,7 +77,7 @@ final class AdminLayoutGenerator
     private const C_ICON_PREVIEW = 'gbuilder:size-5 gbuilder:shrink-0 gbuilder:text-gray-700 gbuilder:dark:text-gray-200';
 
     /** Engine handlers this screen uses (core handlers plus the builder's own `g7-builder.*` handlers) */
-    public const ALLOWED_HANDLERS = ['setState', 'apiCall', 'openModal', 'closeModal', 'refetchDataSource', 'toast', 'sequence', 'showErrorPage', 'navigate', 'g7-builder.copyCode', 'g7-builder.reveal', 'g7-builder.setIcon', 'g7-builder.setImage', 'g7-builder.uploadDone'];
+    public const ALLOWED_HANDLERS = ['setState', 'apiCall', 'openModal', 'closeModal', 'refetchDataSource', 'toast', 'sequence', 'showErrorPage', 'navigate', 'g7-builder.copyCode', 'g7-builder.reveal', 'g7-builder.setIcon', 'g7-builder.setImage', 'g7-builder.uploadStart', 'g7-builder.uploadDone'];
 
     private const S = '(_local.sections ?? pageDraft?.data?.config?.sections ?? [])';
 

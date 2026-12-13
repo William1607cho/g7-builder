@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.0.1] - 2026-12-13
+
+Fixes and tidying on top of 1.0.0. No migration; stored layouts and visitor pages are unchanged.
+
+Upgrade: requires core 7.2.0 or later. Back up the database and `storage/app/plugins/g7-builder/` first. Run `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` twice with the same zip (a changed listener and the changed admin script bundle are picked up on the second run). Upgrading from 0.11.0 or older: the same two runs, and the upgrade notes of 1.0.0 apply too.
+
+### Security
+- Security hardening for administrator features (affects 1.0.0). Updating to 1.0.1 is recommended.
+
+### Fixed
+- Admin editor: when an image or icon field gets a second file while the first one is still uploading (after the layout was read again), the file picked last is the one that stays, whichever upload ends first, and a refused first file no longer ends the progress mark of the second one or shows its error there.
+
+### Changed
+- Admin editor: the picture box of a slide is now made by the same code as the picture boxes of the image and banner blocks. It looks and works as before.
+- Internal tidy-up. Stored layouts are read as before.
+
 ## [1.0.0] - 2026-12-11
 
 First stable release. It adds no block: it makes the pages faster and steadier, tidies the admin forms and fixes what a full review of the code found. No migration; published layouts are read as they are.

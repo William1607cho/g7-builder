@@ -7,9 +7,10 @@ use Plugins\G7\Builder\Support\PageKeys;
 /**
  * Who may add a template code to a page body — pure functions (no DB, request or framework).
  *
- * A template code (`[빌더페이지내용:<name>]` or `[g7-builder:<name>]`) that is new in a page body may be saved only by
- * someone with the builder permission. Codes the body already had are kept as they are, so a page editor without the
- * builder permission can still change the rest of a page that holds codes (and may take codes out).
+ * A template code (`[빌더페이지내용:<name>]` or `[g7-builder:<name>]`) that is new in a page body, or that the page draws
+ * after the save and did not before ({@see drawn()}), may be saved only by someone with the builder permission. Codes the
+ * body already had are kept as they are, so a page editor without the builder permission can still change the rest of a
+ * page that holds codes (and may take codes out).
  *
  * The scan ({@see names()}) is a plain text search over every locale (a string, a JSON string of locales or an array —
  * any depth), on the safe side: a code the splitter would not take still counts, a real one is never missed. Each string
@@ -41,13 +42,44 @@ final class CodeGuard
     }
 
     /**
-     * Names whose code is in the new body but was not in the old one.
+     * Names the page draws from its body ({@see BodySplitter}, every locale), sorted. A body whose mode is not html draws
+     * nothing.
      *
      * @return list<string>
      */
-    public static function added(mixed $old, mixed $new): array
+    public static function drawn(mixed $content, ?string $mode = 'html'): array
     {
-        return array_values(array_diff(self::names($new), self::names($old)));
+        $found = [];
+        if (($mode ?? 'html') === 'html') {
+            self::collectDrawn($content, $found);
+        }
+        $names = array_keys($found);
+        sort($names);
+
+        return $names;
+    }
+
+    /**
+     * Names that are new in the new body: their code was not in the old one, or the page draws them now and did not
+     * before. `$oldMode` / `$newMode` are the body modes before and after the save; `$stored` is the new body as it will
+     * be stored (both forms count).
+     *
+     * @return list<string>
+     */
+    public static function added(mixed $old, mixed $new, ?string $oldMode = 'html', ?string $newMode = 'html', mixed $stored = null): array
+    {
+        $drawn = self::drawn($new, $newMode);
+        if ($stored !== null) {
+            $drawn = array_merge($drawn, self::drawn($stored, $newMode));
+        }
+        $names = array_merge(
+            array_diff(self::names($new), self::names($old)),
+            array_diff($drawn, self::drawn($old, $oldMode)),
+        );
+        $names = array_values(array_unique($names));
+        sort($names);
+
+        return $names;
     }
 
     /**
@@ -56,9 +88,39 @@ final class CodeGuard
      *
      * @return list<string>
      */
-    public static function refused(mixed $old, mixed $new, ?bool $builder): array
+    public static function refused(mixed $old, mixed $new, ?bool $builder, ?string $oldMode = 'html', ?string $newMode = 'html', mixed $stored = null): array
     {
-        return $builder === false ? self::added($old, $new) : [];
+        return $builder === false ? self::added($old, $new, $oldMode, $newMode, $stored) : [];
+    }
+
+    /**
+     * Every locale string as the page reads it — a string, a JSON string of locales or an array, any depth.
+     *
+     * @param  array<string, true>  $found
+     */
+    private static function collectDrawn(mixed $content, array &$found): void
+    {
+        if (is_array($content)) {
+            foreach ($content as $value) {
+                self::collectDrawn($value, $found);
+            }
+
+            return;
+        }
+        if (! is_string($content) || $content === '') {
+            return;
+        }
+        foreach (BodySplitter::codeParagraphs($content) ?? [] as $code) {
+            $found[$code[2]] = true;
+        }
+        $trimmed = ltrim($content);
+        $first = $trimmed[0] ?? '';
+        if ($first === '{' || $first === '[') {
+            $doc = json_decode($trimmed, true, 512, JSON_INVALID_UTF8_IGNORE);
+            if (is_array($doc)) {
+                self::collectDrawn($doc, $found);
+            }
+        }
     }
 
     /**
