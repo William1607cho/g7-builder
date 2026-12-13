@@ -4,7 +4,7 @@
 발행한 구성만 방문자 화면과 검색 봇 화면에 나옵니다.
 빌더가 그리는 것은 **홈 본문**과 **일반 페이지 본문에 넣은 빌더 템플릿**뿐입니다. 머리말·메뉴·바닥글은 사이트 템플릿 몫이라 다루지 않습니다.
 
-> 지금 판은 **1.0.2**입니다. 같은 블록 구성을 **빌더 템플릿**으로 만들어 일반 페이지 본문에 코드 한 줄로 넣을 수 있습니다(아래 「일반 페이지 본문에 넣기」). 블록은 19종입니다 — 텍스트(`text`), 게시판·HTML 블록
+> 지금 판은 **1.0.3**입니다. 같은 블록 구성을 **빌더 템플릿**으로 만들어 일반 페이지 본문에 코드 한 줄로 넣을 수 있습니다(아래 「일반 페이지 본문에 넣기」). 블록은 19종입니다 — 텍스트(`text`), 게시판·HTML 블록
 > 최근 게시물(`recent`)·인기글(`popular`)·뉴스 티커(`ticker`)·HTML 직접 입력(`html`)·갤러리 최근글(`gallery`)·웹진 최근글(`webzine`),
 > 랜딩 블록 간격·구분선(`spacer`)·버튼(`button`)·이미지(`image`)·기능 소개 격자(`grid`)·히어로(`hero`)·행동 유도 띠(`cta`)·숫자 강조(`stats`)·자주 묻는 질문(`faq`)·SNS 링크(`social`),
 > 미디어 블록 유튜브(`youtube`)·구글 지도(`map`)·이미지 슬라이더(`slider`). 이미지·배너·슬라이더에는 이미지를 올릴 수 있습니다(아래 「이미지 올리기」).
@@ -22,8 +22,8 @@
 - 선택: g7-image-delivery(썸네일 변환본, 공개 계약 `ThumbnailVariants::lookup`), g7-webzine-addon(웹진 카드, 공개 계약 `WebzineCards` — 없으면 웹진 블록은 최근 게시물로 그린다), g7-light-wiki(위키 게시판 글은 분류를 뺀다)
 
 ## 설치
-1. [Releases](https://github.com/William1607cho/g7-builder/releases)에서 `v1.0.2` 소스 zip(`https://github.com/William1607cho/g7-builder/archive/refs/tags/v1.0.2.zip`)을 받습니다.
-2. 압축을 풀면 최상위 폴더가 `g7-builder-1.0.2/` 입니다. 그 안의 내용을 그누보드7 앱 루트의 `plugins/_pending/g7-builder/` 에 둡니다.
+1. [Releases](https://github.com/William1607cho/g7-builder/releases)에서 `v1.0.3` 소스 zip(`https://github.com/William1607cho/g7-builder/archive/refs/tags/v1.0.3.zip`)을 받습니다.
+2. 압축을 풀면 최상위 폴더가 `g7-builder-1.0.3/` 입니다. 그 안의 내용을 그누보드7 앱 루트의 `plugins/_pending/g7-builder/` 에 둡니다.
 3. 앱 루트에서 설치하고 켭니다.
    ```bash
    php artisan plugin:install g7-builder
@@ -34,13 +34,15 @@
 설치 방법은 그누보드7 판·운영 환경에 따라 다를 수 있습니다. 대부분은 위 순서로 되지만, 먼저 시험 사이트에서 확인하세요.
 
 ## 올리기(업데이트)
-코어 7.2.0 이상에서, 받은 zip 으로 아래 명령을 실행합니다. **1.0.1 에서 올릴 때는 한 번**이면 되고, **1.0.0 이하에서 올릴 때는 같은 zip 으로 두 번** 실행합니다(그 사이 판에서 바뀐 리스너·명령은 두 번째 실행에서 들어갑니다). 마이그레이션은 따로 할 것이 없습니다.
+코어 7.2.0 이상에서, 받은 zip 으로 아래 명령을 실행합니다. **1.0.1·1.0.2 에서 올릴 때는 한 번**이면 되고, **1.0.0 이하에서 올릴 때는 같은 zip 으로 두 번** 실행합니다(그 사이 판에서 바뀐 리스너·명령·관리자 스크립트 묶음은 두 번째 실행에서 들어갑니다). 마이그레이션은 따로 할 것이 없습니다.
 ```bash
-php artisan plugin:update g7-builder --zip=/path/to/g7-builder-1.0.2.zip --force --allow-unsigned
+php artisan plugin:update g7-builder --zip=/path/to/g7-builder-1.0.3.zip --force --allow-unsigned
 ```
 - 올리기 전에 DB 와 `storage/app/plugins/g7-builder/` 를 백업하세요. 올린 뒤 화면이 이상하면 그 템플릿을 다시 발행하세요.
-- **1.0.1 에서 올릴 때:** 저장된 구성과 방문자 화면은 그대로이고, 마이그레이션도 없습니다. 바뀐 것은 일반 페이지 「연결」 동작입니다(아래 「관리자 화면」의 「연결」, [CHANGELOG](CHANGELOG.md)의 1.0.2 항목). 이전 판의 「연결」로 코드가 두 번 들어간 페이지가 있으면 그 안내대로 고치세요.
-- **1.0.0 에서 올릴 때:** 저장된 구성과 방문자 화면은 그대로이고, 마이그레이션도 없습니다. 바뀐 것은 [CHANGELOG](CHANGELOG.md)의 1.0.1 항목에 있습니다(관리자 기능 보안 강화가 들어 있어 올리기를 권합니다).
+- 아래 각 항목은 그 판 바로 다음 판에서 바뀐 것입니다. 더 옛 판에서 지금 판까지 올리면 그 위의 항목도 차례로 모두 해당합니다.
+- **1.0.2 에서 올릴 때:** 저장된 구성은 그대로이고, 마이그레이션도 없습니다. 1.0.3 에서 바뀐 것은 템플릿으로 시작하는 일반 페이지 맨 위의 빈 간격뿐입니다(아래 「연결된 페이지의 제목 숨기기」의 「맨 위 간격」, [CHANGELOG](CHANGELOG.md)의 1.0.3 항목).
+- **1.0.1 에서 올릴 때:** 저장된 구성은 그대로이고, 마이그레이션도 없습니다. 1.0.2 에서 바뀐 것은 일반 페이지 「연결」 동작입니다(아래 「관리자 화면」의 「연결」, [CHANGELOG](CHANGELOG.md)의 1.0.2 항목). 이전 판의 「연결」로 코드가 두 번 들어간 페이지가 있으면 그 안내대로 고치세요.
+- **1.0.0 에서 올릴 때:** 저장된 구성은 그대로이고, 마이그레이션도 없습니다. 1.0.1 에서 바뀐 것은 [CHANGELOG](CHANGELOG.md)의 1.0.1 항목에 있습니다(관리자 기능 보안 강화가 들어 있어 올리기를 권합니다).
 - **0.11.0 에서 올릴 때:** 발행된 구성은 그대로입니다. 일반 페이지 본문에 템플릿 코드를 **새로** 넣는 저장에는 빌더 권한이 필요합니다(아래 「일반 페이지 본문에 넣기」). 명령 `g7-builder:import-home-widgets` 가 없어졌습니다(아래 「home-widgets 에서 옮기기」). 공개 데이터 API 나 템플릿이 든 일반 페이지 응답의 `data.gbuilder_embed` 를 직접 읽는 코드를 만들어 쓴다면 CHANGELOG 의 「Removed」와 아래 「일반 페이지 본문에 넣기」의 응답 설명을 확인하세요.
 - **0.10.0 이하에서 바로 올릴 때:** 판마다 바뀐 것은 [CHANGELOG](CHANGELOG.md)에 있습니다. 업데이트만으로 화면이 바뀌는 것은 다음과 같습니다.
   - 0.9.0 이하: 동봉 프리셋 「상업 랜딩형」·「포트폴리오형」에 새 블록이 들어갑니다(공개 미리보기와, 덮어쓰지 않은 프리셋 칸).
@@ -302,6 +304,8 @@ php artisan g7-builder:upload-orphans --apply
 - 전체 폭 섹션의 블록 모서리: 블록 바깥 상자(게시판·HTML 카드, 뉴스 티커 띠, 배경 있는 히어로, 이미지 그림, 카드 격자의 카드)는 사각형입니다. 블록 안 단추·썸네일은 그대로입니다. 섹션 설정 「모서리 둥글기」는 전체 폭에서 흐려지고(이유 표시) 저장 값은 남아, 와이드·본문 폭으로 바꾸면 다시 적용됩니다.
 - 연결된 페이지의 제목 숨기기(템플릿 설정 — 기본 켬): 켜진 템플릿이 든 일반 페이지는 맨 위 제목·판 번호·발행일을 화면에서 숨깁니다. 제목(`h1`)은 화면 낭독기·검색엔진이 읽도록 문서에 남고(시각적 숨김), 관리자 편집 단추는 글 카드 오른쪽 위에 남습니다. 섹션 줄 표식(`gbuilder-ht`)과 빌더 CSS `:has()` 로 판정하므로 빌더 코드가 없는 페이지·끈 템플릿만 든 페이지는 그대로입니다. 홈에는 연결된 페이지가 없어 칸이 흐립니다. 설정이 없는 기존 구성은 켬으로 읽습니다.
   - 전제: 글 카드(`rounded-lg`·`shadow`) 바로 아래 제목 줄(`div > div > h1`)과 그 뒤 발행일 `p`(코어 기본 템플릿 sirsoft-basic 의 `page/show` 모양).
+  - 맨 위 간격: 제목을 숨긴 페이지가 템플릿(발행된 섹션이 있는 것)으로 시작하면 그 위의 빈 간격을 없애, 첫 섹션이 사이트 위 막대 바로 아래에서 시작합니다(홈과 같은 자리). 글로 시작하는 페이지와 제목이 보이는 페이지는 그대로이고, 편집 단추가 보이는 관리자 화면에는 단추 자리만큼 작은 간격이 남습니다. 첫 섹션 안의 위아래 여백은 섹션 설정 그대로이므로, 홈과 같은 간격으로 맞추려면 그 템플릿 첫 섹션의 「상하 여백」을 홈 첫 섹션과 같은 값(예: 「좁게」(`sm`))으로 고르세요.
+  - 맨 위 간격의 전제: 이 처리는 글 카드를 감싼 본문 칸(카드의 두 단계 위 상자)의 위 여백도 0으로 만들므로, 그 상자가 본문 칸인 구조(sirsoft-basic 의 `page/show` 모양)여야 합니다. 다른 템플릿에서는 확인하세요.
 - **판올림 확인 항목**: 템플릿의 노드 id `page_html_content`(와 그 props)·ckeditor5 의 본문 조각 모양이 바뀌면 overlay 를 다시 맞춰야 합니다. 노드를 못 찾으면 overlay 가 빠지고 원래 본문(코드 글자째)이 그대로 나옵니다.
   - 편집 화면의 탭 이동은 「다시 받기 없음」을 엔진이 모르는 데이터 소스 id 를 무시하는 동작에 기댑니다. 엔진을 올린 뒤 탭을 옮길 때 관리자 요청이 0건인지 확인합니다.
   - 화면 데이터 캐시 키에는 화면 데이터 모양 표식이 있어(`PageCache::VIEW_SCHEME`), 모양이 바뀐 판으로 올리면 옛 화면 데이터를 다시 쓰지 않습니다.
@@ -332,13 +336,13 @@ MIT. 동봉 아이콘은 Font Awesome Free 6.4.0(CC BY 4.0) — `resources/icons
 William Page Builder draws the Gnuboard7 home page body from a published section/column/block layout (JSON).
 Only the published layout reaches visitors and search bots. The same blocks can also be built as **builder templates** and
 placed into the body of an ordinary page with one line of code (`[빌더페이지내용:<name>]`). The home body and page bodies are
-all it draws: the header, menus and footer stay with the site template. This is version **1.0.2**.
+all it draws: the header, menus and footer stay with the site template. This is version **1.0.3**.
 
 **Install:** put the contents of the source zip into `plugins/_pending/g7-builder/`, then run `php artisan plugin:install g7-builder`
 and `php artisan plugin:activate g7-builder`. Nothing changes on the home page until you publish a layout.
 
-**Update** (core 7.2.0 or later): run `php artisan plugin:update g7-builder --zip=<zip> --force --allow-unsigned` **once from 1.0.1**, or **twice with the
-same zip from 1.0.0 or older** (listeners and commands changed in between are picked up on the second run). No separate migration step is needed. Back up the database
+**Update** (core 7.2.0 or later): run `php artisan plugin:update g7-builder --zip=<zip> --force --allow-unsigned` **once from 1.0.1 or 1.0.2**, or **twice with the
+same zip from 1.0.0 or older** (listeners, commands and the admin script bundle changed in between are picked up on the second run). No separate migration step is needed. Back up the database
 and `storage/app/plugins/g7-builder/` first, and publish a template again if its page looks wrong. Putting a template
 code that was not there before into a page body needs the builder permission. If code of your own reads the public page data API,
 see the answers described under 「일반 페이지 본문에 넣기」 above and "Removed" in the CHANGELOG. Updating from 0.8.0 or older also
@@ -366,6 +370,11 @@ play), a Google map block, and pictures given by an address on another site (wha
   that does not turn into the template (formatting on it, other text or a list around it) stops the link with a note to fix
   or delete that line in the page editor. If "Link" in an earlier version put the code into a page twice, delete the code
   line that has formatting or stands among other text or in a list, and keep the plain line holding only the code.
+- An ordinary page whose title is hidden and which starts with a template has no empty band above the template's first
+  section: the section starts right under the site's top bar, as on the home page. Pages that start with text, and pages
+  whose title shows, keep their spacing; admins who see the edit button keep a small gap for it. The first section's own
+  top and bottom padding is its section setting: to match the home page, give it the same padding as the home page's first
+  section (for example `sm`).
 - Search-bot pages are filled for a guest audience. Builder API responses send `Cache-Control: private, no-store` and
   `Vary: Authorization`, except found uploaded icon and image files (public, one year, `immutable`).
 - Moving from g7-home-widgets 0.5.0: the one-off command `g7-builder:import-home-widgets` has not been in the plugin since 1.0.0. Install

@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.3] - 2026-12-13
+
+A layout fix for ordinary pages that start with a template, on top of 1.0.2. No migration; stored layouts are unchanged.
+
+Upgrade: requires core 7.2.0 or later. Back up the database and `storage/app/plugins/g7-builder/` first. From 1.0.1 or 1.0.2, run `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` once (no route, listener, command or script bundle changed). From 1.0.0 or older, run it twice with the same zip, and the upgrade notes of the versions in between apply too. The first section's own top and bottom padding is still its section setting; to match the home page, give it the same padding as the home page's first section (for example `sm`).
+
+### Fixed
+- Linked pages: when the page title is hidden and the page starts with a template, the empty band above the template's first section is gone; the section now starts right under the site's top bar, the same as on the home page. Pages that start with text, and pages whose title shows, keep their spacing. Signed-in admins who see the page's edit button keep a small gap above the section for that button.
+
 ## [1.0.2] - 2026-12-13
 
 Fixes to page linking ("Link" in a template's edit screen) on top of 1.0.1. No migration; stored layouts and visitor pages are unchanged.

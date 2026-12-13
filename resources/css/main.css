@@ -122,6 +122,22 @@
   display: none !important;
 }
 
+/* Top gap of a linked page (1.0.3): when the title is hidden (the same match as the rules above — any template piece
+   with the marker) and the page's first piece is a template with drawn sections (a template piece with no piece before
+   it — the empty body node has no data-testid), nothing is left above that piece but the top padding of the page card
+   and of the body column around it (from the site template). Both are dropped, so the first section starts right
+   under the top bar, as on the home page.
+   - the card: only without the admin edit button (with it, the wider top padding above stays for the button).
+   - the body column: the card's grandparent (the column wrapper holding the card's own width box) — for admins too.
+   A page whose body starts with text, a page whose title shows, and pages without a builder code keep both. */
+[class~="rounded-lg"][class~="shadow"]:has([data-testid="gbuilder-embed-bundle"] .gbuilder-ht):has(> [data-testid="gbuilder-embed-bundle"]:not([data-testid^="gbuilder-embed-"] ~ *) [data-testid^="gbuilder-sec-"]):not(:has(> div:not([data-testid]) a[href*="/admin/pages/"])) {
+  padding-top: 0 !important;
+}
+
+div:has(> div > [class~="rounded-lg"][class~="shadow"] [data-testid="gbuilder-embed-bundle"] .gbuilder-ht):has(> div > [class~="rounded-lg"][class~="shadow"] > [data-testid="gbuilder-embed-bundle"]:not([data-testid^="gbuilder-embed-"] ~ *) [data-testid^="gbuilder-sec-"]) {
+  padding-top: 0 !important;
+}
+
 /* Home wait box: while the builder data source has not answered (the box is drawn only then), the box holds the
    first screen so the footer starts below it instead of being pushed down when the sections arrive. While the box is
    there the footer and any other home content after the builder (later siblings of the box) are hidden — at most 3 s
