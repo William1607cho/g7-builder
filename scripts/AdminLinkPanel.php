@@ -169,14 +169,33 @@ trait AdminLinkPanel
                 ],
                 'actions' => [['type' => 'change', 'handler' => 'setState', 'params' => ['target' => 'local', 'gbLinkWhere' => '{{$event.target.value}}']]],
             ],
+            // the server's own words: "added", or "already there, shown as linked" (nothing saved)
             $this->button(self::C_BTN_PRIMARY, self::LANG.'links.link', [$this->linkCall('POST', self::LINKS_BASE, [
                 'page_id' => "{{Number({$picked} === '' ? '0' : {$picked})}}",
                 'where' => "{{_local.gbLinkWhere === 'start' ? 'start' : 'end'}}",
-            ], 'page_linked')], ['disabled' => "{{{$off}}}", 'data-testid' => 'gbuilder-admin-link-add']) + ['if' => "{{!{$already}}}"],
+            ], '{{response.message}}')], ['disabled' => "{{{$off}}}", 'data-testid' => 'gbuilder-admin-link-add']) + ['if' => "{{!{$already}}}"],
             // the page shown is already linked: the same button dimmed, the reason on hover and in words beside it
             $this->offButton(self::C_BTN_OFF_MD, 'links.link', 'links.already_linked', 'gbuilder-admin-link-add-off', "{{{$already}}}"),
             array_replace($this->text('Span', self::C_MUTED, self::LANG.'links.already_linked', "{{{$already}}}"), ['props' => ['className' => self::C_MUTED, 'role' => 'status', 'data-testid' => 'gbuilder-admin-link-already']]),
         ], ['data-testid' => 'gbuilder-admin-link-form'], "{{{$embed} && pageLinks?.data?.available !== false}}");
+    }
+
+    /**
+     * Card notice: pages holding this template's code on a line that is not shown as the template (formatting on the
+     * line — visitors see it as text). Names the pages; the line is fixed in the page editor.
+     *
+     * @return array<string, mixed>
+     */
+    private function unrecognizedNotice(string $embed): array
+    {
+        $pages = '('.self::LPAGES.'.filter((p) => (p.unrecognized ?? []).includes('.self::LNAME.')))';
+        // the page titles are written by people: each in its own span, never inside the words' parameters
+        // a comma before every page after the first, so titles with blanks stay apart
+        $page = $this->text('Span', 'gbuilder:ms-1', "{{(upIndex > 0 ? ', ' : '') + up.title + ' (/page/' + up.slug + ')'}}");
+        $page['iteration'] = ['source' => "{{{$pages}}}", 'item_var' => 'up', 'index_var' => 'upIndex'];
+
+        return $this->div(self::C_WARN, [$this->text('Span', '', self::LANG.'links.unrecognized'), $page],
+            ['role' => 'status', 'data-testid' => 'gbuilder-admin-link-unrecognized'], "{{{$embed} && {$pages}.length > 0}}");
     }
 
     /**
@@ -195,6 +214,7 @@ trait AdminLinkPanel
             $this->text('P', self::C_WARN, self::LANG.'links.no_published', "{{{$embed} && pageDraft?.data?.has_published !== true}}"),
             $this->text('P', self::C_WARN, self::LANG.'links.truncated', "{{{$embed} && pageLinks?.data?.truncated === true}}"),
             $this->linkForm($embed),
+            $this->unrecognizedNotice($embed),
             $this->text('P', self::C_MUTED, self::LANG.'links.none', "{{{$embed} && ".self::LINKED.'.length === 0}}'),
             $this->div('gbuilder:flex gbuilder:flex-col gbuilder:gap-2', [$this->linkRow()],['data-testid' => 'gbuilder-admin-link-list'], "{{{$embed}}}"),
         ], ['data-testid' => 'gbuilder-admin-links']);
@@ -205,6 +225,7 @@ trait AdminLinkPanel
 
     /**
      * @param  array<string, mixed>|null  $body
+     * @param  string  $message  key under `messages.`, or an expression (`{{…}}`) for the success notice
      * @return array<string, mixed>
      */
     private function linkCall(string $method, string $target, ?array $body, string $message): array
@@ -217,7 +238,7 @@ trait AdminLinkPanel
             'params' => ['method' => $method] + ($body !== null ? ['body' => $body] : []),
             'onSuccess' => [['handler' => 'sequence', 'actions' => [
                 ['handler' => 'setState', 'params' => ['target' => 'local', 'gbLinkPage' => '']],
-                ['handler' => 'toast', 'params' => ['type' => 'success', 'message' => self::LANG.'messages.'.$message]],
+                ['handler' => 'toast', 'params' => ['type' => 'success', 'message' => str_starts_with($message, '{{') ? $message : self::LANG.'messages.'.$message]],
                 ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'pageLinks']],
             ]]],
             // on refusal the list may be stale (linked elsewhere, page gone): clear the pick and read it again

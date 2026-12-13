@@ -5,8 +5,9 @@ namespace Plugins\G7\Builder\Support;
 /**
  * The core page module as the template linking sees it ({@see CorePageGateway}; a fake in unit tests).
  *
- * Page shape: `id` (int), `slug`, `title` (current locale), `mode` (`html` | `text`), `content`
- * (locale => HTML, or one string for old rows), `can_update` (the caller may edit this page: core permission and scope).
+ * Page shape: `id` (int), `slug`, `title` (current locale), `locales` (the locales the title is written in), `mode`
+ * (`html` | `text`), `content` (locale => HTML, or one string for old rows), `can_update` (the caller may edit this
+ * page: core permission and scope).
  */
 interface PageGateway
 {
@@ -16,12 +17,12 @@ interface PageGateway
     /**
      * Pages for the link screens, id order: at most `$limit` pages with an id above `$afterId` (callers page through).
      *
-     * @return list<array{id: int, slug: string, title: string, mode: string, content: array<string, string>|string, can_update: bool}>
+     * @return list<array{id: int, slug: string, title: string, locales: list<string>, mode: string, content: array<string, string>|string, can_update: bool}>
      */
     public function pages(int $limit, int $afterId = 0): array;
 
     /**
-     * @return array{id: int, slug: string, title: string, mode: string, content: array<string, string>|string, can_update: bool}|null
+     * @return array{id: int, slug: string, title: string, locales: list<string>, mode: string, content: array<string, string>|string, can_update: bool}|null
      */
     public function find(int $id): ?array;
 

@@ -95,7 +95,7 @@ T::case('연결 — 본문이 있는 언어마다 맨 끝에, 빈 언어는 건�
     T::same(['', true, null], [$c['ja'] ?? 'x', array_key_exists('zh', $c), $c['zh']], '빈 언어 그대로(빈 문자열·null)');
     T::same(['ja', 'zh'], $r['skipped'], '건너뛴 언어');
     $r2 = $links->link('embed-demo', 9, 'end');
-    T::same([false, 'already_linked', 1], [$r2['ok'], $r2['error'], count($g->saves)], '다시 연결 → 이미 연결, 저장 없음');
+    T::same([true, true, 1], [$r2['ok'], $r2['already'] ?? false, count($g->saves)], 'link again: already linked, answered as linked, no save');
 });
 
 T::case('연결 — 맨 앞, 옛 문자열 본문', function (): void {

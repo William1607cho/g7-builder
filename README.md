@@ -4,7 +4,7 @@
 발행한 구성만 방문자 화면과 검색 봇 화면에 나옵니다.
 빌더가 그리는 것은 **홈 본문**과 **일반 페이지 본문에 넣은 빌더 템플릿**뿐입니다. 머리말·메뉴·바닥글은 사이트 템플릿 몫이라 다루지 않습니다.
 
-> 지금 판은 **1.0.1**입니다. 같은 블록 구성을 **빌더 템플릿**으로 만들어 일반 페이지 본문에 코드 한 줄로 넣을 수 있습니다(아래 「일반 페이지 본문에 넣기」). 블록은 19종입니다 — 텍스트(`text`), 게시판·HTML 블록
+> 지금 판은 **1.0.2**입니다. 같은 블록 구성을 **빌더 템플릿**으로 만들어 일반 페이지 본문에 코드 한 줄로 넣을 수 있습니다(아래 「일반 페이지 본문에 넣기」). 블록은 19종입니다 — 텍스트(`text`), 게시판·HTML 블록
 > 최근 게시물(`recent`)·인기글(`popular`)·뉴스 티커(`ticker`)·HTML 직접 입력(`html`)·갤러리 최근글(`gallery`)·웹진 최근글(`webzine`),
 > 랜딩 블록 간격·구분선(`spacer`)·버튼(`button`)·이미지(`image`)·기능 소개 격자(`grid`)·히어로(`hero`)·행동 유도 띠(`cta`)·숫자 강조(`stats`)·자주 묻는 질문(`faq`)·SNS 링크(`social`),
 > 미디어 블록 유튜브(`youtube`)·구글 지도(`map`)·이미지 슬라이더(`slider`). 이미지·배너·슬라이더에는 이미지를 올릴 수 있습니다(아래 「이미지 올리기」).
@@ -22,8 +22,8 @@
 - 선택: g7-image-delivery(썸네일 변환본, 공개 계약 `ThumbnailVariants::lookup`), g7-webzine-addon(웹진 카드, 공개 계약 `WebzineCards` — 없으면 웹진 블록은 최근 게시물로 그린다), g7-light-wiki(위키 게시판 글은 분류를 뺀다)
 
 ## 설치
-1. [Releases](https://github.com/William1607cho/g7-builder/releases)에서 `v1.0.1` 소스 zip(`https://github.com/William1607cho/g7-builder/archive/refs/tags/v1.0.1.zip`)을 받습니다.
-2. 압축을 풀면 최상위 폴더가 `g7-builder-1.0.1/` 입니다. 그 안의 내용을 그누보드7 앱 루트의 `plugins/_pending/g7-builder/` 에 둡니다.
+1. [Releases](https://github.com/William1607cho/g7-builder/releases)에서 `v1.0.2` 소스 zip(`https://github.com/William1607cho/g7-builder/archive/refs/tags/v1.0.2.zip`)을 받습니다.
+2. 압축을 풀면 최상위 폴더가 `g7-builder-1.0.2/` 입니다. 그 안의 내용을 그누보드7 앱 루트의 `plugins/_pending/g7-builder/` 에 둡니다.
 3. 앱 루트에서 설치하고 켭니다.
    ```bash
    php artisan plugin:install g7-builder
@@ -34,11 +34,12 @@
 설치 방법은 그누보드7 판·운영 환경에 따라 다를 수 있습니다. 대부분은 위 순서로 되지만, 먼저 시험 사이트에서 확인하세요.
 
 ## 올리기(업데이트)
-코어 7.2.0 이상에서, 받은 zip 으로 아래 명령을 **같은 zip 으로 두 번** 실행합니다(바뀐 리스너·명령은 두 번째 실행에서 들어갑니다). 어느 판에서 올려도 같고, 마이그레이션은 따로 할 것이 없습니다.
+코어 7.2.0 이상에서, 받은 zip 으로 아래 명령을 실행합니다. **1.0.1 에서 올릴 때는 한 번**이면 되고, **1.0.0 이하에서 올릴 때는 같은 zip 으로 두 번** 실행합니다(그 사이 판에서 바뀐 리스너·명령은 두 번째 실행에서 들어갑니다). 마이그레이션은 따로 할 것이 없습니다.
 ```bash
-php artisan plugin:update g7-builder --zip=/path/to/g7-builder-1.0.1.zip --force --allow-unsigned
+php artisan plugin:update g7-builder --zip=/path/to/g7-builder-1.0.2.zip --force --allow-unsigned
 ```
 - 올리기 전에 DB 와 `storage/app/plugins/g7-builder/` 를 백업하세요. 올린 뒤 화면이 이상하면 그 템플릿을 다시 발행하세요.
+- **1.0.1 에서 올릴 때:** 저장된 구성과 방문자 화면은 그대로이고, 마이그레이션도 없습니다. 바뀐 것은 일반 페이지 「연결」 동작입니다(아래 「관리자 화면」의 「연결」, [CHANGELOG](CHANGELOG.md)의 1.0.2 항목). 이전 판의 「연결」로 코드가 두 번 들어간 페이지가 있으면 그 안내대로 고치세요.
 - **1.0.0 에서 올릴 때:** 저장된 구성과 방문자 화면은 그대로이고, 마이그레이션도 없습니다. 바뀐 것은 [CHANGELOG](CHANGELOG.md)의 1.0.1 항목에 있습니다(관리자 기능 보안 강화가 들어 있어 올리기를 권합니다).
 - **0.11.0 에서 올릴 때:** 발행된 구성은 그대로입니다. 일반 페이지 본문에 템플릿 코드를 **새로** 넣는 저장에는 빌더 권한이 필요합니다(아래 「일반 페이지 본문에 넣기」). 명령 `g7-builder:import-home-widgets` 가 없어졌습니다(아래 「home-widgets 에서 옮기기」). 공개 데이터 API 나 템플릿이 든 일반 페이지 응답의 `data.gbuilder_embed` 를 직접 읽는 코드를 만들어 쓴다면 CHANGELOG 의 「Removed」와 아래 「일반 페이지 본문에 넣기」의 응답 설명을 확인하세요.
 - **0.10.0 이하에서 바로 올릴 때:** 판마다 바뀐 것은 [CHANGELOG](CHANGELOG.md)에 있습니다. 업데이트만으로 화면이 바뀌는 것은 다음과 같습니다.
@@ -134,6 +135,12 @@ php artisan plugin:update g7-builder --zip=/path/to/g7-builder-1.0.1.zip --force
 - 저장하지 않은 변경이 있으면 발행 버튼·「빌더 홈」·편집 방식 단추가 막힙니다(발행은 저장된 초안을 올립니다). 저장(바로 편집 「저장」·「초안 저장」)하거나, 저장해 둔 초안이 있으면 「초안 버리기」(그 초안도 지움)를 한 뒤 다시 켜집니다.
 - 편집 화면 「연결할 페이지」의 연결된 페이지 주소(`/page/<슬러그>`)는 새 창 링크입니다(비공개 페이지면 404 가 날 수 있습니다).
 - 「연결할 페이지」 고르기 칸은 연결할 수 있는 페이지를 모두 보여 주고, 처음부터 연결된 페이지가 골라져 있습니다(여러 개면 먼저 연결된 것, 없으면 「―」). 보이는 페이지가 이미 연결돼 있으면 「연결」 단추가 흐리고 「이미 연결됨」이 보이며, 다른 페이지를 고르면 누를 수 있습니다.
+- 「연결」은 고른 페이지 본문의 맨 앞이나 맨 끝에 템플릿 코드 한 줄(서식 없는 문단)을 넣습니다.
+  - 본문이 모든 언어에서 빈 새 페이지도 연결됩니다. 제목이 적힌 언어마다 코드 한 줄만 들어갑니다. 어느 한 언어에라도 글이 있는 페이지는 빈 언어를 그대로 둡니다.
+  - 본문에 템플릿으로 그려지는 그 코드가 이미 있으면 다시 넣지 않습니다. 화면에서는 위처럼 단추가 흐리고 「이미 연결됨」이 보이며, 그래도 요청이 오면(목록이 오래됐을 때 등) 저장하지 않고 「본문에 이 템플릿 코드가 이미 들어 있어 연결된 것으로 표시합니다」를 보입니다.
+  - 같은 코드가 템플릿으로 바뀌지 않는 꼴(서식이 붙은 줄, 다른 글·목록 안 등 — 방문자에게 글자로 보임)로 들어 있으면 아무것도 넣지 않고, 페이지 편집에서 그 줄을 코드만 있는 서식 없는 줄로 고치거나 지우라고 안내합니다. 자동으로 고치지는 않습니다. 그런 페이지는 「연결할 페이지」 카드에도 경고 줄로 나옵니다.
+  - 본문 글 속에 그 코드를 예시로 적은 페이지도 같은 까닭으로 단추로는 연결되지 않습니다. 그런 페이지에는 페이지 편집에서 코드만 든 문단을 직접 넣으세요.
+  - 이전 판의 「연결」로 코드가 두 번 들어간 페이지: 페이지 편집에서 서식이 붙었거나(정렬·글꼴 등이 붙어 다른 줄과 달리 보이는 줄) 다른 글·목록 안에 있는 코드 줄만 지우고, 코드만 든 서식 없는 줄은 그대로 둡니다. 어느 페이지인지는 「연결할 페이지」 카드의 경고 줄에서 볼 수 있습니다. 그 뒤 로그인하지 않은 창으로 그 페이지를 열어 템플릿이 그려지고 코드 글자가 보이지 않는지 확인하세요.
 - 입력 폼은 블록 등록부의 칸 선언(`fields()`)과 섹션 설정 칸 선언에서 생성기가 만듭니다(`scripts/build-admin.php`).
 
 ## 프리셋
@@ -200,8 +207,8 @@ php artisan plugin:update g7-builder --zip=/path/to/g7-builder-1.0.1.zip --force
 | GET | `history` | 이력 목록(판 번호·사이트 시간대 시각·수정자 id·표시 이름, 종류 `kind`·`is_backup`·프리셋 id) |
 | POST | `history/{id}/restore` | 이력 → 초안(발행하지 않음). 프리셋 적용 전 백업도 같은 방법으로 되살린다 |
 | POST | `preset` | 프리셋을 초안에 적용(본문 `{"preset": "<id>"}`). 적용 전 구성은 이력에 백업. 허용 목록 밖이면 422 |
-| POST | `links` | 일반 페이지 본문에 템플릿 코드 넣기(본문 `page_id`, `where` = `start`·`end`). 템플릿만, 그 페이지의 수정 권한도 필요. 빼기 `DELETE links/{페이지 id}` |
-| GET | `/api/plugins/g7-builder/admin/links` | 템플릿 코드가 든 일반 페이지 목록 |
+| POST | `links` | 일반 페이지 본문에 템플릿 코드 넣기(본문 `page_id`, `where` = `start`·`end`). 템플릿만, 그 페이지의 수정 권한도 필요. 이미 템플릿으로 그려지는 코드가 있으면 200 `already: true`(저장 없음), 그렇지 않은 꼴로 있으면 409 `code_unrecognized`(저장 없음). 빼기 `DELETE links/{페이지 id}` |
+| GET | `/api/plugins/g7-builder/admin/links` | 템플릿 코드가 든 일반 페이지 목록(페이지마다 알아보지 못한 코드 줄의 템플릿 이름 `unrecognized`) |
 | GET | `/api/plugins/g7-builder/admin/presets` | 프리셋 칸 4개. 덮어쓰기 `PUT …/presets/{1~4}`(본문 `page`, `mode` = `draft`·`direct` — 저장된 구성을 넣음), 기본값으로 `DELETE …/presets/{1~4}` |
 | GET | `/api/plugins/g7-builder/admin/boards` | 게시판 선택 칩 목록(활성 게시판 id·slug·이름) |
 | GET | `/api/plugins/g7-builder/admin/icons` | 올린 아이콘 목록(이름·주소·쓰임 `current`·`history`·`unused`). 올리기 `POST`(multipart `icon`, 분당 30) — 새 파일 201·같은 파일 200(`reused`)·거부 422(사유별 문구). 지우기 `DELETE …/icons/{이름}` — 쓰는 중 409, 이력에만 있으면 `?confirm=history` 없이는 409 |
@@ -325,13 +332,13 @@ MIT. 동봉 아이콘은 Font Awesome Free 6.4.0(CC BY 4.0) — `resources/icons
 William Page Builder draws the Gnuboard7 home page body from a published section/column/block layout (JSON).
 Only the published layout reaches visitors and search bots. The same blocks can also be built as **builder templates** and
 placed into the body of an ordinary page with one line of code (`[빌더페이지내용:<name>]`). The home body and page bodies are
-all it draws: the header, menus and footer stay with the site template. This is version **1.0.1**.
+all it draws: the header, menus and footer stay with the site template. This is version **1.0.2**.
 
 **Install:** put the contents of the source zip into `plugins/_pending/g7-builder/`, then run `php artisan plugin:install g7-builder`
 and `php artisan plugin:activate g7-builder`. Nothing changes on the home page until you publish a layout.
 
-**Update (from any version):** run `php artisan plugin:update g7-builder --zip=<zip> --force --allow-unsigned` **twice with the
-same zip** (changed listeners and commands are picked up on the second run). No separate migration step is needed. Back up the database
+**Update** (core 7.2.0 or later): run `php artisan plugin:update g7-builder --zip=<zip> --force --allow-unsigned` **once from 1.0.1**, or **twice with the
+same zip from 1.0.0 or older** (listeners and commands changed in between are picked up on the second run). No separate migration step is needed. Back up the database
 and `storage/app/plugins/g7-builder/` first, and publish a template again if its page looks wrong. Putting a template
 code that was not there before into a page body needs the builder permission. If code of your own reads the public page data API,
 see the answers described under 「일반 페이지 본문에 넣기」 above and "Removed" in the CHANGELOG. Updating from 0.8.0 or older also
@@ -354,6 +361,11 @@ play), a Google map block, and pictures given by an address on another site (wha
 - Four preset slots (community, magazine, landing and portfolio to begin with; each can be overwritten with a layout of yours
   and put back) with a public preview at `/?preset=<id>` and "Apply to draft", which first backs up the current layout into
   the history.
+- "Link" in a template's edit screen puts one plain code paragraph at the start or end of an ordinary page's body. A page
+  whose body is empty in every language can be linked; a code already shown as the template is not added again; a code line
+  that does not turn into the template (formatting on it, other text or a list around it) stops the link with a note to fix
+  or delete that line in the page editor. If "Link" in an earlier version put the code into a page twice, delete the code
+  line that has formatting or stands among other text or in a list, and keep the plain line holding only the code.
 - Search-bot pages are filled for a guest audience. Builder API responses send `Cache-Control: private, no-store` and
   `Vary: Authorization`, except found uploaded icon and image files (public, one year, `immutable`).
 - Moving from g7-home-widgets 0.5.0: the one-off command `g7-builder:import-home-widgets` has not been in the plugin since 1.0.0. Install

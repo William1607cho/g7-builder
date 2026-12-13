@@ -6673,7 +6673,7 @@
                 "handler": "toast",
                 "params": {
                  "type": "success",
-                 "message": "$t:g7-builder.admin.messages.page_linked"
+                 "message": "{{response.message}}"
                 }
                },
                {
@@ -6740,6 +6740,36 @@
            "data-testid": "gbuilder-admin-link-already"
           },
           "text": "$t:g7-builder.admin.links.already_linked"
+         }
+        ]
+       },
+       {
+        "type": "basic",
+        "name": "Div",
+        "if": "{{((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home') !== 'home' && ((pageLinks?.data?.pages ?? []).filter((p) => (p.unrecognized ?? []).includes((((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home').startsWith('embed-') ? ((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home').slice(6) : '')))).length > 0}}",
+        "props": {
+         "className": "gbuilder:text-sm gbuilder:text-amber-700 gbuilder:dark:text-amber-300",
+         "role": "status",
+         "data-testid": "gbuilder-admin-link-unrecognized"
+        },
+        "children": [
+         {
+          "type": "basic",
+          "name": "Span",
+          "text": "$t:g7-builder.admin.links.unrecognized"
+         },
+         {
+          "type": "basic",
+          "name": "Span",
+          "props": {
+           "className": "gbuilder:ms-1"
+          },
+          "text": "{{(upIndex > 0 ? ', ' : '') + up.title + ' (/page/' + up.slug + ')'}}",
+          "iteration": {
+           "source": "{{((pageLinks?.data?.pages ?? []).filter((p) => (p.unrecognized ?? []).includes((((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home').startsWith('embed-') ? ((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home').slice(6) : ''))))}}",
+           "item_var": "up",
+           "index_var": "upIndex"
+          }
          }
         ]
        },

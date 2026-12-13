@@ -98,7 +98,7 @@ final class CorePageGateway implements PageGateway
     }
 
     /**
-     * @return array{id: int, slug: string, title: string, mode: string, content: array<string, string>|string, can_update: bool}
+     * @return array{id: int, slug: string, title: string, locales: list<string>, mode: string, content: array<string, string>|string, can_update: bool}
      */
     private function shape(Page $page): array
     {
@@ -108,6 +108,7 @@ final class CorePageGateway implements PageGateway
             'id' => (int) $page->id,
             'slug' => (string) $page->slug,
             'title' => self::title($page),
+            'locales' => self::locales($page),
             'mode' => $page->content_mode === 'text' ? 'text' : 'html',
             'content' => is_array($content) ? $content : (string) $content,
             'can_update' => $this->canUpdate($page),
@@ -120,6 +121,27 @@ final class CorePageGateway implements PageGateway
         $title = trim((string) ($page->getLocalizedTitle() ?? ''));
 
         return $title !== '' ? $title : (string) $page->slug;
+    }
+
+    /**
+     * The locales the title is written in (a locale with an empty title does not count)
+     *
+     * @return list<string>
+     */
+    private static function locales(Page $page): array
+    {
+        $title = $page->title;
+        if (! is_array($title)) {
+            return [];
+        }
+        $out = [];
+        foreach ($title as $locale => $text) {
+            if (is_string($locale) && is_string($text) && trim($text) !== '') {
+                $out[] = $locale;
+            }
+        }
+
+        return $out;
     }
 
     private function canUpdate(Page $page): bool

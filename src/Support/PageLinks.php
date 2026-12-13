@@ -6,7 +6,9 @@ use Plugins\G7\Builder\Embed\PageLinker;
 use Throwable;
 
 /**
- * Linking a template to general pages: put its code into the page body (every non-empty locale) or take it out.
+ * Linking a template to general pages: put its code into the page body or take it out. Linking puts the code into
+ * every locale that has a body; a page with no body in any locale gets the code paragraph alone in every locale with a
+ * title. A code that is already there is never put in a second time ({@see PageLinker::state()}).
  *
  * - The builder permission is checked by the admin route; this class checks the page side: the page module is
  *   there, the page exists, the caller may edit it (core permission and scope), it is an HTML page.
@@ -44,7 +46,9 @@ final class PageLinks
      * (edit right and an HTML page), so titles and addresses of other pages are not handed out.
      * `first`: the templates this page was the first to be linked to ({@see markFirst}).
      *
-     * @return array{available: bool, truncated: bool, pages: list<array{id: int, slug: string, title: string, linkable: bool, can_update: bool, codes: list<string>, first: list<string>}>}
+     * `unrecognized`: the templates whose code text is in the body on a line not shown as the template.
+     *
+     * @return array{available: bool, truncated: bool, pages: list<array{id: int, slug: string, title: string, linkable: bool, can_update: bool, codes: list<string>, first: list<string>, unrecognized: list<string>}>}
      */
     public function overview(): array
     {
@@ -59,9 +63,13 @@ final class PageLinks
                 continue;
             }
             $codes = [];
+            $unrecognized = [];
             foreach (self::bodies($p['content']) as $html) {
                 foreach (PageLinker::names($html) ?? [] as $name) {
                     $codes[$name] = true;
+                }
+                foreach (PageLinker::unrecognizedNames($html) as $name) {
+                    $unrecognized[$name] = true;
                 }
             }
             $out[] = [
@@ -72,6 +80,8 @@ final class PageLinks
                 'can_update' => true,
                 'codes' => array_map('strval', array_keys($codes)),
                 'first' => [],
+                // the code text of these templates is on a line not shown as the template (visitors see it as text)
+                'unrecognized' => array_map('strval', array_keys($unrecognized)),
             ];
         }
 
@@ -219,8 +229,11 @@ final class PageLinks
     }
 
     /**
-     * @return array{ok: bool, error: string|null, version: int, skipped: list<string>}
-     *   skipped: locales left alone (empty body, or already linked there)
+     * @return array{ok: bool, error: string|null, version: int, skipped: list<string>, already?: bool}
+     *   skipped: locales left alone (empty body, or already linked there). `already`: nothing to add — the code is
+     *   already shown as the template in every locale that has a body (ok, nothing saved).
+     *   error `code_unrecognized`: the code text is in a body in a shape not shown as the template — nothing saved,
+     *   the line is to be fixed in the page editor (a second code is never put in).
      */
     public function link(string $templateKey, int $pageId, string $where): array
     {
@@ -230,12 +243,30 @@ final class PageLinks
             return self::fail($error);
         }
 
+        [$bodies, $asArray] = self::targets($page);
+        $locales = self::locales($page);
+        // looked at in every locale first: one locale with the code in another shape stops the whole link
+        foreach ($bodies as $html) {
+            if (PageLinker::state($html, (string) $name) === PageLinker::STATE_UNRECOGNIZED) {
+                return self::fail('code_unrecognized');
+            }
+        }
+
         $new = [];
         $skipped = [];
         $already = false;
         $changed = false;
-        foreach (self::bodies($page['content']) as $lang => $html) {
-            $linked = in_array($name, PageLinker::names($html) ?? [], true);
+        // a page with no body in any locale: each locale it has (a title in it) gets the code paragraph alone. A page with
+        // text in some locale leaves its empty locales as they are (the page module may show another locale's text there)
+        $emptyPage = array_filter($bodies, static fn (string $h): bool => trim($h) !== '') === [];
+        foreach ($bodies as $lang => $html) {
+            if ($emptyPage && $asArray && in_array((string) $lang, $locales, true)) {
+                $new[$lang] = PageLinker::paragraph((string) $name);
+                $changed = true;
+
+                continue;
+            }
+            $linked = PageLinker::state($html, (string) $name) === PageLinker::STATE_LINKED;
             if (trim($html) === '' || $linked) {
                 $skipped[] = (string) $lang;
                 $new[$lang] = $html;
@@ -252,10 +283,52 @@ final class PageLinks
         }
 
         if (! $changed) {
-            return self::fail($already ? 'already_linked' : 'no_body');
+            return $already ? ['ok' => true, 'error' => null, 'version' => 0, 'skipped' => $skipped, 'already' => true] : self::fail('no_body');
         }
 
-        return $this->save($page, $new, $skipped);
+        return $this->save($page, $new, $skipped, $asArray);
+    }
+
+    /**
+     * The bodies a link looks at, and whether the saved body is a locale object. When no locale has a body, every
+     * locale with a title is looked at as an empty body (a page with no body at all gets one per such locale). An old
+     * one-string body with text stays one string.
+     *
+     * @param  array<string, mixed>  $page
+     * @return array{0: array<string, string>, 1: bool}
+     */
+    private static function targets(array $page): array
+    {
+        $content = $page['content'];
+        $locales = self::locales($page);
+        if (is_array($content)) {
+            $bodies = self::bodies($content);
+            if (array_filter($bodies, static fn (string $h): bool => trim($h) !== '') === []) {
+                foreach ($locales as $lang) {
+                    $bodies[$lang] ??= '';
+                }
+            }
+
+            return [$bodies, true];
+        }
+        if (trim((string) $content) === '' && $locales !== []) {
+            return [array_fill_keys($locales, ''), true];
+        }
+
+        return [['_' => (string) $content], false];
+    }
+
+    /**
+     * The page's locales: the ones its title is written in.
+     *
+     * @param  array<string, mixed>  $page
+     * @return list<string>
+     */
+    private static function locales(array $page): array
+    {
+        $locales = is_array($page['locales'] ?? null) ? $page['locales'] : [];
+
+        return array_values(array_filter(array_map('strval', $locales), static fn (string $l): bool => $l !== '' && $l !== '_'));
     }
 
     /**
@@ -289,7 +362,7 @@ final class PageLinks
             $changed = true;
         }
 
-        return $changed ? $this->save($page, $new, $skipped) : self::fail('not_linked');
+        return $changed ? $this->save($page, $new, $skipped, is_array($page['content'])) : self::fail('not_linked');
     }
 
     /**
@@ -403,12 +476,14 @@ final class PageLinks
      * @param  array<string, mixed>  $page
      * @param  array<string, string>  $new
      * @param  list<string>  $skipped
+     * @param  bool  $asArray  the body is saved as a locale object (an old one-string body stays one string)
      * @return array{ok: bool, error: string|null, version: int, skipped: list<string>}
      */
-    private function save(array $page, array $new, array $skipped): array
+    private function save(array $page, array $new, array $skipped, bool $asArray): array
     {
         // only the changed locales are replaced; other values (empty, null) stay exactly as stored
-        $content = is_array($page['content']) ? array_replace($page['content'], array_diff_key($new, array_flip($skipped))) : (string) ($new['_'] ?? '');
+        $stored = is_array($page['content']) ? $page['content'] : [];
+        $content = $asArray ? array_replace($stored, array_diff_key($new, array_flip($skipped))) : (string) ($new['_'] ?? '');
 
         try {
             $version = $this->pages->saveContent((int) $page['id'], $content);

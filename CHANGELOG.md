@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.0.2] - 2026-12-13
+
+Fixes to page linking ("Link" in a template's edit screen) on top of 1.0.1. No migration; stored layouts and visitor pages are unchanged.
+
+Upgrade: requires core 7.2.0 or later. Back up the database and `storage/app/plugins/g7-builder/` first. From 1.0.1, run `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` once (no route, listener, command or script bundle changed). From 1.0.0 or older, run it twice with the same zip, and the upgrade notes of the versions in between apply too. If "Link" in an earlier version put the template code into a page twice, the extra line keeps showing to visitors as text until it is fixed: in the page editor, delete the code line that has formatting on it or stands among other text or in a list, and keep the plain line that holds only the code. The edit screen's "Pages to link" card names such pages.
+
+### Added
+- Page linking: the edit screen's "Pages to link" card names the pages that hold this template's code in a shape that is not shown as the template (visitors see it as text), so the line can be fixed in the page editor.
+
+### Changed
+- Page linking: a page whose body is empty in every language can be linked now. The template code alone goes into each language the page has a title in; before, "Link" refused such a page. A page with text in some language leaves its empty languages as they are, as before.
+- Admin API: `POST …/admin/pages/{key}/links` answers 200 with `already: true` (nothing saved) when the body already holds the code in the shape shown as the template (it was 409 before), and 409 `code_unrecognized` when the code is there in a shape not shown as the template. `GET …/admin/links` gives `unrecognized` for each page.
+
+### Fixed
+- Page linking: "Link" no longer adds the template code again when the page body already holds it. A code that is already shown as the template counts as linked (the page is shown as linked, nothing is saved). When the same code is in the body in a shape that is not shown as the template (formatting on the line, other text or a list around it, and the like), nothing is added and the notice says to make that line the code alone, or delete it, in the page editor. For the same reason a page whose text quotes the code as an example is not linked by the button either; put a paragraph holding only the code into it in the page editor.
+
 ## [1.0.1] - 2026-12-13
 
 Fixes and tidying on top of 1.0.0. No migration; stored layouts and visitor pages are unchanged.

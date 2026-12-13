@@ -619,7 +619,8 @@
             "box_none": "No linked pages",
             "more": "and {{count}} more",
             "orphans": "{{count}} page(s) still hold the code of a deleted template — visitors see nothing there.",
-            "truncated": "There are too many pages; only the first ones are shown."
+            "truncated": "There are too many pages; only the first ones are shown.",
+            "unrecognized": "Pages with a code line that is not recognised — a code line with formatting, or inside other text or a list, does not turn into the template and visitors see it as text. In the page editor, make that line the code alone without formatting, or delete it:"
         },
         "icon_pick": {
             "change": "Change",

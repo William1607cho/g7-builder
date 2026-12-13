@@ -29,7 +29,7 @@ class LinkAdminController extends AdminBaseController
         'forbidden' => 403,
         'text_page' => 422,
         'no_body' => 422,
-        'already_linked' => 409,
+        'code_unrecognized' => 409,
         'unrecognized' => 422,
         'not_linked' => 409,
         'code_changed' => 409,
@@ -58,7 +58,10 @@ class LinkAdminController extends AdminBaseController
             return ResponseHelper::validationError(['page_id' => ['invalid']], 'messages.link_page_not_found', domain: self::DOMAIN);
         }
 
-        return $this->reply($this->links->link($page, $pageId, $where), 'messages.page_linked');
+        $result = $this->links->link($page, $pageId, $where);
+
+        // the code was there already: answered as linked, in its own words (nothing was saved)
+        return $this->reply($result, ($result['already'] ?? false) === true ? 'messages.page_already_linked' : 'messages.page_linked');
     }
 
     public function unlink(string $page, string $pageId): JsonResponse
@@ -86,6 +89,6 @@ class LinkAdminController extends AdminBaseController
             return ResponseHelper::error('messages.link_'.$error, self::STATUS[$error] ?? 422, ['code' => $error], domain: self::DOMAIN);
         }
 
-        return ResponseHelper::success($message, ['version' => $result['version'], 'skipped' => $result['skipped']], domain: self::DOMAIN);
+        return ResponseHelper::success($message, ['version' => $result['version'], 'skipped' => $result['skipped'], 'already' => ($result['already'] ?? false) === true], domain: self::DOMAIN);
     }
 }
