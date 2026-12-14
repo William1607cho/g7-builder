@@ -369,7 +369,7 @@ T::case('관리자 칸 — 유튜브 높이: 「영상에 맞춤 / 직접 입력
     T::same("{{!((blk.props?.height_mode ?? 'auto') === 'fixed' && !{$upright})}}", $px['props']['disabled'] ?? null, 'px 칸은 직접 입력일 때만 쓰임(그 밖에는 흐림)');
     $note = g7b_one_node($tree, 'gbuilder-admin-note-youtube-height');
     // the note keeps 0.11.0's condition (hidden for an upright video) and starts with the field name
-    T::same(['$t:g7-builder.admin.field.youtube.height', '$t:g7-builder.admin.youtube_height_note', "{{blk.type === 'youtube' && !{$upright}}}"], [$note['children'][0]['text'] ?? null, $note['children'][2]['text'] ?? null, $note['if'] ?? null], '안내 한 줄은 높이 칸과 함께 늘 보임(방식과 상관없이), 세로 영상에는 없음');
+    T::same(['$t:g7-builder.admin.field.youtube.height', '$t:g7-builder.admin.youtube_height_note', g7b_open_if("{{blk.type === 'youtube' && !{$upright}}}")], [$note['children'][0]['text'] ?? null, $note['children'][2]['text'] ?? null, $note['if'] ?? null], '안내 한 줄은 높이 칸과 함께 늘 보임(방식과 상관없이), 세로 영상에는 없음');
     $ko = json_decode((string) file_get_contents($root.'/resources/lang/ko.json'), true);
     $en = json_decode((string) file_get_contents($root.'/resources/lang/en.json'), true);
     T::same('창이 넓어 높이가 모자라면 위아래가 잘리고(재생 막대가 가려질 수 있음), 남으면 검은 띠가 생깁니다.', $ko['admin']['youtube_height_note'] ?? null, '안내 문구(ko)');

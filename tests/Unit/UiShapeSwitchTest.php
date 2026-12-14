@@ -12,7 +12,7 @@ use G7BuilderDev\AdminLayoutGenerator;
 T::case('모양 단추 — 이미지·히어로 폼에만, 지금 모양이 눌림', function (): void {
     $l = g7b_ts_layout();
     $group = g7b_ts_node($l, 'gbuilder-admin-shape')[0] ?? [];
-    T::same("{{blk.type === 'image' || blk.type === 'hero'}}", $group['if'] ?? null, '두 종류에만');
+    T::same(g7b_open_if("{{blk.type === 'image' || blk.type === 'hero'}}"), $group['if'] ?? null, '두 종류에만');
     T::same('group', $group['props']['role'] ?? null, '묶음 역할');
     foreach (['image', 'hero'] as $to) {
         $b = g7b_ts_node($l, 'gbuilder-admin-shape-'.$to)[0] ?? [];

@@ -15,6 +15,7 @@ use Plugins\G7\Builder\Support\PageKeys;
 use Plugins\G7\Builder\Support\PresetApplier;
 use Plugins\G7\Builder\Support\PreviewGate;
 use Plugins\G7\Builder\Support\RenameGuard;
+use Plugins\G7\Builder\Support\SaveAnswer;
 
 /**
  * Builder admin API — the permission is decided by the route middleware (`auth:sanctum` +
@@ -65,13 +66,14 @@ class PageAdminController extends AdminBaseController
         }
 
         return $this->write('page direct save failed', function () use ($request, $page): JsonResponse {
-            $result = $this->editor->saveDirect($page, $request->input('config'), $this->userId($request));
+            $places = [];
+            $result = $this->editor->saveDirect($page, $request->input('config'), $this->userId($request), $places);
 
             if (! $result['ok']) {
                 return ResponseHelper::validationError(['config' => $result['errors']], 'messages.invalid', domain: self::DOMAIN);
             }
 
-            return ResponseHelper::success('messages.direct_saved', ['revision' => $result['revision'], 'config' => $result['config'], 'notes' => $result['notes']], domain: self::DOMAIN);
+            return ResponseHelper::success('messages.direct_saved', SaveAnswer::direct($result, $places), domain: self::DOMAIN);
         });
     }
 
@@ -100,13 +102,14 @@ class PageAdminController extends AdminBaseController
         }
 
         return $this->write('page draft save failed', function () use ($request, $page): JsonResponse {
-            $result = $this->editor->saveDraft($page, $request->input('config'), $this->userId($request), self::intInput($request->input('base_revision'), 0));
+            $places = [];
+            $result = $this->editor->saveDraft($page, $request->input('config'), $this->userId($request), self::intInput($request->input('base_revision'), 0), $places);
 
             if (! $result['ok']) {
                 return ResponseHelper::validationError(['config' => $result['errors']], 'messages.invalid', domain: self::DOMAIN);
             }
 
-            return ResponseHelper::success('messages.draft_saved', ['config' => $result['config'], 'notes' => $result['notes']], domain: self::DOMAIN);
+            return ResponseHelper::success('messages.draft_saved', SaveAnswer::draft($result, $places), domain: self::DOMAIN);
         });
     }
 

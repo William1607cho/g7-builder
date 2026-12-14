@@ -171,11 +171,14 @@ trait AdminEditMode
      */
     private function directModal(): array
     {
+        // a note about an emptied address opens that block and goes to the field once the dialog closed (AdminBlockOpen)
+        [$openState, $jump] = $this->noteJumpFromDialog();
+
         return $this->confirmModal('gbuilder_direct_modal', 'direct', 'PUT', self::API.'/published', 'direct_saved', self::C_BTN_PRIMARY,
             // the saved layout fills the edit state at once (like "Save draft") — the open tab stays in range; notes too
-            ['sections' => '{{result.data?.config?.sections ?? null}}', 'dirty' => false, 'saveErrors' => null, 'saveNotes' => '{{result.data?.notes ?? []}}'],
+            ['sections' => '{{result.data?.config?.sections ?? null}}', 'dirty' => false, 'saveErrors' => null, 'saveNotes' => '{{result.data?.notes ?? []}}'] + $openState,
             ['config' => ['_meta' => ['version' => SchemaMigrator::CURRENT], 'sections' => '{{'.self::PARENT_S.'}}', 'options' => '{{'.self::PARENT_OPTS.'}}']],
-            $this->homeWidgetsNotice('gbuilder-admin-direct-hw-notice'), ['bundles'], 'direct_named|name={{'.self::NAME.'}}', [],
+            $this->homeWidgetsNotice('gbuilder-admin-direct-hw-notice'), ['bundles'], 'direct_named|name={{'.self::NAME.'}}', $jump,
             // server checks failing (e.g. full width outside home): the same error list as "Save draft", then close
             [
                 ['handler' => 'setState', 'params' => ['target' => '$parent._local', 'saveErrors' => '{{error.errors?.config ?? [error.message]}}']],

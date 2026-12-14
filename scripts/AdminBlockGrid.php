@@ -80,7 +80,8 @@ trait AdminBlockGrid
                 'type' => 'click',
                 'handler' => 'sequence',
                 'actions' => [
-                    ['handler' => 'setState', 'params' => ['target' => 'global', 'gbAddCol' => ['s' => '{{'.self::TAB.'}}', 'c' => '{{ci}}', 'n' => '{{(col.blocks?.length ?? 0) + 1}}']]],
+                    // the new block's id is made here, once: the tile gives the block this id and opens it (AdminBlockOpen)
+                    ['handler' => 'setState', 'params' => ['target' => 'global', 'gbAddCol' => ['s' => '{{'.self::TAB.'}}', 'c' => '{{ci}}', 'n' => '{{(col.blocks?.length ?? 0) + 1}}', 'id' => "{{'b' + Date.now()}}"]]],
                     ['handler' => 'setState', 'params' => ['target' => 'local', 'sections' => '{{'.self::S.'}}']],
                     ['handler' => 'openModal', 'target' => self::ADD_BLOCK_MODAL],
                 ],
@@ -148,7 +149,8 @@ trait AdminBlockGrid
     private function blockTile(string $type): array
     {
         $props = $this->defaultsLiteral($this->blocks->get($type)->fields());
-        $new = "{id: 'b' + Date.now(), type: '{$type}', props: {$props}}";
+        // the id the "+" box made (one value read twice — the block and the open card are the same id)
+        $new = "{id: (_global.gbAddCol?.id ?? ('b' + Date.now())), type: '{$type}', props: {$props}}";
         // 0.8.0: inside the dialog — the parent's sections, the column remembered by the "+" box
         $sections = self::PARENT_S.'.map((x, i) => i === (_global.gbAddCol?.s ?? -1) ? {...x, columns: x.columns.map((c, k) => k === (_global.gbAddCol?.c ?? -1) ? '
             ."{...c, blocks: [...(c.blocks ?? []), {$new}]} : c)} : x)";
@@ -162,7 +164,8 @@ trait AdminBlockGrid
                 'handler' => 'sequence',
                 'actions' => [
                     // parent state first, then close (engine modal-usage rule)
-                    ['handler' => 'setState', 'params' => ['target' => '$parent._local', 'sections' => '{{'.$sections.'}}', 'dirty' => true]],
+                    // only the new block is open
+                    ['handler' => 'setState', 'params' => ['target' => '$parent._local', 'sections' => '{{'.$sections.'}}', 'dirty' => true, 'gbOpen' => "{{_global.gbAddCol?.id ?? ''}}"]],
                     ['handler' => 'closeModal', 'target' => self::ADD_BLOCK_MODAL],
                     ['handler' => 'g7-builder.reveal', 'params' => ['testid' => 'gbuilder-admin-blk-{{(_global.gbAddCol?.c ?? 0) + 1}}-{{_global.gbAddCol?.n ?? 0}}', 'focus' => true]],
                 ],

@@ -44,6 +44,16 @@ function g7b_one_block(array $block): array
 }
 
 /**
+ * A block form node's condition as the admin generator writes it: the given condition plus "this block is open" — only
+ * one block card is open at a time, the forms of the others are not drawn. Written out letter for letter here (not read
+ * from the generator), so a change of the added part shows in the tests.
+ */
+function g7b_open_if(string $if): string
+{
+    return '{{('.substr($if, 2, -2).") && (_local.gbOpen ?? '') === blk.id}}";
+}
+
+/**
  * The built CSS has its whitespace taken out — CSS text is compared without any whitespace (source and build
  * alike), so a rule written over several lines in `resources/css/main.css` is found in `dist/css/plugin.css` too.
  */

@@ -61,10 +61,15 @@ final class PageEditor
      * Direct edit: the same check as saving a draft, then straight into the published layout (the one before goes to the
      * history).
      *
+     * `$notePlaces` (optional, filled in): one entry per note, its place in the saved layout or null
+     * ({@see \Plugins\G7\Builder\Schema\SanitizeResult::notePlaces()}); empty when refused. The returned array is not changed by it.
+     *
+     * @param  list<array<string, mixed>|null>|null  $notePlaces
      * @return array{ok: bool, errors: list<string>, notes: list<string>, config: array<string, mixed>|null, revision: int}
      */
-    public function saveDirect(string $pageKey, mixed $doc, ?int $userId): array
+    public function saveDirect(string $pageKey, mixed $doc, ?int $userId, ?array &$notePlaces = null): array
     {
+        $notePlaces = [];
         $result = $this->sanitizer->sanitize($doc, $pageKey);
 
         if (! $result->ok || $result->config === null) {
@@ -73,6 +78,7 @@ final class PageEditor
 
         $revision = $this->store->publishDirect($pageKey, $result->config, SchemaMigrator::CURRENT, $userId);
         $this->invalidator->published($pageKey);
+        $notePlaces = $result->notePlaces();
 
         return ['ok' => true, 'errors' => [], 'notes' => $result->notes, 'config' => $result->config, 'revision' => $revision];
     }
@@ -124,10 +130,14 @@ final class PageEditor
     /**
      * Saves the draft. `$shownRevision`: the published revision the editor showed — recorded as the base of a first draft.
      *
+     * `$notePlaces`: as for {@see saveDirect()}.
+     *
+     * @param  list<array<string, mixed>|null>|null  $notePlaces
      * @return array{ok: bool, errors: list<string>, notes: list<string>, config: array<string, mixed>|null}
      */
-    public function saveDraft(string $pageKey, mixed $doc, ?int $userId, ?int $shownRevision = null): array
+    public function saveDraft(string $pageKey, mixed $doc, ?int $userId, ?int $shownRevision = null, ?array &$notePlaces = null): array
     {
+        $notePlaces = [];
         $result = $this->sanitizer->sanitize($doc, $pageKey);
 
         if (! $result->ok || $result->config === null) {
@@ -136,6 +146,7 @@ final class PageEditor
 
         $this->store->saveDraft($pageKey, $result->config, SchemaMigrator::CURRENT, $userId, $shownRevision);
         $this->invalidator->draftChanged($pageKey);
+        $notePlaces = $result->notePlaces();
 
         return ['ok' => true, 'errors' => [], 'notes' => $result->notes, 'config' => $result->config];
     }

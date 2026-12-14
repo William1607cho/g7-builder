@@ -251,7 +251,7 @@ T::case('관리자 — 이미지 칸: 미리보기 칸·주소·고르기·자�
     T::true(str_contains((string) g7b_one_node($l, 'gbuilder-admin-f-image-upload-state')['props']['className'], 'gbuilder:@md:row-span-1 gbuilder:@md:row-start-3'), '넓은 배치: 상태 글자는 셋째 줄에 고정');
     $css = (string) file_get_contents(dirname(__DIR__, 2).'/dist/css/plugin.css');
     T::true(str_contains($css, 'container-type') && str_contains($css, '@container (width >= 28rem)'), '빌드된 CSS 에 칸 폭 규칙');
-    T::same(1, substr_count($json, "\"if\":\"{{blk.type === 'hero' && (blk.props?.background ?? 'none') === 'image'}}\""), '배경이 이미지일 때만: 올린 배경 칸(주소 칸은 그 칸 안, 덮개는 설정 표 안에서 흐림)');
+    T::same(1, substr_count($json, '"if":'.json_encode(g7b_open_if("{{blk.type === 'hero' && (blk.props?.background ?? 'none') === 'image'}}"), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)), '배경이 이미지일 때만: 올린 배경 칸(주소 칸은 그 칸 안, 덮개는 설정 표 안에서 흐림)');
 });
 
 T::case('관리자 — 「올린 파일」: 아이콘·이미지 탭, 이미지 줄(가장 큰 벌의 크기·저장 벌·쓰임), 지우기는 흐림 + 이유', function (): void {

@@ -61,7 +61,8 @@ T::case('박스 누름 — 고른 섹션·열·새 블록 번호를 전역에, �
     $a = $seq['actions'] ?? [];
     T::same(['setState', 'setState', 'openModal'], array_column($a, 'handler'), '전역 → 지역 → 모달');
     T::same('global', $a[0]['params']['target'] ?? null, '전역');
-    T::same(['s' => '{{(_computed?.gbTab ?? -1)}}', 'c' => '{{ci}}', 'n' => '{{(col.blocks?.length ?? 0) + 1}}'], $a[0]['params']['gbAddCol'] ?? null, '섹션·열·새 블록 번호');
+    // + the new block's id, made once here (the tile gives the block this id and opens that card)
+    T::same(['s' => '{{(_computed?.gbTab ?? -1)}}', 'c' => '{{ci}}', 'n' => '{{(col.blocks?.length ?? 0) + 1}}', 'id' => "{{'b' + Date.now()}}"], $a[0]['params']['gbAddCol'] ?? null, '섹션·열·새 블록 번호');
     T::same('local', $a[1]['params']['target'] ?? null, '지역');
     T::same(false, array_key_exists('dirty', $a[1]['params'] ?? []), '모달만 열면 편집 표시를 켜지 않음');
     T::true(str_contains((string) ($a[1]['params']['sections'] ?? ''), '_local.sections ?? pageDraft'), '편집 중 섹션을 지역 상태로(모달이 $parent 로 읽음)');
@@ -150,7 +151,11 @@ T::case('초점·스크롤 핸들러 — 허용 목록·원본 JS 등록, testid
     T::true(str_contains($js, "document.querySelector('[aria-modal=\"true\"]')"), '열린 모달이 있으면 초점 옮기기를 기다림');
     T::true(str_contains($js, 'MAX_FRAMES = 60'), '최대 60프레임');
     // browser: after a tab move the tab bar is redrawn — scroll the element looked up again after a short settle
-    T::true(str_contains($js, 'SETTLE_MS = 50') && substr_count($js, "document.querySelector('[data-testid=\"' + id + '\"]')") === 2, '잠깐 뒤 요소를 다시 찾아 스크롤·초점');
+    // 1.1.0: counted inside reveal itself — the leave handler (section name box) looks the element up once on its own
+    $revealFn = (string) strstr((string) strstr($js, 'function reveal(action)'), 'function leave(action)', true);
+    $leaveFn = (string) strstr((string) strstr($js, 'function leave(action)'), '/*', true);
+    T::true(str_contains($js, 'SETTLE_MS = 50') && substr_count($revealFn, "document.querySelector('[data-testid=\"' + id + '\"]')") === 2, '잠깐 뒤 요소를 다시 찾아 스크롤·초점');
+    T::same(1, substr_count($leaveFn, "document.querySelector('[data-testid=\"' + id + '\"]')"), 'leave 는 한 번 찾아 초점만 뺌');
 });
 
 T::case('새 블록 카드에 초점이 갈 자리 — 카드는 testid 를 가진 Div(핸들러가 tabindex -1 을 붙임)', function (): void {

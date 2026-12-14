@@ -59,7 +59,7 @@ T::case('새 블록 — SNS 세부 설정 5개: 보이지 않는 표 두 줄(윗
     $names = ['display', 'new_tab', 'size', 'shape', 'align'];
     $wrap = g7b_ts_node($layout, 'gbuilder-admin-set-social');
     T::same(1, count($wrap), '설정 묶음 1개');
-    T::same("{{blk.type === 'social'}}", $wrap[0]['if'] ?? null, 'SNS 블록에서만');
+    T::same(g7b_open_if("{{blk.type === 'social'}}"), $wrap[0]['if'] ?? null, 'SNS 블록에서만');
     T::true(str_contains((string) ($wrap[0]['props']['className'] ?? ''), 'gbuilder:@container'), '폭 기준은 묶음 자체(화면 폭이 아님 — 옆 메뉴에 따라 칸 폭이 달라진다)');
     $grid = $wrap[0]['children'][0] ?? [];
     $gc = (string) ($grid['props']['className'] ?? '');
@@ -334,10 +334,10 @@ T::case('새 블록 — 칸 안내(CTA 색·숫자 움직임)는 그 블록에�
     $layout = g7b_ts_layout();
     $cta = g7b_ts_node($layout, 'gbuilder-admin-note-cta-bg');
     T::same(1, count($cta), 'CTA 색 안내');
-    T::same("{{blk.type === 'cta'}}", $cta[0]['if'] ?? null, 'CTA 블록에서만');
+    T::same(g7b_open_if("{{blk.type === 'cta'}}"), $cta[0]['if'] ?? null, 'CTA 블록에서만');
     T::same('$t:g7-builder.admin.cta_bg_note', $cta[0]['text'] ?? null, 'CTA 색 안내 문구 키');
     $st = g7b_ts_node($layout, 'gbuilder-admin-note-stats-animate');
-    T::same("{{blk.type === 'stats'}}", $st[0]['if'] ?? null, '숫자 움직임 안내');
+    T::same(g7b_open_if("{{blk.type === 'stats'}}"), $st[0]['if'] ?? null, '숫자 움직임 안내');
 });
 
 T::case('새 블록 — 약식 그림은 기존 모양에 대응(CTA=그림, 숫자 강조=카드)', function (): void {

@@ -22,6 +22,7 @@
  *   9. SVG: no forbidden element (script, foreignObject, on* attributes, external/javascript:/data: addresses, external
  *      use references, @import or url( in style, ENTITY, DOCTYPE), viewBox present, each file 30KB or less and all files
  *      300KB or less
+ *  10. no section `name` key in a bundled file (1.1.0 — a section name is the admin's own label)
  * Last line: PRESETS_OK / PRESETS_FAIL
  */
 
@@ -110,6 +111,11 @@ foreach (PresetRegistry::IDS as $id) {
     if (($doc['id'] ?? null) !== $id || ! is_string($doc['name'] ?? null) || $doc['name'] === '' || mb_strlen($doc['name']) > 40
         || ! is_string($doc['description'] ?? null) || mb_strlen($doc['description']) > 120 || str_contains((string) $doc['description'], "\n")) {
         $problems[] = "{$id}: id·name·description 형식";
+    }
+
+    // 10. no section names in a bundled file
+    foreach (PresetChecks::sectionNameProblems($doc['page'] ?? null) as $p) {
+        $problems[] = "{$id}: {$p}(동봉 프리셋에는 섹션 이름을 넣지 않는다)";
     }
 
     // 2. passes the sanitizer, idempotent

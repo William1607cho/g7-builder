@@ -23,6 +23,10 @@ use Plugins\G7\Builder\Support\BuilderPermission;
  *   gbTabSec  section id of the section tab opened on this screen (the open tab itself is the address `tab` and the
  *             computed value `_computed.gbTab`)
  *   dirty     whether there are unsaved changes (true blocks the publish button)
+ *   gbOpen    id of the one block card that is open ('' = all folded) — screen only, never saved, no unsaved mark
+ *             ({@see AdminBlockOpen})
+ *   gbRen, gbRenText  1.1.0: section whose tab is being renamed and the text in its name box — screen only
+ *             ({@see AdminSectionTabs::nameBox()}); the name itself is written to `sections` (and dirty) when the box closes
  *   saveErrors list of save failure places, showHistory history expanded
  * Dialogs change the parent `_local` through `$parent._local` (before closeModal — the engine modal-usage rule).
  */
@@ -30,6 +34,7 @@ final class AdminLayoutGenerator
 {
     use AdminBlockGrid;
     use AdminBlockHead;
+    use AdminBlockOpen;
     use AdminBundlePanel;
     use AdminBundleRename;
     use AdminEditMode;
@@ -77,7 +82,7 @@ final class AdminLayoutGenerator
     private const C_ICON_PREVIEW = 'gbuilder:size-5 gbuilder:shrink-0 gbuilder:text-gray-700 gbuilder:dark:text-gray-200';
 
     /** Engine handlers this screen uses (core handlers plus the builder's own `g7-builder.*` handlers) */
-    public const ALLOWED_HANDLERS = ['setState', 'apiCall', 'openModal', 'closeModal', 'refetchDataSource', 'toast', 'sequence', 'showErrorPage', 'navigate', 'g7-builder.copyCode', 'g7-builder.reveal', 'g7-builder.setIcon', 'g7-builder.setImage', 'g7-builder.uploadStart', 'g7-builder.uploadDone'];
+    public const ALLOWED_HANDLERS = ['setState', 'apiCall', 'openModal', 'closeModal', 'refetchDataSource', 'toast', 'sequence', 'showErrorPage', 'navigate', 'g7-builder.copyCode', 'g7-builder.reveal', 'g7-builder.leave', 'g7-builder.setIcon', 'g7-builder.setImage', 'g7-builder.uploadStart', 'g7-builder.uploadDone'];
 
     private const S = '(_local.sections ?? pageDraft?.data?.config?.sections ?? [])';
 
@@ -203,6 +208,10 @@ final class AdminLayoutGenerator
         if (($node['handler'] ?? null) === 'setState' && is_array($node['params'] ?? null) && array_key_exists('sections', $node['params'])) {
             if ($node['params']['sections'] === null) {
                 $node['params']['gbOpts'] = null;
+                // another layout is loaded: every block card starts folded again (block ids may repeat between layouts)
+                $node['params']['gbOpen'] = '';
+                // 1.1.0: a tab name box still open is dropped with the old layout (nothing written)
+                $node['params']['gbRen'] = '';
                 // a reload also drops the upload marks — an upload still on its way then finds no mark and leaves the
                 // newly loaded layout alone (`g7-builder.setIcon`, `g7-builder.setImage`), and no old error line stays
                 foreach (['gbIconBusy', 'gbIconErr', 'gbImgBusy', 'gbImgErr'] as $mark) {
@@ -261,6 +270,11 @@ final class AdminLayoutGenerator
             'gbOpts' => null,
             // id of the section whose tab was opened on this screen ('' = trust the address number)
             'gbTabSec' => '',
+            // id of the open block card ('' = all folded — the screen opens with every card folded)
+            'gbOpen' => '',
+            // 1.1.0: id of the section whose tab is being renamed ('' = none) and the text in its name box
+            'gbRen' => '',
+            'gbRenText' => '',
             'dirty' => false,
             'saveErrors' => null,
             'saveNotes' => [],
@@ -882,15 +896,19 @@ final class AdminLayoutGenerator
             array_push($forms, ...$this->blockForms($type, $inCell[$type] ?? []));
         }
 
-        // 0.8.0: head band drawn in one place (AdminBlockHead)
-        $card = $this->div(self::C_BLK_CARD, [
+        // one block open at a time: every form node also needs its block to be open (AdminBlockOpen)
+        $forms = array_map(static fn (array $node): array => self::onlyOpen($node), $forms);
+
+        // 0.8.0: head band drawn in one place (AdminBlockHead); up and down scroll the moved card into view
+        // folded: no inner padding — no blank strip under the head band (AdminBlockOpen)
+        $card = $this->div(self::cardClass(), [
             $this->blockHead([
-                $this->button(self::C_BTN_SMALL, self::LANG.'move_up', [$this->edit($this->mapColumn(
+                $this->button(self::C_BTN_SMALL, self::LANG.'move_up', [$this->moveAndShow($this->mapColumn(
                     'bi > 0 ? {...c, blocks: c.blocks.map((b, j) => j === bi - 1 ? c.blocks[bi] : (j === bi ? c.blocks[bi - 1] : b))} : c'
-                ))], ['disabled' => '{{bi === 0}}', 'aria-label' => self::LANG.'move_up']),
-                $this->button(self::C_BTN_SMALL, self::LANG.'move_down', [$this->edit($this->mapColumn(
+                ), -1)], ['disabled' => '{{bi === 0}}', 'aria-label' => self::LANG.'move_up']),
+                $this->button(self::C_BTN_SMALL, self::LANG.'move_down', [$this->moveAndShow($this->mapColumn(
                     'bi < c.blocks.length - 1 ? {...c, blocks: c.blocks.map((b, j) => j === bi + 1 ? c.blocks[bi] : (j === bi ? c.blocks[bi + 1] : b))} : c'
-                ))], ['disabled' => '{{bi === (col.blocks?.length ?? 0) - 1}}', 'aria-label' => self::LANG.'move_down']),
+                ), 1)], ['disabled' => '{{bi === (col.blocks?.length ?? 0) - 1}}', 'aria-label' => self::LANG.'move_down']),
                 $this->button(self::C_BTN_SMALL, self::LANG.'remove', [$this->edit($this->mapColumn(
                     '{...c, blocks: c.blocks.filter((b, j) => j !== bi)}'
                 ))], ['aria-label' => self::LANG.'remove']),
@@ -1365,6 +1383,8 @@ final class AdminLayoutGenerator
                     ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'pageDraft']],
                     // status pills (draft pending) come from the list
                     ['handler' => 'refetchDataSource', 'params' => ['dataSourceId' => 'bundles']],
+                    // a note about an emptied address: open that block and go to the field (AdminBlockOpen)
+                    ...$this->noteJump(),
                 ],
             ]],
             'onError' => [[

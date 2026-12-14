@@ -1112,13 +1112,21 @@
                             return;
                         }
 
-                        target.scrollIntoView({ block: params.focus === true && params.idle !== true ? 'center' : 'nearest', inline: 'nearest' });
+                        // `scroll: false`: focus only — nothing scrolls (a section tab being renamed is already in view)
+                        if (params.scroll !== false) {
+                            target.scrollIntoView({ block: params.focus === true && params.idle !== true ? 'center' : 'nearest', inline: 'nearest' });
+                        }
 
                         if (params.focus === true) {
                             if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) {
                                 target.setAttribute('tabindex', '-1');
                             }
                             target.focus({ preventScroll: true });
+
+                            // `select: true`: a text box opens with its whole text selected (typing replaces it)
+                            if (params.select === true && typeof target.select === 'function') {
+                                target.select();
+                            }
                         }
 
                         resolve(true);
@@ -1127,6 +1135,38 @@
             }
 
             attempt();
+        });
+    }
+
+    /*
+     * Admin handler `g7-builder.leave` — takes keyboard focus off the element with `params.testid` (a builder admin test
+     * id) when it has it, a frame and a short tick later (the same wait as `reveal`), so a state change made just before
+     * is drawn first and the element's own leave (blur) action reads it. Nothing scrolls and no other element gets focus.
+     * No network, no state writes.
+     */
+    function leave(action) {
+        var params = action && action.params ? action.params : {};
+        var id = params.testid;
+
+        if (typeof id !== 'string' || !REVEAL_RULE.test(id)) {
+            return Promise.resolve(false);
+        }
+
+        return new Promise(function (resolve) {
+            window.requestAnimationFrame(function () {
+                window.setTimeout(function () {
+                    var el = document.querySelector('[data-testid="' + id + '"]');
+
+                    if (el && document.activeElement === el && typeof el.blur === 'function') {
+                        el.blur();
+                        resolve(true);
+
+                        return;
+                    }
+
+                    resolve(false);
+                }, SETTLE_MS);
+            });
         });
     }
 
@@ -1376,6 +1416,7 @@
 
         dispatcher.registerHandler(ID + '.copyCode', copyCode, { category: 'plugin', source: ID });
         dispatcher.registerHandler(ID + '.reveal', reveal, { category: 'plugin', source: ID });
+        dispatcher.registerHandler(ID + '.leave', leave, { category: 'plugin', source: ID });
         dispatcher.registerHandler(ID + '.setIcon', setIcon, { category: 'plugin', source: ID });
         dispatcher.registerHandler(ID + '.setImage', setImage, { category: 'plugin', source: ID });
         dispatcher.registerHandler(ID + '.uploadStart', uploadStart, { category: 'plugin', source: ID });

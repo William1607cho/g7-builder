@@ -35,9 +35,10 @@ T::case('목록 설명서 — 상자 목록·템플릿 추가 뒤 맨 끝, 늘 �
 
 T::case('배너 배경 칸 — 배경 종류에 맞는 칸만 보임(빌더 색 → 배경색, 이미지 → 주소), 덮개는 설정 표 안에서 이미지일 때만 쓰임, 저장 칸 선언은 그대로', function (): void {
     $l = g7b_ts_layout();
+    // + only while the block card is open
     $want = [
-        'gbuilder-admin-f-hero-bg_color' => "{{blk.type === 'hero' && (blk.props?.background ?? 'none') === 'color'}}",
-        'gbuilder-admin-f-hero-bg_image' => "{{blk.type === 'hero' && (blk.props?.background ?? 'none') === 'image'}}",
+        'gbuilder-admin-f-hero-bg_color' => g7b_open_if("{{blk.type === 'hero' && (blk.props?.background ?? 'none') === 'color'}}"),
+        'gbuilder-admin-f-hero-bg_image' => g7b_open_if("{{blk.type === 'hero' && (blk.props?.background ?? 'none') === 'image'}}"),
     ];
     $json = (string) json_encode($l, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     foreach ($want as $testid => $if) {

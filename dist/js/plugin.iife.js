@@ -839,18 +839,43 @@ if (params.idle === true && active && active !== document.body && active !== doc
 resolve(false);
 return;
 }
+if (params.scroll !== false) {
 target.scrollIntoView({ block: params.focus === true && params.idle !== true ? 'center' : 'nearest', inline: 'nearest' });
+}
 if (params.focus === true) {
 if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) {
 target.setAttribute('tabindex', '-1');
 }
 target.focus({ preventScroll: true });
+if (params.select === true && typeof target.select === 'function') {
+target.select();
+}
 }
 resolve(true);
 }, SETTLE_MS);
 });
 }
 attempt();
+});
+}
+function leave(action) {
+var params = action && action.params ? action.params : {};
+var id = params.testid;
+if (typeof id !== 'string' || !REVEAL_RULE.test(id)) {
+return Promise.resolve(false);
+}
+return new Promise(function (resolve) {
+window.requestAnimationFrame(function () {
+window.setTimeout(function () {
+var el = document.querySelector('[data-testid="' + id + '"]');
+if (el && document.activeElement === el && typeof el.blur === 'function') {
+el.blur();
+resolve(true);
+return;
+}
+resolve(false);
+}, SETTLE_MS);
+});
 });
 }
 var ICON_URL = /^\/api\/plugins\/g7-builder\/icons\/[a-f0-9]{32}\.(?:png|webp|jpg)$/;
@@ -1006,6 +1031,7 @@ return false;
 }
 dispatcher.registerHandler(ID + '.copyCode', copyCode, { category: 'plugin', source: ID });
 dispatcher.registerHandler(ID + '.reveal', reveal, { category: 'plugin', source: ID });
+dispatcher.registerHandler(ID + '.leave', leave, { category: 'plugin', source: ID });
 dispatcher.registerHandler(ID + '.setIcon', setIcon, { category: 'plugin', source: ID });
 dispatcher.registerHandler(ID + '.setImage', setImage, { category: 'plugin', source: ID });
 dispatcher.registerHandler(ID + '.uploadStart', uploadStart, { category: 'plugin', source: ID });

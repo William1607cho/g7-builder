@@ -8,7 +8,7 @@ namespace Plugins\G7\Builder\Schema;
  *
  * Shape:
  *   { "_meta": {"version": 2},
- *     "sections": [ { "id", "settings": {background, padding, width, hide_mobile, [border_*]},
+ *     "sections": [ { "id", ["name"], "settings": {background, padding, width, hide_mobile, [border_*]},
  *                     "columns": [ { "id", "width", "blocks": [ { "id", "type", "props": {…} } ] } ] } ],
  *     ["options": {[hide_page_title]}] }   template settings ({@see TemplateOptions}), kept only when given
  *
@@ -30,6 +30,12 @@ final class PageSanitizer
 
     public const MAX_COLUMNS = 4;
 
+    /**
+     * 1.1.0: section name (admin edit screen only — the screen data never carries it), in characters. Kept in history,
+     * exports and preset slots like the rest of the stored layout.
+     */
+    public const SECTION_NAME_MAX = 30;
+
     private const ID_PATTERN = '/^[a-z0-9][a-z0-9_-]{0,39}$/D';
 
     /** Note for a refused address (the admin screen shows it from the save result's notes) */
@@ -45,6 +51,15 @@ final class PageSanitizer
     /** @var list<string> */
     private array $notes = [];
 
+    /** @var array<int, array{section: int, column: int, block: string, field: string, item: int|null, item_field: string|null}> note number => place */
+    private array $places = [];
+
+    /** place of the section being cleaned in the output (sections dropped before it are not counted) */
+    private int $sectionAt = 0;
+
+    /** place of the column being cleaned in its section (columns are never dropped) */
+    private int $columnAt = 0;
+
     public function __construct(
         private readonly BlockRegistry $blocks,
         private readonly SchemaMigrator $migrator = new SchemaMigrator,
@@ -58,6 +73,7 @@ final class PageSanitizer
     {
         $this->usedIds = [];
         $this->notes = [];
+        $this->places = [];
 
         if (! is_array($doc) || ($doc !== [] && array_is_list($doc))) {
             return SanitizeResult::fail(['최상위가 객체가 아닙니다.']);
@@ -105,7 +121,7 @@ final class PageSanitizer
             $config[TemplateOptions::KEY] = $options;
         }
 
-        return SanitizeResult::ok($config, $this->notes);
+        return SanitizeResult::ok($config, $this->notes, $this->places);
     }
 
     /**
@@ -153,6 +169,7 @@ final class PageSanitizer
                 continue;
             }
 
+            $this->sectionAt = count($out);
             $clean = $this->section($section, $pos, $errors, $blockTotal);
 
             if ($clean !== null) {
@@ -174,9 +191,11 @@ final class PageSanitizer
      */
     private function section(array $section, string $pos, array &$errors, int &$blockTotal): ?array
     {
-        $this->noteUnknownKeys($section, ['id', 'settings', 'columns'], $pos);
+        $this->noteUnknownKeys($section, ['id', 'name', 'settings', 'columns'], $pos);
 
         $id = $this->claimId($section['id'] ?? null, $pos);
+        // 1.1.0: the section's name for the admin edit screen — single-line plain text; empty → no key
+        $name = PlainText::singleLine($section['name'] ?? null, self::SECTION_NAME_MAX);
         // optional fields (block border) stay out unless given — the field flag, the same way as block fields
         $settings = FieldSanitizer::sanitizeAll(SectionSettings::fields(), $section['settings'] ?? []);
 
@@ -212,11 +231,14 @@ final class PageSanitizer
                 $column = [];
             }
 
+            $this->columnAt = $j;
             $outColumns[] = $this->column($column, $cpos, $blockTotal);
         }
 
+        // a section without a name keeps its exact stored form (the key only when there is a name)
         return [
             'id' => $id,
+            ...($name !== '' ? ['name' => $name] : []),
             'settings' => $settings,
             'columns' => $outColumns,
         ];
@@ -286,16 +308,49 @@ final class PageSanitizer
             $this->noteUnknownKeys($block['props'], array_keys($fields), "{$pos}.props");
         }
 
-        // an address that is not allowed is stored empty and the admin screen is told
+        // an address that is not allowed is stored empty and the admin screen is told (with the field's place)
+        $rejected = [];
+
         foreach (FieldSanitizer::rejectedLinks($fields, $block['props'] ?? []) as $where) {
+            $rejected[count($this->notes)] = $where;
             $this->notes[] = "{$pos}.props.{$where}: ".self::REJECTED_LINK;
         }
 
+        // the id after the notes above, as before (a changed id's note comes after them)
+        $id = $this->claimId($block['id'] ?? null, $pos);
+
+        foreach ($rejected as $note => $where) {
+            $this->places[$note] = $this->place($id, $where, $block['props'] ?? []);
+        }
+
         return [
-            'id' => $this->claimId($block['id'] ?? null, $pos),
+            'id' => $id,
             'type' => $type,
             'props' => FieldSanitizer::sanitizeAll($fields, $block['props'] ?? []),
         ];
+    }
+
+    /**
+     * Where an emptied address is in the sanitized layout. `$where` is `field` or `field[number].item field`
+     * ({@see FieldSanitizer::rejectedLinks()}); the number counts the items given, so the items the clean-up drops before
+     * it (not objects, {@see FieldSanitizer::items()}) are taken off to get its place in the saved list.
+     *
+     * @return array{section: int, column: int, block: string, field: string, item: int|null, item_field: string|null}
+     */
+    private function place(string $blockId, string $where, mixed $props): array
+    {
+        $field = $where;
+        $item = null;
+        $itemField = null;
+
+        if (preg_match('/^([^\[\]]+)\[(\d+)\]\.(.+)$/D', $where, $m) === 1) {
+            $field = $m[1];
+            $itemField = $m[3];
+            $given = is_array($props) && is_array($props[$field] ?? null) ? array_slice($props[$field], 0, (int) $m[2]) : [];
+            $item = count(array_filter($given, static fn (mixed $x): bool => is_array($x) && ($x === [] || ! array_is_list($x))));
+        }
+
+        return ['section' => $this->sectionAt, 'column' => $this->columnAt, 'block' => $blockId, 'field' => $field, 'item' => $item, 'item_field' => $itemField];
     }
 
     /**

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace G7BuilderDev;
 
+use Plugins\G7\Builder\Schema\PageSanitizer;
+
 /**
  * 0.8.0: edit view tabs — "Section layout" (list, order, add, delete) and one tab per section (settings,
  * columns and blocks of that section). The open tab is in the address: `&tab=layout` or `&tab=<section number from 1>`.
@@ -37,6 +39,58 @@ trait AdminSectionTabs
     private const C_SEC_NO = 'gbuilder:shrink-0 gbuilder:whitespace-nowrap';
 
     private const C_SEC_TITLE = 'gbuilder:min-w-0 gbuilder:truncate gbuilder:text-gray-500 gbuilder:dark:text-gray-400';
+
+    /** 1.1.0: one place per section in the tab bar — the tab, or the name box while that tab is renamed */
+    private const C_TAB_PLACE = 'gbuilder:flex gbuilder:shrink-0';
+
+    /**
+     * 1.1.0 (r2): while renamed, the tab stays the selected tab — the same tab classes ({@see C_TAB}, `data-selected`),
+     * "섹션 N" fixed — and only the name's place is edited: an invisible copy of the text gives the place its width
+     * (nothing else moves), a see-through box with no border, padding or margin, the title's colour and no focus outline
+     * lies on it. The admin template gives every text box an outer focus ring (`.input:focus`, a 2px shadow): the name
+     * place clips to the box (`overflow-hidden`) and the box has square corners, so no part of that ring shows.
+     */
+    private const C_NAME_PLACE = 'gbuilder:relative gbuilder:min-w-0 gbuilder:overflow-hidden gbuilder:whitespace-nowrap';
+
+    private const C_NAME_COPY = 'gbuilder:invisible gbuilder:whitespace-nowrap';
+
+    private const C_NAME_INPUT = 'gbuilder:absolute gbuilder:inset-0 gbuilder:m-0 gbuilder:h-full gbuilder:w-full gbuilder:border-0 gbuilder:bg-transparent gbuilder:p-0 gbuilder:rounded-none gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-500 gbuilder:focus-visible:outline-none gbuilder:dark:text-gray-400';
+
+    /** The invisible copy: the typed text with spaces that do not fold (an empty name keeps a space-wide place for the caret) */
+    private const NAME_COPY_TEXT = "{{String(_local.gbRenText ?? '') === '' ? '\u{00A0}' : String(_local.gbRenText ?? '').split(' ').join('\u{00A0}')}}";
+
+    /** Section name limit in characters — the server's (the server cleaning is the rule) */
+    public const NAME_MAX = PageSanitizer::SECTION_NAME_MAX;
+
+    /** Letters a tag name may start with (the 7.2.0 evaluator has no regular expressions) */
+    private const TAG_START = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+    /** This section (iteration `sec`) is being renamed */
+    public const RENAMING_THIS = "(_local.gbRen ?? '') !== '' && _local.gbRen === sec.id";
+
+    /**
+     * The typed name cleaned like the server's single-line plain text (tags, line breaks and tabs, repeated spaces,
+     * surrounding spaces, 30 characters — code points as the server counts them). The server cleaning stays the rule.
+     */
+    public static function cleanNameExpr(string $text): string
+    {
+        $l = "'".self::TAG_START."'";
+        $oneLine = "String({$text} ?? '').split('\\t').join(' ').split('\\r').join(' ').split('\\n').join(' ')";
+        // control characters (C0 other than the line breaks made spaces above, DEL, C1) go
+        $noControl = "[...({$oneLine})].filter((c) => c.charCodeAt(0) > 31 && (c.charCodeAt(0) < 127 || c.charCodeAt(0) > 159)).join('')";
+        // comments first (`<!-- … -->`), then tags that start with a letter (`<b …>`, `</b>`); `1<2` stays
+        $noComments = "{$noControl}.split('<!--').map((p, k) => k > 0 && p.includes('-->') ? p.slice(p.indexOf('-->') + 3) : (k > 0 ? '<!--' + p : p)).join('')";
+        $noTags = "{$noComments}.split('<').map((p, k) => (k > 0 && p.includes('>') && ((p.length > 0 && {$l}.includes(p.slice(0, 1))) || (p.slice(0, 1) === '/' && p.length > 1 && {$l}.includes(p.slice(1, 2))))) ? p.slice(p.indexOf('>') + 1) : (k > 0 ? '<' + p : p)).join('')";
+        $spaces = "{$noTags}.split(' ').filter((w) => w !== '').join(' ')";
+
+        return "[...({$spaces})].slice(0, ".self::NAME_MAX.").join('').trim()";
+    }
+
+    /** The cleaned name being typed */
+    private static function typedName(): string
+    {
+        return self::cleanNameExpr('_local.gbRenText');
+    }
 
     /**
      * Go to a tab: remember which section it shows, then the address (replace, no refetch).
@@ -80,7 +134,7 @@ trait AdminSectionTabs
         $sectionTab = [
             'type' => 'basic',
             'name' => 'Button',
-            'iteration' => ['source' => '{{'.self::S.'}}', 'item_var' => 'sec', 'index_var' => 'si'],
+            'if' => '{{!('.self::RENAMING_THIS.')}}',
             'props' => [
                 'type' => 'button',
                 'role' => 'tab',
@@ -89,26 +143,152 @@ trait AdminSectionTabs
                 'data-selected' => '{{'.self::TAB.' === si}}',
                 'data-testid' => 'gbuilder-admin-tab-{{si + 1}}',
             ],
-            'actions' => [$this->goTab('{{String(si + 1)}}', '{{sec.id}}')],
+            'actions' => [$this->tabPress()],
             'children' => $this->sectionName(),
         ];
+        $place = [
+            'type' => 'basic',
+            'name' => 'Span',
+            'iteration' => ['source' => '{{'.self::S.'}}', 'item_var' => 'sec', 'index_var' => 'si'],
+            'props' => ['role' => 'presentation', 'className' => self::C_TAB_PLACE, 'data-testid' => 'gbuilder-admin-tab-place-{{si + 1}}'],
+            'children' => [$sectionTab, $this->nameBox()],
+        ];
 
-        return $this->div(self::C_TABS, [$layoutTab, $sectionTab], ['role' => 'tablist', 'aria-label' => self::LANG.'tabs_label', 'data-testid' => 'gbuilder-admin-tabs']);
+        return $this->div(self::C_TABS, [$layoutTab, $place], ['role' => 'tablist', 'aria-label' => self::LANG.'tabs_label', 'data-testid' => 'gbuilder-admin-tabs']);
     }
 
     /**
-     * Section name parts (tab and layout list row): "섹션" N, then the first block title cut at the end.
+     * 1.1.0: pressing a section tab — a tab that is not open opens (as before); the open tab turns into its name box
+     * (keyboard: the tab is a real button, so Enter and Space press it). Opening the box writes no sections and no dirty.
+     *
+     * @return array<string, mixed>
+     */
+    private function tabPress(): array
+    {
+        $open = '{{'.self::TAB.' === si}}';
+        $closed = '{{'.self::TAB.' !== si}}';
+        $go = $this->goTab('{{String(si + 1)}}', '{{sec.id}}');
+
+        return [
+            'type' => 'click',
+            'handler' => 'sequence',
+            'actions' => [
+                // the box opens holding what the tab showed (its name, else the automatic name), all selected, nothing scrolls
+                ['handler' => 'setState', 'if' => $open, 'params' => ['target' => 'local', 'gbRen' => '{{sec.id}}', 'gbRenText' => '{{'.self::SECTION_LABEL.'}}']],
+                ['handler' => 'g7-builder.reveal', 'if' => $open, 'params' => ['testid' => 'gbuilder-admin-tab-name-{{si + 1}}', 'focus' => true, 'scroll' => false, 'select' => true]],
+                ['if' => $closed] + $go['actions'][0],
+                ['if' => $closed] + $go['actions'][1],
+            ],
+        ];
+    }
+
+    /**
+     * 1.1.0: the name box in place of the tab being renamed.
+     *
+     * The box opens holding what the tab showed — the name, else the automatic name (first block title) — all selected, so
+     * the tab keeps its width and typing replaces the text. Closing goes through one path — leaving the box (blur): it
+     * closes the box and writes the name and dirty only when the text changed (not the opened text, not the section's
+     * name, and for a section without a name not its automatic name — so that never becomes a stored name). Enter and Esc
+     * do not write themselves: `g7-builder.leave` takes focus off the box a frame and a tick later, so the blur reads the
+     * redrawn text — Esc first puts the opened text back, so that blur writes nothing. Then the section tab gets focus
+     * again. Nothing scrolls on the way in or out (the tab bar keeps its place, also when it overflows on narrow screens).
+     *
+     * @return array<string, mixed>
+     */
+    private function nameBox(): array
+    {
+        $s = self::S;
+        $typed = self::typedName();
+        // leave the box (a frame and a tick later — its blur reads the redrawn text), then focus the tab again; nothing scrolls
+        $back = [
+            ['handler' => 'g7-builder.leave', 'params' => ['testid' => 'gbuilder-admin-tab-name-{{si + 1}}']],
+            ['handler' => 'g7-builder.reveal', 'params' => ['testid' => 'gbuilder-admin-tab-{{si + 1}}', 'focus' => true, 'scroll' => false]],
+        ];
+        $label = self::SECTION_LABEL;
+        $auto = self::AUTO_LABEL;
+        // written only when the box text is not what it opened with, the cleaned text is not the section's name, and — for a
+        // section without a name — not its automatic name either (that never becomes a stored name)
+        $changed = "String(_local.gbRenText ?? '') !== ({$label}) && ({$typed}) !== (sec.name ?? '') && (".self::HAS_NAME." || ({$typed}) !== ({$auto}))";
+        $named = "{$s}.map((x, k) => k === si ? (({$typed}) === '' ? Object.fromEntries(Object.entries(x).filter((e) => e[0] !== 'name')) : {...x, name: ({$typed})}) : x)";
+
+        $input = [
+            'type' => 'basic',
+            'name' => 'Input',
+            'props' => [
+                'type' => 'text',
+                'className' => self::C_NAME_INPUT,
+                'value' => "{{_local.gbRenText ?? ''}}",
+                'maxLength' => 200,
+                'autoComplete' => 'off',
+                'spellCheck' => false,
+                'aria-label' => self::LANG.'section_name_label|n={{si + 1}}',
+                'data-testid' => 'gbuilder-admin-tab-name-{{si + 1}}',
+            ],
+            'actions' => [
+                ['type' => 'change', 'handler' => 'setState', 'params' => ['target' => 'local', 'gbRenText' => '{{$event.target.value}}']],
+                ['type' => 'keydown', 'key' => 'Enter', 'handler' => 'sequence', 'actions' => $back],
+                ['type' => 'keydown', 'key' => 'Escape', 'handler' => 'sequence', 'actions' => [
+                    ['handler' => 'setState', 'params' => ['target' => 'local', 'gbRenText' => '{{'.$label.'}}']],
+                    ...$back,
+                ]],
+                ['type' => 'blur', 'handler' => 'sequence', 'actions' => [
+                    // the box text as it was opened (Esc puts it back) writes nothing — even a stored name the screen
+                    // cleaning would change (the server's cleaning is not always a fixed point of the screen's)
+                    ['handler' => 'setState', 'if' => "{{{$changed}}}", 'params' => ['target' => 'local', 'sections' => "{{{$named}}}", 'dirty' => true]],
+                    ['handler' => 'setState', 'params' => ['target' => 'local', 'gbRen' => '', 'gbRenText' => '']],
+                ]],
+            ],
+        ];
+        $name = $this->sectionName();
+
+        return [
+            'type' => 'basic',
+            'name' => 'Span',
+            'if' => '{{'.self::RENAMING_THIS.'}}',
+            'props' => ['role' => 'tab', 'className' => self::C_TAB, 'aria-selected' => 'true', 'data-selected' => 'true', 'data-testid' => 'gbuilder-admin-tab-edit-{{si + 1}}'],
+            'children' => [
+                $name[0],
+                $name[1],
+                [
+                    'type' => 'basic',
+                    'name' => 'Span',
+                    'props' => ['className' => self::C_NAME_PLACE, 'data-testid' => 'gbuilder-admin-tab-name-place-{{si + 1}}'],
+                    'children' => [
+                        ['type' => 'basic', 'name' => 'Span', 'props' => ['className' => self::C_NAME_COPY, 'aria-hidden' => 'true', 'data-testid' => 'gbuilder-admin-tab-name-copy-{{si + 1}}'], 'text' => self::NAME_COPY_TEXT],
+                        $input,
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Section name parts (tab and layout list row): "섹션" N, then the section's name, else the first block title — cut at the end.
      *
      * @return list<array<string, mixed>>
      */
     private function sectionName(): array
     {
+        $label = self::SECTION_LABEL;
+        $title = $this->text('Span', self::C_SEC_TITLE, "{{{$label}}}", "{{({$label}) !== ''}}");
+        // 1.1.0: the whole name on hover (a long one is cut at the end)
+        $title['props']['title'] = "{{{$label}}}";
+
         return [
             $this->text('Span', self::C_SEC_NO, self::LANG.'section'),
             $this->text('Span', self::C_SEC_NO, '{{si + 1}}'),
-            $this->text('Span', self::C_SEC_TITLE, "{{sec.columns?.[0]?.blocks?.[0]?.props?.title ?? ''}}", "{{(sec.columns?.[0]?.blocks?.[0]?.props?.title ?? '') !== ''}}"),
+            $title,
         ];
     }
+
+    /** 1.1.0: what follows "섹션 N" — the section's own name, else (as before) the first block's title */
+    public const SECTION_LABEL = "((typeof sec.name === 'string' && sec.name !== '') ? sec.name : (sec.columns?.[0]?.blocks?.[0]?.props?.title ?? ''))";
+
+    /** The section has its own name */
+    public const HAS_NAME = "(typeof sec.name === 'string' && sec.name !== '')";
+
+    /** The automatic name: the first block's title */
+    public const AUTO_LABEL = "(sec.columns?.[0]?.blocks?.[0]?.props?.title ?? '')";
 
     /**
      * Hidden node: an address tab that does not open a section (malformed, out of range, or another section now)

@@ -83,6 +83,31 @@ final class PresetChecks
         return $bad;
     }
 
+    /**
+     * 1.1.0: bundled preset files carry no section names (a name is an admin's own label; an exported layout made into a
+     * bundled file must not publish it). Looks at the file as written — a key with an empty value counts too.
+     *
+     * @return list<string> problems (an empty list passes)
+     */
+    public static function sectionNameProblems(mixed $page): array
+    {
+        $sections = is_array($page) ? ($page['sections'] ?? null) : null;
+
+        if (! is_array($sections) || ! array_is_list($sections)) {
+            return [];
+        }
+
+        $bad = [];
+
+        foreach ($sections as $i => $section) {
+            if (is_array($section) && array_key_exists('name', $section)) {
+                $bad[] = '섹션 '.($i + 1).': name 키';
+            }
+        }
+
+        return $bad;
+    }
+
     public static function luminance(string $hex): float
     {
         $c = array_map(static fn (string $h): float => hexdec($h) / 255, str_split(ltrim($hex, '#'), 2));

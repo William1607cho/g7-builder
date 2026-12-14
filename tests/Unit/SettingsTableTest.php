@@ -269,7 +269,7 @@ T::case('설정 표 — 유튜브 안내: 제목 설명은 제목 칸 아래, �
             $at = $i;
         }
     }
-    T::same(['gbuilder-admin-note-youtube-title', '$t:g7-builder.admin.youtube_title_note', "{{blk.type === 'youtube'}}"], [$forms[$at + 1]['props']['data-testid'] ?? null, $forms[$at + 1]['text'] ?? null, $forms[$at + 1]['if'] ?? null], '제목 칸 바로 아래, 칸 이름 없이');
+    T::same(['gbuilder-admin-note-youtube-title', '$t:g7-builder.admin.youtube_title_note', g7b_open_if("{{blk.type === 'youtube'}}")], [$forms[$at + 1]['props']['data-testid'] ?? null, $forms[$at + 1]['text'] ?? null, $forms[$at + 1]['if'] ?? null], '제목 칸 바로 아래, 칸 이름 없이');
 });
 
 T::case('설정 표 — 배너: 5칸(넓음 5 · 좁음 3 + 2), 제목 단계 안내는 표 아래, 배경색·배경 그림 칸은 표 뒤에 그대로(숨김)', function (): void {
@@ -291,7 +291,7 @@ T::case('설정 표 — 슬라이더: 9칸(넓음 5 + 4 · 좁음 3 + 3 + 3), �
     $ids = array_map(static fn (array $f): string => (string) ($f['props']['data-testid'] ?? ''), $forms);
     $at = array_search('gbuilder-admin-set-slider', $ids, true);
     T::same('gbuilder-admin-note-slider-autoplay', $ids[$at + 1] ?? null, '안내 줄은 표 바로 아래');
-    T::same("{{blk.type === 'slider'}}", $forms[$at + 1]['if'] ?? null, '안내 줄은 늘 보임(칸도 늘 그려짐)');
+    T::same(g7b_open_if("{{blk.type === 'slider'}}"), $forms[$at + 1]['if'] ?? null, '안내 줄은 늘 보임(칸도 늘 그려짐)');
     $kids = $forms[$at]['children'][0]['children'];
     T::same(['Select', 'Select', 'Select', 'Select', 'Select', 'Toggle', 'Select', 'Toggle', 'Toggle'], array_column(array_values(array_filter($kids, static fn (array $k): bool => $k['name'] !== 'Label')), 'name'), '드롭다운 6 · 스위치 3');
     foreach (['caption_v' => 7, 'overlay' => 9] as $n => $k) {
@@ -654,7 +654,9 @@ T::case('설정 표 — 표 아래 안내가 여럿이면 안내 앞에 칸 이�
     // the shipped case: an upright video hides the height note, so the start note stands alone, without a name
     $start = g7b_st_node((new AdminLayoutGenerator(BlockRegistry::defaults()))->build(), 'gbuilder-admin-note-youtube-start')[0] ?? [];
     $height = g7b_st_node((new AdminLayoutGenerator(BlockRegistry::defaults()))->build(), 'gbuilder-admin-note-youtube-height')[0] ?? [];
-    T::same('{{('.substr((string) $height['if'], 2, -2).')}}', $start['children'][0]['if'] ?? null, '유튜브 시작 시각 안내의 이름 조건 = 높이 안내의 표시 조건');
+    // the height note is drawn only in the open block (the start note too), so its condition = the name condition + "open"
+    T::same(g7b_open_if('{{'.substr((string) ($start['children'][0]['if'] ?? ''), 3, -3).'}}'), $height['if'] ?? null, '유튜브 시작 시각 안내의 이름 조건 = 높이 안내의 표시 조건');
+    T::same('{{(', substr((string) ($start['children'][0]['if'] ?? ''), 0, 3), '이름 조건은 괄호로 묶은 한 식');
     $one = g7b_st_forms(g7b_st_fake(['p' => $enum + ['note' => 'n_p'], 'q' => $enum]));
     $note = array_values(array_filter($one, static fn (array $f): bool => ($f['props']['data-testid'] ?? '') === 'gbuilder-admin-note-x-p'))[0] ?? [];
     T::same(['$t:g7-builder.admin.n_p', null], [$note['text'] ?? null, $note['children'] ?? null], '안내 하나면 예전 그대로(칸 이름 없음)');

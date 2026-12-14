@@ -112,6 +112,7 @@
         "tab_layout": "섹션 레이아웃",
         "hero_h2_note": "홈이 아닌 템플릿에서는 히어로 제목을 h2 로 그립니다(페이지 제목이 h1).",
         "tabs_label": "편집 탭",
+        "section_name_label": "섹션 {{n}} 이름",
         "section_settings": "섹션 설정",
         "shape": "모양",
         "shape_image": "이미지",

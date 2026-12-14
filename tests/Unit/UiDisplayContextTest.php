@@ -82,7 +82,7 @@ T::case('표시 맥락 — 연결: 공개 화면 데이터는 페이지 키로 �
 T::case('표시 맥락 — 편집 화면: 히어로 제목 단계 안내', function (): void {
     $hero = g7b_uc_one('gbuilder-admin-hero-heading-note');
     T::same('$t:g7-builder.admin.hero_h2_note', $hero['text'] ?? null, '히어로 안내');
-    T::same("{{blk.type === 'hero' && ".AdminLayoutGenerator::KEY." !== 'home'}}", $hero['if'] ?? null, '홈 아닌 템플릿의 히어로에만');
+    T::same(g7b_open_if("{{blk.type === 'hero' && ".AdminLayoutGenerator::KEY." !== 'home'}}"), $hero['if'] ?? null, '홈 아닌 템플릿의 히어로에만');
     $ko = g7b_ub_json_file('resources/lang/ko.json')['admin'];
     $en = g7b_ub_json_file('resources/lang/en.json')['admin'];
     T::true(($ko['hero_h2_note'] ?? '') !== '' && ($en['hero_h2_note'] ?? '') !== '', 'hero_h2_note');
