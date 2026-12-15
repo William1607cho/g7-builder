@@ -57,7 +57,14 @@ T::case('섹션 이름 — 바꾸는 동안에도 고른 탭 그대로(같은 �
     T::same($tab['props']['className'] ?? null, $edit['props']['className'] ?? null, '탭과 같은 클래스(모양·크기·여백·글자)');
     T::same(['tab', 'true', 'true'], [$edit['props']['role'] ?? null, $edit['props']['aria-selected'] ?? null, $edit['props']['data-selected'] ?? null], '고른 탭 그대로(역할·고름 표시)');
     $kids = $edit['children'] ?? [];
-    T::same([$tab['children'][0], $tab['children'][1]], [$kids[0] ?? null, $kids[1] ?? null], '「섹션 N」 은 탭과 같은 노드');
+    // 1.2.0: the tab's text is the drag handle; the tab being renamed is not dragged — the same nodes without that mark
+    $noHandle = static function (array $n): array {
+        unset($n['props']['data-drag-handle']);
+
+        return $n;
+    };
+    T::same([$noHandle($tab['children'][0]), $noHandle($tab['children'][1])], [$kids[0] ?? null, $kids[1] ?? null], '「섹션 N」 은 탭과 같은 노드(손잡이 표지만 빼고)');
+    T::same([false, false], [array_key_exists('data-drag-handle', $kids[0]['props'] ?? []), array_key_exists('data-drag-handle', $kids[1]['props'] ?? [])], '이름 바꾸는 탭의 「섹션 N」 은 손잡이 아님');
     $place = $kids[2] ?? [];
     T::same('gbuilder-admin-tab-name-place-{{si + 1}}', $place['props']['data-testid'] ?? null, '이름 자리');
     T::same(['gbuilder-admin-tab-name-copy-{{si + 1}}', 'gbuilder-admin-tab-name-{{si + 1}}'], g7b_uc_ids($place), '보이지 않는 글 사본 + 입력칸');

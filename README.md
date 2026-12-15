@@ -4,7 +4,7 @@
 발행한 구성만 방문자 화면과 검색 봇 화면에 나옵니다.
 빌더가 그리는 것은 **홈 본문**과 **일반 페이지 본문에 넣은 빌더 템플릿**뿐입니다. 머리말·메뉴·바닥글은 사이트 템플릿 몫이라 다루지 않습니다.
 
-> 지금 판은 **1.1.0**입니다. 같은 블록 구성을 **빌더 템플릿**으로 만들어 일반 페이지 본문에 코드 한 줄로 넣을 수 있습니다(아래 「일반 페이지 본문에 넣기」). 블록은 19종입니다 — 텍스트(`text`), 게시판·HTML 블록
+> 지금 판은 **1.2.0**입니다. 같은 블록 구성을 **빌더 템플릿**으로 만들어 일반 페이지 본문에 코드 한 줄로 넣을 수 있습니다(아래 「일반 페이지 본문에 넣기」). 블록은 19종입니다 — 텍스트(`text`), 게시판·HTML 블록
 > 최근 게시물(`recent`)·인기글(`popular`)·뉴스 티커(`ticker`)·HTML 직접 입력(`html`)·갤러리 최근글(`gallery`)·웹진 최근글(`webzine`),
 > 랜딩 블록 간격·구분선(`spacer`)·버튼(`button`)·이미지(`image`)·기능 소개 격자(`grid`)·히어로(`hero`)·행동 유도 띠(`cta`)·숫자 강조(`stats`)·자주 묻는 질문(`faq`)·SNS 링크(`social`),
 > 미디어 블록 유튜브(`youtube`)·구글 지도(`map`)·이미지 슬라이더(`slider`). 이미지·배너·슬라이더에는 이미지를 올릴 수 있습니다(아래 「이미지 올리기」).
@@ -22,8 +22,8 @@
 - 선택: g7-image-delivery(썸네일 변환본, 공개 계약 `ThumbnailVariants::lookup`), g7-webzine-addon(웹진 카드, 공개 계약 `WebzineCards` — 없으면 웹진 블록은 최근 게시물로 그린다), g7-light-wiki(위키 게시판 글은 분류를 뺀다)
 
 ## 설치
-1. [Releases](https://github.com/William1607cho/g7-builder/releases)에서 `v1.1.0` 소스 zip(`https://github.com/William1607cho/g7-builder/archive/refs/tags/v1.1.0.zip`)을 받습니다.
-2. 압축을 풀면 최상위 폴더가 `g7-builder-1.1.0/` 입니다. 그 안의 내용을 그누보드7 앱 루트의 `plugins/_pending/g7-builder/` 에 둡니다.
+1. [Releases](https://github.com/William1607cho/g7-builder/releases)에서 `v1.2.0` 소스 zip(`https://github.com/William1607cho/g7-builder/archive/refs/tags/v1.2.0.zip`)을 받습니다.
+2. 압축을 풀면 최상위 폴더가 `g7-builder-1.2.0/` 입니다. 그 안의 내용을 그누보드7 앱 루트의 `plugins/_pending/g7-builder/` 에 둡니다.
 3. 앱 루트에서 설치하고 켭니다.
    ```bash
    php artisan plugin:install g7-builder
@@ -34,12 +34,13 @@
 설치 방법은 그누보드7 판·운영 환경에 따라 다를 수 있습니다. 대부분은 위 순서로 되지만, 먼저 시험 사이트에서 확인하세요.
 
 ## 올리기(업데이트)
-코어 7.2.0 이상에서, 받은 zip 으로 아래 명령을 실행합니다. **1.0.1·1.0.2·1.0.3 에서 올릴 때는 한 번**이면 되고, **1.0.0 이하에서 올릴 때는 같은 zip 으로 두 번** 실행합니다(그 사이 판에서 바뀐 리스너·명령·관리자 스크립트 묶음은 두 번째 실행에서 들어갑니다). 마이그레이션은 따로 할 것이 없습니다.
+코어 7.2.0 이상에서, 받은 zip 으로 아래 명령을 실행합니다. **1.0.1·1.0.2·1.0.3·1.1.0 에서 올릴 때는 한 번**이면 되고, **1.0.0 이하에서 올릴 때는 같은 zip 으로 두 번** 실행합니다(그 사이 판에서 바뀐 리스너·명령·관리자 스크립트 묶음은 두 번째 실행에서 들어갑니다). 마이그레이션은 따로 할 것이 없습니다.
 ```bash
-php artisan plugin:update g7-builder --zip=/path/to/g7-builder-1.1.0.zip --force --allow-unsigned
+php artisan plugin:update g7-builder --zip=/path/to/g7-builder-1.2.0.zip --force --allow-unsigned
 ```
 - 올리기 전에 DB 와 `storage/app/plugins/g7-builder/` 를 백업하세요. 올린 뒤 화면이 이상하면 그 템플릿을 다시 발행하세요.
 - 아래 각 항목은 그 판 바로 다음 판에서 바뀐 것입니다. 더 옛 판에서 지금 판까지 올리면 그 위의 항목도 차례로 모두 해당합니다.
+- **1.1.0 에서 올릴 때:** 저장된 구성은 그대로이고, 마이그레이션도 없습니다. 1.2.0 에서 바뀐 것은 편집 화면의 섹션 차례 바꾸기(섹션 탭 끌기·「◀ 앞으로」「뒤로 ▶」 단추)뿐입니다(아래 「관리자 화면」, [CHANGELOG](CHANGELOG.md)의 1.2.0 항목). 저장 형식은 그대로라(섹션 순서는 전과 같이 섹션 배열의 차례) 1.1.0 으로 되돌려도 저장된 구성은 그대로 쓰이고, 순서는 저장된 대로입니다. 동작에 관계된 설치 파일 가운데 바뀐 것은 관리자 편집 화면 레이아웃과 번역 파일뿐이고, 관리자 스크립트 묶음·스타일은 바뀌지 않았습니다. 올린 뒤 열려 있던 관리자 화면은 새로 고치세요. 방문자 화면은 그대로입니다.
 - **1.0.3 에서 올릴 때:** 저장된 구성은 그대로이고, 마이그레이션도 없습니다. 1.1.0 에서 바뀐 것은 편집 화면의 블록 카드 접기와 섹션 이름, 관리자 저장 응답의 `note_places` 입니다(아래 「관리자 화면」·「관리자 API」·「구성 스키마」, [CHANGELOG](CHANGELOG.md)의 1.1.0 항목). 관리자 스크립트 묶음도 바뀌었지만 등록(리스너·명령·라우트)은 그대로라 한 번 실행으로 들어갑니다. 올린 뒤 열려 있던 관리자 화면은 새로 고치세요. 방문자 화면은 그대로입니다.
   - **1.0.3 이하로 되돌릴 때 주의:** 옛 판은 섹션 이름(`name` 칸)을 모르는 칸으로 보고, 구성을 다시 쓸 때(초안 저장·바로 저장·발행·프리셋 칸 덮어쓰기·가져오기 등) 안내와 함께 버립니다. 저장된 구성에는 남아 있다가 옛 판에서 그 구성을 한 번 다시 쓰면 섹션 이름이 사라집니다(방문자 화면은 영향 없음). 이름을 지키려면 되돌리기 전에 `page-export` 로 구성을 받아 두세요(이름이 든 구성이 이력에 있으면 — 이름 붙인 구성을 발행한 뒤 다시 발행·바로 저장했을 때 — 다시 1.1.0 으로 올린 뒤 그 이력을 초안으로 되살릴 수도 있습니다).
 - **1.0.2 에서 올릴 때:** 저장된 구성은 그대로이고, 마이그레이션도 없습니다. 1.0.3 에서 바뀐 것은 템플릿으로 시작하는 일반 페이지 맨 위의 빈 간격뿐입니다(아래 「연결된 페이지의 제목 숨기기」의 「맨 위 간격」, [CHANGELOG](CHANGELOG.md)의 1.0.3 항목).
@@ -134,6 +135,7 @@ php artisan plugin:update g7-builder --zip=/path/to/g7-builder-1.1.0.zip --force
 - 편집 화면은 탭으로 나뉩니다. 첫 탭 「섹션 레이아웃」, 그다음 섹션마다 탭 하나(이름은 「섹션 N」과 섹션 이름 — 섹션 이름이 없으면 첫 블록 제목. 길면 뒤를 줄이고 마우스를 올리면 전체가 보임, 탭이 넘치면 가로로 스크롤).
   - 섹션 이름: 골라 둔 섹션 탭을 한 번 더 누르면(또는 그 탭에서 Enter·Space) 탭 글자 자리에서 바로 고칩니다. 지금 이름(없으면 자동 이름)이 골라진 채로 열려 치면 바뀝니다. Enter 나 바깥 누름은 확정, Esc 는 취소입니다. 자동 이름을 그대로 확정하면 이름으로 저장되지 않습니다. 최대 30자의 한 줄 글자이고(태그는 지우고 줄바꿈은 공백 하나로), 비우면 자동 이름으로 돌아갑니다. 번호는 차례를 따르고 이름은 섹션을 따라 움직이며, 「섹션 레이아웃」 탭의 섹션 목록에도 같은 이름이 보입니다. 바꾼 이름은 저장하지 않은 변경으로 세고 다음 저장 때 함께 저장됩니다. 섹션 이름은 편집 화면에서만 보이고, 방문자 화면·봇 화면·미리보기·일반 페이지에 넣은 템플릿에는 나오지 않습니다. 이력·`page-export`·프리셋 칸에는 구성과 함께 담기므로, 내보낸 파일을 남에게 줄 때는 섹션 이름도 함께 간다는 점을 기억하세요.
   - 블록 카드 접기: 한 번에 한 블록의 입력 폼만 펼쳐집니다. 블록 머리(아이콘부터 위·아래·삭제 단추 앞까지, 또는 키보드 Enter·Space)를 누르면 그 블록이 펼쳐지고 다른 블록은 접히며, 한 번 더 누르면 접힙니다. 화면을 처음 열 때는 모두 접혀 있고 새로 더한 블록만 펼쳐집니다. 접힌 카드는 블록 이름 옆에 짧은 요약(블록 종류에 따라 제목·이미지 캡션·첫 항목 등)을 보이고, 길면 줄이며 마우스를 올리면 전체가 보입니다. 접기·펼치기는 저장되지 않고 저장하지 않은 변경으로 세지 않습니다. 저장 안내에 비운 주소 칸이 있으면 그 블록을 그 섹션 탭에서 펼치고 그 칸으로 옮겨 갑니다.
+  - 섹션 순서(1.2.0): 섹션 탭의 글자 부분을 잡고 끌어 다른 자리에 놓으면 순서가 바뀝니다(마우스·펜, 5px 넘게 끌 때만 — 짧게 누르면 전처럼 고르기·이름 바꾸기). 「섹션 레이아웃」 탭은 늘 맨 앞이라 끌 수 없고 그 앞에 놓을 수도 없습니다. 섹션 탭에서는 카드 머리의 「◀ 앞으로」「뒤로 ▶」 단추로도 한 칸씩 옮깁니다(키보드·휴대폰 — 첫 섹션의 「◀ 앞으로」와 마지막 섹션의 「뒤로 ▶」는 쓸 수 없음 표시). 옮긴 섹션이 골라진 채로 남고, 번호는 새 차례로 바뀌며 이름은 섹션을 따라갑니다. 「섹션 레이아웃」 탭의 목록도 같은 차례입니다. 옮긴 순서는 저장하지 않은 변경으로 세고 저장해야 반영되며, 제자리에 놓으면 아무것도 바뀌지 않습니다. 화면 읽기 프로그램에는 「섹션 N을 M번째로 옮겼습니다」가 읽힙니다. 휴대폰에서 탭을 끄는 것은 지원하지 않습니다(◀▶ 단추를 쓰세요).
   - 「섹션 레이아웃」: 섹션 추가·삭제·순서 바꾸기(끌어서, 또는 위·아래 버튼 — 키보드로도 됩니다). 줄을 누르면 그 섹션 탭으로, 섹션을 추가하면 새 섹션 탭으로 옮겨 갑니다.
   - 섹션 탭: 섹션 설정(배경색 — 색 고르기·「색 없음」은 점선 빈 칸으로 보임, 상하 여백, 폭(전체 폭·와이드·본문 폭 — 전체 폭은 섹션 안 블록도 창 끝까지), 블록 테두리 — 색·굵기·선 종류·모서리 둥글기, 모바일 숨김, 열 수 1~4)과 열마다 블록 추가·삭제·순서 바꾸기, 블록 입력 폼. 블록 추가는 아이콘 격자입니다 — 묶음(글·게시판·미디어·배치)마다 아이콘 아래 블록 이름이 붙은 단추이고, 키보드로도 고릅니다(Tab 으로 옮기고 Enter).
   - 연 탭은 주소에 실립니다(`&tab=layout` 또는 `&tab=<섹션 번호>`). 새로 고쳐도 그 탭이 열립니다. 모양이 틀린 값·섹션 수보다 큰 번호, 그 사이 섹션이 지워지거나 순서가 바뀌어 다른 섹션을 가리키게 된 번호는 「섹션 레이아웃」 탭으로 돌아갑니다. 탭을 옮겨도 저장하지 않은 편집은 그대로입니다.
@@ -341,17 +343,19 @@ MIT. 동봉 아이콘은 Font Awesome Free 6.4.0(CC BY 4.0) — `resources/icons
 William Page Builder draws the Gnuboard7 home page body from a published section/column/block layout (JSON).
 Only the published layout reaches visitors and search bots. The same blocks can also be built as **builder templates** and
 placed into the body of an ordinary page with one line of code (`[빌더페이지내용:<name>]`). The home body and page bodies are
-all it draws: the header, menus and footer stay with the site template. This is version **1.1.0**.
+all it draws: the header, menus and footer stay with the site template. This is version **1.2.0**.
 
 **Install:** put the contents of the source zip into `plugins/_pending/g7-builder/`, then run `php artisan plugin:install g7-builder`
 and `php artisan plugin:activate g7-builder`. Nothing changes on the home page until you publish a layout.
 
-**Update** (core 7.2.0 or later): run `php artisan plugin:update g7-builder --zip=<zip> --force --allow-unsigned` **once from 1.0.1, 1.0.2 or 1.0.3**, or **twice with the
+**Update** (core 7.2.0 or later): run `php artisan plugin:update g7-builder --zip=<zip> --force --allow-unsigned` **once from 1.0.1, 1.0.2, 1.0.3 or 1.1.0**, or **twice with the
 same zip from 1.0.0 or older** (listeners, commands and the admin script bundle changed in between are picked up on the second run). No separate migration step is needed. Back up the database
 and `storage/app/plugins/g7-builder/` first, and publish a template again if its page looks wrong. Putting a template
 code that was not there before into a page body needs the builder permission. If code of your own reads the public page data API,
 see the answers described under 「일반 페이지 본문에 넣기」 above and "Removed" in the CHANGELOG. Updating from 0.8.0 or older also
 changes how full-width sections and pages holding a template look; see [CHANGELOG](CHANGELOG.md) for every version.
+From 1.1.0, only the admin edit screen changed (no migration, the stored layout format is the same, the script bundle and styles
+are unchanged); going back to 1.1.0 keeps the stored layouts as they are, in their saved order. Reload an admin screen that was open.
 From 1.0.3, the admin script bundle's content changed but the plugin's registrations did not, so one run is enough; reload an admin screen that
 was open. Going back to 1.0.3 or older: section names stay in the stored layout, but that version drops the unknown `name`
 key whenever it writes the layout (draft save, direct save, publish, preset slot overwrite, import), so the names are gone
@@ -375,6 +379,10 @@ play), a Google map block, and pictures given by an address on another site (wha
   block opens by itself, a short summary on each folded card), and sections can be named in place by pressing the open
   section tab again (Enter or clicking elsewhere keeps the name, Esc cancels, up to 30 characters). Section names show only
   in the edit screen — never on visitor pages, bot pages, previews or templates placed in a page.
+- Section order (1.2.0): drag a section tab by its text to a new place (mouse or pen; "Section layout" stays first), or use
+  "◀ Move earlier" / "Move later ▶" on the section card head (keyboard and phones; unavailable at the ends). The moved section
+  stays chosen, numbers follow the new order, and the change is stored with the next save. Dragging tabs on a phone is not
+  supported — use the buttons.
 - Four preset slots (community, magazine, landing and portfolio to begin with; each can be overwritten with a layout of yours
   and put back) with a public preview at `/?preset=<id>` and "Apply to draft", which first backs up the current layout into
   the history.

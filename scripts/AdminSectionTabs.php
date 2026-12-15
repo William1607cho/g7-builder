@@ -110,8 +110,22 @@ trait AdminSectionTabs
         ];
     }
 
+    /** The section moved last on this screen (its id — kept by the move steps) */
+    private const MOVED_INDEX = self::S.'.findIndex((x) => x.id === _local.gbMoved)';
+
+    /** The move steps after the order changed run only for a section moved by this very press or drop */
+    private const MOVED_NOW = "(_local.gbMoved ?? '') !== '' && ".self::MOVED_INDEX.' >= 0';
+
+    /** 1.2.0: the object particle after the old section number in the move notice (Korean; the last digit decides) */
+    public const MOVE_JOSA = "(['을', '을', '를', '을', '를', '를', '을', '을', '을', '를'][Number(_local.gbMoveFrom ?? 0) % 10] ?? '을')";
+
     /**
      * Tab bar: "Section layout", then one tab per section (horizontal scroll when it overflows).
+     *
+     * 1.2.0: the section tabs are an engine sortable (horizontal) — "Section layout" stays outside it, first: it cannot be
+     * dragged and nothing can be dropped before it. The handle is the text inside a section tab (not the tab button, which
+     * keeps Enter and Space for choosing and renaming; not the tab being renamed, which has no handle). Dropping where it
+     * was calls nothing (the engine), so it never marks the layout unsaved.
      *
      * @return array<string, mixed>
      */
@@ -144,17 +158,176 @@ trait AdminSectionTabs
                 'data-testid' => 'gbuilder-admin-tab-{{si + 1}}',
             ],
             'actions' => [$this->tabPress()],
-            'children' => $this->sectionName(),
+            // 1.2.0: the drag handle is the text (it takes no focus — key presses stay with the tab button)
+            'children' => array_map(static function (array $part): array {
+                $part['props']['data-drag-handle'] = true;
+
+                return $part;
+            }, $this->sectionName()),
         ];
         $place = [
             'type' => 'basic',
             'name' => 'Span',
-            'iteration' => ['source' => '{{'.self::S.'}}', 'item_var' => 'sec', 'index_var' => 'si'],
             'props' => ['role' => 'presentation', 'className' => self::C_TAB_PLACE, 'data-testid' => 'gbuilder-admin-tab-place-{{si + 1}}'],
             'children' => [$sectionTab, $this->nameBox()],
         ];
+        // the engine does not draw this node itself (only one wrapper per item, straight in the tab bar) — its class and
+        // test id are not in the page; the wrappers take no class (the places inside keep `shrink-0`)
+        $sort = [
+            'type' => 'basic',
+            'name' => 'Div',
+            'props' => ['className' => 'gbuilder:flex gbuilder:gap-1', 'data-testid' => 'gbuilder-admin-tab-sort'],
+            'sortable' => [
+                'source' => '{{'.self::S.'}}',
+                'itemKey' => 'id',
+                'strategy' => 'horizontalList',
+                'handle' => '[data-drag-handle]',
+                'itemVar' => 'sec',
+                'indexVar' => 'si',
+            ],
+            'itemTemplate' => $place,
+            'actions' => [['event' => 'onSortEnd', 'handler' => 'sequence', 'actions' => $this->dropSteps()]],
+        ];
 
-        return $this->div(self::C_TABS, [$layoutTab, $place], ['role' => 'tablist', 'aria-label' => self::LANG.'tabs_label', 'data-testid' => 'gbuilder-admin-tabs']);
+        return $this->div(self::C_TABS, [$layoutTab, $sort], ['role' => 'tablist', 'aria-label' => self::LANG.'tabs_label', 'data-testid' => 'gbuilder-admin-tabs']);
+    }
+
+    /**
+     * 1.2.0: a section tab dropped at a new place. The new order is the engine's sorted list; the moved section's id is
+     * kept, the open section id is let go for a moment (the address number is trusted — no bounce to "Section layout"),
+     * the address gets the section's new number, then the open section id is filled again, so the moved section stays
+     * chosen (a tab not chosen before is chosen now). A name box still open is closed (its name was already kept when the
+     * drag began: pressing elsewhere takes focus off the box first). Nothing is saved.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function dropSteps(): array
+    {
+        return [
+            ...$this->forgetMoved(),
+            ['handler' => 'setState', 'if' => '{{$sortEvent.newIndex !== $sortEvent.oldIndex}}', 'params' => [
+                'target' => 'local',
+                'sections' => '{{$sortedItems}}',
+                'dirty' => true,
+                'gbTabSec' => '',
+                'gbRen' => '',
+                'gbRenText' => '',
+                'gbMoved' => "{{\$sortedItems[\$sortEvent.newIndex]?.id ?? ''}}",
+                'gbMoveFrom' => '{{String($sortEvent.oldIndex + 1)}}',
+                'gbMoveTo' => '{{String($sortEvent.newIndex + 1)}}',
+            ]],
+            ...$this->followMoved(),
+            // the moved tab in view in the tab bar (focus stays where it is)
+            ['handler' => 'g7-builder.reveal', 'if' => '{{'.self::MOVED_NOW.'}}', 'params' => ['testid' => 'gbuilder-admin-tab-{{'.self::MOVED_INDEX.' + 1}}', 'focus' => false]],
+        ];
+    }
+
+    /**
+     * 1.2.0: the id of an earlier move is let go first, so the steps after a move run only for a section moved now.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function forgetMoved(): array
+    {
+        return [['handler' => 'setState', 'if' => "{{(_local.gbMoved ?? '') !== ''}}", 'params' => ['target' => 'local', 'gbMoved' => '']]];
+    }
+
+    /**
+     * 1.2.0: after the order changed — the address gets the moved section's new number (found by its id; the page does
+     * not scroll), then the open section id is that section again.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function followMoved(): array
+    {
+        $now = '{{'.self::MOVED_NOW.'}}';
+        $go = $this->go(['template' => '{{'.self::KEY.'}}', 'view' => 'edit', 'tab' => '{{String('.self::MOVED_INDEX.' + 1)}}', 'mode' => '{{'.self::MODE.'}}'], self::NO_REFETCH, 'preserve');
+
+        return [
+            ['if' => $now] + $go,
+            ['handler' => 'setState', 'if' => $now, 'params' => ['target' => 'local', 'gbTabSec' => '{{_local.gbMoved}}']],
+        ];
+    }
+
+    /**
+     * 1.2.0: the open section can move one place earlier (-1) or later (+1) — it is not at that end.
+     */
+    public static function moveOk(int $step): string
+    {
+        $t = self::TAB;
+        $s = self::S;
+
+        return $step < 0 ? "{$t} > 0 && {$t} <= {$s}.length - 1" : "{$t} >= 0 && {$t} < {$s}.length - 1";
+    }
+
+    /**
+     * 1.2.0: "◀ 앞으로" / "뒤로 ▶" for the section card head (keyboard, phones) — the open section and its neighbour
+     * swap. At the end the button is only marked (aria-disabled — it keeps focus, unlike `disabled`) and dimmed on the same
+     * node, and pressing it does nothing: every step has a condition and the swap falls back to the sections as they are.
+     * After a move: the moved section stays chosen (as after a drop), the page does not scroll, focus stays on the button
+     * — or goes to the other one when this one just became the end one.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function moveButtons(): array
+    {
+        $t = self::TAB;
+        $s = self::S;
+        $out = [];
+
+        foreach ([-1 => ['prev', 'next', '0'], 1 => ['next', 'prev', "{$s}.length - 1"]] as $step => [$name, $other, $endIndex]) {
+            $ok = self::moveOk($step);
+            $nb = $step < 0 ? "{$t} - 1" : "{$t} + 1";
+            $swap = "({$ok}) ? {$s}.map((x, i) => i === {$nb} ? {$s}[{$t}] : (i === {$t} ? {$s}[{$nb}] : x)) : {$s}";
+            $steps = [
+                ...$this->forgetMoved(),
+                ['handler' => 'setState', 'if' => "{{{$ok}}}", 'params' => [
+                    'target' => 'local',
+                    'sections' => "{{{$swap}}}",
+                    'dirty' => true,
+                    'gbTabSec' => '',
+                    'gbRen' => '',
+                    'gbRenText' => '',
+                    'gbMoved' => "{{{$s}[{$t}]?.id ?? ''}}",
+                    'gbMoveFrom' => "{{String({$t} + 1)}}",
+                    'gbMoveTo' => "{{String({$nb} + 1)}}",
+                ]],
+                ...$this->followMoved(),
+                // this button just became the end one (marked): focus goes to the other button, nothing scrolls
+                ['handler' => 'g7-builder.reveal', 'if' => '{{'.self::MOVED_NOW.' && '.self::MOVED_INDEX." === {$endIndex}}}", 'params' => ['testid' => 'gbuilder-admin-sec-move-'.$other, 'focus' => true, 'scroll' => false]],
+            ];
+            $out[] = [
+                'type' => 'basic',
+                'name' => 'Button',
+                'props' => [
+                    'type' => 'button',
+                    'className' => "{{'".self::C_BTN_SMALL."' + (!({$ok}) ? ' gbuilder:opacity-40' : '')}}",
+                    'aria-disabled' => "{{!({$ok}) ? 'true' : 'false'}}",
+                    'aria-label' => self::LANG.'section_move_'.$name.'_label',
+                    'data-testid' => 'gbuilder-admin-sec-move-'.$name,
+                ],
+                'actions' => [['type' => 'click', 'handler' => 'sequence', 'actions' => $steps]],
+                'text' => self::LANG.'section_move_'.$name,
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * 1.2.0: one line for screen readers after a move ("섹션 3을 2번째로 옮겼습니다") — always there, the text appears
+     * after a move.
+     *
+     * @return array<string, mixed>
+     */
+    private function moveNotice(): array
+    {
+        return [
+            'type' => 'basic',
+            'name' => 'P',
+            'props' => ['className' => 'gbuilder:sr-only', 'aria-live' => 'polite', 'aria-atomic' => 'true', 'data-testid' => 'gbuilder-admin-move-live'],
+            'children' => [$this->text('Span', '', self::LANG.'section_moved|from={{_local.gbMoveFrom}}|obj={{'.self::MOVE_JOSA.'}}|to={{_local.gbMoveTo}}', "{{(_local.gbMoveTo ?? '') !== ''}}")],
+        ];
     }
 
     /**

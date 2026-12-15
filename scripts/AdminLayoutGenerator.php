@@ -27,6 +27,8 @@ use Plugins\G7\Builder\Support\BuilderPermission;
  *             ({@see AdminBlockOpen})
  *   gbRen, gbRenText  1.1.0: section whose tab is being renamed and the text in its name box — screen only
  *             ({@see AdminSectionTabs::nameBox()}); the name itself is written to `sections` (and dirty) when the box closes
+ *   gbMoved, gbMoveFrom, gbMoveTo  1.2.0: id of the section moved last (the move steps find its new number by it) and
+ *             the old and new numbers of the screen reader line — screen only, never saved
  *   saveErrors list of save failure places, showHistory history expanded
  * Dialogs change the parent `_local` through `$parent._local` (before closeModal — the engine modal-usage rule).
  */
@@ -275,6 +277,10 @@ final class AdminLayoutGenerator
             // 1.1.0: id of the section whose tab is being renamed ('' = none) and the text in its name box
             'gbRen' => '',
             'gbRenText' => '',
+            // 1.2.0: id of the section moved last (tab drag) and the numbers of the screen reader line ('' = none)
+            'gbMoved' => '',
+            'gbMoveFrom' => '',
+            'gbMoveTo' => '',
             'dirty' => false,
             'saveErrors' => null,
             'saveNotes' => [],
@@ -471,6 +477,8 @@ final class AdminLayoutGenerator
         $lines[] = $this->text('P', self::C_WARN, self::LANG.'dirty', '{{_local.dirty === true && '.self::MODE." === 'draft'}}");
         $lines[] = $this->text('P', self::C_WARN, self::LANG.'dirty_direct', '{{_local.dirty === true && '.self::MODE." === 'direct'}}");
         $lines[] = $this->directNotice();
+        // 1.2.0: screen reader line after a section move (not drawn — no place in the column)
+        $lines[] = $this->moveNotice();
 
         return $this->div('gbuilder:flex gbuilder:flex-col gbuilder:gap-1', $lines, ['data-testid' => 'gbuilder-admin-status']);
     }
@@ -872,6 +880,8 @@ final class AdminLayoutGenerator
             $this->div(self::C_INLINE, [
                 $this->text('H3', self::C_H3, self::LANG.'section_settings'),
                 $this->text('Span', self::C_H3, '{{'.$this->sel().' + 1}}'),
+                // 1.2.0: "◀ 앞으로" / "뒤로 ▶" (AdminSectionTabs)
+                ...$this->moveButtons(),
             ]),
             $settings,
             $this->div(self::C_COLS, [$this->columnCard()],['data-testid' => 'gbuilder-admin-columns-area']),

@@ -92,16 +92,23 @@ trait AdminTemplateList
      * `navigate` within the builder route — `replace`, data sources to refetch.
      *
      * @param  array<string, string>  $query
+     * @param  string|null  $scroll  the engine's scroll option after the move (none: the engine default, to the top);
+     *                               1.2.0 `preserve` for a section move (the page stays where it was)
      * @return array<string, mixed>
      */
-    private function go(array $query, string $refetch): array
+    private function go(array $query, string $refetch, ?string $scroll = null): array
     {
-        return ['handler' => 'navigate', 'params' => [
+        $params = [
             'path' => self::BUILDER_PATH,
             'replace' => true,
             'query' => $query === [] ? (object) [] : $query,
             'refetch_data_sources' => $refetch,
-        ]];
+        ];
+        if ($scroll !== null) {
+            $params['scroll'] = $scroll;
+        }
+
+        return ['handler' => 'navigate', 'params' => $params];
     }
 
     /**
@@ -115,6 +122,8 @@ trait AdminTemplateList
         return ['handler' => 'setState', 'params' => [
             'target' => 'local', 'sections' => null, 'dirty' => false, 'saveErrors' => null, 'saveNotes' => [], 'gbTabSec' => '', 'gbMissing' => false, 'showMore' => false, 'showHistory' => false,
             'gbLinkPage' => '', 'gbLinkWhere' => 'end', 'renameKey' => null, 'renameLabel' => '', 'gbMedia' => null,
+            // 1.2.0: the last section move (its id and the screen reader line) belongs to the template left behind
+            'gbMoved' => '', 'gbMoveFrom' => '', 'gbMoveTo' => '',
         ]];
     }
 

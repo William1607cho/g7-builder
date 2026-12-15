@@ -40,12 +40,13 @@ T::case('탭 — 탭 줄(섹션 레이아웃 + 섹션마다), 넘치면 가로 �
     $cls = (string) ($tabs['props']['className'] ?? '');
     T::true(str_contains($cls, 'gbuilder:overflow-x-auto') && str_contains($cls, 'gbuilder:flex-nowrap'), '가로 스크롤');
     // 1.1.0: one place per section (the tab, or its name box while renamed) — the iteration moved to the place
-    T::same(['gbuilder-admin-tab-layout', 'gbuilder-admin-tab-place-{{si + 1}}'], g7b_uc_ids($tabs), '섹션 레이아웃이 처음');
+    // 1.2.0: the places are the items of the section tab sortable (the sortable repeats them — UiTabDragTest)
+    T::same(['gbuilder-admin-tab-layout', 'gbuilder-admin-tab-sort'], g7b_uc_ids($tabs), '섹션 레이아웃이 처음');
     $first = $tabs['children'][0];
     T::same('$t:g7-builder.admin.tab_layout', $first['text'] ?? null, '섹션 레이아웃 문구');
     T::same('{{'.AdminLayoutGenerator::TAB.' === -1}}', $first['props']['aria-selected'] ?? null, '섹션 레이아웃 고름 표시');
-    $place = $tabs['children'][1];
-    T::same('{{(_local.sections ?? pageDraft?.data?.config?.sections ?? [])}}', $place['iteration']['source'] ?? null, '섹션마다');
+    $place = $tabs['children'][1]['itemTemplate'] ?? [];
+    T::same('{{(_local.sections ?? pageDraft?.data?.config?.sections ?? [])}}', $tabs['children'][1]['sortable']['source'] ?? null, '섹션마다');
     T::same('presentation', $place['props']['role'] ?? null, '자리는 탭 목록의 뜻 없는 감싸개');
     T::same(['gbuilder-admin-tab-{{si + 1}}', 'gbuilder-admin-tab-edit-{{si + 1}}'], g7b_uc_ids($place), '자리 = 탭 + 이름 바꾸는 탭');
     $sec = $place['children'][0];
@@ -90,8 +91,10 @@ T::case('탭 — 옮겨 가기: 탭·목록 줄 누르기, 섹션 추가는 새 
         T::same('{{'.AdminLayoutGenerator::KEY.'}}', $n['params']['query']['template'] ?? null, '템플릿 = 확인된 키');
         T::same('edit', $n['params']['query']['view'] ?? null, '편집 화면');
         // + the section of the first save note with a place, after a save (AdminBlockOpen)
+        // 1.2.0: + the new number of the section moved last (found by its id among the sections)
         T::true(in_array($n['params']['query']['tab'], ['layout', '{{String(si + 1)}}', '{{String((_local.sections ?? pageDraft?.data?.config?.sections ?? []).length)}}',
-            '{{String((((result.data?.note_places ?? []).find((p) => p !== null && p !== undefined) ?? null)?.section ?? 0) + 1)}}'], true), '탭 값 출처: '.$n['params']['query']['tab']);
+            '{{String((((result.data?.note_places ?? []).find((p) => p !== null && p !== undefined) ?? null)?.section ?? 0) + 1)}}',
+            '{{String((_local.sections ?? pageDraft?.data?.config?.sections ?? []).findIndex((x) => x.id === _local.gbMoved) + 1)}}'], true), '탭 값 출처: '.$n['params']['query']['tab']);
     }
     $row = g7b_uc_one('gbuilder-admin-sec-{{si + 1}}');
     // browser: the core button centres its content — the row name starts at the left (the front is never cut)

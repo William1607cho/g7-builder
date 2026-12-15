@@ -93,7 +93,8 @@ T::case('관리자 화면 생성기 — 칸 선언에서 입력 부품을 만든
     T::same($colors, substr_count((string) $json, '"type":"color"'), '색 입력 = 색 칸 수(섹션 배경·블록 테두리 + 히어로 배경색)');
     T::same(15, substr_count((string) $json, '"name":"Modal"'), '모달 15개(확인 7: 게시·버리기·되돌리기·프리셋 적용·묶음 지우기·올린 아이콘 지우기·올린 이미지 지우기 + 블록 추가·바로 편집 저장·초안으로 복사·아이콘 고르기·올린 이미지 고르기 + 프리셋 슬롯 덮어쓰기·기본값으로 + 모양 바꾸기)');
     T::same(0, substr_count((string) $json, 'confirm('), '브라우저 confirm 0');
-    T::same(2, substr_count((string) $json, '"sortable":'), '끌어서 정렬 2곳(섹션·블록)');
+    // 1.2.0: + the section tabs (tab bar)
+    T::same(3, substr_count((string) $json, '"sortable":'), '끌어서 정렬 3곳(섹션 목록·섹션 탭·블록)');
     // the social link rows and the slider slide rows draw their up and down buttons as arrows (named by aria-label), the other lists as words
     T::same(2 + $lists - 2, substr_count((string) $json, '"text":"$t:g7-builder.admin.move_up"'), '위 버튼: 섹션·블록 + 반복 항목 칸마다(키보드 접근)');
     T::same(2 + $lists - 2, substr_count((string) $json, '"text":"$t:g7-builder.admin.move_down"'), '아래 버튼: 섹션·블록 + 반복 항목 칸마다');

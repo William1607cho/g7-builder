@@ -16,6 +16,9 @@
   "gbOpen": "",
   "gbRen": "",
   "gbRenText": "",
+  "gbMoved": "",
+  "gbMoveFrom": "",
+  "gbMoveTo": "",
   "dirty": false,
   "saveErrors": null,
   "saveNotes": [],
@@ -5448,6 +5451,9 @@
                  "renameKey": null,
                  "renameLabel": "",
                  "gbMedia": null,
+                 "gbMoved": "",
+                 "gbMoveFrom": "",
+                 "gbMoveTo": "",
                  "gbOpts": null,
                  "gbOpen": "",
                  "gbRen": "",
@@ -5680,6 +5686,9 @@
                    "renameKey": null,
                    "renameLabel": "",
                    "gbMedia": null,
+                   "gbMoved": "",
+                   "gbMoveFrom": "",
+                   "gbMoveTo": "",
                    "gbOpts": null,
                    "gbOpen": "",
                    "gbRen": "",
@@ -6025,6 +6034,9 @@
                    "renameKey": null,
                    "renameLabel": "",
                    "gbMedia": null,
+                   "gbMoved": "",
+                   "gbMoveFrom": "",
+                   "gbMoveTo": "",
                    "gbOpts": null,
                    "gbOpen": "",
                    "gbRen": "",
@@ -7050,6 +7062,24 @@
          "data-testid": "gbuilder-admin-direct-has-draft"
         },
         "text": "$t:g7-builder.admin.direct_has_draft"
+       },
+       {
+        "type": "basic",
+        "name": "P",
+        "props": {
+         "className": "gbuilder:sr-only",
+         "aria-live": "polite",
+         "aria-atomic": "true",
+         "data-testid": "gbuilder-admin-move-live"
+        },
+        "children": [
+         {
+          "type": "basic",
+          "name": "Span",
+          "if": "{{(_local.gbMoveTo ?? '') !== ''}}",
+          "text": "$t:g7-builder.admin.section_moved|from={{_local.gbMoveFrom}}|obj={{(['을', '을', '를', '을', '를', '를', '을', '을', '을', '를'][Number(_local.gbMoveFrom ?? 0) % 10] ?? '을')}}|to={{_local.gbMoveTo}}"
+         }
+        ]
        }
       ]
      },
@@ -7511,252 +7541,329 @@
        },
        {
         "type": "basic",
-        "name": "Span",
-        "iteration": {
-         "source": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? [])}}",
-         "item_var": "sec",
-         "index_var": "si"
-        },
+        "name": "Div",
         "props": {
-         "role": "presentation",
-         "className": "gbuilder:flex gbuilder:shrink-0",
-         "data-testid": "gbuilder-admin-tab-place-{{si + 1}}"
+         "className": "gbuilder:flex gbuilder:gap-1",
+         "data-testid": "gbuilder-admin-tab-sort"
         },
-        "children": [
-         {
-          "type": "basic",
-          "name": "Button",
-          "if": "{{!((_local.gbRen ?? '') !== '' && _local.gbRen === sec.id)}}",
-          "props": {
-           "type": "button",
-           "role": "tab",
-           "className": "gbuilder:flex gbuilder:max-w-60 gbuilder:shrink-0 gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-t-md gbuilder:border gbuilder:border-b-0 gbuilder:border-transparent gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-600 gbuilder:hover:bg-gray-100 gbuilder:dark:text-gray-300 gbuilder:dark:hover:bg-gray-800 gbuilder:data-[selected=true]:border-gray-200 gbuilder:data-[selected=true]:bg-white gbuilder:data-[selected=true]:font-semibold gbuilder:data-[selected=true]:text-gray-900 gbuilder:dark:data-[selected=true]:border-gray-700 gbuilder:dark:data-[selected=true]:bg-gray-800 gbuilder:dark:data-[selected=true]:text-gray-100",
-           "aria-selected": "{{(_computed?.gbTab ?? -1) === si}}",
-           "data-selected": "{{(_computed?.gbTab ?? -1) === si}}",
-           "data-testid": "gbuilder-admin-tab-{{si + 1}}"
+        "sortable": {
+         "source": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? [])}}",
+         "itemKey": "id",
+         "strategy": "horizontalList",
+         "handle": "[data-drag-handle]",
+         "itemVar": "sec",
+         "indexVar": "si"
+        },
+        "itemTemplate": {
+         "type": "basic",
+         "name": "Span",
+         "props": {
+          "role": "presentation",
+          "className": "gbuilder:flex gbuilder:shrink-0",
+          "data-testid": "gbuilder-admin-tab-place-{{si + 1}}"
+         },
+         "children": [
+          {
+           "type": "basic",
+           "name": "Button",
+           "if": "{{!((_local.gbRen ?? '') !== '' && _local.gbRen === sec.id)}}",
+           "props": {
+            "type": "button",
+            "role": "tab",
+            "className": "gbuilder:flex gbuilder:max-w-60 gbuilder:shrink-0 gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-t-md gbuilder:border gbuilder:border-b-0 gbuilder:border-transparent gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-600 gbuilder:hover:bg-gray-100 gbuilder:dark:text-gray-300 gbuilder:dark:hover:bg-gray-800 gbuilder:data-[selected=true]:border-gray-200 gbuilder:data-[selected=true]:bg-white gbuilder:data-[selected=true]:font-semibold gbuilder:data-[selected=true]:text-gray-900 gbuilder:dark:data-[selected=true]:border-gray-700 gbuilder:dark:data-[selected=true]:bg-gray-800 gbuilder:dark:data-[selected=true]:text-gray-100",
+            "aria-selected": "{{(_computed?.gbTab ?? -1) === si}}",
+            "data-selected": "{{(_computed?.gbTab ?? -1) === si}}",
+            "data-testid": "gbuilder-admin-tab-{{si + 1}}"
+           },
+           "actions": [
+            {
+             "type": "click",
+             "handler": "sequence",
+             "actions": [
+              {
+               "handler": "setState",
+               "if": "{{(_computed?.gbTab ?? -1) === si}}",
+               "params": {
+                "target": "local",
+                "gbRen": "{{sec.id}}",
+                "gbRenText": "{{((typeof sec.name === 'string' && sec.name !== '') ? sec.name : (sec.columns?.[0]?.blocks?.[0]?.props?.title ?? ''))}}"
+               }
+              },
+              {
+               "handler": "g7-builder.reveal",
+               "if": "{{(_computed?.gbTab ?? -1) === si}}",
+               "params": {
+                "testid": "gbuilder-admin-tab-name-{{si + 1}}",
+                "focus": true,
+                "scroll": false,
+                "select": true
+               }
+              },
+              {
+               "if": "{{(_computed?.gbTab ?? -1) !== si}}",
+               "handler": "setState",
+               "params": {
+                "target": "local",
+                "gbTabSec": "{{sec.id}}"
+               }
+              },
+              {
+               "if": "{{(_computed?.gbTab ?? -1) !== si}}",
+               "handler": "navigate",
+               "params": {
+                "path": "/admin/plugins/g7-builder/pages",
+                "replace": true,
+                "query": {
+                 "template": "{{((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home')}}",
+                 "view": "edit",
+                 "tab": "{{String(si + 1)}}",
+                 "mode": "{{(_computed?.gbMode ?? 'draft')}}"
+                },
+                "refetch_data_sources": "gbuilderNoRefetch"
+               }
+              }
+             ]
+            }
+           ],
+           "children": [
+            {
+             "type": "basic",
+             "name": "Span",
+             "props": {
+              "className": "gbuilder:shrink-0 gbuilder:whitespace-nowrap",
+              "data-drag-handle": true
+             },
+             "text": "$t:g7-builder.admin.section"
+            },
+            {
+             "type": "basic",
+             "name": "Span",
+             "props": {
+              "className": "gbuilder:shrink-0 gbuilder:whitespace-nowrap",
+              "data-drag-handle": true
+             },
+             "text": "{{si + 1}}"
+            },
+            {
+             "type": "basic",
+             "name": "Span",
+             "if": "{{(((typeof sec.name === 'string' && sec.name !== '') ? sec.name : (sec.columns?.[0]?.blocks?.[0]?.props?.title ?? ''))) !== ''}}",
+             "props": {
+              "className": "gbuilder:min-w-0 gbuilder:truncate gbuilder:text-gray-500 gbuilder:dark:text-gray-400",
+              "title": "{{((typeof sec.name === 'string' && sec.name !== '') ? sec.name : (sec.columns?.[0]?.blocks?.[0]?.props?.title ?? ''))}}",
+              "data-drag-handle": true
+             },
+             "text": "{{((typeof sec.name === 'string' && sec.name !== '') ? sec.name : (sec.columns?.[0]?.blocks?.[0]?.props?.title ?? ''))}}"
+            }
+           ]
           },
+          {
+           "type": "basic",
+           "name": "Span",
+           "if": "{{(_local.gbRen ?? '') !== '' && _local.gbRen === sec.id}}",
+           "props": {
+            "role": "tab",
+            "className": "gbuilder:flex gbuilder:max-w-60 gbuilder:shrink-0 gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-t-md gbuilder:border gbuilder:border-b-0 gbuilder:border-transparent gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-600 gbuilder:hover:bg-gray-100 gbuilder:dark:text-gray-300 gbuilder:dark:hover:bg-gray-800 gbuilder:data-[selected=true]:border-gray-200 gbuilder:data-[selected=true]:bg-white gbuilder:data-[selected=true]:font-semibold gbuilder:data-[selected=true]:text-gray-900 gbuilder:dark:data-[selected=true]:border-gray-700 gbuilder:dark:data-[selected=true]:bg-gray-800 gbuilder:dark:data-[selected=true]:text-gray-100",
+            "aria-selected": "true",
+            "data-selected": "true",
+            "data-testid": "gbuilder-admin-tab-edit-{{si + 1}}"
+           },
+           "children": [
+            {
+             "type": "basic",
+             "name": "Span",
+             "props": {
+              "className": "gbuilder:shrink-0 gbuilder:whitespace-nowrap"
+             },
+             "text": "$t:g7-builder.admin.section"
+            },
+            {
+             "type": "basic",
+             "name": "Span",
+             "props": {
+              "className": "gbuilder:shrink-0 gbuilder:whitespace-nowrap"
+             },
+             "text": "{{si + 1}}"
+            },
+            {
+             "type": "basic",
+             "name": "Span",
+             "props": {
+              "className": "gbuilder:relative gbuilder:min-w-0 gbuilder:overflow-hidden gbuilder:whitespace-nowrap",
+              "data-testid": "gbuilder-admin-tab-name-place-{{si + 1}}"
+             },
+             "children": [
+              {
+               "type": "basic",
+               "name": "Span",
+               "props": {
+                "className": "gbuilder:invisible gbuilder:whitespace-nowrap",
+                "aria-hidden": "true",
+                "data-testid": "gbuilder-admin-tab-name-copy-{{si + 1}}"
+               },
+               "text": "{{String(_local.gbRenText ?? '') === '' ? ' ' : String(_local.gbRenText ?? '').split(' ').join(' ')}}"
+              },
+              {
+               "type": "basic",
+               "name": "Input",
+               "props": {
+                "type": "text",
+                "className": "gbuilder:absolute gbuilder:inset-0 gbuilder:m-0 gbuilder:h-full gbuilder:w-full gbuilder:border-0 gbuilder:bg-transparent gbuilder:p-0 gbuilder:rounded-none gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-500 gbuilder:focus-visible:outline-none gbuilder:dark:text-gray-400",
+                "value": "{{_local.gbRenText ?? ''}}",
+                "maxLength": 200,
+                "autoComplete": "off",
+                "spellCheck": false,
+                "aria-label": "$t:g7-builder.admin.section_name_label|n={{si + 1}}",
+                "data-testid": "gbuilder-admin-tab-name-{{si + 1}}"
+               },
+               "actions": [
+                {
+                 "type": "change",
+                 "handler": "setState",
+                 "params": {
+                  "target": "local",
+                  "gbRenText": "{{$event.target.value}}"
+                 }
+                },
+                {
+                 "type": "keydown",
+                 "key": "Enter",
+                 "handler": "sequence",
+                 "actions": [
+                  {
+                   "handler": "g7-builder.leave",
+                   "params": {
+                    "testid": "gbuilder-admin-tab-name-{{si + 1}}"
+                   }
+                  },
+                  {
+                   "handler": "g7-builder.reveal",
+                   "params": {
+                    "testid": "gbuilder-admin-tab-{{si + 1}}",
+                    "focus": true,
+                    "scroll": false
+                   }
+                  }
+                 ]
+                },
+                {
+                 "type": "keydown",
+                 "key": "Escape",
+                 "handler": "sequence",
+                 "actions": [
+                  {
+                   "handler": "setState",
+                   "params": {
+                    "target": "local",
+                    "gbRenText": "{{((typeof sec.name === 'string' && sec.name !== '') ? sec.name : (sec.columns?.[0]?.blocks?.[0]?.props?.title ?? ''))}}"
+                   }
+                  },
+                  {
+                   "handler": "g7-builder.leave",
+                   "params": {
+                    "testid": "gbuilder-admin-tab-name-{{si + 1}}"
+                   }
+                  },
+                  {
+                   "handler": "g7-builder.reveal",
+                   "params": {
+                    "testid": "gbuilder-admin-tab-{{si + 1}}",
+                    "focus": true,
+                    "scroll": false
+                   }
+                  }
+                 ]
+                },
+                {
+                 "type": "blur",
+                 "handler": "sequence",
+                 "actions": [
+                  {
+                   "handler": "setState",
+                   "if": "{{String(_local.gbRenText ?? '') !== (((typeof sec.name === 'string' && sec.name !== '') ? sec.name : (sec.columns?.[0]?.blocks?.[0]?.props?.title ?? ''))) && ([...([...(String(_local.gbRenText ?? '').split('\\t').join(' ').split('\\r').join(' ').split('\\n').join(' '))].filter((c) => c.charCodeAt(0) > 31 && (c.charCodeAt(0) < 127 || c.charCodeAt(0) > 159)).join('').split('<!--').map((p, k) => k > 0 && p.includes('-->') ? p.slice(p.indexOf('-->') + 3) : (k > 0 ? '<!--' + p : p)).join('').split('<').map((p, k) => (k > 0 && p.includes('>') && ((p.length > 0 && 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(p.slice(0, 1))) || (p.slice(0, 1) === '/' && p.length > 1 && 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(p.slice(1, 2))))) ? p.slice(p.indexOf('>') + 1) : (k > 0 ? '<' + p : p)).join('').split(' ').filter((w) => w !== '').join(' '))].slice(0, 30).join('').trim()) !== (sec.name ?? '') && ((typeof sec.name === 'string' && sec.name !== '') || ([...([...(String(_local.gbRenText ?? '').split('\\t').join(' ').split('\\r').join(' ').split('\\n').join(' '))].filter((c) => c.charCodeAt(0) > 31 && (c.charCodeAt(0) < 127 || c.charCodeAt(0) > 159)).join('').split('<!--').map((p, k) => k > 0 && p.includes('-->') ? p.slice(p.indexOf('-->') + 3) : (k > 0 ? '<!--' + p : p)).join('').split('<').map((p, k) => (k > 0 && p.includes('>') && ((p.length > 0 && 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(p.slice(0, 1))) || (p.slice(0, 1) === '/' && p.length > 1 && 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(p.slice(1, 2))))) ? p.slice(p.indexOf('>') + 1) : (k > 0 ? '<' + p : p)).join('').split(' ').filter((w) => w !== '').join(' '))].slice(0, 30).join('').trim()) !== ((sec.columns?.[0]?.blocks?.[0]?.props?.title ?? '')))}}",
+                   "params": {
+                    "target": "local",
+                    "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, k) => k === si ? (([...([...(String(_local.gbRenText ?? '').split('\\t').join(' ').split('\\r').join(' ').split('\\n').join(' '))].filter((c) => c.charCodeAt(0) > 31 && (c.charCodeAt(0) < 127 || c.charCodeAt(0) > 159)).join('').split('<!--').map((p, k) => k > 0 && p.includes('-->') ? p.slice(p.indexOf('-->') + 3) : (k > 0 ? '<!--' + p : p)).join('').split('<').map((p, k) => (k > 0 && p.includes('>') && ((p.length > 0 && 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(p.slice(0, 1))) || (p.slice(0, 1) === '/' && p.length > 1 && 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(p.slice(1, 2))))) ? p.slice(p.indexOf('>') + 1) : (k > 0 ? '<' + p : p)).join('').split(' ').filter((w) => w !== '').join(' '))].slice(0, 30).join('').trim()) === '' ? Object.fromEntries(Object.entries(x).filter((e) => e[0] !== 'name')) : {...x, name: ([...([...(String(_local.gbRenText ?? '').split('\\t').join(' ').split('\\r').join(' ').split('\\n').join(' '))].filter((c) => c.charCodeAt(0) > 31 && (c.charCodeAt(0) < 127 || c.charCodeAt(0) > 159)).join('').split('<!--').map((p, k) => k > 0 && p.includes('-->') ? p.slice(p.indexOf('-->') + 3) : (k > 0 ? '<!--' + p : p)).join('').split('<').map((p, k) => (k > 0 && p.includes('>') && ((p.length > 0 && 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(p.slice(0, 1))) || (p.slice(0, 1) === '/' && p.length > 1 && 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(p.slice(1, 2))))) ? p.slice(p.indexOf('>') + 1) : (k > 0 ? '<' + p : p)).join('').split(' ').filter((w) => w !== '').join(' '))].slice(0, 30).join('').trim())}) : x)}}",
+                    "dirty": true
+                   }
+                  },
+                  {
+                   "handler": "setState",
+                   "params": {
+                    "target": "local",
+                    "gbRen": "",
+                    "gbRenText": ""
+                   }
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        "actions": [
+         {
+          "event": "onSortEnd",
+          "handler": "sequence",
           "actions": [
            {
-            "type": "click",
-            "handler": "sequence",
-            "actions": [
-             {
-              "handler": "setState",
-              "if": "{{(_computed?.gbTab ?? -1) === si}}",
-              "params": {
-               "target": "local",
-               "gbRen": "{{sec.id}}",
-               "gbRenText": "{{((typeof sec.name === 'string' && sec.name !== '') ? sec.name : (sec.columns?.[0]?.blocks?.[0]?.props?.title ?? ''))}}"
-              }
-             },
-             {
-              "handler": "g7-builder.reveal",
-              "if": "{{(_computed?.gbTab ?? -1) === si}}",
-              "params": {
-               "testid": "gbuilder-admin-tab-name-{{si + 1}}",
-               "focus": true,
-               "scroll": false,
-               "select": true
-              }
-             },
-             {
-              "if": "{{(_computed?.gbTab ?? -1) !== si}}",
-              "handler": "setState",
-              "params": {
-               "target": "local",
-               "gbTabSec": "{{sec.id}}"
-              }
-             },
-             {
-              "if": "{{(_computed?.gbTab ?? -1) !== si}}",
-              "handler": "navigate",
-              "params": {
-               "path": "/admin/plugins/g7-builder/pages",
-               "replace": true,
-               "query": {
-                "template": "{{((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home')}}",
-                "view": "edit",
-                "tab": "{{String(si + 1)}}",
-                "mode": "{{(_computed?.gbMode ?? 'draft')}}"
-               },
-               "refetch_data_sources": "gbuilderNoRefetch"
-              }
-             }
-            ]
-           }
-          ],
-          "children": [
-           {
-            "type": "basic",
-            "name": "Span",
-            "props": {
-             "className": "gbuilder:shrink-0 gbuilder:whitespace-nowrap"
-            },
-            "text": "$t:g7-builder.admin.section"
+            "handler": "setState",
+            "if": "{{(_local.gbMoved ?? '') !== ''}}",
+            "params": {
+             "target": "local",
+             "gbMoved": ""
+            }
            },
            {
-            "type": "basic",
-            "name": "Span",
-            "props": {
-             "className": "gbuilder:shrink-0 gbuilder:whitespace-nowrap"
-            },
-            "text": "{{si + 1}}"
+            "handler": "setState",
+            "if": "{{$sortEvent.newIndex !== $sortEvent.oldIndex}}",
+            "params": {
+             "target": "local",
+             "sections": "{{$sortedItems}}",
+             "dirty": true,
+             "gbTabSec": "",
+             "gbRen": "",
+             "gbRenText": "",
+             "gbMoved": "{{$sortedItems[$sortEvent.newIndex]?.id ?? ''}}",
+             "gbMoveFrom": "{{String($sortEvent.oldIndex + 1)}}",
+             "gbMoveTo": "{{String($sortEvent.newIndex + 1)}}"
+            }
            },
            {
-            "type": "basic",
-            "name": "Span",
-            "if": "{{(((typeof sec.name === 'string' && sec.name !== '') ? sec.name : (sec.columns?.[0]?.blocks?.[0]?.props?.title ?? ''))) !== ''}}",
-            "props": {
-             "className": "gbuilder:min-w-0 gbuilder:truncate gbuilder:text-gray-500 gbuilder:dark:text-gray-400",
-             "title": "{{((typeof sec.name === 'string' && sec.name !== '') ? sec.name : (sec.columns?.[0]?.blocks?.[0]?.props?.title ?? ''))}}"
-            },
-            "text": "{{((typeof sec.name === 'string' && sec.name !== '') ? sec.name : (sec.columns?.[0]?.blocks?.[0]?.props?.title ?? ''))}}"
-           }
-          ]
-         },
-         {
-          "type": "basic",
-          "name": "Span",
-          "if": "{{(_local.gbRen ?? '') !== '' && _local.gbRen === sec.id}}",
-          "props": {
-           "role": "tab",
-           "className": "gbuilder:flex gbuilder:max-w-60 gbuilder:shrink-0 gbuilder:items-center gbuilder:gap-1 gbuilder:rounded-t-md gbuilder:border gbuilder:border-b-0 gbuilder:border-transparent gbuilder:px-3 gbuilder:py-2 gbuilder:text-sm gbuilder:text-gray-600 gbuilder:hover:bg-gray-100 gbuilder:dark:text-gray-300 gbuilder:dark:hover:bg-gray-800 gbuilder:data-[selected=true]:border-gray-200 gbuilder:data-[selected=true]:bg-white gbuilder:data-[selected=true]:font-semibold gbuilder:data-[selected=true]:text-gray-900 gbuilder:dark:data-[selected=true]:border-gray-700 gbuilder:dark:data-[selected=true]:bg-gray-800 gbuilder:dark:data-[selected=true]:text-gray-100",
-           "aria-selected": "true",
-           "data-selected": "true",
-           "data-testid": "gbuilder-admin-tab-edit-{{si + 1}}"
-          },
-          "children": [
-           {
-            "type": "basic",
-            "name": "Span",
-            "props": {
-             "className": "gbuilder:shrink-0 gbuilder:whitespace-nowrap"
-            },
-            "text": "$t:g7-builder.admin.section"
-           },
-           {
-            "type": "basic",
-            "name": "Span",
-            "props": {
-             "className": "gbuilder:shrink-0 gbuilder:whitespace-nowrap"
-            },
-            "text": "{{si + 1}}"
-           },
-           {
-            "type": "basic",
-            "name": "Span",
-            "props": {
-             "className": "gbuilder:relative gbuilder:min-w-0 gbuilder:overflow-hidden gbuilder:whitespace-nowrap",
-             "data-testid": "gbuilder-admin-tab-name-place-{{si + 1}}"
-            },
-            "children": [
-             {
-              "type": "basic",
-              "name": "Span",
-              "props": {
-               "className": "gbuilder:invisible gbuilder:whitespace-nowrap",
-               "aria-hidden": "true",
-               "data-testid": "gbuilder-admin-tab-name-copy-{{si + 1}}"
-              },
-              "text": "{{String(_local.gbRenText ?? '') === '' ? ' ' : String(_local.gbRenText ?? '').split(' ').join(' ')}}"
+            "if": "{{(_local.gbMoved ?? '') !== '' && (_local.sections ?? pageDraft?.data?.config?.sections ?? []).findIndex((x) => x.id === _local.gbMoved) >= 0}}",
+            "handler": "navigate",
+            "params": {
+             "path": "/admin/plugins/g7-builder/pages",
+             "replace": true,
+             "query": {
+              "template": "{{((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home')}}",
+              "view": "edit",
+              "tab": "{{String((_local.sections ?? pageDraft?.data?.config?.sections ?? []).findIndex((x) => x.id === _local.gbMoved) + 1)}}",
+              "mode": "{{(_computed?.gbMode ?? 'draft')}}"
              },
-             {
-              "type": "basic",
-              "name": "Input",
-              "props": {
-               "type": "text",
-               "className": "gbuilder:absolute gbuilder:inset-0 gbuilder:m-0 gbuilder:h-full gbuilder:w-full gbuilder:border-0 gbuilder:bg-transparent gbuilder:p-0 gbuilder:rounded-none gbuilder:text-sm gbuilder:font-semibold gbuilder:text-gray-500 gbuilder:focus-visible:outline-none gbuilder:dark:text-gray-400",
-               "value": "{{_local.gbRenText ?? ''}}",
-               "maxLength": 200,
-               "autoComplete": "off",
-               "spellCheck": false,
-               "aria-label": "$t:g7-builder.admin.section_name_label|n={{si + 1}}",
-               "data-testid": "gbuilder-admin-tab-name-{{si + 1}}"
-              },
-              "actions": [
-               {
-                "type": "change",
-                "handler": "setState",
-                "params": {
-                 "target": "local",
-                 "gbRenText": "{{$event.target.value}}"
-                }
-               },
-               {
-                "type": "keydown",
-                "key": "Enter",
-                "handler": "sequence",
-                "actions": [
-                 {
-                  "handler": "g7-builder.leave",
-                  "params": {
-                   "testid": "gbuilder-admin-tab-name-{{si + 1}}"
-                  }
-                 },
-                 {
-                  "handler": "g7-builder.reveal",
-                  "params": {
-                   "testid": "gbuilder-admin-tab-{{si + 1}}",
-                   "focus": true,
-                   "scroll": false
-                  }
-                 }
-                ]
-               },
-               {
-                "type": "keydown",
-                "key": "Escape",
-                "handler": "sequence",
-                "actions": [
-                 {
-                  "handler": "setState",
-                  "params": {
-                   "target": "local",
-                   "gbRenText": "{{((typeof sec.name === 'string' && sec.name !== '') ? sec.name : (sec.columns?.[0]?.blocks?.[0]?.props?.title ?? ''))}}"
-                  }
-                 },
-                 {
-                  "handler": "g7-builder.leave",
-                  "params": {
-                   "testid": "gbuilder-admin-tab-name-{{si + 1}}"
-                  }
-                 },
-                 {
-                  "handler": "g7-builder.reveal",
-                  "params": {
-                   "testid": "gbuilder-admin-tab-{{si + 1}}",
-                   "focus": true,
-                   "scroll": false
-                  }
-                 }
-                ]
-               },
-               {
-                "type": "blur",
-                "handler": "sequence",
-                "actions": [
-                 {
-                  "handler": "setState",
-                  "if": "{{String(_local.gbRenText ?? '') !== (((typeof sec.name === 'string' && sec.name !== '') ? sec.name : (sec.columns?.[0]?.blocks?.[0]?.props?.title ?? ''))) && ([...([...(String(_local.gbRenText ?? '').split('\\t').join(' ').split('\\r').join(' ').split('\\n').join(' '))].filter((c) => c.charCodeAt(0) > 31 && (c.charCodeAt(0) < 127 || c.charCodeAt(0) > 159)).join('').split('<!--').map((p, k) => k > 0 && p.includes('-->') ? p.slice(p.indexOf('-->') + 3) : (k > 0 ? '<!--' + p : p)).join('').split('<').map((p, k) => (k > 0 && p.includes('>') && ((p.length > 0 && 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(p.slice(0, 1))) || (p.slice(0, 1) === '/' && p.length > 1 && 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(p.slice(1, 2))))) ? p.slice(p.indexOf('>') + 1) : (k > 0 ? '<' + p : p)).join('').split(' ').filter((w) => w !== '').join(' '))].slice(0, 30).join('').trim()) !== (sec.name ?? '') && ((typeof sec.name === 'string' && sec.name !== '') || ([...([...(String(_local.gbRenText ?? '').split('\\t').join(' ').split('\\r').join(' ').split('\\n').join(' '))].filter((c) => c.charCodeAt(0) > 31 && (c.charCodeAt(0) < 127 || c.charCodeAt(0) > 159)).join('').split('<!--').map((p, k) => k > 0 && p.includes('-->') ? p.slice(p.indexOf('-->') + 3) : (k > 0 ? '<!--' + p : p)).join('').split('<').map((p, k) => (k > 0 && p.includes('>') && ((p.length > 0 && 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(p.slice(0, 1))) || (p.slice(0, 1) === '/' && p.length > 1 && 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(p.slice(1, 2))))) ? p.slice(p.indexOf('>') + 1) : (k > 0 ? '<' + p : p)).join('').split(' ').filter((w) => w !== '').join(' '))].slice(0, 30).join('').trim()) !== ((sec.columns?.[0]?.blocks?.[0]?.props?.title ?? '')))}}",
-                  "params": {
-                   "target": "local",
-                   "sections": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, k) => k === si ? (([...([...(String(_local.gbRenText ?? '').split('\\t').join(' ').split('\\r').join(' ').split('\\n').join(' '))].filter((c) => c.charCodeAt(0) > 31 && (c.charCodeAt(0) < 127 || c.charCodeAt(0) > 159)).join('').split('<!--').map((p, k) => k > 0 && p.includes('-->') ? p.slice(p.indexOf('-->') + 3) : (k > 0 ? '<!--' + p : p)).join('').split('<').map((p, k) => (k > 0 && p.includes('>') && ((p.length > 0 && 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(p.slice(0, 1))) || (p.slice(0, 1) === '/' && p.length > 1 && 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(p.slice(1, 2))))) ? p.slice(p.indexOf('>') + 1) : (k > 0 ? '<' + p : p)).join('').split(' ').filter((w) => w !== '').join(' '))].slice(0, 30).join('').trim()) === '' ? Object.fromEntries(Object.entries(x).filter((e) => e[0] !== 'name')) : {...x, name: ([...([...(String(_local.gbRenText ?? '').split('\\t').join(' ').split('\\r').join(' ').split('\\n').join(' '))].filter((c) => c.charCodeAt(0) > 31 && (c.charCodeAt(0) < 127 || c.charCodeAt(0) > 159)).join('').split('<!--').map((p, k) => k > 0 && p.includes('-->') ? p.slice(p.indexOf('-->') + 3) : (k > 0 ? '<!--' + p : p)).join('').split('<').map((p, k) => (k > 0 && p.includes('>') && ((p.length > 0 && 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(p.slice(0, 1))) || (p.slice(0, 1) === '/' && p.length > 1 && 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(p.slice(1, 2))))) ? p.slice(p.indexOf('>') + 1) : (k > 0 ? '<' + p : p)).join('').split(' ').filter((w) => w !== '').join(' '))].slice(0, 30).join('').trim())}) : x)}}",
-                   "dirty": true
-                  }
-                 },
-                 {
-                  "handler": "setState",
-                  "params": {
-                   "target": "local",
-                   "gbRen": "",
-                   "gbRenText": ""
-                  }
-                 }
-                ]
-               }
-              ]
-             }
-            ]
+             "refetch_data_sources": "gbuilderNoRefetch",
+             "scroll": "preserve"
+            }
+           },
+           {
+            "handler": "setState",
+            "if": "{{(_local.gbMoved ?? '') !== '' && (_local.sections ?? pageDraft?.data?.config?.sections ?? []).findIndex((x) => x.id === _local.gbMoved) >= 0}}",
+            "params": {
+             "target": "local",
+             "gbTabSec": "{{_local.gbMoved}}"
+            }
+           },
+           {
+            "handler": "g7-builder.reveal",
+            "if": "{{(_local.gbMoved ?? '') !== '' && (_local.sections ?? pageDraft?.data?.config?.sections ?? []).findIndex((x) => x.id === _local.gbMoved) >= 0}}",
+            "params": {
+             "testid": "gbuilder-admin-tab-{{(_local.sections ?? pageDraft?.data?.config?.sections ?? []).findIndex((x) => x.id === _local.gbMoved) + 1}}",
+             "focus": false
+            }
            }
           ]
          }
@@ -8196,6 +8303,158 @@
            "className": "gbuilder:text-lg gbuilder:font-semibold gbuilder:text-gray-900 gbuilder:dark:text-gray-100"
           },
           "text": "{{(_computed?.gbTab ?? -1) + 1}}"
+         },
+         {
+          "type": "basic",
+          "name": "Button",
+          "props": {
+           "type": "button",
+           "className": "{{'gbuilder:inline-flex gbuilder:items-center gbuilder:rounded gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:text-gray-700 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-40 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200 gbuilder:dark:hover:bg-gray-700' + (!((_computed?.gbTab ?? -1) > 0 && (_computed?.gbTab ?? -1) <= (_local.sections ?? pageDraft?.data?.config?.sections ?? []).length - 1) ? ' gbuilder:opacity-40' : '')}}",
+           "aria-disabled": "{{!((_computed?.gbTab ?? -1) > 0 && (_computed?.gbTab ?? -1) <= (_local.sections ?? pageDraft?.data?.config?.sections ?? []).length - 1) ? 'true' : 'false'}}",
+           "aria-label": "$t:g7-builder.admin.section_move_prev_label",
+           "data-testid": "gbuilder-admin-sec-move-prev"
+          },
+          "actions": [
+           {
+            "type": "click",
+            "handler": "sequence",
+            "actions": [
+             {
+              "handler": "setState",
+              "if": "{{(_local.gbMoved ?? '') !== ''}}",
+              "params": {
+               "target": "local",
+               "gbMoved": ""
+              }
+             },
+             {
+              "handler": "setState",
+              "if": "{{(_computed?.gbTab ?? -1) > 0 && (_computed?.gbTab ?? -1) <= (_local.sections ?? pageDraft?.data?.config?.sections ?? []).length - 1}}",
+              "params": {
+               "target": "local",
+               "sections": "{{((_computed?.gbTab ?? -1) > 0 && (_computed?.gbTab ?? -1) <= (_local.sections ?? pageDraft?.data?.config?.sections ?? []).length - 1) ? (_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) - 1 ? (_local.sections ?? pageDraft?.data?.config?.sections ?? [])[(_computed?.gbTab ?? -1)] : (i === (_computed?.gbTab ?? -1) ? (_local.sections ?? pageDraft?.data?.config?.sections ?? [])[(_computed?.gbTab ?? -1) - 1] : x)) : (_local.sections ?? pageDraft?.data?.config?.sections ?? [])}}",
+               "dirty": true,
+               "gbTabSec": "",
+               "gbRen": "",
+               "gbRenText": "",
+               "gbMoved": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? [])[(_computed?.gbTab ?? -1)]?.id ?? ''}}",
+               "gbMoveFrom": "{{String((_computed?.gbTab ?? -1) + 1)}}",
+               "gbMoveTo": "{{String((_computed?.gbTab ?? -1) - 1 + 1)}}"
+              }
+             },
+             {
+              "if": "{{(_local.gbMoved ?? '') !== '' && (_local.sections ?? pageDraft?.data?.config?.sections ?? []).findIndex((x) => x.id === _local.gbMoved) >= 0}}",
+              "handler": "navigate",
+              "params": {
+               "path": "/admin/plugins/g7-builder/pages",
+               "replace": true,
+               "query": {
+                "template": "{{((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home')}}",
+                "view": "edit",
+                "tab": "{{String((_local.sections ?? pageDraft?.data?.config?.sections ?? []).findIndex((x) => x.id === _local.gbMoved) + 1)}}",
+                "mode": "{{(_computed?.gbMode ?? 'draft')}}"
+               },
+               "refetch_data_sources": "gbuilderNoRefetch",
+               "scroll": "preserve"
+              }
+             },
+             {
+              "handler": "setState",
+              "if": "{{(_local.gbMoved ?? '') !== '' && (_local.sections ?? pageDraft?.data?.config?.sections ?? []).findIndex((x) => x.id === _local.gbMoved) >= 0}}",
+              "params": {
+               "target": "local",
+               "gbTabSec": "{{_local.gbMoved}}"
+              }
+             },
+             {
+              "handler": "g7-builder.reveal",
+              "if": "{{(_local.gbMoved ?? '') !== '' && (_local.sections ?? pageDraft?.data?.config?.sections ?? []).findIndex((x) => x.id === _local.gbMoved) >= 0 && (_local.sections ?? pageDraft?.data?.config?.sections ?? []).findIndex((x) => x.id === _local.gbMoved) === 0}}",
+              "params": {
+               "testid": "gbuilder-admin-sec-move-next",
+               "focus": true,
+               "scroll": false
+              }
+             }
+            ]
+           }
+          ],
+          "text": "$t:g7-builder.admin.section_move_prev"
+         },
+         {
+          "type": "basic",
+          "name": "Button",
+          "props": {
+           "type": "button",
+           "className": "{{'gbuilder:inline-flex gbuilder:items-center gbuilder:rounded gbuilder:border gbuilder:border-gray-300 gbuilder:bg-white gbuilder:px-2 gbuilder:py-0.5 gbuilder:text-xs gbuilder:text-gray-700 gbuilder:hover:bg-gray-100 gbuilder:disabled:opacity-40 gbuilder:dark:border-gray-600 gbuilder:dark:bg-gray-800 gbuilder:dark:text-gray-200 gbuilder:dark:hover:bg-gray-700' + (!((_computed?.gbTab ?? -1) >= 0 && (_computed?.gbTab ?? -1) < (_local.sections ?? pageDraft?.data?.config?.sections ?? []).length - 1) ? ' gbuilder:opacity-40' : '')}}",
+           "aria-disabled": "{{!((_computed?.gbTab ?? -1) >= 0 && (_computed?.gbTab ?? -1) < (_local.sections ?? pageDraft?.data?.config?.sections ?? []).length - 1) ? 'true' : 'false'}}",
+           "aria-label": "$t:g7-builder.admin.section_move_next_label",
+           "data-testid": "gbuilder-admin-sec-move-next"
+          },
+          "actions": [
+           {
+            "type": "click",
+            "handler": "sequence",
+            "actions": [
+             {
+              "handler": "setState",
+              "if": "{{(_local.gbMoved ?? '') !== ''}}",
+              "params": {
+               "target": "local",
+               "gbMoved": ""
+              }
+             },
+             {
+              "handler": "setState",
+              "if": "{{(_computed?.gbTab ?? -1) >= 0 && (_computed?.gbTab ?? -1) < (_local.sections ?? pageDraft?.data?.config?.sections ?? []).length - 1}}",
+              "params": {
+               "target": "local",
+               "sections": "{{((_computed?.gbTab ?? -1) >= 0 && (_computed?.gbTab ?? -1) < (_local.sections ?? pageDraft?.data?.config?.sections ?? []).length - 1) ? (_local.sections ?? pageDraft?.data?.config?.sections ?? []).map((x, i) => i === (_computed?.gbTab ?? -1) + 1 ? (_local.sections ?? pageDraft?.data?.config?.sections ?? [])[(_computed?.gbTab ?? -1)] : (i === (_computed?.gbTab ?? -1) ? (_local.sections ?? pageDraft?.data?.config?.sections ?? [])[(_computed?.gbTab ?? -1) + 1] : x)) : (_local.sections ?? pageDraft?.data?.config?.sections ?? [])}}",
+               "dirty": true,
+               "gbTabSec": "",
+               "gbRen": "",
+               "gbRenText": "",
+               "gbMoved": "{{(_local.sections ?? pageDraft?.data?.config?.sections ?? [])[(_computed?.gbTab ?? -1)]?.id ?? ''}}",
+               "gbMoveFrom": "{{String((_computed?.gbTab ?? -1) + 1)}}",
+               "gbMoveTo": "{{String((_computed?.gbTab ?? -1) + 1 + 1)}}"
+              }
+             },
+             {
+              "if": "{{(_local.gbMoved ?? '') !== '' && (_local.sections ?? pageDraft?.data?.config?.sections ?? []).findIndex((x) => x.id === _local.gbMoved) >= 0}}",
+              "handler": "navigate",
+              "params": {
+               "path": "/admin/plugins/g7-builder/pages",
+               "replace": true,
+               "query": {
+                "template": "{{((typeof query?.template === 'string' && (query.template === 'home' || (query.template.length >= 7 && query.template.length <= 38 && query.template.slice(0, 6) === 'embed-' && query.template.slice(6).split('').every((c) => 'abcdefghijklmnopqrstuvwxyz0123456789-'.includes(c))))) ? query.template : 'home')}}",
+                "view": "edit",
+                "tab": "{{String((_local.sections ?? pageDraft?.data?.config?.sections ?? []).findIndex((x) => x.id === _local.gbMoved) + 1)}}",
+                "mode": "{{(_computed?.gbMode ?? 'draft')}}"
+               },
+               "refetch_data_sources": "gbuilderNoRefetch",
+               "scroll": "preserve"
+              }
+             },
+             {
+              "handler": "setState",
+              "if": "{{(_local.gbMoved ?? '') !== '' && (_local.sections ?? pageDraft?.data?.config?.sections ?? []).findIndex((x) => x.id === _local.gbMoved) >= 0}}",
+              "params": {
+               "target": "local",
+               "gbTabSec": "{{_local.gbMoved}}"
+              }
+             },
+             {
+              "handler": "g7-builder.reveal",
+              "if": "{{(_local.gbMoved ?? '') !== '' && (_local.sections ?? pageDraft?.data?.config?.sections ?? []).findIndex((x) => x.id === _local.gbMoved) >= 0 && (_local.sections ?? pageDraft?.data?.config?.sections ?? []).findIndex((x) => x.id === _local.gbMoved) === (_local.sections ?? pageDraft?.data?.config?.sections ?? []).length - 1}}",
+              "params": {
+               "testid": "gbuilder-admin-sec-move-prev",
+               "focus": true,
+               "scroll": false
+              }
+             }
+            ]
+           }
+          ],
+          "text": "$t:g7-builder.admin.section_move_next"
          }
         ]
        },

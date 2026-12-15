@@ -125,9 +125,11 @@ T::case('주소 — 박스 고르기·편집·목록으로는 navigate replace, 
             T::true(in_array($name, ['template', 'view', 'tab', 'mode'], true), '쿼리 칸: '.$name);
             // + the section tab of the first save note with a place (a section number from the save answer, AdminBlockOpen;
             //   the direct save dialog writes the mode as the word)
+            // 1.2.0: + the new number of the section moved last (found by its id among the sections)
             T::true(in_array($value, ['{{b.key}}', '{{'.AdminLayoutGenerator::KEY.'}}', '{{result.data?.key}}', 'edit', 'layout', '{{String(si + 1)}}', '{{String((_local.sections ?? pageDraft?.data?.config?.sections ?? []).length)}}',
                 'direct', 'draft', '{{'.AdminLayoutGenerator::MODE.'}}', AdminLayoutGenerator::TAB_VALUE,
-                '{{String((((result.data?.note_places ?? []).find((p) => p !== null && p !== undefined) ?? null)?.section ?? 0) + 1)}}'], true), '쿼리 값 출처: '.substr((string) $value, 0, 40));
+                '{{String((((result.data?.note_places ?? []).find((p) => p !== null && p !== undefined) ?? null)?.section ?? 0) + 1)}}',
+                '{{String((_local.sections ?? pageDraft?.data?.config?.sections ?? []).findIndex((x) => x.id === _local.gbMoved) + 1)}}'], true), '쿼리 값 출처: '.substr((string) $value, 0, 40));
         }
     }
     T::true(in_array('navigate', AdminLayoutGenerator::ALLOWED_HANDLERS, true), '허용 핸들러에 navigate');

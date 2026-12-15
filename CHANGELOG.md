@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.2.0] - 2026-12-15
+
+Section order can be changed from the section tabs of the edit screen, on top of 1.1.0. No migration and no change to the stored layout format: the section order is still the order of the `sections` array. Visitor pages are unchanged until a reordered layout is saved (direct editing) or published (draft editing).
+
+Upgrade: requires core 7.2.0 or later. Back up the database and `storage/app/plugins/g7-builder/` first. From 1.0.1, 1.0.2, 1.0.3 or 1.1.0, run `plugin:update g7-builder --zip=<zip> --force --allow-unsigned` once (no route, listener, command or scheduled task changed; the admin script bundle and styles are unchanged) and reload an admin screen that was open. From 1.0.0 or older, run it twice with the same zip, and the upgrade notes of the versions in between apply too.
+
+Going back to 1.1.0: nothing to undo — stored layouts are read as they are, in their saved order.
+
+Known points: a move made while a save request is still on its way can be overwritten by that save's answer — the screen goes back to the order sent with the save, the unsaved mark can go off and the editor can return to the "Section layout" tab, so the move is lost (move sections after the save has finished); notes and error lines already shown after a save keep the old section numbers ("sN") until the next save; pressing "◀ Move earlier" / "Move later ▶" very fast in a row can move the neighbouring section instead (sections are only ever reordered, never lost); after a button move the tab bar does not scroll, so on a narrow screen the moved tab may sit outside the visible part of the tab bar; the screen reader line may not be read again when the same sentence repeats; the engine's drag wrapper around each section tab adds a tab stop and its own built-in drag hint (in English) inside the tab list, as in the section and block lists. Dragging tabs on a phone is not supported — use the buttons.
+
+### Added
+- Edit screen: section tabs can be dragged to a new place with a mouse or a pen — take a tab by its text ("Section N" and the name) and move it more than 5px. The tab order is the section order, so the section list on the "Section layout" tab follows at once (its drag handle and up / down buttons stay). "Section layout" stays first: it cannot be dragged and nothing can be dropped before it. The moved section stays chosen (dragging a tab that was not chosen chooses it), its number follows the new order and its name stays with it. A move counts as an unsaved change and is stored with the next save; dropping a tab where it was changes nothing. While a tab is being renamed that tab cannot be dragged; dragging another tab keeps the typed name first. A short line for screen readers says which section moved where. The page does not jump (after a drop, an overflowing tab bar may scroll sideways to show the moved tab).
+- Edit screen: "◀ Move earlier" and "Move later ▶" buttons on the section card head move the open section one place (keyboard and phones). The first section's "◀ Move earlier" and the last section's "Move later ▶" are marked unavailable and do nothing. The moved section stays chosen, the page does not scroll, and focus stays on the button (when the button just reached an end, focus goes to the other one). The move counts as an unsaved change, like a drag.
+
 ## [1.1.0] - 2026-12-14
 
 Two edit screen additions on top of 1.0.3: block cards fold, and sections can be named from their tabs. No migration; a layout without section names is stored exactly as before, and visitor pages are unchanged.
